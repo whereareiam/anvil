@@ -179,6 +179,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 						.sessionServer(credentials.sessionServer())
 						.build())
 				.minecraftVersion(options.minecraftVersion())
+				.client(options.client().toClient())
 				.settings(ClientSettings.builder().locale(options.language()).viewDistance(VIEW_DISTANCE).build())
 				.connection(ClientConnection.builder()
 						.host(connection.host())

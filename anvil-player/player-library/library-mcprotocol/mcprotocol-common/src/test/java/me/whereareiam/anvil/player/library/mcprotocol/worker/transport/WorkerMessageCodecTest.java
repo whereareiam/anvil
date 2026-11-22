@@ -3,6 +3,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.transport;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.type.DisconnectCause;
 import me.whereareiam.anvil.capability.interaction.model.BlockUse;
@@ -57,6 +58,7 @@ import me.whereareiam.anvil.player.api.model.text.hover.ShowTextHover;
 import me.whereareiam.anvil.player.api.model.text.hover.TextHover;
 import me.whereareiam.anvil.player.api.type.NbtSource;
 import me.whereareiam.anvil.player.api.type.TextDecoration;
+import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerClient;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerCredentials;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerEvent;
@@ -111,6 +113,7 @@ class WorkerMessageCodecTest {
 				.profile(WorkerProfile.builder().name("Alice").uniqueId(new UUID(0, 1)).build())
 				.minecraftVersion("1.21")
 				.language("en_us")
+				.client(WorkerClient.of(PlayerClient.vanilla()))
 				.connection(WorkerConnection.builder().host("localhost").port(25565).build())
 				.build();
 		var reading = new BlockReading(new BlockPosition(1, 64, -3), 1, new BlockIdentity("minecraft:air", Map.of(), true), 767);
@@ -120,7 +123,8 @@ class WorkerMessageCodecTest {
 				codec.encodeMessage(ready));
 		assertEquals("ANVIL:{\"id\":3,\"success\":false,\"error\":\"refused\"}", codec.encodeMessage(response));
 		assertEquals("{\"profile\":{\"name\":\"Alice\",\"uniqueId\":\"00000000-0000-0000-0000-000000000001\"},"
-				+ "\"credentials\":null,\"minecraftVersion\":\"1.21\",\"language\":\"en_us\",\"connection\":{\"host\":\"localhost\","
+				+ "\"credentials\":null,\"minecraftVersion\":\"1.21\",\"language\":\"en_us\",\"client\":{\"loader\":\"VANILLA\","
+				+ "\"channels\":[]},\"connection\":{\"host\":\"localhost\","
 				+ "\"port\":25565,\"virtualHost\":null,\"sourceAddress\":null}}",
 				codec.payload(options).toString());
 		assertEquals("{\"value\":{\"position\":{\"x\":1,\"y\":64,\"z\":-3},\"state\":1,\"identity\":{\"name\":\"minecraft:air\","
@@ -135,6 +139,7 @@ class WorkerMessageCodecTest {
 				.credentials(WorkerCredentials.builder().accessToken("private-token").build())
 				.minecraftVersion("1.21")
 				.language("ru_ru")
+				.client(WorkerClient.of(PlayerClient.vanilla()))
 				.connection(WorkerConnection.builder().host("localhost").port(25565)
 						.virtualHost("lobby.example.test").sourceAddress("127.0.0.2").build())
 				.build();
