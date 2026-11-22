@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
+import me.whereareiam.anvil.api.type.ClientLoader;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientCredentials;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;
@@ -22,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 final class ClientProtocol extends MinecraftProtocol {
 	private final String minecraftVersion;
 	private final ClientSettings settings;
+	private final ClientLoader loader;
 
 	/**
 	 * Creates the protocol of a player's sessions.
@@ -32,12 +34,13 @@ final class ClientProtocol extends MinecraftProtocol {
 		super(profile(login.profile()), accessToken(login.credentials()));
 		this.minecraftVersion = login.minecraftVersion();
 		this.settings = login.settings();
+		this.loader = login.client().loader();
 	}
 
 	@Override
 	public void newClientSession(Session session) {
 		super.newClientSession(session);
-		session.addListener(new ClientConfiguration(settings));
+		session.addListener(new ClientConfiguration(settings, loader));
 		KnownPacksAnswer.install(session, minecraftVersion);
 	}
 

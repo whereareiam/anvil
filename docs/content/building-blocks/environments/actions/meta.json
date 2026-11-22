@@ -7,6 +7,7 @@
     "agents",
     "players",
     "worlds",
+    "network",
     "ticks",
     "restarts",
     "kills",
