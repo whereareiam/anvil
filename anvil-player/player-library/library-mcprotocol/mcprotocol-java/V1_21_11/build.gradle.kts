@@ -22,6 +22,7 @@ segment {
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.InventoryPackets",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.PlayerPackets",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SoundPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.TeleportAnswer",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.TextTranslator",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.WorldPackets",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1.ClientConfiguration",

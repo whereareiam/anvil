@@ -17,7 +17,9 @@ import java.util.function.Supplier;
 
 /**
  * Hands each packet one MCProtocolLib session receives to its {@link ClientListener}, translated, in the order the
- * packets arrive on the wire, and while the listener wants frames as its frame. Every release's session decodes in a
+ * packets arrive on the wire, and while the listener wants frames as its frame. The release's {@link PacketAnswers}
+ * answer each packet first, so an answer the client gives on its own, such as accepting a teleport, reaches the server
+ * before anything the player's bindings send in reaction to the packet. Every release's session decodes in a
  * netty pipeline that names its decoder {@value #CODEC}; this class puts two handlers around it, before any packet
  * arrives: one before the decoder that copies a frame's bytes while frames are wanted, and one after it that
  * translates the packet decoded from them and delivers both. Releases hand decoded packets to session listeners on
@@ -29,7 +31,8 @@ import java.util.function.Supplier;
  * would be delivered as no frame.</p>
  *
  * <pre>{@code
- * ReceivedFrames<Session, Packet> frames = new ReceivedFrames<>(session, Packet.class, packets, listener, state);
+ * ReceivedFrames<Session, Packet> frames =
+ *         new ReceivedFrames<>(session, Packet.class, packets, listener, state, answers);
  * frames.install(channel.pipeline()); // when the session's channel becomes active
  * }</pre>
  *
@@ -56,6 +59,7 @@ public final class ReceivedFrames<S, P> {
 	private final @NotNull PacketTable<P> packets;
 	private final @NotNull ClientListener<? super S> listener;
 	private final @NotNull Supplier<@Nullable ConnectionState> state;
+	private final @NotNull PacketAnswers<? super S, ? super P> answers;
 	/**
 	 * The frame whose bytes the decoder is decoding, while frames are wanted; only the channel's thread touches it.
 	 */
@@ -101,7 +105,8 @@ public final class ReceivedFrames<S, P> {
 	}
 
 	/**
-	 * Translates each decoded packet and delivers it, with its frame when one was copied, then lets the session have it.
+	 * Answers each decoded packet as the release's client does on its own, then translates and delivers it, with its
+	 * frame when one was copied, and lets the session have it.
 	 */
 	private final class Delivery extends ChannelInboundHandlerAdapter {
 		@Override
@@ -111,7 +116,9 @@ public final class ReceivedFrames<S, P> {
 				return;
 			}
 
-			ClientboundPacket translated = packets.decode(packetType.cast(message));
+			P packet = packetType.cast(message);
+			answers.answer(session, packet);
+			ClientboundPacket translated = packets.decode(packet);
 			Frame frame = pending;
 			pending = null;
 			if (frame != null) listener.received(session, frame.state(), frame.id(), frame.payload(), translated);

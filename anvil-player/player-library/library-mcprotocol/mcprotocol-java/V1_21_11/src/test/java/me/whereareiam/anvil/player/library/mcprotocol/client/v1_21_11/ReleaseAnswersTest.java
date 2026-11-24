@@ -28,11 +28,11 @@ class ReleaseAnswersTest {
 	private final List<String> events = new ArrayList<>();
 	private final List<Packet> sent = new ArrayList<>();
 	private final ClientSession session = session();
-	private final ReleaseAnswers listener = new ReleaseAnswers(session, new TestClientListener<>(events));
+	private final ReleaseAnswers answers = new ReleaseAnswers(new TestClientListener<>(events));
 
 	@Test
 	void reportsATeleportBeforeAcceptingItAndAnnouncingThatThePlayerLoaded() {
-		listener.packetReceived(session, new ClientboundPlayerPositionPacket(7, 1, 64, -2, 0, 0, 0, 90, -15));
+		answers.answer(session, new ClientboundPlayerPositionPacket(7, 1, 64, -2, 0, 0, 0, 90, -15));
 
 		assertEquals(List.of("teleported 90.0 -15.0", "sent ServerboundAcceptTeleportationPacket", "sent ServerboundPlayerLoadedPacket"),
 				events);
@@ -42,22 +42,22 @@ class ReleaseAnswersTest {
 
 	@Test
 	void leavesEveryOtherPacketAlone() {
-		listener.packetReceived(session, new ClientboundPingPacket(42));
+		answers.answer(session, new ClientboundPingPacket(42));
 
 		assertEquals(List.of(), events);
 	}
 
 	@Test
 	void swingsBackTheArmTheServerSwingsOfThePlayersOwnEntity() {
-		listener.packetReceived(session, new ClientboundLoginPacket(42, false, new Key[0], 20, 10, 10, false, true, false,
+		answers.answer(session, new ClientboundLoginPacket(42, false, new Key[0], 20, 10, 10, false, true, false,
 				new PlayerSpawnInfo(0, Key.key("minecraft", "overworld"), 0, GameMode.SURVIVAL, GameMode.SURVIVAL, false, false,
 						null, 0, 63),
 				false));
 
-		listener.packetReceived(session, new ClientboundAnimatePacket(42, Animation.SWING_ARM));
-		listener.packetReceived(session, new ClientboundAnimatePacket(42, Animation.SWING_OFFHAND));
-		listener.packetReceived(session, new ClientboundAnimatePacket(7, Animation.SWING_ARM));
-		listener.packetReceived(session, new ClientboundAnimatePacket(42, Animation.CRITICAL_HIT));
+		answers.answer(session, new ClientboundAnimatePacket(42, Animation.SWING_ARM));
+		answers.answer(session, new ClientboundAnimatePacket(42, Animation.SWING_OFFHAND));
+		answers.answer(session, new ClientboundAnimatePacket(7, Animation.SWING_ARM));
+		answers.answer(session, new ClientboundAnimatePacket(42, Animation.CRITICAL_HIT));
 
 		assertEquals(List.of(Hand.MAIN_HAND, Hand.OFF_HAND), sent.stream()
 				.map(packet -> assertInstanceOf(ServerboundSwingPacket.class, packet).getHand())

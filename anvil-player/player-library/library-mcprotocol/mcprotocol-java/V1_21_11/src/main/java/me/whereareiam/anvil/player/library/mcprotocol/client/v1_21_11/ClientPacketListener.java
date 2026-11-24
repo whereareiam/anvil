@@ -9,6 +9,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ChunkBatchPacing;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ValueTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.netty.PacketAnswers;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.ReceivedFrames;
 import org.geysermc.mcprotocollib.network.ClientSession;
 import org.geysermc.mcprotocollib.network.Session;
@@ -35,9 +36,10 @@ import java.util.Objects;
  * chunk batch with the rate {@link ChunkBatchPacing} wants next, and reports login and disconnects with their reason
  * flattened to plain text. The brand and the player's settings, its language among them, go out at the start of the
  * configuration through the release's {@link ClientConfiguration}. The login reports the profile the server granted in
- * its login success, which arrives before the game starts. Teleports are answered by the release's teleport listener,
- * which the segment's adapter hands to {@link NetworkClientSessions}. When the session connects, the listener puts
- * {@link ReceivedFrames} into its pipeline, which hand the packets themselves over in the order they arrive.
+ * its login success, which arrives before the game starts. Teleports are answered by the release's answers, which the
+ * segment's adapter hands to {@link NetworkClientSessions}. When the session connects, the listener puts
+ * {@link ReceivedFrames} into its pipeline, which let those answers answer each packet and then hand the packets
+ * themselves over in the order they arrive.
  */
 @RequiredArgsConstructor
 final class ClientPacketListener extends SessionAdapter {
@@ -45,6 +47,7 @@ final class ClientPacketListener extends SessionAdapter {
 	private final ClientListener<? super ClientSession> listener;
 	private final PacketTable<Packet> packets;
 	private final ComponentTranslator text;
+	private final PacketAnswers<ClientSession, Packet> answers;
 	private final ChunkBatchPacing chunkBatches = new ChunkBatchPacing();
 	private volatile ClientProfile granted;
 
@@ -56,7 +59,7 @@ final class ClientPacketListener extends SessionAdapter {
 		// the stream instead of the server's reason. Without auto-close the failed write only shuts the output down,
 		// and the channel closes when it reads the disconnect or the end of the stream.
 		session.getChannel().config().setAutoClose(false);
-		new ReceivedFrames<>(session, Packet.class, packets, listener, this::state)
+		new ReceivedFrames<>(session, Packet.class, packets, listener, this::state, answers)
 				.install(session.getChannel().pipeline());
 	}
 

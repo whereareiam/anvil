@@ -4,6 +4,7 @@ import io.netty.channel.ChannelHandlerContext;
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.TeleportAnswer;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.ReceivedFrames;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.packet.Packet;
@@ -76,7 +77,8 @@ final class FramedClientSession extends TcpClientSession {
 			ClientListener<? super Session> listener,
 			PacketTable<Packet> packets
 	) {
-		return new ReceivedFrames<>(this, Packet.class, packets, listener, () -> state(protocol));
+		TeleportAnswer teleports = new TeleportAnswer(listener);
+		return new ReceivedFrames<>(this, Packet.class, packets, listener, () -> state(protocol), teleports);
 	}
 
 	/**

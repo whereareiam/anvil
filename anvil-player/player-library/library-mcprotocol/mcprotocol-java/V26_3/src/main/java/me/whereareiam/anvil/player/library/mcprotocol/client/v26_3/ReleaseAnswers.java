@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v26_3;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
+import me.whereareiam.anvil.player.library.mcprotocol.netty.PacketAnswers;
 import org.geysermc.mcprotocollib.network.ClientSession;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.event.session.SessionAdapter;
@@ -13,6 +14,7 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.Serve
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundMovePlayerPosPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundMovePlayerPosRotPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundMovePlayerRotPacket;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -24,16 +26,16 @@ import java.util.concurrent.atomic.AtomicReference;
  * from the teleport's target. The listener therefore follows the position and view the client last sent or was
  * teleported to, resolves each teleport's relative coordinates and angles against them as the vanilla client does,
  * and accepts the teleport with the result before it announces that the player loaded. The teleport is reported as
- * the server sent it.
+ * the server sent it. The session's {@code ReceivedFrames} let it answer each teleport before the teleport is
+ * delivered, and the session tells it of every packet the client sends.
  */
 @RequiredArgsConstructor
-final class ReleaseAnswers extends SessionAdapter {
-	private final ClientSession session;
+final class ReleaseAnswers extends SessionAdapter implements PacketAnswers<ClientSession, Packet> {
 	private final ClientListener<? super ClientSession> listener;
 	private final AtomicReference<Placement> placement = new AtomicReference<>(new Placement(0, 0, 0, 0, 0));
 
 	@Override
-	public void packetReceived(Session ignored, Packet packet) {
+	public void answer(@NotNull ClientSession session, @NotNull Packet packet) {
 		if (!(packet instanceof ClientboundPlayerPositionPacket position)) return;
 
 		Placement target = placement.updateAndGet(current -> current.teleported(position));

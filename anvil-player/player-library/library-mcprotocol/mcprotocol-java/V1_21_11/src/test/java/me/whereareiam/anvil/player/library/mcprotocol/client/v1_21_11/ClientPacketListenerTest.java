@@ -39,7 +39,8 @@ class ClientPacketListenerTest {
 	private final List<Packet> sent = new ArrayList<>();
 	private final ClientSession session = session();
 	private final ClientPacketListener listener = new ClientPacketListener(session, new TestClientListener<>(events),
-			McProtocolClientAdapter.packets(PacketDemand.EVERY), new TextTranslator());
+			McProtocolClientAdapter.packets(PacketDemand.EVERY), new TextTranslator(),
+			new ReleaseAnswers(new TestClientListener<>(events)));
 
 	@Test
 	void reportsTheLoginWithTheGrantedProfile() {
