@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
-import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
@@ -9,6 +8,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ClientSessions;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1.RedirectedSessionService;
+import me.whereareiam.anvil.player.library.mcprotocol.netty.PacketAnswers;
 import org.geysermc.mcprotocollib.network.ClientSession;
 import org.geysermc.mcprotocollib.network.event.session.SessionListener;
 import org.geysermc.mcprotocollib.network.factory.ClientNetworkSessionFactory;
@@ -17,25 +17,41 @@ import org.geysermc.mcprotocollib.protocol.MinecraftConstants;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * Sessions of the MCProtocolLib releases from 1.21.11 on: client sessions from the network session factory with
  * built-in profiles. The handshake announces a virtual host through the client-host flag, and the session binds the
  * source address as its bind socket address; the factory's {@code setBindAddress} is avoided because it replaces the
  * remote address instead. How a client accepts a teleport and answers a swing changed in Minecraft 26.3, so each
- * segment's adapter hands over its release's {@code ReleaseAnswers}. The session's {@link ClientProtocol} starts its configuration.
+ * segment's adapter hands over its release's {@code ReleaseAnswers}, which answer each packet before it is delivered.
+ * The session's {@link ClientProtocol} starts its configuration.
  */
-@RequiredArgsConstructor
 public final class NetworkClientSessions implements ClientSessions<ClientSession> {
 	private static final int ANY_PORT = 0;
 
 	private final @NotNull ComponentTranslator text;
+	private final @NotNull Function<ClientListener<? super ClientSession>, Answers> answers;
+
 	/**
-	 * Creates the listener that gives one session the answers of the release's own packets and reports its teleports
-	 * to the session's listener; the sessions add it before the listener that delivers the session's packets.
+	 * Creates the sessions of a release.
+	 *
+	 * @param text translates the release's text components
+	 * @param answers creates, for one session's listener, the answers of the release's own packets, which report its
+	 * teleports to that listener; each session's {@code ReceivedFrames} let them answer every packet before it is
+	 * delivered, and the session tells them of every packet it sends
+	 * @param <A> the release's answers
 	 */
-	private final @NotNull BiFunction<ClientSession, ClientListener<? super ClientSession>, SessionListener> answers;
+	public <A extends SessionListener & PacketAnswers<ClientSession, Packet>> NetworkClientSessions(
+			@NotNull ComponentTranslator text,
+			@NotNull Function<ClientListener<? super ClientSession>, A> answers
+	) {
+		this.text = text;
+		this.answers = listener -> {
+			A created = answers.apply(listener);
+			return new Answers(created, created);
+		};
+	}
 
 	@Override
 	public @NotNull Class<ClientSession> type() {
@@ -64,8 +80,10 @@ public final class NetworkClientSessions implements ClientSessions<ClientSession
 		if (credentials != null && credentials.sessionServer() != null)
 			session.setFlag(MinecraftConstants.SESSION_SERVICE_KEY,
 					new RedirectedSessionService(credentials.sessionServer()));
-		session.addListener(answers.apply(session, listener));
-		session.addListener(new ClientPacketListener(session, listener, packets, text));
+
+		Answers release = answers.apply(listener);
+		session.addListener(release.sent());
+		session.addListener(new ClientPacketListener(session, listener, packets, text, release.received()));
 
 		return session;
 	}
@@ -73,5 +91,12 @@ public final class NetworkClientSessions implements ClientSessions<ClientSession
 	@Override
 	public void connect(@NotNull ClientSession session) {
 		session.connect(true);
+	}
+
+	/**
+	 * The release's answers of one session, as the listener the session tells of the packets it sends and as the
+	 * answers its {@code ReceivedFrames} give every packet it receives.
+	 */
+	private record Answers(@NotNull SessionListener sent, @NotNull PacketAnswers<ClientSession, Packet> received) {
 	}
 }

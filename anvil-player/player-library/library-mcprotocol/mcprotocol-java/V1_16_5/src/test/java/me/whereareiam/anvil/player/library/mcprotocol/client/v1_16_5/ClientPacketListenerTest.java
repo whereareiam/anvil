@@ -10,11 +10,9 @@ import com.github.steveice10.mc.protocol.packet.ingame.client.ClientPluginMessag
 import com.github.steveice10.mc.protocol.packet.ingame.client.ClientSettingsPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.client.player.ClientPlayerSwingArmPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.client.window.ClientConfirmTransactionPacket;
-import com.github.steveice10.mc.protocol.packet.ingame.client.world.ClientTeleportConfirmPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerDisconnectPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerJoinGamePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.ServerEntityAnimationPacket;
-import com.github.steveice10.mc.protocol.packet.ingame.server.entity.player.ServerPlayerPositionRotationPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.window.ServerConfirmTransactionPacket;
 import com.github.steveice10.mc.protocol.packet.login.server.EncryptionRequestPacket;
 import com.github.steveice10.mc.protocol.packet.login.server.LoginSuccessPacket;
@@ -78,14 +76,6 @@ class ClientPacketListenerTest {
 		ClientPluginMessagePacket brand = assertInstanceOf(ClientPluginMessagePacket.class, sent.get(1));
 		assertEquals("minecraft:brand", brand.getChannel());
 		assertArrayEquals(ClientBrand.payload(), brand.getData());
-	}
-
-	@Test
-	void reportsATeleportBeforeConfirmingIt() {
-		receive(new ServerPlayerPositionRotationPacket(1, 64, -2, 90, -15, 7));
-
-		assertEquals(List.of("teleported 90.0 -15.0", "sent ClientTeleportConfirmPacket"), events);
-		assertEquals(7, assertInstanceOf(ClientTeleportConfirmPacket.class, sent.getFirst()).getId());
 	}
 
 	@Test

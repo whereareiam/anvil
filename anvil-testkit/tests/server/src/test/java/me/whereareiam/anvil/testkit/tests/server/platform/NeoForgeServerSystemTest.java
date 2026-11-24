@@ -7,6 +7,9 @@ import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
 import me.whereareiam.anvil.capability.dispatch.Dispatch;
 import me.whereareiam.anvil.capability.messages.Messages;
+import me.whereareiam.anvil.capability.packets.PacketTap;
+import me.whereareiam.anvil.capability.packets.Packets;
+import me.whereareiam.anvil.capability.packets.model.PacketSelection;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
@@ -20,6 +23,9 @@ import me.whereareiam.anvil.capability.worlds.Worlds;
 import me.whereareiam.anvil.capability.worlds.model.ServerWorld;
 import me.whereareiam.anvil.capability.worlds.model.WorldCreation;
 import me.whereareiam.anvil.capability.worlds.model.WorldLocation;
+import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundForgetLevelChunk;
+import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.player.api.model.text.SpanStyle;
 import me.whereareiam.anvil.player.api.model.text.Text;
@@ -46,6 +52,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * part of the worlds capability. It also waits for the server's ticks and runs them at the fastest pace.
  */
 class NeoForgeServerSystemTest {
+	private static final int FAR = 4_000;
+
 	@TestFactory
 	Stream<DynamicTest> runsEveryNeoForgeRelease() {
 		return PlatformSelection.select(CompatibilityScenarioFactory.neoForgeScenarios()).stream()
@@ -95,6 +103,7 @@ class NeoForgeServerSystemTest {
 			worlds.send(alice, "minecraft:overworld");
 			dimensions.entered("minecraft:overworld", Duration.ofSeconds(10));
 
+			verifyTeleportMovesTheChunks(alice, dispatch);
 			verifyTicks(context.processes().server("server").capability(Ticks.class));
 
 			assertTrue(dispatch.execute("kick Alice anvil:kicked"));
@@ -102,6 +111,26 @@ class NeoForgeServerSystemTest {
 			assertFalse(session.state().connected());
 			arrivals.left(alice, Duration.ofSeconds(10));
 			assertEquals(List.of(), players.online());
+		}
+	}
+
+	/**
+	 * Teleports Alice to land nobody has loaded and checks that the server keeps her new chunk once the teleport's own
+	 * short ticket ends. The server moves a player's chunks only for a move it accepts, so the client must accept the
+	 * teleport before its movement reports the new position, as the vanilla client does; a move that arrives first is
+	 * dropped, and the server forgets the chunk the player stands in.
+	 */
+	private void verifyTeleportMovesTheChunks(SimulatedPlayer alice, Dispatch dispatch) {
+		ChunkPosition target = ChunkPosition.containing(FAR, FAR);
+		PacketSelection chunks = PacketSelection.of(ClientboundLevelChunkWithLight.class, ClientboundForgetLevelChunk.class);
+		// Alice stands in the air there, which only a creative player may do.
+		assertTrue(dispatch.execute("gamemode creative Alice"));
+		try (PacketTap tap = alice.capability(Packets.class).tap(chunks)) {
+			assertTrue(dispatch.execute("tp Alice " + FAR + ".5 160 " + FAR + ".5"));
+			tap.received(ClientboundLevelChunkWithLight.class, chunk -> chunk.position().equals(target),
+					Duration.ofSeconds(30));
+			tap.neverReceived(ClientboundForgetLevelChunk.class, forget -> forget.position().equals(target),
+					Duration.ofSeconds(3));
 		}
 	}
 

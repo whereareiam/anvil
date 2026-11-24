@@ -34,13 +34,22 @@ class ReceivedFramesTest {
 
 	private final TestClientListener<String> listener = new TestClientListener<>();
 	private final List<Integer> handled = new ArrayList<>();
+	private final List<Answer> answers = new ArrayList<>();
 	private final EmbeddedChannel channel = new EmbeddedChannel();
 
 	ReceivedFramesTest() {
 		channel.pipeline().addLast(ReceivedFrames.CODEC, new TestDecoder());
 		channel.pipeline().addLast("manager", new TestSession());
 		new ReceivedFrames<>("session", TestPacket.class, new PacketTable<>(List.of(new ChatTranslation())), listener,
-				() -> ConnectionState.PLAY).install(channel.pipeline());
+				() -> ConnectionState.PLAY, this::answer).install(channel.pipeline());
+	}
+
+	@Test
+	void answersEachPacketBeforeTheListenerAndTheSessionSeeIt() {
+		channel.writeInbound(frame(0x08, 1, 2), frame(CHAT, 'h', 'i'));
+
+		assertEquals(List.of(new Answer("session", 0x08, 0, 0), new Answer("session", CHAT, 0, 1)), answers);
+		assertEquals(List.of(chat("hi")), listener.received());
 	}
 
 	@Test
@@ -84,9 +93,13 @@ class ReceivedFramesTest {
 	void refusesAPipelineWithoutDecoder() {
 		EmbeddedChannel bare = new EmbeddedChannel();
 		ReceivedFrames<String, TestPacket> frames = new ReceivedFrames<>("session", TestPacket.class,
-				new PacketTable<>(List.of()), listener, () -> ConnectionState.PLAY);
+				new PacketTable<>(List.of()), listener, () -> ConnectionState.PLAY, this::answer);
 
 		assertThrows(IllegalStateException.class, () -> frames.install(bare.pipeline()));
+	}
+
+	private void answer(String session, TestPacket packet) {
+		answers.add(new Answer(session, packet.id(), listener.received().size(), handled.size()));
 	}
 
 	private static ByteBuf frame(int id, int... payload) {
@@ -102,6 +115,12 @@ class ReceivedFramesTest {
 
 	private static ByteBuf compressed(ByteBuf frame) {
 		return Unpooled.wrappedBuffer(Unpooled.wrappedBuffer(new byte[]{COMPRESSED}), frame);
+	}
+
+	/**
+	 * A packet the release answered, with how many packets the listener and the session had seen by then.
+	 */
+	private record Answer(String session, int id, int delivered, int handled) {
 	}
 
 	/**

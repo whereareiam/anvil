@@ -76,7 +76,8 @@ final class FramedClientSession extends TcpClientSession {
 			ClientListener<? super Session> listener,
 			PacketTable<Packet> packets
 	) {
-		return new ReceivedFrames<>(this, Packet.class, packets, listener, () -> state(protocol));
+		TeleportAnswer teleports = new TeleportAnswer(listener);
+		return new ReceivedFrames<>(this, Packet.class, packets, listener, () -> state(protocol), teleports);
 	}
 
 	/**

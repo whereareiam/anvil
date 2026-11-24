@@ -22,7 +22,7 @@ class ReleaseAnswersTest {
 	private final List<String> events = new ArrayList<>();
 	private final List<Packet> sent = new ArrayList<>();
 	private final ClientSession session = session();
-	private final ReleaseAnswers listener = new ReleaseAnswers(session, new TestClientListener<>(events));
+	private final ReleaseAnswers answers = new ReleaseAnswers(new TestClientListener<>(events));
 
 	@Test
 	void reportsATeleportBeforeAcceptingItWithItsTargetAndAnnouncingThatThePlayerLoaded() {
@@ -63,11 +63,11 @@ class ReleaseAnswersTest {
 	}
 
 	private void receive(Packet packet) {
-		listener.packetReceived(session, packet);
+		answers.answer(session, packet);
 	}
 
 	private void send(Packet packet) {
-		listener.packetSent(session, packet);
+		answers.packetSent(session, packet);
 	}
 
 	private ClientSession session() {
