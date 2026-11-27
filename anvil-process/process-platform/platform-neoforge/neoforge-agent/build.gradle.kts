@@ -29,9 +29,18 @@ dependencies {
 	// The services the agent offers the capabilities' NeoForge sides, which find them in the agent's own JAR.
 	embedded(projects.anvilProcess.processAgent.agentServer.serverNeoforgeApi) { isTransitive = false }
 
+	// Nested, not shaded, so NeoForge loads one Jackson for the agent and every mod.
+	jarJar(libs.jackson.databind)
+	jarJar(libs.jackson.core)
+	jarJar(libs.jackson.annotations)
+
 	testImplementation(projects.anvilApi)
 	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
 	testImplementation(libs.jackson.toml)
+}
+
+tasks.shadowJar {
+	from(tasks.jarJar)
 }
 
 // NeoForge refuses a mod whose version does not start with a digit, which a branch-qualified build such as

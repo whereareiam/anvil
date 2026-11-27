@@ -16,6 +16,7 @@ dependencies {
 	compileOnly(libs.bungeecord)
 
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
+	embedded(libs.jackson.databind)
 
 	testImplementation(projects.anvilApi)
 	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
