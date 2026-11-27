@@ -16,8 +16,10 @@ toolkitPublish {
 }
 
 dependencies {
+	// Not embedded: each platform agent brings Jackson the way its platform loads libraries.
+	implementation(libs.jackson.databind)
+
 	embedded(projects.anvilProcess.processAgent.agentApi) { isTransitive = false }
 	embedded(projects.anvilProcess.processAgent.agentServer.serverApi) { isTransitive = false }
 	embedded(projects.anvilProcess.processAgent.agentServer.serverCommon) { isTransitive = false }
-	embedded(libs.jackson.databind)
 }

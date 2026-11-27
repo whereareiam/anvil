@@ -16,6 +16,7 @@ dependencies {
 	compileOnly(libs.bukkit.spigot)
 
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
+	embedded(libs.jackson.databind)
 
 	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
 	testImplementation(libs.bukkit.spigot)

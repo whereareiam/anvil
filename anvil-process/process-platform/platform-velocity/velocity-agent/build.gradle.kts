@@ -16,6 +16,7 @@ dependencies {
 	compileOnly(libs.velocity)
 
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
+	embedded(libs.jackson.databind)
 
 	annotationProcessor(libs.velocity)
 

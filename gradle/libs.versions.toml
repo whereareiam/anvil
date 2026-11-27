@@ -18,6 +18,8 @@ annotations = "26.1.0"
 compress = "1.28.0"
 dockerJava = "3.7.1"
 jackson = "2.23.0"
+# Jackson's annotations, versioned by Jackson's minor release alone since 2.20: the one jackson-databind 2.23.0 asks for
+jackson-annotations = "2.23"
 slf4j = "2.0.20"
 
 # tooling
@@ -78,6 +80,8 @@ commons-compress = { group = "org.apache.commons", name = "commons-compress", ve
 docker-java-core = { group = "com.github.docker-java", name = "docker-java-core", version.ref = "dockerJava" }
 docker-java-transport-zerodep = { group = "com.github.docker-java", name = "docker-java-transport-zerodep", version.ref = "dockerJava" }
 jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind", version.ref = "jackson" }
+jackson-core = { group = "com.fasterxml.jackson.core", name = "jackson-core", version.ref = "jackson" }
+jackson-annotations = { group = "com.fasterxml.jackson.core", name = "jackson-annotations", version.ref = "jackson-annotations" }
 jackson-parameters = { group = "com.fasterxml.jackson.module", name = "jackson-module-parameter-names", version.ref = "jackson" }
 jackson-toml = { group = "com.fasterxml.jackson.dataformat", name = "jackson-dataformat-toml", version.ref = "jackson" }
 jackson-yaml = { group = "com.fasterxml.jackson.dataformat", name = "jackson-dataformat-yaml", version.ref = "jackson" }
