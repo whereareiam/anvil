@@ -142,7 +142,8 @@ read the shared caches.
 
 Run **Development build** manually and select the intended branch, normally `dev`. It verifies the
 build, the Docker engine tests and the standalone consumers, and then publishes a branch-qualified version such as `dev-a123bcd`;
-slashes in branch names become hyphens. Development versions do not use a `-SNAPSHOT` suffix. The IntelliJ
+slashes in branch names become hyphens. Development versions do not use a `-SNAPSHOT` suffix. After
+publication it creates a GitHub pre-release of that version with the changes since the previous pre-release. The IntelliJ
 plugin is verified beside it and does not hold the publication back. Enable **live** to also run the live
 suites before publication. Pushes do not trigger publication.
 
