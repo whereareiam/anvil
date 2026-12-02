@@ -726,7 +726,10 @@ failures.
   and release workflows run the same verification before they publish. Full verification with the IntelliJ plugin, standalone
   consumers and real platforms is maintainer-requested through `workflow_dispatch` and reports a
   `Full verification` status on the pull request's head commit. Development builds are manual-only and
-  publish a branch-qualified version. Release Drafter updates on `dev` pushes or manual dispatch,
+  publish a branch-qualified version: to Maven, and as a GitHub pre-release of that name with the changes since
+  the previous pre-release (the release categories of `.github/release-drafter.yml` under a development heading;
+  the steps are devops' `release/notes/compose` and `release/prerelease/create`). The workflow token makes it, so
+  it starts no release workflow and the release draft keeps counting from the last release. Release Drafter updates on `dev` pushes or manual dispatch,
   using `feature`, `change`, `bug`, `dependencies`, `major`, and `skip-changelog` labels. Published
   releases trigger full verification, Maven publication and IntelliJ Marketplace publication. No scheduled
   nightly workflow is required. A clean machine runs `publishToMavenLocal -Panvil.bootstrap` before any other
