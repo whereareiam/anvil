@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.world.shape;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
 import me.whereareiam.anvil.edition.java.physics.geometry.Axis;
@@ -19,10 +20,22 @@ import java.util.List;
 public final class BlockShape {
 	private static final double EPSILON = 1.0E-7;
 
+	/**
+	 * The shape's boxes in block-local coordinates.
+	 */
+	@Getter
 	private final @NotNull List<CollisionBox> boxes;
 	private final double @NotNull [][] coordinates;
 	private final boolean @NotNull [] solid;
+	/**
+	 * Whether the shape is exactly the full block, {@code Shapes.block()}.
+	 */
+	@Getter
 	private final boolean fullBlock;
+	/**
+	 * Whether the shape reaches beyond its block, as a fence does ({@code hasLargeCollisionShape}).
+	 */
+	@Getter
 	private final boolean large;
 
 	private BlockShape(@NotNull List<CollisionBox> boxes, double @NotNull [][] coordinates, boolean @NotNull [] solid) {
@@ -53,33 +66,6 @@ public final class BlockShape {
 	 */
 	public boolean isEmpty() {
 		return boxes.isEmpty();
-	}
-
-	/**
-	 * Tells whether the shape is exactly the full block, {@code Shapes.block()}.
-	 *
-	 * @return whether it fills the block
-	 */
-	public boolean isFullBlock() {
-		return fullBlock;
-	}
-
-	/**
-	 * Tells whether the shape reaches beyond its block, as a fence does ({@code hasLargeCollisionShape}).
-	 *
-	 * @return whether it reaches out of the block
-	 */
-	public boolean isLarge() {
-		return large;
-	}
-
-	/**
-	 * Returns the shape's boxes in block-local coordinates.
-	 *
-	 * @return the boxes
-	 */
-	public @NotNull List<CollisionBox> boxes() {
-		return boxes;
 	}
 
 	/**
@@ -145,6 +131,7 @@ public final class BlockShape {
 		if (cell < 0) return distance;
 
 		double gap = coordinate(axis, block, cell + 1) - box.min(axis);
+
 		return gap <= EPSILON ? Math.max(distance, gap) : distance;
 	}
 

@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.movement;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.CapabilityUnavailableException;
 import me.whereareiam.anvil.capability.movement.channel.MovementChannel;
 import me.whereareiam.anvil.capability.movement.channel.MovementState;
@@ -18,14 +20,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * client's movement now. A wait for ticks polls that movement through the channel's wait and stops as soon as physics
  * is off, with the reason the worker gives.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ChannelClientPhysics implements ClientPhysics {
+	@NotNull
 	private final ProtocolChannel channel;
+	@NotNull
 	private final String playerName;
-
-	ChannelClientPhysics(@NotNull ProtocolChannel channel, @NotNull String playerName) {
-		this.channel = channel;
-		this.playerName = playerName;
-	}
 
 	@Override
 	public void enable() {

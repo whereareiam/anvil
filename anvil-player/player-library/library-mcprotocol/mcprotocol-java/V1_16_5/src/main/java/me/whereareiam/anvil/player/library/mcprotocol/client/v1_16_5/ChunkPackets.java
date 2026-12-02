@@ -12,6 +12,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerChunkD
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerMultiBlockChangePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerUnloadChunkPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.BlockChange;
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
@@ -40,17 +41,9 @@ import java.util.Set;
  * column, which only Minecraft 1.16 sends and the client applies section by section, so it becomes an update of every
  * block of the sections it carries. Nothing is decoded while the session's demand does not want it.
  */
+@RequiredArgsConstructor
 public final class ChunkPackets implements PacketTranslation<Packet> {
-	private final PacketDemand demand;
-
-	/**
-	 * Creates the translation of one connection.
-	 *
-	 * @param demand the packets the connection wants decoded
-	 */
-	public ChunkPackets(@NotNull PacketDemand demand) {
-		this.demand = demand;
-	}
+	private final @NotNull PacketDemand demand;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -85,8 +78,7 @@ public final class ChunkPackets implements PacketTranslation<Packet> {
 
 	private @Nullable ClientboundPacket column(Column column) {
 		boolean whole = column.getBiomeData() != null;
-		if (!demand.wants(whole ? ClientboundLevelChunkWithLight.class : ClientboundSectionBlocksUpdate.class))
-			return null;
+		if (!demand.wants(whole ? ClientboundLevelChunkWithLight.class : ClientboundSectionBlocksUpdate.class)) return null;
 
 		try {
 			if (!whole) return blocks(column.getX(), column.getZ(), column.getChunks());
@@ -128,8 +120,7 @@ public final class ChunkPackets implements PacketTranslation<Packet> {
 	private static LevelChunkSection section(Chunk chunk) {
 		Palette palette = chunk.getPalette();
 		BitStorage storage = chunk.getStorage();
-		if (palette instanceof GlobalPalette)
-			return LevelChunkSection.direct(storage.getBitsPerEntry(), storage.getData());
+		if (palette instanceof GlobalPalette) return LevelChunkSection.direct(storage.getBitsPerEntry(), storage.getData());
 
 		int[] states = new int[palette.size()];
 		for (int entry = 0; entry < states.length; entry++) states[entry] = palette.idToState(entry);

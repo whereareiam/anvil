@@ -80,6 +80,7 @@ final class ClientPosition {
 		if (known != null) known = Position.builder().x(known.x()).y(known.y()).z(known.z())
 				.yaw(rotation.yaw()).pitch(rotation.pitch()).onGround(known.onGround()).build();
 		reporter.turned(rotation.yaw(), rotation.pitch(), known != null && known.onGround());
+
 		return false;
 	}
 
@@ -123,6 +124,7 @@ final class ClientPosition {
 		ticking.tick(input);
 		ticking.body().abilityUpdates().forEach(send);
 		if (!state.dead()) reporter.report(ticking.body()).forEach(send);
+
 		return true;
 	}
 

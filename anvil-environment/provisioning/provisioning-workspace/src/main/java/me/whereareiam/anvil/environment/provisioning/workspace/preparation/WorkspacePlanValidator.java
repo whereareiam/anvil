@@ -41,6 +41,7 @@ final class WorkspacePlanValidator {
 		List<WorkspaceCleanup> cleanups = List.copyOf(declared.cleanups());
 		validateAssets(assets);
 		validateCaches(allCaches, cleanups);
+
 		return WorkspacePlan.builder()
 				.mode(declared.mode())
 				.assets(assets)

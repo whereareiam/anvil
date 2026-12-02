@@ -46,8 +46,7 @@ public class TextColor {
 	 * @throws IllegalArgumentException when the value has bits beyond 24
 	 */
 	public TextColor(int value) {
-		if ((value & ~0xffffff) != 0)
-			throw new IllegalArgumentException("A text colour is 0xRRGGBB, not 0x" + Integer.toHexString(value));
+		if ((value & ~0xffffff) != 0) throw new IllegalArgumentException("A text colour is 0xRRGGBB, not 0x" + Integer.toHexString(value));
 		this.value = value;
 	}
 

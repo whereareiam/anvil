@@ -74,6 +74,7 @@ public final class DockerProcessTarget implements ProcessTarget {
 				.build());
 
 		container = created;
+
 		return new DockerProcess(docker, created);
 	}
 
@@ -81,6 +82,7 @@ public final class DockerProcessTarget implements ProcessTarget {
 		List<String> arguments = new ArrayList<>();
 		arguments.add("-Xms256m");
 		arguments.add("-Xmx" + command.memoryMegabytes() + "m");
+
 		arguments.addAll(command.jvmArguments());
 		arguments.add("-jar");
 		arguments.add("/anvil/application.jar");

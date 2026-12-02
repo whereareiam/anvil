@@ -160,8 +160,7 @@ class NeoForgePlatformProviderTest {
 			@Override
 			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
 				requests.add("install " + destination);
-				if (!Files.isDirectory(destination))
-					throw new AssertionError("No installer expected");
+				if (!Files.isDirectory(destination)) throw new AssertionError("No installer expected");
 				return destination;
 			}
 

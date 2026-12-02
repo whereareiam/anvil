@@ -30,8 +30,7 @@ public final class CookiePackets implements PacketTranslation<Packet> {
 
 	@Override
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ClientboundCookieRequestPacket request)
-			return new ClientboundCookieRequest(request.getKey().asString());
+		if (packet instanceof ClientboundCookieRequestPacket request) return new ClientboundCookieRequest(request.getKey().asString());
 		if (packet instanceof ClientboundStoreCookiePacket store)
 			return new ClientboundStoreCookie(store.getKey().asString(), store.getPayload());
 

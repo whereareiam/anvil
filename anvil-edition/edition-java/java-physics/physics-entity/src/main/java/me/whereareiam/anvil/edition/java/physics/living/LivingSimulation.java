@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.living;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.entity.BlockEffects;
 import me.whereareiam.anvil.edition.java.physics.entity.FluidState;
@@ -28,9 +29,21 @@ import org.jetbrains.annotations.NotNull;
  * <p>Not thread-safe; its owner serializes ticks and placements.</p>
  */
 public class LivingSimulation {
+	/**
+	 * The entity whose ticks this runs.
+	 */
+	@Getter
 	private final @NotNull LivingBody body;
+	/**
+	 * How the entity is in fluids.
+	 */
+	@Getter
 	private final @NotNull FluidState fluids;
 	private final @NotNull BlockEffects blocks;
+	/**
+	 * The entity's jump, which a player that starts flying uses too.
+	 */
+	@Getter
 	private final @NotNull Jumping jumping;
 	private final @NotNull Travel travel;
 
@@ -80,6 +93,7 @@ public class LivingSimulation {
 			body.xxa(body.xxa() * 0.98F);
 			body.zza(body.zza() * 0.98F);
 		}
+
 		Effects effects = body.effects();
 		if (effects.has(MobEffect.SLOW_FALLING) || effects.has(MobEffect.LEVITATION)) body.resetFallDistance();
 		travel(new Vector(body.xxa(), 0.0, body.zza()));
@@ -104,33 +118,6 @@ public class LivingSimulation {
 	}
 
 	/**
-	 * Returns how the entity is in fluids.
-	 *
-	 * @return its fluid state
-	 */
-	public @NotNull FluidState fluids() {
-		return fluids;
-	}
-
-	/**
-	 * Returns the entity's jump, which a player that starts flying uses too.
-	 *
-	 * @return its jumping
-	 */
-	public @NotNull Jumping jumping() {
-		return jumping;
-	}
-
-	/**
-	 * Returns the entity whose ticks this runs.
-	 *
-	 * @return its body
-	 */
-	public @NotNull LivingBody body() {
-		return body;
-	}
-
-	/**
 	 * The entity's controls set its input, unless it cannot act, which leaves it without input and jump.
 	 */
 	private void controls() {
@@ -152,6 +139,7 @@ public class LivingSimulation {
 		Vector delta = body.deltaMovement();
 		boolean squared = body.has(EntityBehaviour.SQUARED_DEAD_ZONE);
 		boolean stillHorizontally = squared && delta.horizontalDistanceSqr() < 9.0E-6;
+
 		double x = stillHorizontally || !squared && Math.abs(delta.x) < 0.003 ? 0.0 : delta.x;
 		double z = stillHorizontally || !squared && Math.abs(delta.z) < 0.003 ? 0.0 : delta.z;
 		double y = Math.abs(delta.y) < 0.003 ? 0.0 : delta.y;

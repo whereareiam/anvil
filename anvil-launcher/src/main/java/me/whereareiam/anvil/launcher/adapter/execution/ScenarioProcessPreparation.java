@@ -64,8 +64,7 @@ public final class ScenarioProcessPreparation implements ExecutionPreparation {
 			@NotNull ProcessAddresses processes
 	) {
 		ProcessFiles files = workspaces.files(process.request().workspace());
-		if (process.container())
-			return PreparedContainer.prepare(container(process.request().name()), process, files, processes);
+		if (process.container()) return PreparedContainer.prepare(container(process.request().name()), process, files, processes);
 
 		var planned = plan.processes().get(process.request().name());
 		var declaration = planned.declaration();

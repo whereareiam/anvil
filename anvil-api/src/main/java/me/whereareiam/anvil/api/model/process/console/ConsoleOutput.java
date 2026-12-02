@@ -15,4 +15,17 @@ public class ConsoleOutput {
 	boolean truncated;
 	boolean closed;
 	@NotNull List<ConsoleLine> lines;
+
+	/**
+	 * Creates a console read.
+	 *
+	 * @param truncated whether earlier unread output was evicted before this read
+	 * @param closed    whether no further lines will be captured for this process generation
+	 * @param lines     the lines read, oldest first; the read keeps a copy
+	 */
+	public ConsoleOutput(boolean truncated, boolean closed, @NotNull List<ConsoleLine> lines) {
+		this.truncated = truncated;
+		this.closed = closed;
+		this.lines = List.copyOf(lines);
+	}
 }

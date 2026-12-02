@@ -121,6 +121,7 @@ public class ProtocolRelease {
 		this.minecraftVersions = minecraftVersions;
 		this.verifiedVersions = verifiedVersions;
 		this.protocolNumber = protocolNumber;
+
 		this.javaVersion = javaVersion;
 		this.features = features;
 		this.additional = additional;

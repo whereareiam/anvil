@@ -3,6 +3,7 @@ package me.whereareiam.anvil.environment.provisioning.java.catalog;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.MissingNode;
+import lombok.Value;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
 import me.whereareiam.anvil.environment.provisioning.java.distribution.JavaDistributionDescriptor;
@@ -94,6 +95,10 @@ public final class FoojayJavaCatalog {
 		}
 	}
 
-	public record Package(URI uri, String sha256, String extension) {
+	@Value
+	public static class Package {
+		URI uri;
+		String sha256;
+		String extension;
 	}
 }

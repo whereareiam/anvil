@@ -157,8 +157,7 @@ public final class ProcessRegistry {
 
 	public synchronized @NotNull RunningProxy proxy(@NotNull String name) {
 		RunningProcess process = get(name);
-		if (!(process instanceof RunningProxy proxy))
-			throw new IllegalArgumentException("Process '" + name + "' is not a Minecraft proxy");
+		if (!(process instanceof RunningProxy proxy)) throw new IllegalArgumentException("Process '" + name + "' is not a Minecraft proxy");
 
 		return proxy;
 	}
@@ -295,9 +294,7 @@ public final class ProcessRegistry {
 
 	private ProcessSlot require(String name) {
 		ProcessSlot process = processes.get(name);
-		if (process == null) {
-			throw new NoSuchElementException("Unknown process '" + name + "'. Available: " + processes.keySet());
-		}
+		if (process == null) throw new NoSuchElementException("Unknown process '" + name + "'. Available: " + processes.keySet());
 
 		return process;
 	}

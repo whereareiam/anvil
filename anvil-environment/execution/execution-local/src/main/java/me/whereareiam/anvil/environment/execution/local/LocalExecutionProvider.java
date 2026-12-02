@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.environment.execution.local;
 
+import lombok.AllArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.type.ProcessPriority;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
@@ -7,6 +8,7 @@ import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
+import me.whereareiam.anvil.environment.execution.local.config.LocalExecutionSettings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,6 +17,7 @@ import java.util.Locale;
 /**
  * Executes scenario workloads directly on the current host.
  */
+@AllArgsConstructor
 public final class LocalExecutionProvider implements ExecutionProvider {
 	private final @NotNull LocalExecutionSettings settings;
 	private final @Nullable LocalRuntimePreparation runtime;
@@ -25,11 +28,6 @@ public final class LocalExecutionProvider implements ExecutionProvider {
 
 	public LocalExecutionProvider(@NotNull LocalRuntimePreparation runtime) {
 		this(LocalExecutionSettings.builder().build(), runtime);
-	}
-
-	public LocalExecutionProvider(@NotNull LocalExecutionSettings settings, @Nullable LocalRuntimePreparation runtime) {
-		this.settings = settings;
-		this.runtime = runtime;
 	}
 
 	@Override
@@ -59,6 +57,7 @@ public final class LocalExecutionProvider implements ExecutionProvider {
 			throw new ProvisioningException("Local execution lowers process priority through nice, which Windows does not have");
 
 		LocalRuntimePreparation selected = runtime == null ? services.localRuntime() : runtime;
+
 		return new LocalExecutionSession(context, services, settings, selected);
 	}
 }

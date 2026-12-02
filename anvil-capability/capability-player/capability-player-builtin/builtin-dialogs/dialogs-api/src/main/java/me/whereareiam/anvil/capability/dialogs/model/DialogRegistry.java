@@ -16,6 +16,15 @@ public class DialogRegistry {
 	@NotNull List<RegistryDialog> dialogs;
 
 	/**
+	 * Creates a dialog registry.
+	 *
+	 * @param dialogs the registry's dialogs in registry order, so a registry ID indexes them; the registry keeps a copy
+	 */
+	public DialogRegistry(@NotNull List<RegistryDialog> dialogs) {
+		this.dialogs = List.copyOf(dialogs);
+	}
+
+	/**
 	 * Resolves the dialog a show-dialog packet refers to by registry ID, keeping the reference on it.
 	 *
 	 * @param dialog a dialog that carries only its registry ID
@@ -28,6 +37,7 @@ public class DialogRegistry {
 		RegistryDialog entry = dialogs.get(id);
 		Dialog known = entry.dialog();
 		if (known == null) return dialog.toBuilder().registryName(entry.name()).build();
+
 		return known.toBuilder().registryId(id).registryName(entry.name()).build();
 	}
 
@@ -43,6 +53,7 @@ public class DialogRegistry {
 			if (entry.name().equals(name) && entry.dialog() != null)
 				return entry.dialog().toBuilder().registryId(id).registryName(name).build();
 		}
+
 		return null;
 	}
 }

@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -131,39 +133,32 @@ class PlatformVersionsTest {
 		assertInvalid(row("1.16.5", 17, null, 11, null), "below its minimum");
 		assertInvalid(row("1.16.5", 11, 16, 17, null), "above its maximum");
 		assertInvalid(row("1.16.5", 17, null, 17, "Sample.IgnoreJavaVersion"), "without a maximum");
-		IllegalArgumentException duplicate = assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder()
-				.javaCompatibility(row("1.18", 17, null, 17, null))
-				.javaCompatibility(row("1.18.0", 17, null, 21, null))
-				.build());
+		List<JavaCompatibility> duplicateRows = List.of(row("1.18", 17, null, 17, null), row("1.18.0", 17, null, 21, null));
+		IllegalArgumentException duplicate = assertThrows(IllegalArgumentException.class,
+				() -> new PlatformVersions(duplicateRows, null, Map.of(), Set.of()));
 		assertTrue(duplicate.getMessage().contains("Duplicate"), duplicate.getMessage());
-		IllegalArgumentException startless = assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder()
-				.javaCompatibility(row(null, 17, null, 17, null))
-				.javaCompatibility(row(null, 21, null, 21, null))
-				.build());
+		List<JavaCompatibility> startlessRows = List.of(row(null, 17, null, 17, null), row(null, 21, null, 21, null));
+		IllegalArgumentException startless = assertThrows(IllegalArgumentException.class,
+				() -> new PlatformVersions(startlessRows, null, Map.of(), Set.of()));
 		assertTrue(startless.getMessage().contains("Only the first Java row may omit 'since'"), startless.getMessage());
-		assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder().build());
+		assertThrows(IllegalArgumentException.class, () -> new PlatformVersions(List.of(), null, Map.of(), Set.of()));
 	}
 
 	@Test
 	void rejectsVerifiedAndKnownVersionsOutsideTheRowsOrBelowTheAgent() {
-		JavaCompatibility row = row("1.18", 17, 18, 17, null);
+		List<JavaCompatibility> rows = List.of(row("1.18", 17, 18, 17, null));
+		MinecraftVersion release = MinecraftVersion.parse("1.18.2");
 
-		assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder().javaCompatibility(row)
-				.knownVersion(MinecraftVersion.parse("1.17.1")).build());
-		assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder().javaCompatibility(row)
-				.verifiedJavaVersion(MinecraftVersion.parse("1.18.2"), Set.of(21)).build());
-		assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder().javaCompatibility(row)
-				.verifiedJavaVersion(MinecraftVersion.parse("1.18.2"), Set.of(11)).build());
-		assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder().javaCompatibility(row)
-				.verifiedJavaVersion(MinecraftVersion.parse("1.18.2"), Set.of(16)).build());
-		IllegalArgumentException agent = assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder()
-				.javaCompatibility(row("1.18", 17, null, 17, null))
-				.agentMinimumJava(21)
-				.verifiedJavaVersion(MinecraftVersion.parse("1.18.2"), Set.of(17))
-				.build());
+		assertThrows(IllegalArgumentException.class,
+				() -> new PlatformVersions(rows, null, Map.of(), Set.of(MinecraftVersion.parse("1.17.1"))));
+		assertThrows(IllegalArgumentException.class, () -> new PlatformVersions(rows, null, Map.of(release, Set.of(21)), Set.of()));
+		assertThrows(IllegalArgumentException.class, () -> new PlatformVersions(rows, null, Map.of(release, Set.of(11)), Set.of()));
+		assertThrows(IllegalArgumentException.class, () -> new PlatformVersions(rows, null, Map.of(release, Set.of(16)), Set.of()));
+		List<JavaCompatibility> unboundedRows = List.of(row("1.18", 17, null, 17, null));
+		IllegalArgumentException agent = assertThrows(IllegalArgumentException.class,
+				() -> new PlatformVersions(unboundedRows, 21, Map.of(release, Set.of(17)), Set.of()));
 		assertTrue(agent.getMessage().contains("below the agent's minimum Java 21"), agent.getMessage());
-		assertThrows(IllegalArgumentException.class, () -> PlatformVersions.builder()
-				.javaCompatibility(row).agentMinimumJava(0).build());
+		assertThrows(IllegalArgumentException.class, () -> new PlatformVersions(rows, 0, Map.of(), Set.of()));
 	}
 
 	@Test
@@ -201,17 +196,11 @@ class PlatformVersionsTest {
 
 	private static void assertInvalid(JavaCompatibility row, String message) {
 		IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
-				() -> PlatformVersions.builder().javaCompatibility(row).build());
+				() -> new PlatformVersions(List.of(row), null, Map.of(), Set.of()));
 		assertTrue(failure.getMessage().contains(message), failure.getMessage());
 	}
 
 	private static JavaCompatibility row(String since, int minimum, Integer maximum, int preferred, String bypass) {
-		return JavaCompatibility.builder()
-				.since(since == null ? null : MinecraftVersion.parse(since))
-				.minimum(minimum)
-				.maximum(maximum)
-				.preferred(preferred)
-				.maximumBypassProperty(bypass)
-				.build();
+		return new JavaCompatibility(since == null ? null : MinecraftVersion.parse(since), minimum, maximum, preferred, bypass);
 	}
 }

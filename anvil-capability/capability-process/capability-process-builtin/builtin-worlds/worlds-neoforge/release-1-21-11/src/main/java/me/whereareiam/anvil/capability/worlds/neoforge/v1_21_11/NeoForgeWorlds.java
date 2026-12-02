@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.worlds.neoforge.v1_21_11;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.worlds.agent.ServerWorlds;
 import me.whereareiam.anvil.capability.worlds.agent.WorldChangeLog;
 import me.whereareiam.anvil.capability.worlds.agent.WorldEventLog;
@@ -31,16 +33,14 @@ import java.util.UUID;
  * server reports for it, and its kind follows its dimension type. A teleport reports whether the server moved the
  * player. NeoForge has no API to create, load or unload a level while the server runs, so this side refuses them.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class NeoForgeWorlds implements ServerWorlds {
+	@NotNull
 	private final MinecraftServer server;
+	@NotNull
 	private final WorldChangeLog changes;
+	@NotNull
 	private final WorldEventLog events;
-
-	NeoForgeWorlds(@NotNull MinecraftServer server, @NotNull WorldChangeLog changes, @NotNull WorldEventLog events) {
-		this.server = server;
-		this.changes = changes;
-		this.events = events;
-	}
 
 	@Override
 	public @NotNull List<AgentWorld> worlds() {
@@ -75,6 +75,7 @@ final class NeoForgeWorlds implements ServerWorlds {
 		if (player == null) throw new IllegalArgumentException("No player " + uniqueId + " is on the server");
 
 		ServerLevel level = level(location.world());
+
 		return player.teleportTo(level, location.x(), location.y(), location.z(), Set.of(), location.yaw(),
 				location.pitch(), true);
 	}

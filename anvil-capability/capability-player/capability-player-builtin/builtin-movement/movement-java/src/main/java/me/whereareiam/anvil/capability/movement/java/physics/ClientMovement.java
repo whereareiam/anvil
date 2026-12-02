@@ -61,6 +61,7 @@ public final class ClientMovement implements WorkerBinding {
 		this.player = player;
 		this.protocol = player.protocol(JavaProtocol.class);
 		this.world = protocol.world();
+
 		this.rules = new MovementRules(player.clientVersion());
 		this.state = new PlayerState(player.clientVersion());
 		this.position = new ClientPosition(rules, state, protocol.supports(ServerboundPlayerInput.class));
@@ -100,11 +101,13 @@ public final class ClientMovement implements WorkerBinding {
 	) {
 		ClientMovement movement = new ClientMovement(player, period);
 		PhysicsLoop loop = movement.loop;
+
 		operations.register(MovementChannel.MOVE, position -> loop.answering(() -> movement.move(position)));
 		operations.register(MovementChannel.LOOK, rotation -> loop.answering(() -> movement.look(rotation)));
 		operations.register(MovementChannel.PHYSICS, on -> new PhysicsChange(loop.get(() -> movement.physics(on))));
 		operations.register(MovementChannel.INPUT, keys -> loop.answering(() -> movement.input = keys));
 		operations.register(MovementChannel.STATE, ignored -> loop.get(movement::state));
+
 		return movement;
 	}
 
@@ -143,6 +146,7 @@ public final class ClientMovement implements WorkerBinding {
 		enabled = true;
 		failure = null;
 		loop.start();
+
 		return null;
 	}
 

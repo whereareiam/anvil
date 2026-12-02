@@ -89,6 +89,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 					+ "players receive");
 
 		frameListeners.add(listener);
+
 		return () -> frameListeners.remove(listener);
 	}
 

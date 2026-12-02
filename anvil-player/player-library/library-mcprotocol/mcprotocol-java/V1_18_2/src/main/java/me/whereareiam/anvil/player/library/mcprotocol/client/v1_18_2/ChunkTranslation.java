@@ -11,6 +11,8 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.Clientb
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundLevelChunkWithLightPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundSectionBlocksUpdatePacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.BlockChange;
@@ -42,6 +44,7 @@ import java.util.Set;
  * changed the position's type. A column the release cannot read is left out with a warning instead of disconnecting
  * the player, and nothing is decoded while the session's demand does not want it.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ChunkTranslation implements PacketTranslation<Packet> {
 	/**
 	 * The global palette bits the release keeps with a section only to grow it when it is written, which the
@@ -49,19 +52,8 @@ public abstract class ChunkTranslation implements PacketTranslation<Packet> {
 	 */
 	protected static final int UNWRITTEN_GLOBAL_BITS = 1;
 
-	private final ConnectionLevel level;
-	private final PacketDemand demand;
-
-	/**
-	 * Creates the translation of one connection.
-	 *
-	 * @param level the connection's level, whose section count a column's bytes hold
-	 * @param demand the packets the connection wants decoded
-	 */
-	protected ChunkTranslation(@NotNull ConnectionLevel level, @NotNull PacketDemand demand) {
-		this.level = level;
-		this.demand = demand;
-	}
+	private final @NotNull ConnectionLevel level;
+	private final @NotNull PacketDemand demand;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -122,8 +114,7 @@ public abstract class ChunkTranslation implements PacketTranslation<Packet> {
 		Palette palette = states.getPalette();
 		BitStorage storage = states.getStorage();
 		if (palette instanceof SingletonPalette) return LevelChunkSection.uniform(palette.idToState(0));
-		if (palette instanceof GlobalPalette)
-			return LevelChunkSection.direct(storage.getBitsPerEntry(), storage.getData());
+		if (palette instanceof GlobalPalette) return LevelChunkSection.direct(storage.getBitsPerEntry(), storage.getData());
 
 		int[] entries = new int[palette.size()];
 		for (int entry = 0; entry < entries.length; entry++) entries[entry] = palette.idToState(entry);

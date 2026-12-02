@@ -4,6 +4,7 @@ import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.WaitResponse;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
@@ -20,12 +21,11 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public final class Container {
 	private final DockerClient client;
+	/**
+	 * The Docker identifier for this container.
+	 */
+	@Getter
 	private final String id;
-
-	/** Returns the Docker identifier for this container. */
-	public String id() {
-		return id;
-	}
 
 	/**
 	 * Stops the container, escalating to SIGKILL when requested.
@@ -95,6 +95,7 @@ public final class Container {
 		}
 
 		Long exitCode = client.inspectExecCmd(exec).exec().getExitCodeLong();
+
 		return new RunningContainer.CommandResult(exitCode == null ? -1 : exitCode.intValue(), output.toString(StandardCharsets.UTF_8));
 	}
 

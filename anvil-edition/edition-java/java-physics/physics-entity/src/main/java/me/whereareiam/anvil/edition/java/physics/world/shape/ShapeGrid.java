@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.edition.java.physics.world.shape;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.physics.geometry.Axis;
 import org.jetbrains.annotations.NotNull;
@@ -12,16 +15,13 @@ import java.util.TreeSet;
  * coarsest grid of eighths that holds its corners ({@code Shapes.findBits}), a box off that grid by its exact faces,
  * and a cell solid where a box covers its middle.
  */
+@Getter(AccessLevel.PACKAGE)
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class ShapeGrid {
 	private static final double EPSILON = 1.0E-7;
 
 	private final double @NotNull [][] coordinates;
 	private final boolean @NotNull [] solid;
-
-	private ShapeGrid(double @NotNull [][] coordinates, boolean @NotNull [] solid) {
-		this.coordinates = coordinates;
-		this.solid = solid;
-	}
 
 	static @NotNull ShapeGrid of(@NotNull List<CollisionBox> boxes) {
 		double[][] coordinates = new double[3][];
@@ -40,22 +40,13 @@ final class ShapeGrid {
 		return new ShapeGrid(coordinates, solid);
 	}
 
-	double @NotNull [][] coordinates() {
-		return coordinates;
-	}
-
-	boolean @NotNull [] solid() {
-		return solid;
-	}
-
 	private static double middle(double @NotNull [] coordinates, int cell) {
 		return (coordinates[cell] + coordinates[cell + 1]) / 2.0;
 	}
 
 	private static boolean inside(@NotNull List<CollisionBox> boxes, double x, double y, double z) {
 		for (CollisionBox box : boxes)
-			if (x >= box.minX() && x <= box.maxX() && y >= box.minY() && y <= box.maxY()
-					&& z >= box.minZ() && z <= box.maxZ()) return true;
+			if (x >= box.minX() && x <= box.maxX() && y >= box.minY() && y <= box.maxY() && z >= box.minZ() && z <= box.maxZ()) return true;
 
 		return false;
 	}
@@ -95,8 +86,7 @@ final class ShapeGrid {
 			int parts = 1 << bits;
 			double low = min * parts;
 			double high = max * parts;
-			if (Math.abs(low - Math.round(low)) < EPSILON * parts && Math.abs(high - Math.round(high)) < EPSILON * parts)
-				return bits;
+			if (Math.abs(low - Math.round(low)) < EPSILON * parts && Math.abs(high - Math.round(high)) < EPSILON * parts) return bits;
 		}
 
 		return -1;

@@ -46,4 +46,34 @@ public class Failure {
 	 * Unmet requirements, for that kind.
 	 */
 	@NotNull List<String> unmet;
+
+	/**
+	 * Creates a failure.
+	 *
+	 * @param kind          kind of failure
+	 * @param message       its message
+	 * @param file          missing file, for that kind
+	 * @param processName   failed process, for that kind
+	 * @param scenarioName  refused scenario, for that kind
+	 * @param workbenchName refusing workbench, for that kind
+	 * @param unmet         unmet requirements, for that kind, else empty; the failure keeps a copy
+	 */
+	public Failure(
+			@NotNull WireFailure kind,
+			@NotNull String message,
+			@Nullable String file,
+			@Nullable String processName,
+			@Nullable String scenarioName,
+			@Nullable String workbenchName,
+			@NotNull List<String> unmet
+	) {
+		this.kind = kind;
+		this.message = message;
+
+		this.file = file;
+		this.processName = processName;
+		this.scenarioName = scenarioName;
+		this.workbenchName = workbenchName;
+		this.unmet = List.copyOf(unmet);
+	}
 }

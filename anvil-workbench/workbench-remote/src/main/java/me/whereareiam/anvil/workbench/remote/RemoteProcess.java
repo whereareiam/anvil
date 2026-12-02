@@ -69,6 +69,7 @@ final class RemoteProcess extends Process {
 		while (!waitFor(WAIT_SLICE_MILLIS, TimeUnit.MILLISECONDS)) {
 			// Each slice is one request, so no answer waits long enough to time out on the way.
 		}
+
 		return exitCode;
 	}
 
@@ -81,6 +82,7 @@ final class RemoteProcess extends Process {
 		if (code == null) return false;
 
 		exitCode = code;
+
 		return true;
 	}
 
@@ -92,6 +94,7 @@ final class RemoteProcess extends Process {
 			Thread.currentThread().interrupt();
 			throw new IllegalThreadStateException("Interrupted while asking the workbench");
 		}
+
 		return exitCode;
 	}
 

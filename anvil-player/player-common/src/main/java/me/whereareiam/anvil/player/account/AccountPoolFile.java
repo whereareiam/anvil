@@ -69,10 +69,9 @@ final class AccountPoolFile {
 
 		String version = properties.getProperty("schemaVersion");
 		if (version == null) throw invalid("schemaVersion is missing");
-		if (!version.equals(SCHEMA_VERSION)) {
+		if (!version.equals(SCHEMA_VERSION))
 			throw invalid("schema version " + version
 					+ " is unsupported; this Anvil version reads version " + SCHEMA_VERSION);
-		}
 
 		return properties;
 	}

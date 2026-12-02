@@ -12,11 +12,14 @@ import me.whereareiam.anvil.api.type.network.NetworkServerAccess;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.PortReservations;
+import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
 import me.whereareiam.anvil.environment.execution.api.model.process.ContainerImage;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
+import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
+import me.whereareiam.anvil.environment.execution.local.config.LocalExecutionSettings;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
@@ -185,10 +188,14 @@ class LocalExecutionSessionTest {
 	}
 
 	private ExecutionServices services(LocalRuntimePreparation runtime) {
-		return ExecutionServices.builder().cacheDirectory(directory).localRuntime(runtime)
-				.runtimeValidator((properties, request) -> { throw new AssertionError("Local execution must not inspect images"); })
-				.imageLocks(path -> { throw new AssertionError("Local execution must not access images"); })
-				.ports(ports).build();
+		RuntimeValidator noImageInspection = (properties, request) -> {
+			throw new AssertionError("Local execution must not inspect images");
+		};
+		ImageLocks noImageAccess = path -> {
+			throw new AssertionError("Local execution must not access images");
+		};
+
+		return new ExecutionServices(directory, runtime, noImageInspection, noImageAccess, ports);
 	}
 
 	private ProcessRequest request(String name, JavaRequirement requirement, JavaSource source) {

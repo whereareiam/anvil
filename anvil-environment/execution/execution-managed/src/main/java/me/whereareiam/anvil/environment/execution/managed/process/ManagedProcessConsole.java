@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed.process;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.model.process.console.ConsoleLine;
 import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
@@ -115,8 +117,7 @@ final class ManagedProcessConsole implements ProcessConsole {
 	@Override
 	public synchronized void sendCommand(@NotNull String command) {
 		BufferedWriter current = writer;
-		if (current == null)
-			throw new ProcessException(processName, "Process '" + processName + "' has no active console");
+		if (current == null) throw new ProcessException(processName, "Process '" + processName + "' has no active console");
 
 		try {
 			current.write(command);
@@ -129,8 +130,7 @@ final class ManagedProcessConsole implements ProcessConsole {
 
 	@Override
 	public @NotNull List<String> tail(int maximumLines) {
-		if (maximumLines < 0)
-			throw new IllegalArgumentException("maximumLines must not be negative");
+		if (maximumLines < 0) throw new IllegalArgumentException("maximumLines must not be negative");
 
 		synchronized (lines) {
 			List<String> copy = lines.stream()
@@ -182,8 +182,7 @@ final class ManagedProcessConsole implements ProcessConsole {
 
 	private ProcessException failure(String message) {
 		List<String> tail = tail(30);
-		if (tail.isEmpty())
-			return new ProcessException(processName, message);
+		if (tail.isEmpty()) return new ProcessException(processName, message);
 
 		return new ProcessException(processName, message + "\nLast output:\n" + String.join("\n", tail));
 	}
@@ -236,23 +235,18 @@ final class ManagedProcessConsole implements ProcessConsole {
 	/**
 	 * A position in this console's history that each wait or read moves forward.
 	 */
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Watch implements ConsoleWatch {
 		private long position;
 
-		private Watch(long position) {
-			this.position = position;
-		}
-
 		@Override
 		public @NotNull String printed(@NotNull Predicate<String> matcher, @NotNull Duration timeout) {
-			if (timeout.isNegative() || timeout.isZero())
-				throw new IllegalArgumentException("timeout must be positive");
+			if (timeout.isNegative() || timeout.isZero()) throw new IllegalArgumentException("timeout must be positive");
 
 			long deadline = System.nanoTime() + timeout.toNanos();
 			synchronized (lines) {
 				while (true) {
-					if (evicted(position))
-						throw failure("Console history after line " + position + " was evicted");
+					if (evicted(position)) throw failure("Console history after line " + position + " was evicted");
 
 					Line line = next(position, matcher);
 					if (line != null) {
@@ -260,12 +254,10 @@ final class ManagedProcessConsole implements ProcessConsole {
 						return line.text();
 					}
 
-					if (closed)
-						throw failure("Process has no further console output while waiting for a matching line");
+					if (closed) throw failure("Process has no further console output while waiting for a matching line");
 
 					long remaining = deadline - System.nanoTime();
-					if (remaining <= 0)
-						throw failure("Process did not output a matching line within " + timeout);
+					if (remaining <= 0) throw failure("Process did not output a matching line within " + timeout);
 
 					waitForOutput(remaining);
 				}
@@ -278,8 +270,7 @@ final class ManagedProcessConsole implements ProcessConsole {
 			synchronized (lines) {
 				while (true) {
 					Line line = next(position, matcher);
-					if (line != null)
-						throw failure("Process output a line it must not output: " + line.text());
+					if (line != null) throw failure("Process output a line it must not output: " + line.text());
 
 					long remaining = deadline - System.nanoTime();
 					if (closed || remaining <= 0) return;

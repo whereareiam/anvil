@@ -30,4 +30,24 @@ public class Greeting {
 	 * Execution providers the workbench offers.
 	 */
 	@NotNull List<OfferedExecution> executions;
+
+	/**
+	 * Creates the answer to a greeting.
+	 *
+	 * @param name           name of the workbench
+	 * @param workDirectory  work root on the workbench
+	 * @param cacheDirectory cache root on the workbench
+	 * @param executions     execution providers the workbench offers; the answer keeps a copy
+	 */
+	public Greeting(
+			@NotNull String name,
+			@NotNull Path workDirectory,
+			@NotNull Path cacheDirectory,
+			@NotNull List<OfferedExecution> executions
+	) {
+		this.name = name;
+		this.workDirectory = workDirectory;
+		this.cacheDirectory = cacheDirectory;
+		this.executions = List.copyOf(executions);
+	}
 }

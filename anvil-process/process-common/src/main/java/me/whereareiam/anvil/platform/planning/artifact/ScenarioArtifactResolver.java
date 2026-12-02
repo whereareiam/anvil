@@ -58,8 +58,7 @@ public final class ScenarioArtifactResolver {
 			@NotNull String platformId,
 			@Nullable PlatformAgentDescriptor agent
 	) {
-		if (agent == null)
-			return workspace;
+		if (agent == null) return workspace;
 
 		WorkspacePlan.WorkspacePlanBuilder installed = workspace.toBuilder()
 				.asset(WorkspaceAsset.builder()
@@ -88,16 +87,15 @@ public final class ScenarioArtifactResolver {
 		AssetSource source = asset.source();
 		if (source.declaredSources() != 1)
 			throw new ScenarioValidationException("Workspace asset must declare exactly one source: " + asset);
-		if (source.isText())
-			return asset;
+		if (source.isText()) return asset;
 
 		Path path = source.isArtifact() ? requireArtifact(source.artifactReference()) : source.path();
+
 		return asset.toBuilder().source(AssetSource.path(path.toAbsolutePath().normalize())).build();
 	}
 
 	private Distribution resolve(Distribution distribution) {
-		if (!distribution.isArtifact())
-			return distribution;
+		if (!distribution.isArtifact()) return distribution;
 		return distribution.toBuilder().localJar(requireArtifact(distribution.artifactReference()))
 				.artifactReference(null).build();
 	}
@@ -107,8 +105,8 @@ public final class ScenarioArtifactResolver {
 		if (artifact == null)
 			throw new ProvisioningException("No artifact named '" + reference + "' was supplied. Available: "
 					+ artifacts.keySet());
-		if (!Files.isRegularFile(artifact))
-			throw new ProvisioningException("Artifact '" + reference + "' does not exist: " + artifact);
+		if (!Files.isRegularFile(artifact)) throw new ProvisioningException("Artifact '" + reference + "' does not exist: " + artifact);
+
 		return artifact.toAbsolutePath().normalize();
 	}
 }

@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.platform.planning.version;
 
-import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;
@@ -18,7 +17,6 @@ import org.jetbrains.annotations.Nullable;
  * explicitly requested version.</p>
  */
 @Value
-@Builder
 public class JavaCompatibility {
 	/**
 	 * Platform version this row starts at: the Minecraft version for servers, or the proxy's own

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player;
 
+import lombok.Value;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.api.model.player.PlayerOptions;
@@ -142,10 +143,10 @@ final class ProtocolLibrarySelector {
 
 	private Optional<Selection> defaultSelection(AnvilScenario scenario, MinecraftVersion version) {
 		String declared = scenario.protocolLibrary() == null ? engineLibrary : scenario.protocolLibrary();
-		if (declared != null)
-			return release(declared, version).map(release -> new Selection(declared, release, release.support(version)));
+		if (declared != null) return release(declared, version).map(release -> new Selection(declared, release, release.support(version)));
 
 		List<Selection> strongest = strongest(version);
+
 		return strongest.size() == 1 ? Optional.of(strongest.getFirst()) : Optional.empty();
 	}
 
@@ -258,10 +259,22 @@ final class ProtocolLibrarySelector {
 
 	/**
 	 * Library and release selected for one player.
-	 *
-	 * @param library protocol-library identifier
-	 * @param release release listing the player's version
-	 * @param level support level of the release for that version
 	 */
-	record Selection(@NotNull String library, @NotNull ProtocolRelease release, @NotNull SupportLevel level) { }
+	@Value
+	static class Selection {
+		/**
+		 * Protocol-library identifier.
+		 */
+		@NotNull String library;
+
+		/**
+		 * Release listing the player's version.
+		 */
+		@NotNull ProtocolRelease release;
+
+		/**
+		 * Support level of the release for that version.
+		 */
+		@NotNull SupportLevel level;
+	}
 }

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.config;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
@@ -120,6 +120,7 @@ public class ServerSettings {
 		List<String> values = new ArrayList<>();
 		if (node.isTextual()) values.add(node.asText());
 		node.forEach(value -> values.add(value.asText()));
+
 		return values;
 	}
 

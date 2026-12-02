@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
@@ -38,19 +40,15 @@ import java.util.function.Consumer;
  * request: the adapter of a port is its one service provider that {@link ServiceLoader} finds, which must come from
  * the class path root of a selected segment. The provider is created only once its segment is known to link. A port
  * without a provider, a provider outside a segment or in a segment that does not link, more than one provider, or a
- * provider that cannot be loaded or created makes the adapter unavailable with that reason. The client segment's {@link McProtocolClient} is obtained
- * the same way and must be available, or the worker cannot start.</p>
+ * provider that cannot be loaded or created makes the adapter unavailable with that reason. The client segment's
+ * {@link McProtocolClient} is obtained the same way and must be available, or the worker cannot start.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class WorkerSegments {
-	private final ClassLoader loader;
-	private final MinecraftVersion version;
+	private final @NotNull ClassLoader loader;
+	private final @NotNull MinecraftVersion version;
 	private final Map<String, Segment> segments = new LinkedHashMap<>();
 	private final Map<Class<?>, Object> adapters = new ConcurrentHashMap<>();
-
-	private WorkerSegments(@NotNull ClassLoader loader, @NotNull MinecraftVersion version) {
-		this.loader = loader;
-		this.version = version;
-	}
 
 	/**
 	 * Reads and verifies every MCProtocolLib segment visible to a class loader.
@@ -198,6 +196,7 @@ final class WorkerSegments {
 		if (location == null) return null;
 
 		String found = location.toString();
+
 		return found.substring(0, found.length() - resource.length());
 	}
 

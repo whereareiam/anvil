@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityDataValue;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
@@ -48,28 +50,12 @@ import java.util.UUID;
  * removes the entity, and forgets them all when the player joins a level, respawns or returns to configuration, which
  * the connection translation reports. Packets of one session arrive on one thread.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class EntityTranslation implements PacketTranslation<Packet> {
 	private final Map<Integer, EntityType> types = new HashMap<>();
-	private final EntityDataLayout<EntityType> layout;
-	private final ComponentTranslator text;
-	private final ItemTranslator items;
-
-	/**
-	 * Creates the translation of a release whose entity data indexes the layout describes.
-	 *
-	 * @param layout the release's entity data layout
-	 * @param text translates the release's text components
-	 * @param items translates the release's item stacks
-	 */
-	protected EntityTranslation(
-			@NotNull EntityDataLayout<EntityType> layout,
-			@NotNull ComponentTranslator text,
-			@NotNull ItemTranslator items
-	) {
-		this.layout = layout;
-		this.text = text;
-		this.items = items;
-	}
+	private final @NotNull EntityDataLayout<EntityType> layout;
+	private final @NotNull ComponentTranslator text;
+	private final @NotNull ItemTranslator items;
 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {

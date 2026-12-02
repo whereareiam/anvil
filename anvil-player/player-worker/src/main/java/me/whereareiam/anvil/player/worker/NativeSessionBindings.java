@@ -43,6 +43,7 @@ public final class NativeSessionBindings implements AutoCloseable {
 		if (current != null) registration.active = listener.apply(current);
 
 		registrations.add(registration);
+
 		return registration;
 	}
 

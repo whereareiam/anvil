@@ -16,6 +16,8 @@ import com.github.steveice10.mc.protocol.packet.ingame.server.entity.player.Serv
 import com.github.steveice10.mc.protocol.packet.ingame.server.window.ServerCloseWindowPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.window.ServerOpenWindowPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.PlayerInventoryLayout;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -48,6 +50,7 @@ import java.util.Set;
  * <p>The library names menu types as the game's registry does, so their keys are the lowercase constant names in the
  * {@code minecraft} namespace; only the cartography table's menu has a shorter constant.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class InventoryTranslation implements PacketTranslation<Packet> {
 	/**
 	 * The container whose slot packet addresses a slot of the player's inventory by its inventory index.
@@ -69,17 +72,6 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	 * Translates the release's item stacks.
 	 */
 	protected final @NotNull ItemTranslator items;
-
-	/**
-	 * Creates the translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 * @param items translates the release's item stacks
-	 */
-	protected InventoryTranslation(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		this.text = text;
-		this.items = items;
-	}
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -108,8 +100,7 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 
 	@Override
 	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundSetCarriedItem carried)
-			return new ClientPlayerChangeHeldItemPacket(carried.slot());
+		if (packet instanceof ServerboundSetCarriedItem carried) return new ClientPlayerChangeHeldItemPacket(carried.slot());
 		if (packet instanceof ServerboundContainerClick click) return click(click, action(click), param(click));
 
 		return null;

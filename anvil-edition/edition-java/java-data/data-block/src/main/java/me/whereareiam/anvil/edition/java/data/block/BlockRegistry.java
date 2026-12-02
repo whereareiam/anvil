@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.block;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockDataSource;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockType;
@@ -28,8 +29,20 @@ import java.util.stream.Collectors;
  * }</pre>
  */
 public final class BlockRegistry {
+	/**
+	 * The protocol number the registry serves, such as {@code 767}.
+	 */
+	@Getter
 	private final int protocol;
+	/**
+	 * Where the data comes from: the minecraft-data release, its commit and the files.
+	 */
+	@Getter
 	private final @NotNull BlockDataSource source;
+	/**
+	 * The blocks of the protocol, in block ID order.
+	 */
+	@Getter
 	private final @NotNull List<BlockType> blocks;
 	private final @NotNull Map<String, BlockType> blocksByName;
 	private final @NotNull BlockState @NotNull [] states;
@@ -69,24 +82,6 @@ public final class BlockRegistry {
 			if (states[id].id() != id || id < block.minStateId() || id > block.maxStateId())
 				throw new IllegalArgumentException("Protocol " + protocol + " misplaces state " + id);
 		}
-	}
-
-	/**
-	 * The protocol number the registry serves.
-	 *
-	 * @return the protocol, such as {@code 767}
-	 */
-	public int protocol() {
-		return protocol;
-	}
-
-	/**
-	 * Where the data comes from: the minecraft-data release, its commit and the files.
-	 *
-	 * @return the data's source
-	 */
-	public @NotNull BlockDataSource source() {
-		return source;
 	}
 
 	/**
@@ -136,15 +131,6 @@ public final class BlockRegistry {
 			throw new IllegalArgumentException(block.name() + " is not a block of protocol " + protocol);
 
 		return List.of(Arrays.copyOfRange(states, block.minStateId(), block.maxStateId() + 1));
-	}
-
-	/**
-	 * The blocks of the protocol, in block ID order.
-	 *
-	 * @return every block
-	 */
-	public @NotNull List<BlockType> blocks() {
-		return blocks;
 	}
 
 	/**

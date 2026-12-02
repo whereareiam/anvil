@@ -46,8 +46,7 @@ public final class BlockDataGenerator {
 	 * @throws IllegalStateException when the data or the facts break a rule
 	 */
 	public static void main(String @NotNull [] arguments) throws IOException {
-		if (arguments.length != 1)
-			throw new IllegalArgumentException("The block data generator takes one argument, its request as JSON");
+		if (arguments.length != 1) throw new IllegalArgumentException("The block data generator takes one argument, its request as JSON");
 
 		generate(JSON.readValue(arguments[0], GenerationRequest.class));
 	}

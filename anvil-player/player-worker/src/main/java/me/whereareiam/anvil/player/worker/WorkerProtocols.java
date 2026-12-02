@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.worker;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import org.jetbrains.annotations.NotNull;
@@ -79,13 +81,10 @@ public final class WorkerProtocols {
 	/**
 	 * Collects the protocols a library's worker players speak.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	public static final class Builder {
 		private final String libraryId;
 		private final Map<Class<?>, Spoken<?>> protocols = new LinkedHashMap<>();
-
-		private Builder(String libraryId) {
-			this.libraryId = libraryId;
-		}
 
 		/**
 		 * Adds a protocol the player speaks.

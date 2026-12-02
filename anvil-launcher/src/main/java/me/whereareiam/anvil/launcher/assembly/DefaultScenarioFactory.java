@@ -73,6 +73,7 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 		ScenarioAgentDirectory agents = new ScenarioAgentDirectory();
 		AgentDirectory reachable = lease.agents(agents);
 		ScenarioPlatforms platforms = new ScenarioPlatforms(reachable);
+
 		ProcessCapabilityRuntime capabilities;
 		ProtocolPlayerComposer composer;
 		ProcessGroup processes;

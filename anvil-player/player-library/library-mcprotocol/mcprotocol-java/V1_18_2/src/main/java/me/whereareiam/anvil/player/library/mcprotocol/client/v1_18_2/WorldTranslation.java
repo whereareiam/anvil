@@ -95,6 +95,7 @@ public abstract class WorldTranslation implements PacketTranslation<Packet> {
 			case AFFECTED_BY_ELDER_GUARDIAN -> GameEventType.GUARDIAN_ELDER_EFFECT;
 			case ENABLE_RESPAWN_SCREEN -> GameEventType.IMMEDIATE_RESPAWN;
 		};
+
 		return new ClientboundGameEvent(type, value(event.getValue()));
 	}
 

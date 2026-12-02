@@ -246,8 +246,7 @@ public final class YggdrasilMock implements AutoCloseable {
 		Map<String, String> query = query(exchange.getRequestURI().getRawQuery());
 		String username = query.getOrDefault("username", "");
 		SessionIdentity profile = profiles.get(key(username));
-		if (profile == null || !joins.remove(login(profile, query.getOrDefault("serverId", ""))))
-			return Response.status(204);
+		if (profile == null || !joins.remove(login(profile, query.getOrDefault("serverId", "")))) return Response.status(204);
 
 		return Response.profile(json, profile);
 	}

@@ -8,6 +8,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundSy
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.ServerboundChatCommandPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.ServerboundChatPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.chat.MessageSignature;
 import me.whereareiam.anvil.edition.java.protocol.model.chat.PackedMessageSignature;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
@@ -38,6 +39,7 @@ import java.util.Set;
  * chat and commands out. The player sends both unsigned, as a client without a profile key does, with a timestamp, no
  * salt and nothing acknowledged; a command carries no argument signatures.
  */
+@RequiredArgsConstructor
 public final class ChatPackets implements PacketTranslation<Packet> {
 	/**
 	 * Number of last seen messages a chat message acknowledges.
@@ -56,16 +58,7 @@ public final class ChatPackets implements PacketTranslation<Packet> {
 	 */
 	private static final int NO_ACKNOWLEDGED_OFFSET = 0;
 
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the chat translation of the release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	public ChatPackets(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -83,10 +76,8 @@ public final class ChatPackets implements PacketTranslation<Packet> {
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ClientboundSystemChatPacket chat)
 			return new ClientboundSystemChat(text.translate(chat.getContent()), chat.isOverlay());
-		if (packet instanceof ClientboundDisguisedChatPacket chat)
-			return new ClientboundDisguisedChat(text.translate(chat.getMessage()));
-		if (packet instanceof ClientboundDeleteChatPacket delete)
-			return new ClientboundDeleteChat(packed(delete.getMessageSignature()));
+		if (packet instanceof ClientboundDisguisedChatPacket chat) return new ClientboundDisguisedChat(text.translate(chat.getMessage()));
+		if (packet instanceof ClientboundDeleteChatPacket delete) return new ClientboundDeleteChat(packed(delete.getMessageSignature()));
 		if (!(packet instanceof ClientboundPlayerChatPacket chat)) return null;
 
 		Component unsigned = chat.getUnsignedContent();

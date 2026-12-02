@@ -30,8 +30,7 @@ final class NeoForgeDistributionResolver {
 
 	void validate(@NotNull MinecraftServer server) {
 		Distribution distribution = server.distribution();
-		if (distribution.isLocal() || distribution.isArtifact())
-			return;
+		if (distribution.isLocal() || distribution.isArtifact()) return;
 
 		String version = distribution.version();
 		if (version == null || !version.matches("[0-9]+(?:\\.[0-9]+){1,2}"))
@@ -73,33 +72,30 @@ final class NeoForgeDistributionResolver {
 	@NotNull NeoForgeInstallation installation(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
 		Distribution distribution = server.distribution();
 		Path root = context.cacheDirectory().resolve("distributions/neoforge");
-		if (distribution.isLocal())
-			return new NeoForgeInstallation(root.resolve("local").resolve(sha256(localInstaller(distribution))));
+		if (distribution.isLocal()) return new NeoForgeInstallation(root.resolve("local").resolve(sha256(localInstaller(distribution))));
 
 		return new NeoForgeInstallation(root.resolve(distribution.build()));
 	}
 
 	private Path installer(MinecraftServer server, PlatformContext context) throws IOException {
 		Distribution distribution = server.distribution();
-		if (distribution.isLocal())
-			return localInstaller(distribution);
+		if (distribution.isLocal()) return localInstaller(distribution);
 
 		String release = distribution.build();
 		URI source = URI.create(REPOSITORY + release + "/neoforge-" + release + "-installer.jar");
 		String checksum = distribution.sha256();
 		if (checksum == null)
 			checksum = context.artifactSource().read(URI.create(source + ".sha256")).strip();
-		if (!checksum.matches(CHECKSUM))
-			throw new PlatformException("NeoForged Maven returned an invalid SHA-256 for NeoForge " + release);
+		if (!checksum.matches(CHECKSUM)) throw new PlatformException("NeoForged Maven returned an invalid SHA-256 for NeoForge " + release);
 
 		Path destination = installation(server, context).directory().resolve("neoforge-" + release + "-installer.jar");
+
 		return context.artifactSource().obtain(source, destination, checksum.toLowerCase(Locale.ROOT));
 	}
 
 	private Path localInstaller(Distribution distribution) {
 		Path installer = distribution.localJar().toAbsolutePath().normalize();
-		if (!Files.isRegularFile(installer))
-			throw new PlatformException("NeoForge installer does not exist: " + installer);
+		if (!Files.isRegularFile(installer)) throw new PlatformException("NeoForge installer does not exist: " + installer);
 
 		return installer;
 	}
@@ -110,8 +106,7 @@ final class NeoForgeDistributionResolver {
 	 */
 	private String releasePrefix(MinecraftVersion version) {
 		String[] parts = version.toString().split("\\.");
-		if (parts[0].equals("1"))
-			return parts[1] + "." + (parts.length > 2 ? parts[2] : "0") + ".";
+		if (parts[0].equals("1")) return parts[1] + "." + (parts.length > 2 ? parts[2] : "0") + ".";
 
 		return parts[0] + "." + parts[1] + "." + (parts.length > 2 ? parts[2] : "0") + ".";
 	}

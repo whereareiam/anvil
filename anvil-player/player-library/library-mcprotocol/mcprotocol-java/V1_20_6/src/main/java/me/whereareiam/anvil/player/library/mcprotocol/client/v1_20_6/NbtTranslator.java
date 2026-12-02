@@ -130,6 +130,7 @@ public final class NbtTranslator {
 		List<NbtMap> wrapped = values.stream()
 				.map(NbtTranslator::wrapped)
 				.toList();
+
 		return new org.cloudburstmc.nbt.NbtList<>(NbtType.COMPOUND, wrapped);
 	}
 

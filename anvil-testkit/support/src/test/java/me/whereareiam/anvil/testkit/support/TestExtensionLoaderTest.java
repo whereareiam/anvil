@@ -60,8 +60,7 @@ class TestExtensionLoaderTest {
 		ClassLoader parent = new ClassLoader(previous) {
 			@Override
 			public Enumeration<URL> getResources(String name) throws IOException {
-				if (name.equals(PROTOCOL_SERVICE) || name.equals(AGENT_SERVICE))
-					return Collections.enumeration(List.of(installed));
+				if (name.equals(PROTOCOL_SERVICE) || name.equals(AGENT_SERVICE)) return Collections.enumeration(List.of(installed));
 
 				return super.getResources(name);
 			}

@@ -107,6 +107,7 @@ public final class ManagedProcessService {
 		if (execution == null)
 			throw new IllegalArgumentException("No execution provider '" + executionProviderId + "'. Available: "
 					+ new TreeSet<>(executions.keySet()));
+
 		return execution;
 	}
 
@@ -124,10 +125,8 @@ public final class ManagedProcessService {
 		Map<String, ProcessSpec> remaining = new LinkedHashMap<>();
 		for (ProcessSpec process : plan.processes()) {
 			String name = process.request().name();
-			if (remaining.putIfAbsent(name, process) != null)
-				throw new IllegalArgumentException("Duplicate process: " + name);
-			if (process.memoryMegabytes() < 1)
-				throw new IllegalArgumentException("Process memory must be positive: " + name);
+			if (remaining.putIfAbsent(name, process) != null) throw new IllegalArgumentException("Duplicate process: " + name);
+			if (process.memoryMegabytes() < 1) throw new IllegalArgumentException("Process memory must be positive: " + name);
 		}
 		for (String peer : plan.peers().keySet())
 			if (remaining.containsKey(peer))

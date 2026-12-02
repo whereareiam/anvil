@@ -27,8 +27,7 @@ final class SpigotConfiguration {
 			.disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER).build();
 
 	void write(MinecraftServer server, PlatformContext context) throws IOException {
-		if (context.forwarding().mode() == ForwardingMode.MODERN)
-			throw new PlatformException("Spigot does not support modern forwarding");
+		if (context.forwarding().mode() == ForwardingMode.MODERN) throw new PlatformException("Spigot does not support modern forwarding");
 
 		ProcessFiles files = context.files();
 		writeProperties(server, files, context);
@@ -47,6 +46,7 @@ final class SpigotConfiguration {
 		// its settings or its own earlier state say otherwise.
 		properties.putIfAbsent("white-list", "false");
 		server.settings().forEach(properties::setProperty);
+
 		properties.setProperty("server-ip", context.bindAddress());
 		properties.setProperty("server-port", Integer.toString(context.port()));
 		properties.setProperty("online-mode", Boolean.toString(server.onlineMode()));

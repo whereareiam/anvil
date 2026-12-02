@@ -14,4 +14,13 @@ public class KnownEntities {
 	 * The known entities in the order they appeared, each where it is now.
 	 */
 	@NotNull List<SeenEntity> entities;
+
+	/**
+	 * Creates the known entities.
+	 *
+	 * @param entities the known entities in the order they appeared, each where it is now; the value keeps a copy
+	 */
+	public KnownEntities(@NotNull List<SeenEntity> entities) {
+		this.entities = List.copyOf(entities);
+	}
 }

@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.inventory;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.inventory.model.InventoryItem;
 import me.whereareiam.anvil.capability.inventory.model.InventorySnapshot;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
  * stops acting once another screen replaced it. Matching runs on the host against the latest snapshot, and a click
  * goes to the inventory with the slot it found.
  */
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 final class ChannelItemLocator implements ItemLocator {
 	private final ChannelInventory inventory;
 	private final ProtocolChannel channel;
@@ -48,24 +51,6 @@ final class ChannelItemLocator implements ItemLocator {
 			@NotNull String where
 	) {
 		this(inventory, channel, screen, open, where, List.of(), null);
-	}
-
-	private ChannelItemLocator(
-			ChannelInventory inventory,
-			ProtocolChannel channel,
-			Supplier<InventorySnapshot> screen,
-			BooleanSupplier open,
-			String where,
-			List<Condition> conditions,
-			@Nullable Integer pick
-	) {
-		this.inventory = inventory;
-		this.channel = channel;
-		this.screen = screen;
-		this.open = open;
-		this.where = where;
-		this.conditions = conditions;
-		this.pick = pick;
 	}
 
 	@Override
@@ -146,8 +131,7 @@ final class ChannelItemLocator implements ItemLocator {
 					+ ", in the slots " + slots(matches) + "; narrow the locator, or pick one with first() or nth(int)",
 					failure);
 		}
-		if (!open.getAsBoolean())
-			throw new IllegalStateException("Player could not find " + described + ": the screen is no longer open");
+		if (!open.getAsBoolean()) throw new IllegalStateException("Player could not find " + described + ": the screen is no longer open");
 
 		return all().getFirst();
 	}
@@ -168,6 +152,7 @@ final class ChannelItemLocator implements ItemLocator {
 
 		List<Condition> narrowed = new ArrayList<>(conditions);
 		narrowed.add(new Condition(description, item));
+
 		return new ChannelItemLocator(inventory, channel, screen, open, where, List.copyOf(narrowed), null);
 	}
 

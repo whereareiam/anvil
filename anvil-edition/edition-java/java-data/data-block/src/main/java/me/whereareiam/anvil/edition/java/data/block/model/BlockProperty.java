@@ -22,4 +22,15 @@ public class BlockProperty {
 	 * The values the property takes, as vanilla writes them in a block state string.
 	 */
 	@NotNull List<String> values;
+
+	/**
+	 * Creates a state property.
+	 *
+	 * @param name   the property's name, such as {@code waterlogged}
+	 * @param values the values the property takes, in vanilla's order; the property keeps a copy
+	 */
+	public BlockProperty(@NotNull String name, @NotNull List<String> values) {
+		this.name = name;
+		this.values = List.copyOf(values);
+	}
 }

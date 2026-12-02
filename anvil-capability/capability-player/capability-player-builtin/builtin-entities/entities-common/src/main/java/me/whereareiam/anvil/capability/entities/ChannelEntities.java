@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.entities;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.capability.entities.channel.EntitiesChannel;
 import me.whereareiam.anvil.capability.entities.model.EntityChange;
@@ -50,6 +52,7 @@ final class ChannelEntities implements Entities {
 			found.set(all().stream().filter(matcher).findFirst().orElse(null));
 			return found.get() != null;
 		}, matcher instanceof EntityQuery query ? "know an entity " + query : "know a matching entity", timeout);
+
 		return found.get();
 	}
 
@@ -120,12 +123,9 @@ final class ChannelEntities implements Entities {
 	/**
 	 * A watch over this player's history, which waits through the player's channel.
 	 */
+	@AllArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Watch implements EntityWatch {
 		private int position;
-
-		private Watch(int position) {
-			this.position = position;
-		}
 
 		@Override
 		public @NotNull SeenEntity appeared(@NotNull Predicate<SeenEntity> matcher, @NotNull Duration timeout) {
@@ -177,6 +177,7 @@ final class ChannelEntities implements Entities {
 			if (index < 0) throw new IllegalStateException("Player did not " + describe(matcher));
 
 			position = index + 1;
+
 			return at(index).entity();
 		}
 	}

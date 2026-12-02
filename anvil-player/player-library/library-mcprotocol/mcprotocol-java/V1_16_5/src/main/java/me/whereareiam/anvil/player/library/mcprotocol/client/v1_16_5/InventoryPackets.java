@@ -49,8 +49,7 @@ final class InventoryPackets extends InventoryTranslation {
 		// The library reads the window ID as an unsigned byte; vanilla sends a signed one, so the cursor's -1 and the
 		// inventory index container's -2 arrive as 255 and 254.
 		int containerId = (byte) slot.getWindowId();
-		if (containerId == INVENTORY_INDEX_CONTAINER)
-			return new ClientboundSetPlayerInventory(slot.getSlot(), items.item(slot.getItem()));
+		if (containerId == INVENTORY_INDEX_CONTAINER) return new ClientboundSetPlayerInventory(slot.getSlot(), items.item(slot.getItem()));
 
 		return new ClientboundContainerSetSlot(containerId, NO_STATE, slot.getSlot(),
 				items.item(slot.getItem()));

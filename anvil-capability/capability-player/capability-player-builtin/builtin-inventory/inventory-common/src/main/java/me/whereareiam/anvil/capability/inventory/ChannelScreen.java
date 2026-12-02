@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.inventory;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.inventory.model.InventorySnapshot;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
 import me.whereareiam.anvil.player.api.model.text.Text;
@@ -10,31 +12,15 @@ import java.util.Objects;
 /**
  * A container a watch found, read from the player's screen history by its number.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ChannelScreen implements Screen {
+	@NotNull
 	private final ChannelInventory inventory;
+	@NotNull
 	private final ProtocolChannel channel;
+	@NotNull
 	private final ScreenHistory history;
 	private final int screen;
-
-	/**
-	 * Follows one screen of the history.
-	 *
-	 * @param inventory the inventory that clicks
-	 * @param channel the player's channel, which waits
-	 * @param history the player's screens
-	 * @param screen the screen's number, which the history lists
-	 */
-	ChannelScreen(
-			@NotNull ChannelInventory inventory,
-			@NotNull ProtocolChannel channel,
-			@NotNull ScreenHistory history,
-			int screen
-	) {
-		this.inventory = inventory;
-		this.channel = channel;
-		this.history = history;
-		this.screen = screen;
-	}
 
 	@Override
 	public @NotNull Text title() {

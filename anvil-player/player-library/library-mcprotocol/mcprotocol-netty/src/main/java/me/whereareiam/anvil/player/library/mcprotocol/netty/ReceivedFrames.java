@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
@@ -35,6 +36,7 @@ import java.util.function.Supplier;
  * @param <S> native session type of the release
  * @param <P> packet type of the release
  */
+@RequiredArgsConstructor
 public final class ReceivedFrames<S, P> {
 	/**
 	 * The name every release gives its packet decoder in the session's pipeline.
@@ -58,30 +60,6 @@ public final class ReceivedFrames<S, P> {
 	 * The frame whose bytes the decoder is decoding, while frames are wanted; only the channel's thread touches it.
 	 */
 	private @Nullable Frame pending;
-
-	/**
-	 * Creates the handlers of one session.
-	 *
-	 * @param session the session whose packets they hand over
-	 * @param packetType the release's packet type, which the decoder emits
-	 * @param packets the session's translations
-	 * @param listener the session's listener
-	 * @param state the connection's state as the decoder reads the next packet, or {@code null} in a state no player's
-	 * packets arrive in, such as the server list's
-	 */
-	public ReceivedFrames(
-			@NotNull S session,
-			@NotNull Class<P> packetType,
-			@NotNull PacketTable<P> packets,
-			@NotNull ClientListener<? super S> listener,
-			@NotNull Supplier<@Nullable ConnectionState> state
-	) {
-		this.session = session;
-		this.packetType = packetType;
-		this.packets = packets;
-		this.listener = listener;
-		this.state = state;
-	}
 
 	/**
 	 * Puts the handlers around the decoder of the session's pipeline.

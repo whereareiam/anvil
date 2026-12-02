@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.remote;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Getter;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.PinnedTrustManager;
 import me.whereareiam.anvil.workbench.protocol.WireErrors;
@@ -20,7 +21,7 @@ import me.whereareiam.anvil.workbench.protocol.model.message.Request;
 import me.whereareiam.anvil.workbench.protocol.model.message.Response;
 import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
 import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
-import me.whereareiam.anvil.workbench.remote.pairing.Pairing;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -48,7 +49,19 @@ import javax.net.ssl.TrustManager;
 public final class WorkbenchConnection implements AutoCloseable {
 	private static final int CONNECT_TIMEOUT_MILLIS = 10_000;
 
+	/**
+	 * The pairing the connection uses.
+	 *
+	 * @return pairing
+	 */
+	@Getter
 	private final @NotNull Pairing pairing;
+	/**
+	 * The mapper the connection speaks with.
+	 *
+	 * @return JSON mapper
+	 */
+	@Getter
 	private final @NotNull ObjectMapper mapper = WireMapper.create();
 	private final @NotNull SSLContext tls;
 	private final @NotNull SSLSocket control;
@@ -112,24 +125,6 @@ public final class WorkbenchConnection implements AutoCloseable {
 				case Uploaded ignored -> throw new IOException("The workbench answered a pairing with an upload");
 			};
 		}
-	}
-
-	/**
-	 * Returns the mapper the connection speaks with.
-	 *
-	 * @return JSON mapper
-	 */
-	public @NotNull ObjectMapper mapper() {
-		return mapper;
-	}
-
-	/**
-	 * Returns the pairing the connection uses.
-	 *
-	 * @return pairing
-	 */
-	public @NotNull Pairing pairing() {
-		return pairing;
 	}
 
 	/**
@@ -272,6 +267,7 @@ public final class WorkbenchConnection implements AutoCloseable {
 		plain.setTcpNoDelay(true);
 		SSLSocket socket = (SSLSocket) tls.getSocketFactory().createSocket(plain, pairing.host(), plain.getPort(), true);
 		socket.startHandshake();
+
 		return socket;
 	}
 }

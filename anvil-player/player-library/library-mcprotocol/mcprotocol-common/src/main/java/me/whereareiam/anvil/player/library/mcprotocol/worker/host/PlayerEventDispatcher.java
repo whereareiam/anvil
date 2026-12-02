@@ -76,6 +76,7 @@ final class PlayerEventDispatcher implements AutoCloseable {
 		throwIfFailed();
 		Registration registration = new Registration(event, listener);
 		listeners.computeIfAbsent(event, ignored -> new CopyOnWriteArrayList<>()).add(registration);
+
 		return registration;
 	}
 
@@ -84,6 +85,7 @@ final class PlayerEventDispatcher implements AutoCloseable {
 		remember(event + " " + payload);
 		var subscribed = listeners.get(event);
 		if (subscribed == null || subscribed.isEmpty()) return;
+
 		List<Registration> recipients = List.copyOf(subscribed);
 		int waiting = pending.get();
 		if (waiting > 0 && System.nanoTime() - progress > stallLimit.toNanos()) {

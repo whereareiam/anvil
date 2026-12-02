@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import net.kyori.adventure.text.Component;
@@ -16,17 +18,9 @@ import java.util.List;
  * differently, so the segments' {@link ComponentItemTranslator} reads them and this class translates them; the
  * adapter of each segment hands its one item translator to every translation that reads stacks.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ItemTranslator {
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the item translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	protected ItemTranslator(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	/**
 	 * Translates the library's item stack.
@@ -44,6 +38,7 @@ public abstract class ItemTranslator {
 		if (itemName != null) item.itemName(text.translate(itemName));
 		for (Component line : lore(stack))
 			item.lore(text.translate(line));
+
 		return item.build();
 	}
 

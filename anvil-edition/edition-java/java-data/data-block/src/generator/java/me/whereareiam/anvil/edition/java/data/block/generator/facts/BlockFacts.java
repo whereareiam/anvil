@@ -75,8 +75,7 @@ public final class BlockFacts {
 	}
 
 	private static void check(BlockFactEntry entry, String position) {
-		if (entry.source().isBlank())
-			throw new IllegalStateException(position + " must name the vanilla source of its values");
+		if (entry.source().isBlank()) throw new IllegalStateException(position + " must name the vanilla source of its values");
 		if (entry.names().isEmpty()) throw new IllegalStateException(position + " must name at least one block");
 
 		entry.names().stream().filter(name -> !NAME.matcher(name).matches()).findFirst().ifPresent(name -> {

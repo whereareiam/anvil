@@ -137,8 +137,7 @@ public final class InteractiveSession {
 
 	private void restart() {
 		SessionSnapshot current = session.snapshot();
-		if (current.state() != SessionState.RUNNING)
-			throw new IllegalStateException("No scenario is running. Use start <scenario> first");
+		if (current.state() != SessionState.RUNNING) throw new IllegalStateException("No scenario is running. Use start <scenario> first");
 
 		session.start(current.definition(), null);
 		terminal.showScenario(session.snapshot());
@@ -192,6 +191,7 @@ public final class InteractiveSession {
 		}
 
 		if (lines <= 0) throw new IllegalArgumentException("Log line count must be a positive integer: " + value);
+
 		return lines;
 	}
 }

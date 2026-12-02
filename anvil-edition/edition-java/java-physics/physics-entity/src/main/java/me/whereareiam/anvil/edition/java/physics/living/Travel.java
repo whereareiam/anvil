@@ -69,6 +69,7 @@ public final class Travel {
 		double earlyGravity = effectiveGravity();
 		float friction = body.onGround() ? effects.friction() : 1.0F;
 		float drag = friction * 0.91F;
+
 		moveRelative(frictionInfluencedSpeed(friction), input);
 		body.deltaMovement(climbing.handleOnClimbable(body.deltaMovement()));
 		move.move(body.deltaMovement());
@@ -104,6 +105,7 @@ public final class Travel {
 		double gravity = effectiveGravity();
 		boolean falling = body.deltaMovement().y <= 0.0;
 		double startY = body.position().y;
+
 		float slowDown = body.sprinting() ? 0.9F : 0.8F;
 		float speed = 0.02F;
 		float efficiency = (float) body.attributes().value(LivingAttributes.WATER_MOVEMENT_EFFICIENCY);
@@ -116,6 +118,7 @@ public final class Travel {
 
 		moveRelative(speed, input);
 		move.move(body.deltaMovement());
+
 		Vector movement = body.deltaMovement();
 		if (body.horizontalCollision() && body.onClimbable()) movement = new Vector(movement.x, 0.2, movement.z);
 		movement = movement.multiply(slowDown, 0.8F, slowDown);
@@ -127,6 +130,7 @@ public final class Travel {
 		double gravity = effectiveGravity();
 		boolean falling = body.deltaMovement().y <= 0.0;
 		double startY = body.position().y;
+
 		moveRelative(0.02F, input);
 		move.move(body.deltaMovement());
 		Vector delta = body.deltaMovement();

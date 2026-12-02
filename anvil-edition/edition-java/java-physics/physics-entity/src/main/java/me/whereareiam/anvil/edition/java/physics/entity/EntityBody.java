@@ -67,7 +67,10 @@ public class EntityBody {
 	 * Whether the entity moves through blocks ({@code noPhysics}).
 	 */
 	private boolean noPhysics;
-	@Getter(AccessLevel.NONE)
+	/**
+	 * Whether the entity's shift key is down ({@code Entity.isShiftKeyDown}), which makes it descend through
+	 * scaffolding and step carefully on slime; {@code LocalPlayer} reads its held keys instead.
+	 */
 	private boolean shiftKeyDown;
 
 	/**
@@ -167,16 +170,6 @@ public class EntityBody {
 	 */
 	public int @NotNull [] blockPosition() {
 		return new int[] {Coordinates.floor(position.x), Coordinates.floor(position.y), Coordinates.floor(position.z)};
-	}
-
-	/**
-	 * Tells whether the entity's shift key is down ({@code Entity.isShiftKeyDown}), which makes it descend through
-	 * scaffolding and step carefully on slime; {@code LocalPlayer} reads its held keys instead.
-	 *
-	 * @return whether it sneaks
-	 */
-	public boolean shiftKeyDown() {
-		return shiftKeyDown;
 	}
 
 	/**

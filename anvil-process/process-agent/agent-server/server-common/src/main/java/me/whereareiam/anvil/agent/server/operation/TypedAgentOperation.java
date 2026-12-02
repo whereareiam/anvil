@@ -26,6 +26,7 @@ public final class TypedAgentOperation<Q, R> {
 				? null : mapper.treeToValue(arguments, operation.requestType());
 		if (request == null && operation.requestType() != Void.class)
 			throw new IllegalArgumentException("Missing request for agent operation '" + wireName() + "'");
+
 		return mapper.valueToTree(handler.execute(platform, request));
 	}
 }

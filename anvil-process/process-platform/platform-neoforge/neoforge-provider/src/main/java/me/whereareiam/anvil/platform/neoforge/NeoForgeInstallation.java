@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.platform.neoforge;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import org.jetbrains.annotations.NotNull;
@@ -23,16 +25,13 @@ final class NeoForgeInstallation {
 	private static final Set<String> INSTALLER_OUTPUT = Set.of(SERVER_JAR, "installer.jar.log");
 	private static final long TIMEOUT_MINUTES = 15;
 
-	private final Path directory;
+	@Getter(AccessLevel.PACKAGE)
+	private final @NotNull Path directory;
 	private final Path server;
 
 	NeoForgeInstallation(@NotNull Path directory) {
 		this.directory = directory;
 		this.server = directory.resolve("server");
-	}
-
-	@NotNull Path directory() {
-		return directory;
 	}
 
 	/**
@@ -59,8 +58,7 @@ final class NeoForgeInstallation {
 	 * into a process workspace. Files that already exist are kept, so a restart links nothing again.
 	 */
 	void linkInto(@NotNull Path workspace) throws IOException {
-		if (!Files.isDirectory(server))
-			throw new PlatformException("NeoForge server is not installed: " + server);
+		if (!Files.isDirectory(server)) throw new PlatformException("NeoForge server is not installed: " + server);
 
 		List<Path> files;
 		try (Stream<Path> tree = Files.walk(server)) {
@@ -71,8 +69,7 @@ final class NeoForgeInstallation {
 
 		for (Path file : files) {
 			Path target = workspace.resolve(server.relativize(file).toString());
-			if (Files.exists(target))
-				continue;
+			if (Files.exists(target)) continue;
 
 			Files.createDirectories(target.getParent());
 			link(file, target);

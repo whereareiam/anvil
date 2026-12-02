@@ -64,6 +64,7 @@ public final class EntityMove {
 
 		body.stuckSpeedMultiplier(Vector.ZERO);
 		body.deltaMovement(Vector.ZERO);
+
 		return movement.multiply(stuck);
 	}
 
@@ -80,6 +81,7 @@ public final class EntityMove {
 		boolean collidedX = !equal(movement.x, collided.x);
 		boolean collidedZ = !equal(movement.z, collided.z);
 		boolean vertical = movement.y != collided.y;
+
 		body.horizontalCollision(collidedX || collidedZ);
 		body.onGround(vertical && movement.y < 0.0);
 		if (body.has(EntityBehaviour.SUPPORTING_BLOCK)) effects.checkSupportingBlock(collided);
@@ -129,6 +131,7 @@ public final class EntityMove {
 		Box box = body.box();
 		EntityContext context = body.context();
 		Vector collided = movement.lengthSqr() == 0.0 ? movement : collisions.collideBoundingBox(movement, box, context);
+
 		boolean landing = movement.y != collided.y && movement.y < 0.0;
 		boolean blocked = movement.x != collided.x || movement.z != collided.z;
 		float stepHeight = body.maxUpStep();
@@ -150,8 +153,7 @@ public final class EntityMove {
 		List<PlacedShape> shapes = collisions.blockCollisions(reach, body.context());
 		for (float height : Collisions.candidateStepHeights(base, shapes, stepHeight, (float) collided.y)) {
 			Vector stepped = Collisions.collideWithShapes(new Vector(movement.x, height, movement.z), base, shapes);
-			if (stepped.horizontalDistanceSqr() > collided.horizontalDistanceSqr())
-				return stepped.subtract(0.0, box.minY - base.minY, 0.0);
+			if (stepped.horizontalDistanceSqr() > collided.horizontalDistanceSqr()) return stepped.subtract(0.0, box.minY - base.minY, 0.0);
 		}
 
 		return collided;

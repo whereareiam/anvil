@@ -103,7 +103,8 @@ class ScenarioInvocationTest {
 		List<String> actions = new ArrayList<>();
 		OwnedResources resources = new OwnedResources();
 		resources.own((AutoCloseable) () -> actions.add("resource"));
-		var invocation = new ScenarioInvocation(engine(new Context(() -> actions.add("context"))), definition, Optional::empty, null, resources);
+		var invocation = new ScenarioInvocation(engine(new Context(() -> actions.add("context"))), definition, Optional::empty,
+				null, resources);
 
 		assertTrue(invocation.resource(AutoCloseable.class) != null);
 		invocation.close();

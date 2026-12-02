@@ -133,8 +133,7 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 	 */
 	private static ServerboundPacket packet(DialogClick click, ShownActions actions) {
 		if (click.command() != null) return new ServerboundChatCommand(click.command());
-		if (click.action() == null)
-			throw new IllegalArgumentException("A click is a command or names a custom action");
+		if (click.action() == null) throw new IllegalArgumentException("A click is a command or names a custom action");
 
 		ShownActions.CustomAction action = actions.find(click.action());
 
@@ -149,6 +148,7 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 		Dialog.DialogBuilder shown = packet.dialog() == null
 				? reference(packet.registryId())
 				: reader.read(packet.dialog()).toBuilder();
+
 		return shown.configuration(packet.configuration()).build();
 	}
 

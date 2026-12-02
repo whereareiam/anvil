@@ -62,6 +62,7 @@ final class ChannelOverlays implements Overlays {
 			if (event.change() == BossBarChange.REMOVED) shown.remove(event.bar().id());
 			else shown.put(event.bar().id(), event.bar());
 		}
+
 		return List.copyOf(shown.values());
 	}
 

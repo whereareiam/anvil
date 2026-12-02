@@ -74,6 +74,7 @@ final class ClientPacketListener extends SessionAdapter {
 		// A vanilla client answers every ping; NeoForge waits for the answer to tell a vanilla client from a modded
 		// one.
 		if (packet instanceof ClientboundPingPacket ping) session.send(new ServerboundPongPacket(ping.getId()));
+
 		if (packet instanceof ClientboundDisconnectPacket disconnect)
 			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
 		if (packet instanceof ClientboundLoginDisconnectPacket disconnect)

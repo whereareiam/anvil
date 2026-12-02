@@ -22,21 +22,19 @@ final class PaperDistributionResolver {
 		var distribution = process.distribution();
 		if (distribution.isLocal()) {
 			Path jar = distribution.localJar().toAbsolutePath().normalize();
-			if (!Files.isRegularFile(jar))
-				throw new PlatformException("Paper JAR does not exist: " + jar);
+			if (!Files.isRegularFile(jar)) throw new PlatformException("Paper JAR does not exist: " + jar);
 
 			return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local Paper").build();
 		}
 
 		String version = required(distribution.version(), "Paper version");
 		String build = required(distribution.build(), "Paper build");
+
 		URI metadata = URI.create("https://fill.papermc.io/v3/projects/paper/versions/" + version + "/builds");
 		JsonNode selected = selectBuild(mapper.readTree(context.artifactSource().read(metadata)), build);
 		JsonNode download = selected.path("downloads").path("server:default");
 		String name = required(download.path("name").asText(), "artifact filename");
-		if (!Path.of(name).getFileName().toString().equals(name)) {
-			throw new PlatformException("Invalid Paper artifact filename: " + name);
-		}
+		if (!Path.of(name).getFileName().toString().equals(name)) throw new PlatformException("Invalid Paper artifact filename: " + name);
 
 		String checksum = required(download.path("checksums").path("sha256").asText(), "artifact SHA-256");
 		URI url = URI.create(required(download.path("url").asText(), "artifact URL"));
@@ -44,24 +42,22 @@ final class PaperDistributionResolver {
 				.resolve(version).resolve(selected.path("id").asText()).resolve(name);
 
 		Path jar = context.artifactSource().obtain(url, destination, checksum);
+
 		return ResolvedDistribution.builder().jar(jar)
 				.description("Paper " + version + " build " + selected.path("id").asText()).build();
 	}
 
 	private JsonNode selectBuild(JsonNode builds, String requested) {
-		if (builds == null || !builds.isArray())
-			throw new PlatformException("Invalid PaperMC Fill build response for Paper");
+		if (builds == null || !builds.isArray()) throw new PlatformException("Invalid PaperMC Fill build response for Paper");
 
 		for (JsonNode build : builds)
-			if (requested.equals("latest") || requested.equals(build.path("id").asText()))
-				return build;
+			if (requested.equals("latest") || requested.equals(build.path("id").asText())) return build;
 
 		throw new PlatformException("Paper build " + requested + " was not found");
 	}
 
 	private String required(String value, String label) {
-		if (value == null || value.isBlank())
-			throw new PlatformException(label + " is required for a remote distribution");
+		if (value == null || value.isBlank()) throw new PlatformException(label + " is required for a remote distribution");
 		return value;
 	}
 }

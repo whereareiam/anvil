@@ -39,9 +39,9 @@ public class LivingBody extends EntityBody {
 	 */
 	private float zza;
 	/**
-	 * The speed the entity's controls set ({@code LivingEntity.speed}); {@link #speed} reads it.
+	 * The speed the entity walks at on the ground ({@code LivingEntity.getSpeed}): the speed its controls set
+	 * ({@code LivingEntity.speed}), which {@code Player} reads from its movement speed attribute instead.
 	 */
-	@Getter(AccessLevel.NONE)
 	private float speed;
 
 	/**
@@ -106,16 +106,6 @@ public class LivingBody extends EntityBody {
 	 */
 	public boolean immobile() {
 		return false;
-	}
-
-	/**
-	 * The speed the entity walks at on the ground ({@code LivingEntity.getSpeed}), which {@code Player} reads from its
-	 * movement speed attribute.
-	 *
-	 * @return the speed its controls set
-	 */
-	public float speed() {
-		return speed;
 	}
 
 	/**

@@ -18,6 +18,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.inventory.Cli
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.inventory.ServerboundContainerClickPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.player.ServerboundSetCarriedItemPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.PlayerInventoryLayout;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -49,6 +50,7 @@ import java.util.Set;
  * <p>The library names menu types as the game's registry does, so their keys are the lowercase constant names in the
  * {@code minecraft} namespace; only the cartography table's menu has a shorter constant.</p>
  */
+@RequiredArgsConstructor
 public final class InventoryPackets implements PacketTranslation<Packet> {
 	/**
 	 * The container whose slot packet addresses a slot of the player's inventory by its inventory index.
@@ -69,19 +71,8 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 			DropItemAction.DROP_FROM_SELECTED, DropItemAction.DROP_SELECTED_STACK
 	};
 
-	private final ComponentTranslator text;
-	private final ItemTranslator items;
-
-	/**
-	 * Creates the inventory translation of the release.
-	 *
-	 * @param text translates the release's text components
-	 * @param items translates the release's item stacks
-	 */
-	public InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		this.text = text;
-		this.items = items;
-	}
+	private final @NotNull ComponentTranslator text;
+	private final @NotNull ItemTranslator items;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -102,8 +93,7 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 		if (packet instanceof ClientboundOpenScreenPacket open)
 			return new ClientboundOpenScreen(open.getContainerId(), menuType(open.getType()),
 					text.translate(open.getTitle()));
-		if (packet instanceof ClientboundContainerClosePacket close)
-			return new ClientboundContainerClose(close.getContainerId());
+		if (packet instanceof ClientboundContainerClosePacket close) return new ClientboundContainerClose(close.getContainerId());
 		if (packet instanceof ClientboundContainerSetContentPacket content)
 			return new ClientboundContainerSetContent(content.getContainerId(), content.getStateId(),
 					items.items(content.getItems()), items.item(content.getCarriedItem()));
@@ -115,8 +105,7 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 
 	@Override
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundSetCarriedItem carried)
-			return new ServerboundSetCarriedItemPacket(carried.slot());
+		if (packet instanceof ServerboundSetCarriedItem carried) return new ServerboundSetCarriedItemPacket(carried.slot());
 		if (!(packet instanceof ServerboundContainerClick click)) return null;
 
 		return new ServerboundContainerClickPacket(click.containerId(), click.stateId(), click.slot(),
@@ -129,8 +118,7 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 	 */
 	private ClientboundPacket slot(ClientboundContainerSetSlotPacket slot) {
 		int containerId = (byte) slot.getContainerId();
-		if (containerId == INVENTORY_INDEX_CONTAINER)
-			return new ClientboundSetPlayerInventory(slot.getSlot(), items.item(slot.getItem()));
+		if (containerId == INVENTORY_INDEX_CONTAINER) return new ClientboundSetPlayerInventory(slot.getSlot(), items.item(slot.getItem()));
 
 		return new ClientboundContainerSetSlot(containerId, slot.getStateId(), slot.getSlot(),
 				items.item(slot.getItem()));

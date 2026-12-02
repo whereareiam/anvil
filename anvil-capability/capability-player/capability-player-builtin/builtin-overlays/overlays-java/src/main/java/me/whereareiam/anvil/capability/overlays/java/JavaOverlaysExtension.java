@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.overlays.java;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.overlays.channel.OverlaysChannel;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
@@ -26,7 +28,9 @@ import java.util.function.LongSupplier;
  * {@link ClientBossBars}. Each connection starts without a title and without boss bars, and the
  * bars still shown when it ends are emitted as removed. The overlays extension registers no operations.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class JavaOverlaysExtension implements WorkerExtension<Object> {
+	@NotNull
 	private final LongSupplier nanoClock;
 
 	/**
@@ -34,10 +38,6 @@ public final class JavaOverlaysExtension implements WorkerExtension<Object> {
 	 */
 	public JavaOverlaysExtension() {
 		this(System::nanoTime);
-	}
-
-	JavaOverlaysExtension(@NotNull LongSupplier nanoClock) {
-		this.nanoClock = nanoClock;
 	}
 
 	@Override

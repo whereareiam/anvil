@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.players;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
@@ -33,16 +35,12 @@ import java.util.stream.Collectors;
  * <p>A simulated player is matched by the UUIDs of every profile its client was granted, read on every call, so a
  * profile granted at a later login counts as well.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReportedPlayers implements Players {
 	private static final Duration POLL_INTERVAL = Duration.ofMillis(25);
 
 	private final @NotNull String process;
 	private final @NotNull ProcessPlatform platform;
-
-	ReportedPlayers(@NotNull String process, @NotNull ProcessPlatform platform) {
-		this.process = process;
-		this.platform = platform;
-	}
 
 	@Override
 	public @NotNull List<PlayerVisit> online() {
@@ -188,12 +186,10 @@ final class ReportedPlayers implements Players {
 	/**
 	 * A watch over the joins and leaves the process reports.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Watch implements PlayerWatch {
+		@NotNull
 		private final HistoryCursor<PlatformEvent> cursor;
-
-		private Watch(@NotNull HistoryCursor<PlatformEvent> cursor) {
-			this.cursor = cursor;
-		}
 
 		@Override
 		public @NotNull PlayerVisit joined(@NotNull SimulatedPlayer player, @NotNull Duration timeout) {
@@ -259,8 +255,7 @@ final class ReportedPlayers implements Players {
 			poll(() -> cursor.find(matcher) != null, timeout, failure);
 			PlatformEvent event = Objects.requireNonNull(cursor.take(matcher));
 			List<PlatformEvent> events = platform.events();
-			if (event.type() == PlatformEventType.JOINED)
-				return Objects.requireNonNull(visits(events).get(event.position()));
+			if (event.type() == PlatformEventType.JOINED) return Objects.requireNonNull(visits(events).get(event.position()));
 
 			return Objects.requireNonNull(visits(events).get(joinEndedBy(events, event)));
 		}

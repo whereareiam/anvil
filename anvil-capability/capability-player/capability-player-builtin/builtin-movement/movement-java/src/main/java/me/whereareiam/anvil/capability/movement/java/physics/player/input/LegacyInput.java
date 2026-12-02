@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.movement.java.physics.player.input;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerBody;
 import me.whereareiam.anvil.capability.movement.java.physics.player.Pose;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
@@ -13,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
  * the sprint key, given enough forward impulse, food and sight, and stops without forward input or food, at a wall the
  * player does not run along, or when it wades.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class LegacyInput implements KeyInput {
 	private final @NotNull PlayerBody body;
 	private final @NotNull Pose pose;
@@ -20,12 +23,6 @@ public final class LegacyInput implements KeyInput {
 	private float leftImpulse;
 	private float forwardImpulse;
 	private int sprintTriggerTime;
-
-	LegacyInput(@NotNull PlayerBody body, @NotNull Pose pose, @NotNull FluidState fluids) {
-		this.body = body;
-		this.pose = pose;
-		this.fluids = fluids;
-	}
 
 	@Override
 	public void read(@NotNull MovementInput keys) {
@@ -35,6 +32,7 @@ public final class LegacyInput implements KeyInput {
 		boolean hadEnoughImpulse = enoughImpulseToStartSprinting();
 		body.crouching(KeyInput.crouches(body, pose, wasSneaking));
 		body.keys(keys);
+
 		forwardImpulse = KeyInput.impulse(keys.forward(), keys.backward());
 		leftImpulse = KeyInput.impulse(keys.left(), keys.right());
 		if (KeyInput.movesSlowly(body, pose, fluids)) {

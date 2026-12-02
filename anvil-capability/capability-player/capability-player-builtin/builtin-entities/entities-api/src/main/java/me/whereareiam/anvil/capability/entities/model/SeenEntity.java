@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.entities.model;
 
 import lombok.Builder;
+import lombok.Singular;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -105,6 +106,7 @@ public class SeenEntity {
 	/**
 	 * Entity IDs of the entities riding this one.
 	 */
+	@Singular
 	@NotNull List<Integer> passengerIds;
 	/**
 	 * Whether the entity rides the player, directly or on top of another entity that does.

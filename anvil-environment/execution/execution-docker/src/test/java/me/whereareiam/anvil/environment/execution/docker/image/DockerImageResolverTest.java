@@ -5,9 +5,12 @@ import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSelection;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
+import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
-import me.whereareiam.anvil.environment.execution.docker.execution.DockerExecutionSettings;
+import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
+import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
+import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import me.whereareiam.anvil.environment.execution.managed.process.PortSelection;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -49,19 +52,22 @@ class DockerImageResolverTest {
 	}
 
 	private DockerImageResolver resolver(ProvisioningException validation) {
-		ExecutionServices services = ExecutionServices.builder()
-				.cacheDirectory(directory)
-				.localRuntime((request, source) -> {
-					throw new AssertionError("A Docker image needs no local Java");
-				})
-				.runtimeValidator((properties, request) -> {
-					throw validation;
-				})
-				.imageLocks(lockDirectory -> {
-					throw new AssertionError("Validation takes no image lock");
-				})
-				.ports(new PortSelection())
-				.build();
+		LocalRuntimePreparation noLocalJava = (request, source) -> {
+			throw new AssertionError("A Docker image needs no local Java");
+		};
+		RuntimeValidator failingValidation = (properties, request) -> {
+			throw validation;
+		};
+		ImageLocks noImageLock = lockDirectory -> {
+			throw new AssertionError("Validation takes no image lock");
+		};
+		ExecutionServices services = new ExecutionServices(
+				directory,
+				noLocalJava,
+				failingValidation,
+				noImageLock,
+				new PortSelection()
+		);
 		DockerExecutionSettings settings = DockerExecutionSettings.builder().image("temurin:21", "eclipse-temurin:17-jdk").build();
 
 		return new DockerImageResolver(ExecutionContext.builder().build(), services, null, settings);

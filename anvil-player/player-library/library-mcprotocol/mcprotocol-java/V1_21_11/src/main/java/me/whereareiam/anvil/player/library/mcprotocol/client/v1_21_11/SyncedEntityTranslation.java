@@ -109,6 +109,7 @@ public abstract class SyncedEntityTranslation extends EntityTranslation {
 		Set<Relative> placement = EnumSet.noneOf(Relative.class);
 		placement.addAll(relatives);
 		placement.removeAll(VELOCITY);
+
 		return Collections.unmodifiableSet(placement);
 	}
 }

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.environment.execution.managed.process;
 
+import lombok.Getter;
 import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.process.ProcessCapability;
@@ -32,7 +33,13 @@ public abstract class ManagedProcess implements RunningProcess {
 	private final @Nullable CapabilityOwner<ProcessCapability> capabilities;
 	private final InetSocketAddress address;
 	private final Map<String, InetSocketAddress> listeners;
-	private final Path workDirectory;
+	/**
+	 * The directory on this machine that the process's console log is written to.
+	 *
+	 * @return console log directory
+	 */
+	@Getter
+	private final @NotNull Path workDirectory;
 	private final ProcessFiles files;
 	private final ManagedProcessConsole console;
 	private final AtomicReference<ProcessState> state = new AtomicReference<>(ProcessState.CREATED);
@@ -59,6 +66,7 @@ public abstract class ManagedProcess implements RunningProcess {
 		this.capabilities = capabilities;
 		this.address = address;
 		this.listeners = Map.copyOf(listeners);
+
 		this.workDirectory = workDirectory;
 		this.files = files;
 		this.console = new ManagedProcessConsole(name, workDirectory);
@@ -371,15 +379,6 @@ public abstract class ManagedProcess implements RunningProcess {
 	@Override
 	public @NotNull ProcessFiles files() {
 		return files;
-	}
-
-	/**
-	 * Returns the directory on this machine that the process's console log is written to.
-	 *
-	 * @return console log directory
-	 */
-	public @NotNull Path workDirectory() {
-		return workDirectory;
 	}
 
 	@Override

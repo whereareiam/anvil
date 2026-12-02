@@ -75,6 +75,7 @@ public final class EntityStatePackets implements PacketTranslation<Packet> {
 				.map(modifier -> new AttributeModifier(modifier.getUuid().toString(), modifier.getAmount(),
 						operation(modifier.getOperation())))
 				.toList();
+
 		return new AttributeSnapshot(attribute(attribute.getType().getIdentifier()), attribute.getValue(), modifiers);
 	}
 

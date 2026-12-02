@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.launcher.assembly;
 
-import lombok.Builder;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import me.whereareiam.anvil.api.model.EngineOptions;
@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * Hands a platform plan, with its workspace layout and preparation, to managed execution.
  */
-@Builder
+@RequiredArgsConstructor
 public final class ProcessLauncher {
 	private final @NotNull EngineOptions options;
 	private final @NotNull Workbench workbench;

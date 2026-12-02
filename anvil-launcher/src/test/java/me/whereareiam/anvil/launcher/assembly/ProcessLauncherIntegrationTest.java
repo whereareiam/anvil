@@ -126,20 +126,20 @@ class ProcessLauncherIntegrationTest {
 			var platforms = new DefaultPlatformPlanner(options, Map.of(provider.id(), provider),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
-			var launcher = ProcessLauncher.builder()
-					.options(options)
-					.workbench(workbench)
-					.processes(new ManagedProcessService(workbench.executions()))
-					.workspaces(workbench.workspaces())
-					.platforms(platforms)
-					.connections((port, token, timeout) -> {
+			var launcher = new ProcessLauncher(
+					options,
+					workbench,
+					new ManagedProcessService(workbench.executions()),
+					workbench.workspaces(),
+					platforms,
+					(port, token, timeout) -> {
 						ports.add(port);
 						tokens.add(token);
 
 						return agent(tokens.size(), calls);
-					})
-					.plans(new ExecutionPlanMapper(options, workbench))
-					.build();
+					},
+					new ExecutionPlanMapper(options, workbench)
+			);
 			var agents = new ScenarioAgentDirectory();
 			try (var group = launcher.prepare(platforms.plan(scenario), agents, null, null, Map.of())) {
 				assertEquals(List.of("resolve"), preparation);
@@ -184,15 +184,15 @@ class ProcessLauncherIntegrationTest {
 			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider(executable)),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
-			var launcher = ProcessLauncher.builder()
-					.options(options)
-					.workbench(workbench)
-					.processes(new ManagedProcessService(workbench.executions()))
-					.workspaces(workbench.workspaces())
-					.platforms(platforms)
-					.connections((port, token, timeout) -> agent(1, new ArrayList<>()))
-					.plans(new ExecutionPlanMapper(options, workbench))
-					.build();
+			var launcher = new ProcessLauncher(
+					options,
+					workbench,
+					new ManagedProcessService(workbench.executions()),
+					workbench.workspaces(),
+					platforms,
+					(port, token, timeout) -> agent(1, new ArrayList<>()),
+					new ExecutionPlanMapper(options, workbench)
+			);
 			try (var group = launcher.prepare(platforms.plan(scenario), new ScenarioAgentDirectory(), null, null, Map.of())) {
 				group.startAll();
 				var server = group.server("server");
@@ -214,15 +214,15 @@ class ProcessLauncherIntegrationTest {
 			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider(executable)),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
-			var launcher = ProcessLauncher.builder()
-					.options(options)
-					.workbench(workbench)
-					.processes(new ManagedProcessService(workbench.executions()))
-					.workspaces(workbench.workspaces())
-					.platforms(platforms)
-					.connections((port, token, timeout) -> agent(1, new ArrayList<>()))
-					.plans(new ExecutionPlanMapper(options, workbench))
-					.build();
+			var launcher = new ProcessLauncher(
+					options,
+					workbench,
+					new ManagedProcessService(workbench.executions()),
+					workbench.workspaces(),
+					platforms,
+					(port, token, timeout) -> agent(1, new ArrayList<>()),
+					new ExecutionPlanMapper(options, workbench)
+			);
 			try (var group = launcher.prepare(platforms.plan(scenario), new ScenarioAgentDirectory(), null, null, Map.of())) {
 				group.startAll();
 				var debugger = group.server("server").listener("debug");
@@ -256,15 +256,15 @@ class ProcessLauncherIntegrationTest {
 			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider(executable)),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
-			var launcher = ProcessLauncher.builder()
-					.options(options)
-					.workbench(workbench)
-					.processes(new ManagedProcessService(workbench.executions()))
-					.workspaces(workbench.workspaces())
-					.platforms(platforms)
-					.connections((port, token, timeout) -> agent(1, new ArrayList<>()))
-					.plans(new ExecutionPlanMapper(options, workbench))
-					.build();
+			var launcher = new ProcessLauncher(
+					options,
+					workbench,
+					new ManagedProcessService(workbench.executions()),
+					workbench.workspaces(),
+					platforms,
+					(port, token, timeout) -> agent(1, new ArrayList<>()),
+					new ExecutionPlanMapper(options, workbench)
+			);
 			try (var group = launcher.prepare(platforms.plan(scenario), new ScenarioAgentDirectory(), null, null, Map.of())) {
 				group.startAll();
 				var redis = group.container("redis");

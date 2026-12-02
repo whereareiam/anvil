@@ -84,8 +84,7 @@ public final class VelocityPlatformProvider implements PlatformProvider {
 		if (distribution.isLocal() || distribution.isArtifact() || distribution.version() == null) return null;
 
 		Matcher release = RELEASE.matcher(distribution.version());
-		if (!release.matches())
-			throw new PlatformException("Velocity version '" + distribution.version() + "' is not a Velocity release");
+		if (!release.matches()) throw new PlatformException("Velocity version '" + distribution.version() + "' is not a Velocity release");
 
 		return MinecraftVersion.parse(release.group(1));
 	}

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventAdd;
 import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventOperation;
 import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventRemove;
@@ -39,17 +40,9 @@ import java.util.Set;
  * subtitles, title times and action bars have packets of their own, and boss bars share one packet whose action says
  * which part it changes.
  */
+@RequiredArgsConstructor
 public final class OverlayPackets implements PacketTranslation<Packet> {
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the overlay translation of the release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	public OverlayPackets(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {

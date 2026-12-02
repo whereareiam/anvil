@@ -3,6 +3,7 @@ package me.whereareiam.anvil.workbench.remote.pairing;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

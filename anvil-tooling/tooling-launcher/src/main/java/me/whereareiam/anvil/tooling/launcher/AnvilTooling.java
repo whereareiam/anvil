@@ -47,6 +47,7 @@ public final class AnvilTooling {
 		}
 
 		snapshot.putIfAbsent(EngineProperties.CONSOLE_COLORS_PROPERTY, "true");
+
 		return EngineProperties.from(snapshot);
 	}
 }

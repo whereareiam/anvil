@@ -1,7 +1,5 @@
 package me.whereareiam.anvil.platform.planning.version;
 
-import lombok.Builder;
-import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.api.type.SupportLevel;
@@ -51,15 +49,13 @@ public class PlatformVersions {
 	 */
 	@NotNull Set<MinecraftVersion> knownVersions;
 
-	@Builder
-	private PlatformVersions(
-			@NotNull @Singular List<JavaCompatibility> javaCompatibilities,
+	PlatformVersions(
+			@NotNull List<JavaCompatibility> javaCompatibilities,
 			@Nullable Integer agentMinimumJava,
-			@NotNull @Singular Map<MinecraftVersion, Set<Integer>> verifiedJavaVersions,
-			@NotNull @Singular Set<MinecraftVersion> knownVersions
+			@NotNull Map<MinecraftVersion, Set<Integer>> verifiedJavaVersions,
+			@NotNull Set<MinecraftVersion> knownVersions
 	) {
-		if (javaCompatibilities.isEmpty())
-			throw new IllegalArgumentException("Platform version data needs at least one Java row");
+		if (javaCompatibilities.isEmpty()) throw new IllegalArgumentException("Platform version data needs at least one Java row");
 		if (agentMinimumJava != null && agentMinimumJava < 1)
 			throw new IllegalArgumentException("The agent's minimum Java must be a Java feature version, not " + agentMinimumJava);
 
@@ -67,8 +63,7 @@ public class PlatformVersions {
 		rows.sort(Comparator.comparing(JavaCompatibility::since, Comparator.nullsFirst(Comparator.naturalOrder())));
 		for (int index = 0; index < rows.size(); index++) {
 			JavaCompatibility row = rows.get(index);
-			if (index > 0 && row.since() == null)
-				throw new IllegalArgumentException("Only the first Java row may omit 'since'");
+			if (index > 0 && row.since() == null) throw new IllegalArgumentException("Only the first Java row may omit 'since'");
 			if (index > 0 && row.since().equals(rows.get(index - 1).since()))
 				throw new IllegalArgumentException("Duplicate Java row for " + row.since());
 			validate(row);
@@ -178,21 +173,17 @@ public class PlatformVersions {
 					+ " above its maximum " + row.maximum());
 		if (!JavaCompatibility.isLongTermSupport(row.preferred()))
 			throw new IllegalArgumentException(label + " prefers Java " + row.preferred() + ", which is not an LTS release");
+
 		if (row.maximumBypassProperty() == null) return;
-		if (row.maximum() == null)
-			throw new IllegalArgumentException(label + " names a maximum bypass property without a maximum");
-		if (row.maximumBypassProperty().isBlank())
-			throw new IllegalArgumentException(label + " names a blank maximum bypass property");
+		if (row.maximum() == null) throw new IllegalArgumentException(label + " names a maximum bypass property without a maximum");
+		if (row.maximumBypassProperty().isBlank()) throw new IllegalArgumentException(label + " names a blank maximum bypass property");
 	}
 
 	private static void validateVerified(MinecraftVersion version, int java, JavaCompatibility row, @Nullable Integer agent) {
 		String label = "Verified Java " + java + " for " + version;
-		if (!JavaCompatibility.isLongTermSupport(java))
-			throw new IllegalArgumentException(label + " is not an LTS release");
-		if (java < row.minimum())
-			throw new IllegalArgumentException(label + " is below the row minimum " + row.minimum());
-		if (agent != null && java < agent)
-			throw new IllegalArgumentException(label + " is below the agent's minimum Java " + agent);
+		if (!JavaCompatibility.isLongTermSupport(java)) throw new IllegalArgumentException(label + " is not an LTS release");
+		if (java < row.minimum()) throw new IllegalArgumentException(label + " is below the row minimum " + row.minimum());
+		if (agent != null && java < agent) throw new IllegalArgumentException(label + " is below the agent's minimum Java " + agent);
 		if (row.exceedsMaximum(java) && row.maximumBypassProperty() == null)
 			throw new IllegalArgumentException(label + " is above the row maximum " + row.maximum()
 					+ " and the row has no bypass");

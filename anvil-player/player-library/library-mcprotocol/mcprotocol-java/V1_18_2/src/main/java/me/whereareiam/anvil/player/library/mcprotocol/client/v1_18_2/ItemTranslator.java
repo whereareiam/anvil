@@ -6,6 +6,7 @@ import com.github.steveice10.opennbt.tag.builtin.ListTag;
 import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
 import com.google.gson.JsonParseException;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
@@ -24,21 +25,13 @@ import java.util.List;
  * <p>The client reads the text as the vanilla client does: a name that is no valid JSON text leaves the stack
  * unnamed, and a line of lore that is none leaves it without lore.</p>
  */
+@RequiredArgsConstructor
 public final class ItemTranslator {
 	private static final String DISPLAY = "display";
 	private static final String NAME = "Name";
 	private static final String LORE = "Lore";
 
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the item translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	public ItemTranslator(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	/**
 	 * Translates the library's item stack.
@@ -57,6 +50,7 @@ public final class ItemTranslator {
 
 		if (display.get(NAME) instanceof StringTag name) item.customName(text(name));
 		if (display.get(LORE) instanceof ListTag lore) item.lore(lore(lore));
+
 		return item.build();
 	}
 

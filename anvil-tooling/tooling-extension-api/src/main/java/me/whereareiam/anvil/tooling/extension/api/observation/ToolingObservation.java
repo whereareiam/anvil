@@ -1,6 +1,8 @@
 package me.whereareiam.anvil.tooling.extension.api.observation;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationValue;
 import me.whereareiam.anvil.tooling.extension.api.observation.scoped.ScenarioObservation;
@@ -16,21 +18,13 @@ import org.jetbrains.annotations.NotNull;
  *
  * @param <T> target supplied by the typed specialization
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ToolingObservation<T> {
 	/**
 	 * Portable identity and presentation captured when this contribution is registered.
 	 */
 	@Getter
 	private final @NotNull ObservationDefinition definition;
-
-	/**
-	 * Binds the contribution's portable definition without acquiring runtime resources.
-	 *
-	 * @param definition identity and presentation
-	 */
-	protected ToolingObservation(@NotNull ObservationDefinition definition) {
-		this.definition = definition;
-	}
 
 	/**
 	 * Reports whether this contribution applies to a target, independently of readiness.

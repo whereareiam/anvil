@@ -48,8 +48,7 @@ class LiveMatrix {
 	 */
 	static @NotNull LiveMatrix read() {
 		try (InputStream input = LiveMatrix.class.getResourceAsStream(RESOURCE)) {
-			if (input == null)
-				throw new IllegalStateException("The live matrix " + RESOURCE + " is not on the class path");
+			if (input == null) throw new IllegalStateException("The live matrix " + RESOURCE + " is not on the class path");
 
 			return read(new TomlMapper().readTree(input));
 		} catch (IOException failure) {

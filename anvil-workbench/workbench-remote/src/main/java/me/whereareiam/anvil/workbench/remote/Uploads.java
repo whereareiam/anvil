@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.workbench.remote;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Accepted;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Paired;
@@ -32,13 +34,10 @@ import javax.net.ssl.SSLSocket;
  * holds already, such as a plugin JAR that did not change since the last run, is never sent again. A directory goes
  * as a zip whose entries are sorted and undated, so equal directories hash alike.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class Uploads {
 	private final @NotNull WorkbenchConnection connection;
 	private final Map<Key, Path> stored = new ConcurrentHashMap<>();
-
-	Uploads(@NotNull WorkbenchConnection connection) {
-		this.connection = connection;
-	}
 
 	/**
 	 * Returns where the workbench keeps a file or directory, uploading it when the workbench lacks it.
@@ -101,6 +100,7 @@ final class Uploads {
 				output.closeEntry();
 			}
 		}
+
 		return zip;
 	}
 

@@ -75,8 +75,7 @@ public final class PacketMappings {
 
 		List<String> names = new ArrayList<>(byId.size());
 		for (Map.Entry<Integer, String> entry : byId.entrySet()) {
-			if (entry.getKey() != names.size())
-				throw new IllegalStateException(context + " has no packet with ID " + names.size());
+			if (entry.getKey() != names.size()) throw new IllegalStateException(context + " has no packet with ID " + names.size());
 			names.add(entry.getValue());
 		}
 

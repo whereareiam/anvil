@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.worlds;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.model.player.PlayerProfile;
@@ -59,6 +61,7 @@ import java.util.stream.Collectors;
  * in, and the scenario's players have only just left when it finishes, so a refused deletion is retried for a while
  * before it fails. After a failed scenario the worlds stay for diagnostics.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class AgentWorlds implements Worlds {
 	private static final Duration POLL_INTERVAL = Duration.ofMillis(25);
 	private static final Duration CLEANUP_TIMEOUT = Duration.ofSeconds(10);
@@ -89,12 +92,6 @@ final class AgentWorlds implements Worlds {
 
 	AgentWorlds(@NotNull String process, @NotNull RequestChannel channel) {
 		this(process, channel, CLEANUP_TIMEOUT);
-	}
-
-	AgentWorlds(@NotNull String process, @NotNull RequestChannel channel, @NotNull Duration cleanupTimeout) {
-		this.process = process;
-		this.channel = channel;
-		this.cleanupTimeout = cleanupTimeout;
 	}
 
 	@Override
@@ -318,8 +315,7 @@ final class AgentWorlds implements Worlds {
 	 * platform cannot do, or one the server refused.
 	 */
 	private void done(@NotNull AgentWorldOutcome outcome, @NotNull String request) {
-		if (outcome.missing() != null)
-			throw new IllegalArgumentException("'" + process + "' cannot " + request + ": " + outcome.missing());
+		if (outcome.missing() != null) throw new IllegalArgumentException("'" + process + "' cannot " + request + ": " + outcome.missing());
 		if (outcome.unsupported() != null)
 			throw new UnsupportedOperationException("'" + process + "' cannot " + request + ": " + outcome.unsupported());
 		if (outcome.refusal() != null)
@@ -409,12 +405,10 @@ final class AgentWorlds implements Worlds {
 	/**
 	 * A watch over the world changes the server reports.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Watch implements WorldChangeWatch {
+		@NotNull
 		private final HistoryCursor<WorldChange> cursor;
-
-		private Watch(@NotNull HistoryCursor<WorldChange> cursor) {
-			this.cursor = cursor;
-		}
 
 		@Override
 		public @NotNull WorldChange changed(@NotNull SimulatedPlayer player, @NotNull String world, @NotNull Duration timeout) {
@@ -469,12 +463,10 @@ final class AgentWorlds implements Worlds {
 	/**
 	 * A watch over the worlds the server loads and unloads.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class EventWatch implements WorldEventWatch {
+		@NotNull
 		private final HistoryCursor<WorldEvent> cursor;
-
-		private EventWatch(@NotNull HistoryCursor<WorldEvent> cursor) {
-			this.cursor = cursor;
-		}
 
 		@Override
 		public @NotNull WorldEvent loaded(@NotNull String world, @NotNull Duration timeout) {

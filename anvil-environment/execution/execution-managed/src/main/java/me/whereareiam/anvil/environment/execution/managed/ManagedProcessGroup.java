@@ -144,6 +144,7 @@ final class ManagedProcessGroup implements ProcessGroup {
 			if (target != null) attempt(target::close, failures);
 		}
 		for (ExecutionSession session : List.copyOf(sessions.values()).reversed()) attempt(session::close, failures);
+
 		attempt(() -> processes.finish(successful && failures.isEmpty()), failures);
 		attempt(() -> preparation.finish(successful && !processes.failed() && failures.isEmpty()), failures);
 		if (failures.isEmpty()) return;

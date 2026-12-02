@@ -65,6 +65,7 @@ final class McProtocolWorker implements AutoCloseable {
 			case SHUTDOWN -> running = false;
 			default -> throw new IllegalStateException("Unhandled control operation: " + operation);
 		}
+
 		return JsonNodeFactory.instance.objectNode();
 	}
 
@@ -85,6 +86,7 @@ final class McProtocolWorker implements AutoCloseable {
 		);
 		WorkerPlayerCapabilities installed = player.initialize();
 		players.put(id, player);
+
 		return installed;
 	}
 
@@ -96,14 +98,12 @@ final class McProtocolWorker implements AutoCloseable {
 
 	private McProtocolPlayer require(@Nullable String id) {
 		McProtocolPlayer player = players.get(requirePlayerId(id));
-		if (player == null)
-			throw new IllegalArgumentException("Unknown worker player: " + id);
+		if (player == null) throw new IllegalArgumentException("Unknown worker player: " + id);
 		return player;
 	}
 
 	private String requirePlayerId(@Nullable String id) {
-		if (id == null || id.isBlank())
-			throw new IllegalArgumentException("Worker operation requires a player ID");
+		if (id == null || id.isBlank()) throw new IllegalArgumentException("Worker operation requires a player ID");
 		return id;
 	}
 

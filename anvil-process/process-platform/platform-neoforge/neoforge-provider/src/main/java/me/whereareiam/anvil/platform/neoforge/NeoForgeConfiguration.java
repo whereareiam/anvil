@@ -31,6 +31,7 @@ final class NeoForgeConfiguration {
 			properties.load(new StringReader(files.read(SERVER_PROPERTIES)));
 
 		server.settings().forEach(properties::setProperty);
+
 		properties.setProperty("server-ip", context.bindAddress());
 		properties.setProperty("server-port", Integer.toString(context.port()));
 		properties.setProperty("online-mode", Boolean.toString(server.onlineMode()));

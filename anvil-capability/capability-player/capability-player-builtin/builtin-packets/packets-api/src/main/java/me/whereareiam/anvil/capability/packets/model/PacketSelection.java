@@ -1,7 +1,5 @@
 package me.whereareiam.anvil.capability.packets.model;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
@@ -25,7 +23,6 @@ import java.util.Set;
  * }</pre>
  */
 @Value
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class PacketSelection {
 	/**
 	 * Whether every packet is selected.
@@ -39,6 +36,16 @@ public class PacketSelection {
 	 * The minecraft-data names of the selected packets.
 	 */
 	@NotNull Set<String> names;
+
+	private PacketSelection(
+			boolean everyPacket,
+			@NotNull Collection<Class<? extends ClientboundPacket>> types,
+			@NotNull Collection<String> names
+	) {
+		this.everyPacket = everyPacket;
+		this.types = Set.copyOf(types);
+		this.names = Set.copyOf(names);
+	}
 
 	/**
 	 * Selects every packet.
@@ -71,7 +78,7 @@ public class PacketSelection {
 	public static @NotNull PacketSelection of(@NotNull Collection<Class<? extends ClientboundPacket>> types) {
 		if (types.isEmpty()) throw new IllegalArgumentException("A selection needs at least one packet class");
 
-		return new PacketSelection(false, Set.copyOf(types), Set.of());
+		return new PacketSelection(false, types, Set.of());
 	}
 
 	/**
@@ -97,7 +104,7 @@ public class PacketSelection {
 		for (String name : names)
 			if (name.isBlank()) throw new IllegalArgumentException("A packet name cannot be blank");
 
-		return new PacketSelection(false, Set.of(), Set.copyOf(names));
+		return new PacketSelection(false, Set.of(), names);
 	}
 
 	/**
@@ -112,7 +119,7 @@ public class PacketSelection {
 		Set<String> joinedNames = new HashSet<>(names);
 		joinedNames.addAll(other.names);
 
-		return new PacketSelection(everyPacket || other.everyPacket, Set.copyOf(joinedTypes), Set.copyOf(joinedNames));
+		return new PacketSelection(everyPacket || other.everyPacket, joinedTypes, joinedNames);
 	}
 
 	/**

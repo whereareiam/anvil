@@ -70,6 +70,7 @@ final class ChannelMessages implements Messages {
 		await(() -> history.stream().anyMatch(message -> message.plain().contains(text)),
 				"see a message containing '" + text + "' in chat", timeout, this::history, () -> List.copyOf(dropped),
 				message -> message.contains(text));
+
 		return history.reversed().stream()
 				.filter(message -> message.plain().contains(text))
 				.findFirst()
@@ -131,6 +132,7 @@ final class ChannelMessages implements Messages {
 		String reason = message.reason() == ChatDropReason.NO_PLAYER
 				? "the client had no player"
 				: "the server's filter hid it";
+
 		return "'" + message.text() + "' (" + reason + ")";
 	}
 
@@ -148,6 +150,7 @@ final class ChannelMessages implements Messages {
 			await(() -> cursor.find(plain) != null, "see a matching message in chat", timeout, cursor::unread,
 					droppedSince::unread, matcher);
 			droppedSince = droppedCursor();
+
 			return Objects.requireNonNull(cursor.take(plain));
 		}
 

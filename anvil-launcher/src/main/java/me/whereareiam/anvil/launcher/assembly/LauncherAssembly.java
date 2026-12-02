@@ -84,15 +84,15 @@ public final class LauncherAssembly implements AutoCloseable {
 					new ArtifactPlatformSource(workbench),
 					new ClasspathPlatformAgentSource(locator, AgentExtensions.discover()),
 					new ProvisionedPlatformJavaSource(workbench.java()));
-			var execution = ProcessLauncher.builder()
-					.options(options)
-					.workbench(workbench)
-					.processes(new ManagedProcessService(workbench.executions()))
-					.workspaces(workbench.workspaces())
-					.platforms(platforms)
-					.connections(discovery.required(AgentConnectionProvider.class, "agent connection provider"))
-					.plans(new ExecutionPlanMapper(options, workbench))
-					.build();
+			var execution = new ProcessLauncher(
+					options,
+					workbench,
+					new ManagedProcessService(workbench.executions()),
+					workbench.workspaces(),
+					platforms,
+					discovery.required(AgentConnectionProvider.class, "agent connection provider"),
+					new ExecutionPlanMapper(options, workbench)
+			);
 
 			return new DefaultScenarioFactory(workbench, options.executionProviderId(), platforms, execution, players,
 					retained);

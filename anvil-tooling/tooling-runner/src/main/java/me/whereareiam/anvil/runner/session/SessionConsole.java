@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.runner.session;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.PresentationMetadata;
 import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
@@ -22,17 +23,16 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /** Owns console cursors, process generations, and bounded retained output for one runner session. */
+@RequiredArgsConstructor
 public final class SessionConsole {
 	private static final int PENDING_LOG_LIMIT = 4000;
-	private final Supplier<String> sessionId;
+	private final @NotNull Supplier<String> sessionId;
 	private final Object monitor = new Object();
 	private final Set<UUID> observedExecutions = new HashSet<>();
 	private final Map<String, ConsoleCursor> consoles = new LinkedHashMap<>();
 	private final List<LogEvent> pendingLogs = new ArrayList<>();
 	private final List<ConsoleCursor> retiredConsoles = new ArrayList<>();
 	private Map<String, PresentationMetadata> metadata = Map.of();
-
-	public SessionConsole(@NotNull Supplier<String> sessionId) { this.sessionId = sessionId; }
 
 	public void beginRun(@NotNull Map<String, PresentationMetadata> metadata) {
 		synchronized (monitor) {
@@ -93,6 +93,7 @@ public final class SessionConsole {
 			cursor.drained = output.closed() && output.lines().size() < 2000;
 		});
 		retiredConsoles.removeIf(cursor -> cursor.drained);
+
 		return List.copyOf(events);
 	}
 

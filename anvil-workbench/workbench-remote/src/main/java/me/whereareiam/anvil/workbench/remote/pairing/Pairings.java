@@ -1,7 +1,10 @@
 package me.whereareiam.anvil.workbench.remote.pairing;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.protocol.WireMapper;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,6 +23,7 @@ import java.util.TreeMap;
  * {@code ~/.anvil/workbenches}, or the directory {@value #DIRECTORY_ENVIRONMENT} or the {@value #DIRECTORY_PROPERTY}
  * property names, such as a folder a sync tool shares between machines.
  */
+@RequiredArgsConstructor
 public final class Pairings {
 	/**
 	 * Environment variable naming the pairings directory.
@@ -31,17 +35,14 @@ public final class Pairings {
 	public static final String DIRECTORY_PROPERTY = "anvil.workbenches";
 	private static final String FILE = "workbenches.json";
 
+	/**
+	 * The directory the pairings live in, which need not exist yet.
+	 *
+	 * @return pairings directory
+	 */
+	@Getter
 	private final @NotNull Path directory;
 	private final @NotNull ObjectMapper mapper = WireMapper.create();
-
-	/**
-	 * Opens the pairings in a directory, which need not exist yet.
-	 *
-	 * @param directory pairings directory
-	 */
-	public Pairings(@NotNull Path directory) {
-		this.directory = directory;
-	}
 
 	/**
 	 * Opens the pairings in the directory the system property, then the environment variable, then the default
@@ -55,15 +56,6 @@ public final class Pairings {
 		if (configured != null && !configured.isBlank()) return new Pairings(Path.of(configured));
 
 		return new Pairings(Path.of(System.getProperty("user.home"), ".anvil", "workbenches"));
-	}
-
-	/**
-	 * Returns the directory the pairings live in.
-	 *
-	 * @return pairings directory
-	 */
-	public @NotNull Path directory() {
-		return directory;
 	}
 
 	/**
@@ -122,6 +114,7 @@ public final class Pairings {
 		Map<String, Pairing> workbenches = new TreeMap<>(stored.workbenches());
 		boolean removed = workbenches.remove(name) != null;
 		write(new Stored(name.equals(stored.defaultName()) ? null : stored.defaultName(), workbenches));
+
 		return removed;
 	}
 

@@ -177,8 +177,7 @@ public final class RegistryAssembly {
 	private List<CollisionBox> boxes(int shape, List<double[]> boxes) {
 		List<CollisionBox> converted = new ArrayList<>();
 		for (double[] box : boxes) {
-			if (box.length != 6)
-				throw new IllegalStateException(context + " has a box of shape " + shape + " that is not six numbers");
+			if (box.length != 6) throw new IllegalStateException(context + " has a box of shape " + shape + " that is not six numbers");
 			converted.add(new CollisionBox(box[0], box[1], box[2], box[3], box[4], box[5]));
 		}
 

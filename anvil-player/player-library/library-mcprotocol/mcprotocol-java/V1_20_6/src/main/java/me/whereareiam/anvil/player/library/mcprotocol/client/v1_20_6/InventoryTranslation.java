@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
@@ -46,6 +48,7 @@ import java.util.Set;
  * <p>The library names menu types as the game's registry does, so their keys are the lowercase constant names in the
  * {@code minecraft} namespace; only the cartography table's menu has a shorter constant.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class InventoryTranslation implements PacketTranslation<Packet> {
 	private static final String CARTOGRAPHY_TABLE = "cartography_table";
 
@@ -57,17 +60,6 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	 * Translates the release's item stacks.
 	 */
 	protected final @NotNull ItemTranslator items;
-
-	/**
-	 * Creates the translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 * @param items translates the release's item stacks
-	 */
-	protected InventoryTranslation(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		this.text = text;
-		this.items = items;
-	}
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -88,8 +80,7 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 		if (packet instanceof ClientboundOpenScreenPacket open)
 			return new ClientboundOpenScreen(open.getContainerId(), menuType(open.getType()),
 					text.translate(open.getTitle()));
-		if (packet instanceof ClientboundContainerClosePacket close)
-			return new ClientboundContainerClose(close.getContainerId());
+		if (packet instanceof ClientboundContainerClosePacket close) return new ClientboundContainerClose(close.getContainerId());
 		if (packet instanceof ClientboundContainerSetContentPacket content)
 			return new ClientboundContainerSetContent(content.getContainerId(), content.getStateId(),
 					items.items(content.getItems()), items.item(content.getCarriedItem()));
@@ -102,8 +93,7 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 
 	@Override
 	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundSetCarriedItem carried)
-			return new ServerboundSetCarriedItemPacket(carried.slot());
+		if (packet instanceof ServerboundSetCarriedItem carried) return new ServerboundSetCarriedItemPacket(carried.slot());
 		if (packet instanceof ServerboundContainerClick click) return click(click, type(click), action(click));
 
 		return null;
@@ -168,9 +158,7 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 			case QUICK_CRAFT -> SpreadItemAction.from(button);
 			case PICKUP_ALL -> FillStackAction.FILL;
 		};
-		if (action == null)
-			throw new IllegalArgumentException("Invalid button " + button + " for a " + click.clickType()
-					+ " click");
+		if (action == null) throw new IllegalArgumentException("Invalid button " + button + " for a " + click.clickType() + " click");
 
 		return action;
 	}

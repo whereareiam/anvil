@@ -3,6 +3,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundChatPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.serverbound.ServerboundChatPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
@@ -22,22 +24,14 @@ import java.util.Set;
  * Chat of the MCProtocolLib 1.18.2 release, which has one chat packet in each direction: a received message names its
  * kind, and a command is sent as a chat message starting with a slash.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ChatPackets implements PacketTranslation<Packet> {
 	/**
 	 * What a chat message starts with to run the rest as a command.
 	 */
 	private static final String COMMAND_PREFIX = "/";
 
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the chat translation of the release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	 ChatPackets(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -59,8 +53,7 @@ final class ChatPackets implements PacketTranslation<Packet> {
 	@Override
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
 		if (packet instanceof ServerboundChat chat) return new ServerboundChatPacket(chat.text());
-		if (packet instanceof ServerboundChatCommand command)
-			return new ServerboundChatPacket(COMMAND_PREFIX + command.command());
+		if (packet instanceof ServerboundChatCommand command) return new ServerboundChatPacket(COMMAND_PREFIX + command.command());
 
 		return null;
 	}

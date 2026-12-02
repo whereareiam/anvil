@@ -20,8 +20,7 @@ final class HealthPackets extends HealthTranslation {
 
 	@Override
 	protected @Nullable ClientboundPlayerCombatKill decodeDeath(@NotNull Packet packet) {
-		if (!(packet instanceof ServerCombatPacket combat) || combat.getCombatState() != CombatState.ENTITY_DEAD)
-			return null;
+		if (!(packet instanceof ServerCombatPacket combat) || combat.getCombatState() != CombatState.ENTITY_DEAD) return null;
 
 		return new ClientboundPlayerCombatKill(new EntityId(combat.getPlayerId()),
 				text.translate(combat.getMessage()).plain());

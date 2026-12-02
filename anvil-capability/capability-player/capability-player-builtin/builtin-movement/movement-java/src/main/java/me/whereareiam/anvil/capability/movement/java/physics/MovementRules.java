@@ -18,6 +18,10 @@ public final class MovementRules {
 	@Getter
 	private final @NotNull MinecraftVersion version;
 	private final @NotNull Set<ClientBehaviour> behaviours;
+	/**
+	 * How the client's entities move, its player's body among them: the entity rules of the client's version.
+	 */
+	@Getter
 	private final @NotNull EntityRules entity;
 
 	/**
@@ -40,14 +44,5 @@ public final class MovementRules {
 	 */
 	public boolean has(@NotNull ClientBehaviour behaviour) {
 		return behaviours.contains(behaviour);
-	}
-
-	/**
-	 * Returns how the client's entities move, its player's body among them.
-	 *
-	 * @return the entity rules of the client's version
-	 */
-	public @NotNull EntityRules entity() {
-		return entity;
 	}
 }

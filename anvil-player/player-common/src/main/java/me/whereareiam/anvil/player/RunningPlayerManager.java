@@ -108,10 +108,12 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 		this.processes = processes;
 		this.playerComposer = playerComposer;
 		this.onClosed = onClosed;
+
 		this.accounts = accounts;
 		this.reservations = reservations;
 		this.remoteAddresses = remoteAddresses;
 		this.sourceAddressesPreserved = sourceAddressesPreserved;
+
 		this.declarations = declarations(scenario);
 		this.servers = scenario.servers().stream()
 				.collect(Collectors.toUnmodifiableMap(MinecraftServer::name, Function.identity()));
@@ -176,8 +178,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 	@Override
 	public synchronized @NotNull SimulatedPlayer create(@NotNull PlayerOptions options) {
 		ensureOpen();
-		if (options.name().isBlank())
-			throw new IllegalArgumentException("Simulated player name must not be blank");
+		if (options.name().isBlank()) throw new IllegalArgumentException("Simulated player name must not be blank");
 		if (players.containsKey(options.name()))
 			throw new IllegalArgumentException("Simulated player '" + options.name() + "' already exists");
 		if (!LANGUAGE_CODE.matcher(options.language()).matches())
@@ -200,6 +201,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 		Selection selection = selector.select(options, scenario, version);
 		if (remote == null) validateProcessAuthentication(options, target);
 		validateAccount(options, selection, version);
+
 		GameConnection gameConnection = remote == null
 				? processConnection(options, processes.get(targetName))
 				: remoteConnection(options, remote);
@@ -234,6 +236,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 		}
 
 		players.put(options.name(), player);
+
 		return player;
 	}
 
@@ -264,8 +267,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 	@Override
 	public @NotNull SimulatedPlayer get(@NotNull String name) {
 		SimulatedPlayer player = players.get(name);
-		if (player == null)
-			throw new NoSuchElementException("Unknown simulated player '" + name + "'. Available: " + players.keySet());
+		if (player == null) throw new NoSuchElementException("Unknown simulated player '" + name + "'. Available: " + players.keySet());
 		return player;
 	}
 
@@ -326,12 +328,12 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 					+ "; no exact-fidelity client can traverse all of them");
 
 		MinecraftVersion compatible = nativeVersions.iterator().next();
-		if (options.clientVersion() == null)
-			return compatible;
+		if (options.clientVersion() == null) return compatible;
 		if (!compatible.equals(clientVersion(options)))
 			throw new ScenarioValidationException("Native client version '" + options.clientVersion()
 					+ "' does not match servers reachable through '" + target.name()
 					+ "' using version '" + compatible + "'");
+
 		return compatible;
 	}
 
@@ -352,8 +354,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 	}
 
 	private Collection<MinecraftServer> reachableServers(MinecraftProcess target) {
-		if (target instanceof MinecraftServer server)
-			return List.of(server);
+		if (target instanceof MinecraftServer server) return List.of(server);
 		MinecraftProxy proxy = (MinecraftProxy) target;
 		return proxy.servers().stream().map(servers::get).toList();
 	}
@@ -427,8 +428,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 				.filter(candidate -> candidate.accountId().equals(accountId))
 				.map(AuthenticationAccount::libraryId)
 				.toList();
-		if (owners.isEmpty())
-			throw new ScenarioValidationException("Authenticated account '" + accountId + "' is not available");
+		if (owners.isEmpty()) throw new ScenarioValidationException("Authenticated account '" + accountId + "' is not available");
 		if (!owners.contains(selection.library()))
 			throw new ScenarioValidationException("Authenticated account '" + accountId
 					+ "' is not stored by protocol library '" + selection.library() + "' selected for player '"
@@ -512,6 +512,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 		Map<String, MinecraftProcess> result = new LinkedHashMap<>();
 		scenario.servers().forEach(server -> result.put(server.name(), server));
 		scenario.proxies().forEach(proxy -> result.put(proxy.name(), proxy));
+
 		return Map.copyOf(result);
 	}
 
@@ -523,7 +524,6 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 	}
 
 	private void ensureOpen() {
-		if (closed)
-			throw new IllegalStateException("Anvil scenario '" + scenario.name() + "' is closed");
+		if (closed) throw new IllegalStateException("Anvil scenario '" + scenario.name() + "' is closed");
 	}
 }

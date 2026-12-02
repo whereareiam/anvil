@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.agent.neoforge;
 
+import lombok.extern.slf4j.Slf4j;
 import me.whereareiam.anvil.agent.api.model.AgentInfo;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.api.type.AgentRole;
@@ -14,8 +15,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -25,9 +24,9 @@ import java.util.function.Supplier;
  * Internal NeoForge mod that exposes authenticated test observations to Anvil.
  */
 @Mod("anvil_platform_agent")
+@Slf4j(topic = "AnvilPlatformAgent")
 public final class AnvilNeoForgeAgent implements PlatformAgent {
 	private static final String PLATFORM = "NeoForge";
-	private static final Logger LOGGER = LoggerFactory.getLogger("AnvilPlatformAgent");
 
 	private volatile MinecraftServer server;
 	private AgentServer agent;
@@ -44,7 +43,7 @@ public final class AnvilNeoForgeAgent implements PlatformAgent {
 
 	private void starting(ServerAboutToStartEvent event) {
 		server = event.getServer();
-		agent = AgentServerProvider.discover().start(this, LOGGER::info);
+		agent = AgentServerProvider.discover().start(this, log::info);
 	}
 
 	private void joined(PlayerEvent.PlayerLoggedInEvent event) {
@@ -88,17 +87,14 @@ public final class AnvilNeoForgeAgent implements PlatformAgent {
 
 	@Override
 	public <T> @NotNull Optional<T> findService(@NotNull Class<T> type) {
-		if (type.isInstance(server))
-			return Optional.of(type.cast(server));
-		if (type.isInstance(this))
-			return Optional.of(type.cast(this));
+		if (type.isInstance(server)) return Optional.of(type.cast(server));
+		if (type.isInstance(this)) return Optional.of(type.cast(this));
 		return Optional.empty();
 	}
 
 	@Override
 	public <T> T call(@NotNull Supplier<T> supplier) throws Exception {
-		if (server.isSameThread())
-			return supplier.get();
+		if (server.isSameThread()) return supplier.get();
 		return server.submit(supplier).get(5, TimeUnit.SECONDS);
 	}
 }

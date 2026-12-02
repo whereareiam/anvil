@@ -48,8 +48,7 @@ public interface PlatformProvider {
 	 */
 	default void validateDistribution(@NotNull MinecraftProcess process) {
 		var distribution = process.distribution();
-		if (distribution.isLocal() || distribution.isArtifact())
-			return;
+		if (distribution.isLocal() || distribution.isArtifact()) return;
 		if (distribution.build() == null || distribution.build().isBlank())
 			throw new PlatformException("Remote distribution requires an immutable build identifier");
 	}

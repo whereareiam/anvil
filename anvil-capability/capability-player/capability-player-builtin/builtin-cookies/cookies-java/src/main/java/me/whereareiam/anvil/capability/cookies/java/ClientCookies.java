@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.cookies.java;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.cookies.channel.CookiesChannel;
 import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
 import me.whereareiam.anvil.capability.cookies.model.HeldCookies;
@@ -16,16 +18,14 @@ import java.util.Map;
  * it, and the cookies given while the player is disconnected become the next connection's. Every change is emitted
  * to the host as the cookies the player now holds.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientCookies {
+	@NotNull
 	private final PlayerBindingContext<Object> player;
 	private Map<String, byte[]> next = new LinkedHashMap<>();
 	private Map<String, byte[]> connection = new LinkedHashMap<>();
 	private boolean open;
 	private long version;
-
-	ClientCookies(@NotNull PlayerBindingContext<Object> player) {
-		this.player = player;
-	}
 
 	/**
 	 * Starts a connection with the cookies given since the previous one.
@@ -104,6 +104,7 @@ final class ClientCookies {
 		held().forEach((key, payload) -> copy.put(key, payload.clone()));
 		HeldCookies held = new HeldCookies(++version, Map.copyOf(copy));
 		player.emit(CookiesChannel.HELD, held);
+
 		return held;
 	}
 }

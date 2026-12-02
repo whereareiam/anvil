@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.world;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
@@ -23,6 +24,7 @@ import java.util.TreeSet;
  * shape their {@code getCollisionShape} gives the entity ({@link EntityContext}); entity collisions, such as boats, and
  * the world border are not part of the world the client knows here.
  */
+@RequiredArgsConstructor
 public final class Collisions {
 	private static final double EPSILON = 1.0E-7;
 	private static final BlockShape SCAFFOLDING_BOTTOM = box(0.125);
@@ -30,15 +32,6 @@ public final class Collisions {
 	private static final BlockShape EMPTY = BlockShape.of(CollisionShape.EMPTY);
 
 	private final @NotNull BlockReader reader;
-
-	/**
-	 * Creates the collisions of the world a player's client knows.
-	 *
-	 * @param reader the blocks the client knows
-	 */
-	public Collisions(@NotNull BlockReader reader) {
-		this.reader = reader;
-	}
 
 	/**
 	 * Collects the shapes of the blocks that overlap a box, in vanilla's order: east-west fastest, then up, then
@@ -69,7 +62,7 @@ public final class Collisions {
 		BlockState state = reader.state(block[0], block[1], block[2]);
 		BlockShape shape = shape(state, block[1], who);
 		if (shape.isEmpty()) return null;
-		if (edges == 1 && !shape.isLarge()) return null;
+		if (edges == 1 && !shape.large()) return null;
 		if (edges == 2 && state.block().kind() != BlockKind.MOVING_PISTON) return null;
 		if (!shape.intersects(block, box)) return null;
 
@@ -98,6 +91,7 @@ public final class Collisions {
 
 		boolean hanging = !"0".equals(state.property("distance").orElse("0"));
 		boolean bottom = "true".equals(state.property("bottom").orElse("false"));
+
 		return hanging && bottom && context.isAbove(blockY, 0.0) ? SCAFFOLDING_BOTTOM : EMPTY;
 	}
 

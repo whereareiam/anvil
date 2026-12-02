@@ -113,6 +113,7 @@ public final class ScenarioDefinitionScanner {
 			input.readUnsignedShort();
 			input.readUnsignedShort();
 			Object[] pool = readConstantPool(input);
+
 			int access = input.readUnsignedShort();
 			String name = className(pool, input.readUnsignedShort());
 			String superclass = className(pool, input.readUnsignedShort());

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.movement.java.physics;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.Value;
 import me.whereareiam.anvil.capability.movement.model.Position;
 import me.whereareiam.anvil.edition.java.physics.geometry.Trigonometry;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
@@ -75,6 +76,9 @@ final class Teleport {
 	/**
 	 * Where a teleport puts the client, with its view, and the velocity it keeps.
 	 */
-	record Resolved(@NotNull Position at, @NotNull Vector velocity) {
+	@Value
+	static class Resolved {
+		@NotNull Position at;
+		@NotNull Vector velocity;
 	}
 }

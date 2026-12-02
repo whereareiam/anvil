@@ -67,6 +67,7 @@ public final class WorkspaceProcessFiles implements ProcessFiles {
 		if (!Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return false;
 
 		files.deleteAbsolute(target);
+
 		return true;
 	}
 

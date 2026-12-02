@@ -2,8 +2,8 @@ package me.whereareiam.anvil.workbench.remote;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.workbench.remote.pairing.Pairing;
 import me.whereareiam.anvil.workbench.remote.pairing.Pairings;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 
 import java.io.IOException;
 import java.net.InetAddress;

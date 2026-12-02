@@ -57,16 +57,16 @@ public final class AnvilExtension implements BeforeEachCallback, ParameterResolv
 		if (type.equals(ScenarioContext.class) || type.equals(AccountPool.class)) return true;
 
 		ScenarioInvocation state = context.getStore(NAMESPACE).get(STATE_KEY, ScenarioInvocation.class);
+
 		return state != null && state.resource(type) != null;
 	}
 
 	@Override
 	public Object resolveParameter(@NotNull ParameterContext parameterContext, ExtensionContext context) {
 		ScenarioInvocation state = context.getStore(NAMESPACE).get(STATE_KEY, ScenarioInvocation.class);
-		if (state == null) {
+		if (state == null)
 			throw new ExtensionConfigurationException(parameterContext.getParameter().getType().getSimpleName()
 					+ " requested outside an Anvil test lifecycle");
-		}
 
 		Class<?> type = parameterContext.getParameter().getType();
 		if (type.equals(ScenarioContext.class)) return state.context();

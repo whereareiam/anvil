@@ -6,6 +6,8 @@ import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -41,6 +43,30 @@ public class BlockState {
 	 * The fluid the state holds: the block's own fluid, or water where the state is waterlogged.
 	 */
 	@NotNull FluidType fluid;
+
+	/**
+	 * Creates a block state.
+	 *
+	 * @param id         the global block state ID
+	 * @param block      the block the state belongs to
+	 * @param properties the value of each of the block's properties, in the block's property order; the state keeps a
+	 *                   copy in that order
+	 * @param collision  the state's collision shape; empty for no collision
+	 * @param fluid      the fluid the state holds
+	 */
+	public BlockState(
+			int id,
+			@NotNull BlockType block,
+			@NotNull Map<String, String> properties,
+			@NotNull CollisionShape collision,
+			@NotNull FluidType fluid
+	) {
+		this.id = id;
+		this.block = block;
+		this.properties = Collections.unmodifiableMap(new LinkedHashMap<>(properties));
+		this.collision = collision;
+		this.fluid = fluid;
+	}
 
 	/**
 	 * Returns the value of one property.

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Value;
 import me.whereareiam.anvil.tooling.api.ToolingJson;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,6 +23,7 @@ final class ToolingRequestReader {
 		JsonNode payload = json.readTree(line);
 		if (payload == null || !payload.isObject()) throw new IOException("Tooling request must be an object");
 		Header header = json.treeToValue(payload, Header.class);
+
 		return new Request(header.id(), header.operation(), payload);
 	}
 
@@ -37,7 +39,12 @@ final class ToolingRequestReader {
 		if (value == null || value.isBlank()) throw new IllegalArgumentException("Missing request field: " + field);
 	}
 
-	record Request(@NotNull String id, @NotNull String operation, @NotNull JsonNode payload) {}
+	@Value
+	static class Request {
+		@NotNull String id;
+		@NotNull String operation;
+		@NotNull JsonNode payload;
+	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
 	private record Header(@JsonProperty(required = true) String id, @JsonProperty(required = true) String operation) {

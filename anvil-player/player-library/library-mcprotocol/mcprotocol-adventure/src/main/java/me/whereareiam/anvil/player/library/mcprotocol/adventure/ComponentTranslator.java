@@ -160,9 +160,9 @@ public abstract class ComponentTranslator {
 					.map(argument -> translate(argument.asComponent()))
 					.toList());
 		if (component instanceof KeybindComponent value) return new KeybindContent(value.keybind());
-		if (component instanceof SelectorComponent value)
-			return new SelectorContent(value.pattern(), optional(separator(value)));
+		if (component instanceof SelectorComponent value) return new SelectorContent(value.pattern(), optional(separator(value)));
 		if (component instanceof ScoreComponent value) return new ScoreContent(value.name(), value.objective());
+
 		if (component instanceof BlockNBTComponent value)
 			return nbt(value.nbtPath(), value.interpret(), separator(value), NbtSource.BLOCK, value.pos().asString());
 		if (component instanceof EntityNBTComponent value)
@@ -226,6 +226,7 @@ public abstract class ComponentTranslator {
 		if (action == null) return null;
 
 		String value = clickValue(click);
+
 		return switch (action) {
 			case "open_url" -> new OpenUrlClick(value);
 			case "open_file" -> new OpenFileClick(value);
@@ -240,8 +241,7 @@ public abstract class ComponentTranslator {
 	}
 
 	private @Nullable TextHover hover(HoverEvent<?> hover) {
-		if (hover.action() == HoverEvent.Action.SHOW_TEXT)
-			return new ShowTextHover(translate((Component) hover.value()));
+		if (hover.action() == HoverEvent.Action.SHOW_TEXT) return new ShowTextHover(translate((Component) hover.value()));
 		if (hover.action() == HoverEvent.Action.SHOW_ITEM) {
 			HoverEvent.ShowItem item = (HoverEvent.ShowItem) hover.value();
 			return new ShowItemHover(item.item().asString(), item.count());

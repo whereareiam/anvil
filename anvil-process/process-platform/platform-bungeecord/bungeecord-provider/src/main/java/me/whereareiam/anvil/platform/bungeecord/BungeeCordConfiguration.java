@@ -27,8 +27,7 @@ final class BungeeCordConfiguration {
 			.disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER).build();
 
 	void write(MinecraftProxy proxy, PlatformContext context) throws IOException {
-		if (context.forwarding().mode() != ForwardingMode.LEGACY)
-			throw new PlatformException("BungeeCord requires legacy forwarding");
+		if (context.forwarding().mode() != ForwardingMode.LEGACY) throw new PlatformException("BungeeCord requires legacy forwarding");
 
 		for (String key : proxy.settings().keySet())
 			if (OWNED.contains(key))
@@ -43,6 +42,7 @@ final class BungeeCordConfiguration {
 		config.put("ip_forward", true);
 		config.put("log_commands", true);
 		config.put("network_compression_threshold", 256);
+
 		config.putArray("listeners").add(listener(proxy, context));
 		ObjectNode servers = config.putObject("servers");
 		for (String server : proxy.servers())
@@ -58,11 +58,13 @@ final class BungeeCordConfiguration {
 		listener.put("host", context.bindAddress() + ":" + context.port());
 		listener.put("motd", "Anvil: " + proxy.name());
 		listener.put("max_players", 20);
+
 		listener.putArray("priorities").add(proxy.defaultServer());
 		listener.put("force_default_server", true);
 		listener.put("ping_passthrough", false);
 		listener.put("query_enabled", false);
 		listener.put("proxy_protocol", false);
+
 		listener.put("tab_list", "GLOBAL_PING");
 		listener.put("tab_size", 60);
 		listener.put("bind_local_address", true);

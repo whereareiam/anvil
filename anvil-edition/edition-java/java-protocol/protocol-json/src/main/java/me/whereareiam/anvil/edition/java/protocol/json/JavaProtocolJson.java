@@ -98,6 +98,7 @@ public final class JavaProtocolJson {
 		mapper.registerModule(new SimpleModule("anvil-java-protocol")
 				.addSerializer(LevelChunkSection.class, new SectionWriter())
 				.addDeserializer(LevelChunkSection.class, new SectionReader()));
+
 		return mapper;
 	}
 
@@ -148,6 +149,7 @@ public final class JavaProtocolJson {
 				json.writeFieldName(PALETTE);
 				json.writeArray(palette, 0, palette.length);
 			}
+
 			json.writeNumberField(BITS, section.bitsPerEntry());
 			long[] data = section.data();
 			json.writeFieldName(DATA);

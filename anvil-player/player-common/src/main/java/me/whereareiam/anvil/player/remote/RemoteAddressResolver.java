@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.remote;
 
+import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
 import org.jetbrains.annotations.NotNull;
@@ -32,20 +34,15 @@ import java.net.UnknownHostException;
  *
  * <p>The vanilla client also refuses addresses that Mojang's server blocklist names; Anvil does not consult it.</p>
  */
+@RequiredArgsConstructor
 public final class RemoteAddressResolver {
 	private static final int DEFAULT_PORT = 25565;
 	private static final String SERVICE_PREFIX = "_minecraft._tcp.";
 
-	private final Lookup lookup;
-
 	/**
-	 * Creates a resolver over the given name lookups.
-	 *
-	 * @param lookup SRV and address lookups, {@link DnsLookup} for the system's DNS
+	 * SRV and address lookups, {@link DnsLookup} for the system's DNS.
 	 */
-	public RemoteAddressResolver(@NotNull Lookup lookup) {
-		this.lookup = lookup;
-	}
+	private final @NotNull Lookup lookup;
 
 	/**
 	 * Resolves where a player joining the remote connects and which host its handshake announces.
@@ -142,9 +139,17 @@ public final class RemoteAddressResolver {
 
 	/**
 	 * Where a player connects and what its handshake announces.
-	 *
-	 * @param address IP literal and port the client connects to
-	 * @param announcedHost host the vanilla client writes into its handshake
 	 */
-	public record Resolution(@NotNull InetSocketAddress address, @NotNull String announcedHost) { }
+	@Value
+	public static class Resolution {
+		/**
+		 * IP literal and port the client connects to.
+		 */
+		@NotNull InetSocketAddress address;
+
+		/**
+		 * Host the vanilla client writes into its handshake.
+		 */
+		@NotNull String announcedHost;
+	}
 }

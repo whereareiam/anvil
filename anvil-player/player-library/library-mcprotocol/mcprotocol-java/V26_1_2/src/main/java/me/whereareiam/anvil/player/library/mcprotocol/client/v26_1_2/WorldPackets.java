@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_1_2;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
 import me.whereareiam.anvil.edition.java.protocol.model.world.ClockState;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
@@ -17,19 +18,11 @@ import java.util.Map;
  * {@link SynchronizedRegistries}. A clock the configuration did not list breaks the protocol, at which a vanilla client
  * disconnects; the translation throws, which makes MCProtocolLib disconnect the session as well.
  */
+@RequiredArgsConstructor
 public final class WorldPackets extends WorldTranslation {
 	private static final String WORLD_CLOCKS = "minecraft:world_clock";
 
-	private final SynchronizedRegistries registries;
-
-	/**
-	 * Creates the world translation of one connection.
-	 *
-	 * @param registries the connection's registries, in which the translation looks up world clocks
-	 */
-	public WorldPackets(@NotNull SynchronizedRegistries registries) {
-		this.registries = registries;
-	}
+	private final @NotNull SynchronizedRegistries registries;
 
 	@Override
 	protected @NotNull ClientboundSetTime time(@NotNull ClientboundSetTimePacket time) {

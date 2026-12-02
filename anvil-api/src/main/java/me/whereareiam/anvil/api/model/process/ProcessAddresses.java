@@ -3,11 +3,10 @@ package me.whereareiam.anvil.api.model.process;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Where the scenario's processes reach each other: each process's game address and the addresses of its
@@ -50,8 +49,9 @@ public final class ProcessAddresses {
 	private final Map<String, Map<String, InetSocketAddress>> listeners;
 
 	private ProcessAddresses(Map<String, InetSocketAddress> games, Map<String, Map<String, InetSocketAddress>> listeners) {
-		this.games = games;
-		this.listeners = listeners;
+		this.games = Map.copyOf(games);
+		this.listeners = listeners.entrySet().stream()
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, named -> Map.copyOf(named.getValue())));
 	}
 
 	/**
@@ -66,10 +66,7 @@ public final class ProcessAddresses {
 			@NotNull Map<String, InetSocketAddress> games,
 			@NotNull Map<String, Map<String, InetSocketAddress>> listeners
 	) {
-		Map<String, Map<String, InetSocketAddress>> copy = new LinkedHashMap<>();
-		listeners.forEach((process, named) -> copy.put(process, Map.copyOf(named)));
-
-		return new ProcessAddresses(Map.copyOf(games), Collections.unmodifiableMap(copy));
+		return new ProcessAddresses(games, listeners);
 	}
 
 	/**
@@ -118,8 +115,7 @@ public final class ProcessAddresses {
 
 	private InetSocketAddress game(String process) {
 		InetSocketAddress address = games.get(process);
-		if (address == null)
-			throw new IllegalArgumentException("No process '" + process + "' of the same lifetime runs in the scenario");
+		if (address == null) throw new IllegalArgumentException("No process '" + process + "' of the same lifetime runs in the scenario");
 
 		return address;
 	}

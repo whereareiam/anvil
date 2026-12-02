@@ -1,9 +1,16 @@
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import me.whereareiam.toolkit.shipshape.rule.flow.FlowRules
+import me.whereareiam.toolkit.shipshape.rule.language.LanguageRules
+import me.whereareiam.toolkit.shipshape.rule.packages.PackageRules
+import me.whereareiam.toolkit.shipshape.rule.size.SizeRules
+import me.whereareiam.toolkit.shipshape.rule.tests.TestRules
+import me.whereareiam.toolkit.shipshape.rule.types.TypeRules
 import me.whereareiam.toolkit.versioning.extension.ToolkitVersioningExtension
 
 plugins {
     base
+    alias(libs.plugins.toolkit.shipshape)
     alias(libs.plugins.toolkit.versioning)
     alias(libs.plugins.toolkit.architecture)
     alias(libs.plugins.toolkit.publish.maven) apply false
@@ -16,6 +23,17 @@ val projectVersion = extensions.getByType<ToolkitVersioningExtension>().apply {
 allprojects {
 	group = "me.whereareiam.anvil"
 	version = projectVersion
+}
+
+// Anvil is held to the general rules of the standard. The categories below still have breaches, so their tasks warn
+// with what is wrong instead of failing the build; once a category has none, its defer fails until it is removed.
+shipshape {
+	defer(FlowRules.CATEGORY, "The MCProtocolLib worker and the process capabilities still branch through ladders and else-if chains")
+	defer(LanguageRules.CATEGORY, "Execution and provisioning still catch every exception and leave nullability unstated")
+	defer(PackageRules.CATEGORY, "The MCProtocolLib library has packages of over seven files, capabilities packages of one")
+	defer(SizeRules.CATEGORY, "Translations and execution classes take too many parameters and collaborators, some are too large")
+	defer(TestRules.CATEGORY, "Live suites and library tests are named after methods, some sleep, and some modules have no tests")
+	defer(TypeRules.CATEGORY, "Closed sets such as operations, states and kinds are still compared as text, and values still pass as Object")
 }
 
 // Test projects are named after what they test, such as tests:server, so they get a group of their own.

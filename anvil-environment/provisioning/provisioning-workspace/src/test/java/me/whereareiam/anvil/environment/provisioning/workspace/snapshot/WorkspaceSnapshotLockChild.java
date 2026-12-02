@@ -25,8 +25,7 @@ public final class WorkspaceSnapshotLockChild {
 			Files.writeString(payload.resolve("version.txt"), "incomplete");
 			System.out.println("READY");
 			System.out.flush();
-			if (!"PUBLISH".equals(input.readLine()))
-				throw new IllegalStateException("Expected a publication command from the parent JVM");
+			if (!"PUBLISH".equals(input.readLine())) throw new IllegalStateException("Expected a publication command from the parent JVM");
 
 			Files.writeString(payload.resolve("version.txt"), version);
 			Files.writeString(payload.resolve("nested/data.txt"), version.repeat(1_000));

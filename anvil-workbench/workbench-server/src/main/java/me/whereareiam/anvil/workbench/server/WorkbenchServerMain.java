@@ -3,6 +3,7 @@ package me.whereareiam.anvil.workbench.server;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.workbench.remote.WorkbenchCommands;
+import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -86,6 +87,7 @@ public final class WorkbenchServerMain {
 
 		Path directory = data == null ? Path.of(System.getProperty("user.home"), ".anvil-workbench") : Path.of(data);
 		ServerSettings settings = ServerSettings.read(directory);
+
 		return port == null ? settings : settings.toBuilder().port(port).build();
 	}
 }

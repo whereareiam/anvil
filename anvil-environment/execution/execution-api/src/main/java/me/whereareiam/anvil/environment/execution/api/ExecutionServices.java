@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.environment.execution.api;
 
-import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
@@ -15,7 +14,6 @@ import java.nio.file.Path;
  * metadata layout.
  */
 @Value
-@Builder
 public class ExecutionServices {
 	/**
 	 * Cache root of the machine.

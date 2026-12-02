@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.world;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.capability.api.history.HistoryCursor;
 import me.whereareiam.anvil.capability.world.block.BlockView;
@@ -140,6 +142,7 @@ final class ChannelWorld implements World {
 			StateProbe probe = new StateProbe(condition);
 			probes.add(probe);
 			probe.offer(state.get());
+
 			return probe;
 		}
 	}
@@ -147,13 +150,10 @@ final class ChannelWorld implements World {
 	/**
 	 * Keeps the first state a wait's condition accepted.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class StateProbe {
 		private final Predicate<WorldState> condition;
 		private final AtomicReference<WorldState> found = new AtomicReference<>();
-
-		private StateProbe(Predicate<WorldState> condition) {
-			this.condition = condition;
-		}
 
 		private void offer(WorldState state) {
 			if (found.get() == null && condition.test(state)) found.compareAndSet(null, state);
@@ -167,12 +167,9 @@ final class ChannelWorld implements World {
 	/**
 	 * Follows the player's dimension changes through a cursor and waits through the player's channel.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Watch implements DimensionWatch {
 		private final HistoryCursor<DimensionChange> cursor;
-
-		private Watch(HistoryCursor<DimensionChange> cursor) {
-			this.cursor = cursor;
-		}
 
 		@Override
 		public @NotNull DimensionChange changed(@NotNull Predicate<DimensionChange> matcher, @NotNull Duration timeout) {

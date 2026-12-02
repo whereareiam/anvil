@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.launcher.adapter.process;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
@@ -32,33 +34,26 @@ import java.util.function.Supplier;
  * open with a leave before anything the new generation reported. Their times never decrease, so sorting the events
  * of several processes by time keeps each process's own order.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class AgentProcessPlatform implements ProcessPlatform {
-	private final String process;
-	private final Supplier<Optional<? extends AgentConnection>> connection;
-	private final Instant since;
+	/**
+	 * Scenario process name.
+	 */
+	private final @NotNull String process;
+	/**
+	 * Finds the process's agent connection, which a restart replaces.
+	 */
+	private final @NotNull Supplier<Optional<? extends AgentConnection>> connection;
+	/**
+	 * The moment the scenario began; a process that already ran then, such as one kept for the engine's lifetime,
+	 * reported what happened before, which this platform leaves out.
+	 */
+	private final @NotNull Instant since;
 	private final List<PlatformEvent> events = new ArrayList<>();
 	private final Map<String, PlatformEvent> open = new LinkedHashMap<>();
 	private @Nullable String generation;
 	private long read;
 	private long position;
-
-	/**
-	 * Creates the platform of one process.
-	 *
-	 * @param process scenario process name
-	 * @param connection finds the process's agent connection, which a restart replaces
-	 * @param since the moment the scenario began; a process that already ran then, such as one kept for the
-	 *              engine's lifetime, reported what happened before, which this platform leaves out
-	 */
-	AgentProcessPlatform(
-			@NotNull String process,
-			@NotNull Supplier<Optional<? extends AgentConnection>> connection,
-			@NotNull Instant since
-	) {
-		this.process = process;
-		this.connection = connection;
-		this.since = since;
-	}
 
 	@Override
 	public boolean execute(@NotNull String command) {

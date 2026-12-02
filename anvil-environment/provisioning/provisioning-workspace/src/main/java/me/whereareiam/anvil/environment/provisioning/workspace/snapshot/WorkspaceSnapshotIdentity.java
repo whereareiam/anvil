@@ -48,6 +48,7 @@ final class WorkspaceSnapshotIdentity {
 				digest.update(asset.group().getBytes(StandardCharsets.UTF_8));
 				digest.update(asset.target().toString().getBytes(StandardCharsets.UTF_8));
 				digest.update(asset.mode().name().getBytes(StandardCharsets.UTF_8));
+
 				Path source = asset.source().path();
 				if (source != null)
 					fingerprint(source.toAbsolutePath().normalize(), digest);

@@ -68,8 +68,7 @@ public class RemoteEndpoint {
 	 * @throws IllegalArgumentException when the version is blank or not a release version
 	 */
 	public @NotNull MinecraftVersion nativeVersion() {
-		if (minecraftVersion.isBlank())
-			throw new IllegalArgumentException("Remote '" + name + "' declares no Minecraft version");
+		if (minecraftVersion.isBlank()) throw new IllegalArgumentException("Remote '" + name + "' declares no Minecraft version");
 
 		try {
 			return MinecraftVersion.parse(minecraftVersion);
@@ -110,8 +109,7 @@ public class RemoteEndpoint {
 			throw invalid("its port '" + port + "' is not a number");
 
 		int value = Integer.parseInt(port);
-		if (value < 1 || value > MAXIMUM_PORT)
-			throw invalid("its port " + value + " is outside 1 to " + MAXIMUM_PORT);
+		if (value < 1 || value > MAXIMUM_PORT) throw invalid("its port " + value + " is outside 1 to " + MAXIMUM_PORT);
 
 		return value;
 	}
@@ -157,8 +155,7 @@ public class RemoteEndpoint {
 	}
 
 	private String requireText() {
-		if (address.isBlank())
-			throw new IllegalArgumentException("Remote '" + name + "' declares no address");
+		if (address.isBlank()) throw new IllegalArgumentException("Remote '" + name + "' declares no address");
 		if (address.chars().anyMatch(Character::isWhitespace)) throw invalid("it contains whitespace");
 
 		return address;

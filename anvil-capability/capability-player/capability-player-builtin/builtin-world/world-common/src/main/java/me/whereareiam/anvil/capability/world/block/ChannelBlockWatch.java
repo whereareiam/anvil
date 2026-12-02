@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.world.block;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.capability.api.history.HistoryCursor;
 import me.whereareiam.anvil.capability.world.channel.BlockReading;
@@ -23,21 +25,18 @@ import java.util.function.Predicate;
  * One open watch of an area: it keeps the changes the worker sent for it and reads them through a cursor, which each
  * wait advances past the change it returns.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ChannelBlockWatch implements BlockWatch {
 	private final int id;
+	@NotNull
 	private final BlockArea area;
+	@NotNull
 	private final ProtocolChannel channel;
+	@NotNull
 	private final IntConsumer closer;
 	private final List<BlockChange> changes = new CopyOnWriteArrayList<>();
 	private final HistoryCursor<BlockChange> cursor = new HistoryCursor<>(() -> changes);
 	private final AtomicBoolean closed = new AtomicBoolean();
-
-	ChannelBlockWatch(int id, @NotNull BlockArea area, @NotNull ProtocolChannel channel, @NotNull IntConsumer closer) {
-		this.id = id;
-		this.area = area;
-		this.channel = channel;
-		this.closer = closer;
-	}
 
 	@Override
 	public @NotNull BlockArea area() {

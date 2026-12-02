@@ -1,11 +1,12 @@
 package me.whereareiam.anvil.agent.client;
 
-import lombok.Builder;
+import lombok.Getter;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.net.InetSocketAddress;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.HexFormat;
@@ -22,17 +23,31 @@ public final class AgentSession implements AutoCloseable {
 	private final @NotNull AgentConnectionProvider connections;
 	private final int connectPort;
 	private final @NotNull String token;
+	/**
+	 * The immutable process environment needed to start this agent generation.
+	 * The contained authentication token must not be logged.
+	 *
+	 * @return agent listener settings and authentication token
+	 */
+	@Getter
 	private final @NotNull Map<String, String> environment;
 
 	private @Nullable AgentClient connection;
 	private boolean closed;
 
-	@Builder
-	private AgentSession(
+	/**
+	 * Creates the credentials of one agent generation; the agent listens at {@code bind}, and the host connects to it
+	 * at {@code connectPort} on its loopback.
+	 *
+	 * @param client       stable client the generation's connection is attached to
+	 * @param connections  opens the host connection once the process runs
+	 * @param bind         address and port the agent listens at, as the process sees them, unresolved
+	 * @param connectPort  port the host connects to the agent at
+	 */
+	public AgentSession(
 			@NotNull ProcessAgentClient client,
 			@NotNull AgentConnectionProvider connections,
-			int bindPort,
-			@NotNull String bindAddress,
+			@NotNull InetSocketAddress bind,
 			int connectPort
 	) {
 		this.client = client;
@@ -43,20 +58,10 @@ public final class AgentSession implements AutoCloseable {
 		new SecureRandom().nextBytes(secret);
 		token = HexFormat.of().formatHex(secret);
 		environment = Map.of(
-				"ANVIL_AGENT_PORT", Integer.toString(bindPort),
+				"ANVIL_AGENT_PORT", Integer.toString(bind.getPort()),
 				"ANVIL_AGENT_TOKEN", token,
-				"ANVIL_AGENT_BIND", bindAddress
+				"ANVIL_AGENT_BIND", bind.getHostString()
 		);
-	}
-
-	/**
-	 * Returns the immutable process environment needed to start this agent generation.
-	 * The contained authentication token must not be logged.
-	 *
-	 * @return agent listener settings and authentication token
-	 */
-	public @NotNull Map<String, String> environment() {
-		return environment;
 	}
 
 	/**

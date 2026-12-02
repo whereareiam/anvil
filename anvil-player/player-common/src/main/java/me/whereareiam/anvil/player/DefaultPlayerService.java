@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player;
 
+import lombok.Getter;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -39,6 +40,10 @@ public final class DefaultPlayerService implements AutoCloseable {
 	private final @NotNull ProtocolArtifactResolver artifacts;
 	private final @NotNull ProtocolWorkerLauncher workers;
 	private final @NotNull ProtocolLibrarySelector selector;
+	/**
+	 * The engine-wide account manager aggregating every installed library's accounts.
+	 */
+	@Getter
 	private final @NotNull AccountManager accounts;
 	private final List<RunningPlayerManager> managers = new CopyOnWriteArrayList<>();
 	// One engine: pools and directly selected accounts of every scenario share these reservations.
@@ -80,19 +85,13 @@ public final class DefaultPlayerService implements AutoCloseable {
 		this.accountsDirectory = options.accountsDirectory();
 		this.artifacts = artifacts;
 		this.workers = workers;
+
 		this.selector = new ProtocolLibrarySelector(libraries.ids(), this::releases, options.protocolLibrary(),
 				options.supportPolicy(), System.err::println);
 		this.accounts = new ProtocolAccountManager(libraries, accountsDirectory, reservations);
 		// User-supplied release data is read now, so invalid files fail the engine instead of a later player.
 		for (String library : options.protocolReleases().keySet()) releases(library);
 	}
-
-	/**
-	 * Returns the engine-wide account manager aggregating every installed library's accounts.
-	 *
-	 * @return account manager
-	 */
-	public @NotNull AccountManager accounts() { return accounts; }
 
 	/**
 	 * Returns the libraries the scenario's players select when they declare none: the scenario's library,

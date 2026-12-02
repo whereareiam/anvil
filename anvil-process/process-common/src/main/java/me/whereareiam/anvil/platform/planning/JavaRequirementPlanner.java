@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.platform.planning;
 
+import lombok.Value;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
@@ -108,6 +109,7 @@ final class JavaRequirementPlanner {
 		Integer declared = requested == null ? declared(selection.source()) : null;
 		Integer asked = requested != null ? requested : declared;
 		int java = asked == null ? preferred(subject, range) : asked;
+
 		if (requested != null)
 			refuseUnsupportedJava(subject, range, java, policy, "requests Java " + java + " ("
 					+ subject.requestedBy() + ")", "Remove the Java requirement", subject.overrideHint());
@@ -195,8 +197,7 @@ final class JavaRequirementPlanner {
 	}
 
 	private static String sourceOrigin(AnvilScenario scenario, MinecraftProcess declaration) {
-		if (declaration.javaSelection().source() != null)
-			return "declared by process '" + declaration.name() + "'";
+		if (declaration.javaSelection().source() != null) return "declared by process '" + declaration.name() + "'";
 		if (scenario.javaSelection().source() != null) return "declared by scenario '" + scenario.name() + "'";
 
 		return "declared by the engine Java selection";
@@ -247,6 +248,7 @@ final class JavaRequirementPlanner {
 		JavaCompatibility row = range.row();
 		String request = "Process '" + subject.name() + "' " + asked;
 		String accepted = " " + subject.label() + " " + describe(range) + "." + hint;
+
 		if (!JavaCompatibility.isLongTermSupport(java))
 			throw new ScenarioValidationException(request + ", which is not an LTS release. Anvil runs processes on LTS "
 					+ "releases only: 11, 17, 21, 25, then every fourth release." + accepted);
@@ -296,11 +298,13 @@ final class JavaRequirementPlanner {
 		Integer agent = other.platformAgent() == null ? null : data.agentMinimumJava();
 		if (other.platformAgent() != null && agent == null) return null;
 		if (java < new JavaRange(row, agent).minimum()) return null;
+
 		boolean bypass = row.exceedsMaximum(java);
 		if (bypass && row.maximumBypassProperty() == null) return null;
 		if (!policy.permits(data.support(version).weakest(javaLevel(data, version, java, bypass)))) return null;
 
 		String alternative = "'" + other.id() + "', which runs Minecraft " + version + " on Java " + java;
+
 		return bypass ? alternative + " with -D" + row.maximumBypassProperty() + "=true" : alternative;
 	}
 
@@ -335,6 +339,7 @@ final class JavaRequirementPlanner {
 
 		if (!verified.contains(java))
 			reasons.add("Java " + java + " is inside the accepted range (" + bounds(range) + ") but " + verifiedJava);
+
 		return reasons;
 	}
 
@@ -350,6 +355,7 @@ final class JavaRequirementPlanner {
 		}
 
 		if (advice.isEmpty()) return "run under the LENIENT support policy";
+
 		return String.join(" and ", advice) + ", or run under the LENIENT support policy";
 	}
 
@@ -385,16 +391,23 @@ final class JavaRequirementPlanner {
 
 	/**
 	 * Java planned for one process.
-	 *
-	 * @param selection effective selection whose requirement carries the exact feature version
-	 * @param jvmArguments JVM arguments planning adds before platform defaults, such as a bypass property
-	 * @param support assessed support level of the process
 	 */
-	record PlannedJava(
-			@NotNull JavaSelection selection,
-			@NotNull List<String> jvmArguments,
-			@NotNull SupportLevel support
-	) {
+	@Value
+	static class PlannedJava {
+		/**
+		 * Effective selection whose requirement carries the exact feature version.
+		 */
+		@NotNull JavaSelection selection;
+
+		/**
+		 * JVM arguments planning adds before platform defaults, such as a bypass property.
+		 */
+		@NotNull List<String> jvmArguments;
+
+		/**
+		 * Assessed support level of the process.
+		 */
+		@NotNull SupportLevel support;
 	}
 
 	/**

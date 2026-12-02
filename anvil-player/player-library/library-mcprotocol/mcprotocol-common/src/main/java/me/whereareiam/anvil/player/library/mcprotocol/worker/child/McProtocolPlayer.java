@@ -96,6 +96,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 		this.client = client;
 		this.segments = segments;
 		this.events = events;
+
 		this.capabilities = capabilities;
 		this.protocol = new JavaPacketDispatcher(McProtocolClient.LIBRARY_ID, client.protocolNumber(),
 				new SessionConnection());
@@ -170,6 +171,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 		WorkerProfile profile = options.profile();
 		WorkerCredentials credentials = options.credentials();
 		WorkerConnection connection = options.connection();
+
 		return ClientLogin.builder()
 				.profile(ClientProfile.builder().name(profile.name()).uniqueId(profile.uniqueId()).build())
 				.credentials(credentials == null ? null : ClientCredentials.builder()
@@ -208,6 +210,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 		Object current = session;
 		if (current == null || !client.connected(current))
 			throw new IllegalStateException("Player '" + options.profile().name() + "' is not connected");
+
 		return current;
 	}
 

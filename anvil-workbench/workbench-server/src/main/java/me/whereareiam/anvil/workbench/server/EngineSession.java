@@ -7,6 +7,7 @@ import me.whereareiam.anvil.workbench.protocol.WireLines;
 import me.whereareiam.anvil.workbench.protocol.model.message.Request;
 import me.whereareiam.anvil.workbench.protocol.model.message.Response;
 import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
+import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -46,6 +47,7 @@ final class EngineSession {
 		this.owner = owner;
 		this.engine = engine;
 		this.handles = handles;
+
 		this.output = socket.getOutputStream();
 		this.exposures = new Exposures(this::send, waitingReverse);
 		this.operations = new EngineOperations(workbench, settings, handles, uploads, owner, exposures);

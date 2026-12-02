@@ -99,6 +99,7 @@ final class AuthenticationAccountStore {
 		document.addProperty("schemaVersion", SCHEMA_VERSION);
 		document.addProperty("accountId", accountId);
 		document.addProperty("provider", libraryId);
+
 		document.addProperty("username", username);
 		document.addProperty("uuid", uuid.toString());
 		document.add("credentials", JsonParser.parseString(credentials));
@@ -139,20 +140,18 @@ final class AuthenticationAccountStore {
 
 	private JsonObject parse(@NotNull String accountId) throws IOException {
 		Path file = accountFile(accountId);
-		if (!Files.isRegularFile(file))
-			throw new IllegalStateException("No stored account '" + accountId + "' in " + directory);
+		if (!Files.isRegularFile(file)) throw new IllegalStateException("No stored account '" + accountId + "' in " + directory);
 
 		JsonObject document = read(accountId, file);
 		JsonElement version = document.get("schemaVersion");
 		if (version == null || !version.isJsonPrimitive() || !version.getAsJsonPrimitive().isNumber())
 			throw new IllegalStateException("Stored account '" + accountId + "' has no schema version");
 
-		if (version.getAsInt() != SCHEMA_VERSION) {
+		if (version.getAsInt() != SCHEMA_VERSION)
 			throw new IllegalStateException(
 					"Stored account '" + accountId + "' uses schema version " + version.getAsInt()
 							+ "; this Anvil version reads version " + SCHEMA_VERSION
 			);
-		}
 
 		return document;
 	}
@@ -174,9 +173,8 @@ final class AuthenticationAccountStore {
 		if (accountId == null
 				|| !ACCOUNT_ID.matcher(accountId).matches()
 				|| accountId.equals(".")
-				|| accountId.equals("..")) {
+				|| accountId.equals(".."))
 			throw new IllegalArgumentException("Account ID must match " + ACCOUNT_ID.pattern());
-		}
 	}
 
 	private void applyPermissions(Path path, Set<PosixFilePermission> permissions) throws IOException {

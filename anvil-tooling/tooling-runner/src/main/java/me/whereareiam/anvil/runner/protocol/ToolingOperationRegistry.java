@@ -42,6 +42,7 @@ final class ToolingOperationRegistry {
 			session.stop();
 			return session.snapshot();
 		});
+
 		register(ProcessOperations.START, Policy.CANCELLABLE, request -> {
 			session.startProcess(requiredText(request.target(), "target"));
 			return session.snapshot();

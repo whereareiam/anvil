@@ -41,9 +41,8 @@ public final class ForwardingNegotiator {
 		for (String name : component.processes())
 			compatible.retainAll(provider(topology.process(name), providers).forwardingModes());
 
-		if (compatible.isEmpty()) {
+		if (compatible.isEmpty())
 			throw new ScenarioValidationException("No common identity-forwarding mode for processes " + component.processes());
-		}
 
 		ForwardingMode mode = compatible.getFirst();
 		if (mode != ForwardingMode.NONE)

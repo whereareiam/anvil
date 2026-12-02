@@ -51,10 +51,9 @@ public abstract class ArtifactJvmArgumentProvider implements CommandLineArgument
 	 */
 	public @NotNull String artifactPath() {
 		var files = getArtifactFiles().getFiles();
-		if (files.size() != 1) {
+		if (files.size() != 1)
 			throw new IllegalArgumentException("Anvil artifact '" + getArtifactName().get()
 					+ "' must resolve to exactly one file, found " + files.size());
-		}
 
 		return files.iterator().next().getAbsolutePath();
 	}

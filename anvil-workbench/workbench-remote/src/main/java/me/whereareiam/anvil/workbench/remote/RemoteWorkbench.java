@@ -18,7 +18,7 @@ import me.whereareiam.anvil.workbench.protocol.model.workbench.Hello;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.OfferedExecution;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.ReadFacts;
 import me.whereareiam.anvil.workbench.remote.execution.RemoteExecutionProvider;
-import me.whereareiam.anvil.workbench.remote.pairing.Pairing;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import me.whereareiam.anvil.workbench.remote.provisioning.RemoteArtifacts;
 import me.whereareiam.anvil.workbench.remote.provisioning.RemoteJava;
 import me.whereareiam.anvil.workbench.remote.provisioning.RemoteWorkspaces;

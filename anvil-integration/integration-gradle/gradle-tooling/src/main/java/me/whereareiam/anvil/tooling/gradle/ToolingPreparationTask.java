@@ -109,9 +109,11 @@ public abstract class ToolingPreparationTask extends DefaultTask {
 			artifacts.put(input.getArtifactName().get(), input.artifactPath());
 			properties.putAll(input.asProperties());
 		}
+
 		List<String> definitions = ScenarioDefinitionScanner.scan(getScenarioClasses(), getScenarioResources());
 		Path index = getDefinitionIndex().get().getAsFile().toPath();
 		ScenarioDefinitionScanner.writeServiceFile(index, definitions);
+
 		var launch = ToolingLaunchModel.builder().schemaVersion(ToolingLaunchModel.SCHEMA_VERSION)
 				.toolingJavaExecutable(getJavaLauncher().get().getExecutablePath().getAsFile().getAbsolutePath())
 				.classpath(Stream.concat(

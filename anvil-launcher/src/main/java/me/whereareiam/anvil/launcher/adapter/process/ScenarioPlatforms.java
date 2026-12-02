@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.launcher.adapter.process;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.client.api.AgentDirectory;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
 import org.jetbrains.annotations.NotNull;
@@ -13,19 +14,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * process. Processes that already ran when the scenario began, such as those kept for the engine's lifetime, report
  * only what happens from then on.
  */
+@RequiredArgsConstructor
 public final class ScenarioPlatforms {
-	private final AgentDirectory agents;
+	/**
+	 * Every agent the scenario reaches, its own processes' and the retained ones'.
+	 */
+	private final @NotNull AgentDirectory agents;
 	private final Map<String, AgentProcessPlatform> platforms = new ConcurrentHashMap<>();
 	private final Instant began = Instant.now();
-
-	/**
-	 * Binds the platforms to a scenario's agents. What a process reported before this moment is left out.
-	 *
-	 * @param agents every agent the scenario reaches, its own processes' and the retained ones'
-	 */
-	public ScenarioPlatforms(@NotNull AgentDirectory agents) {
-		this.agents = agents;
-	}
 
 	/**
 	 * Returns the platform of one process.

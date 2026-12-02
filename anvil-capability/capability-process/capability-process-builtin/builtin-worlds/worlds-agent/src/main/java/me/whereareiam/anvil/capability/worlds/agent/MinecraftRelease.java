@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.capability.worlds.agent;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * Compares Minecraft versions such as {@code 1.21.11} and {@code 26.1.2} by their numbers, for the platform side of a
  * release range to tell whether it answers on the server it runs on.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MinecraftRelease {
-	private MinecraftRelease() {
-	}
-
 	/**
 	 * Tells whether a server's Minecraft version lies in a range of releases.
 	 *

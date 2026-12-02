@@ -3,6 +3,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.AccessLevel;
+import lombok.Getter;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -42,7 +44,11 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 	private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(5);
 	private static final int EVENT_LOOP_THREADS = 4;
 
-	private final ProtocolRelease release;
+	/**
+	 * The release this worker loaded, which every player it owns speaks.
+	 */
+	@Getter(AccessLevel.PACKAGE)
+	private final @NotNull ProtocolRelease release;
 	private final WorkerMessageCodec codec = new WorkerMessageCodec();
 	private final Map<String, RemoteProtocolPlayer> players = new ConcurrentHashMap<>();
 	private final CompletableFuture<Void> ready = new CompletableFuture<>();
@@ -50,7 +56,12 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 
 	private final Process process;
 	private final WorkerRpcClient requests;
-	private volatile Map<String, String> unavailableCapabilities = Map.of();
+	/**
+	 * The capabilities the ready worker cannot install, with the reason for each, as immutable reasons keyed by
+	 * capability ID.
+	 */
+	@Getter(AccessLevel.PACKAGE)
+	private volatile @NotNull Map<String, String> unavailableCapabilities = Map.of();
 
 	/**
 	 * Launches and validates the worker of one release before exposing its request channel.
@@ -88,24 +99,6 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 	 */
 	public @NotNull ProtocolPlayer create(@NotNull PlayerRequest request, @Nullable AuthenticationSession authentication) {
 		return new RemoteProtocolPlayer(this, request, authentication);
-	}
-
-	/**
-	 * Returns the release this worker loaded, which every player it owns speaks.
-	 *
-	 * @return the worker's release
-	 */
-	@NotNull ProtocolRelease release() {
-		return release;
-	}
-
-	/**
-	 * Returns the capabilities the ready worker cannot install, with the reason for each.
-	 *
-	 * @return immutable reasons keyed by capability ID
-	 */
-	@NotNull Map<String, String> unavailableCapabilities() {
-		return unavailableCapabilities;
 	}
 
 	void register(@NotNull String id, @NotNull RemoteProtocolPlayer player) {

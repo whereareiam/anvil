@@ -905,6 +905,11 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   segment carries no manifest: `writeSegmentDescriptor` writes only its `segment.properties`. `compileForLegacyJava` compiles a source set for the legacy Java release and registers its
   `check<SourceSet>ClassRelease`; the `module-java-legacy` convention applies it to the main classes, and no other
   compilation gets the check. The platform provider convention checks the agent JAR against its version data.
+- The root build applies Toolkit's shipshape, whose `verify<Category>` tasks are part of `check` and hold the sources
+  and build files to the standard's general rules. A category Anvil still breaks is deferred in the root build's
+  `shipshape` block with what is still wrong (`defer(TypeRules.CATEGORY, "...")`): its task warns instead of failing,
+  and once nothing breaks it the deferral fails until it is removed. Fix a category's breaches and remove its `defer`;
+  never defer a category again or exempt a place to hide a breach.
 - `settings.gradle.kts` declares the included builds and, through `projectDiscovery { exclude(...) }`, the projects a
   build leaves out: the server suite in a bootstrap build and the IntelliJ modules with `-Panvil.intellij=false`.
   Discovery skips every directory with a settings script of its own, such as the examples and the fixtures build, by

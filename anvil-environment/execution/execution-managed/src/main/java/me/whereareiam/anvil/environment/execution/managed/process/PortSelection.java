@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed.process;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.environment.execution.api.PortReservations;
 import org.jetbrains.annotations.NotNull;
@@ -17,6 +19,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * handed to any outgoing connection or other listener in the meantime, so candidates come from a range the
  * operating system does not assign by itself, and a reserved port is not handed out again until released.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class PortSelection implements PortReservations {
 	/** Linux assigns ephemeral ports from 32768, Windows and macOS from 49152. */
 	private static final int FIRST = 20000;
@@ -28,11 +31,6 @@ public final class PortSelection implements PortReservations {
 
 	public PortSelection() {
 		this(FIRST, LAST);
-	}
-
-	PortSelection(int first, int last) {
-		this.first = first;
-		this.last = last;
 	}
 
 	/**

@@ -69,8 +69,7 @@ public final class McProtocolLibraryProvider implements ProtocolLibraryProvider 
 	}
 
 	private McProtocolReleaseCatalog catalog(@Nullable Path additionalReleases) {
-		if (additionalReleases != null)
-			return withAdditionalReleases.computeIfAbsent(additionalReleases, McProtocolReleaseCatalog::load);
+		if (additionalReleases != null) return withAdditionalReleases.computeIfAbsent(additionalReleases, McProtocolReleaseCatalog::load);
 
 		synchronized (this) {
 			if (builtIn == null) builtIn = McProtocolReleaseCatalog.load(null);

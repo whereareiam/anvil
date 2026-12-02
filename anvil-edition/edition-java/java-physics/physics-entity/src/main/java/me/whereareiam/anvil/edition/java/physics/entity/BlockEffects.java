@@ -60,6 +60,7 @@ public final class BlockEffects {
 
 		BlockKind kind = state(supporting).block().kind();
 		boolean keep = offset <= 0.5 && kind == BlockKind.FENCE || kind == BlockKind.WALL || kind == BlockKind.FENCE_GATE;
+
 		return keep ? supporting : new int[] {supporting[0], below[1], supporting[2]};
 	}
 
@@ -111,6 +112,7 @@ public final class BlockEffects {
 		boolean water = inside.block().kind() == BlockKind.WATER
 				|| inside.block().movement().has(MovementBehaviour.BUBBLE_COLUMN);
 		float block = water || factor != 1.0 ? factor : movement(below()).speedFactor();
+
 		return body.blockSpeedFactor(block);
 	}
 

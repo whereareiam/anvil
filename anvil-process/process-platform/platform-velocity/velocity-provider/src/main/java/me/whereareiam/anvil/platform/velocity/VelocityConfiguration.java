@@ -43,6 +43,7 @@ final class VelocityConfiguration {
 		config.put("bind", context.bindAddress() + ":" + context.port());
 		config.put("motd", "Anvil: " + proxy.name());
 		config.put("show-max-players", 20);
+
 		config.put("online-mode", proxy.onlineMode());
 		config.put("force-key-authentication", proxy.onlineMode());
 		config.put("player-info-forwarding-mode", forwarding.mode().name().toLowerCase(Locale.ROOT));
@@ -64,9 +65,8 @@ final class VelocityConfiguration {
 	private JsonNode literal(String key, String value) {
 		try {
 			JsonNode document = toml.readTree("value = " + value);
-			if (document.size() != 1 || !document.has("value")) {
+			if (document.size() != 1 || !document.has("value"))
 				throw new PlatformException("Velocity setting '" + key + "' must contain exactly one TOML value");
-			}
 
 			return document.get("value");
 		} catch (JsonProcessingException exception) {

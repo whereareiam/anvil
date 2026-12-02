@@ -36,6 +36,7 @@ public abstract class WorldsAgentOperations implements AgentOperationProvider {
 		registry.register(WorldsOperations.SEND, (agent, transfer) ->
 				agent.call(() -> worlds.teleport(transfer.uniqueId(), transfer.location())));
 		registry.register(WorldsOperations.CHANGES, (agent, request) -> changes.since(request));
+
 		registry.register(WorldsOperations.CREATE, (agent, creation) ->
 				agent.call(() -> outcome(() -> AgentWorldOutcome.builder().world(worlds.create(creation)).build())));
 		registry.register(WorldsOperations.LOAD, (agent, load) ->

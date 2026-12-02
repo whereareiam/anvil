@@ -78,6 +78,7 @@ public final class ToolingProtocol {
 					writer.error(failure);
 					continue;
 				}
+
 				var operation = operations.find(request.operation());
 				long generation;
 				synchronized (dispatch) {

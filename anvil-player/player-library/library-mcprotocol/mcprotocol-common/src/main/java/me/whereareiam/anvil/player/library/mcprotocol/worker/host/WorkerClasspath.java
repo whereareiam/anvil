@@ -97,6 +97,7 @@ final class WorkerClasspath {
 		List<Path> classpath = new ArrayList<>(closure.size() + kept.size());
 		closure.forEach(jar -> classpath.add(jar.toAbsolutePath()));
 		kept.forEach(entry -> classpath.add(entry.path()));
+
 		return List.copyOf(classpath);
 	}
 
@@ -116,6 +117,7 @@ final class WorkerClasspath {
 		Set<Path> selected = new LinkedHashSet<>();
 		for (Map<MinecraftVersion, Path> starts : owners.values())
 			MinecraftVersion.floor(starts.keySet(), since -> since, key).map(starts::get).ifPresent(selected::add);
+
 		return selected;
 	}
 
@@ -141,6 +143,7 @@ final class WorkerClasspath {
 		Set<String> packages = new LinkedHashSet<>();
 		for (String name : RELEASE_PACKAGES)
 			if (Files.isDirectory(path.resolve(name))) packages.add(name);
+
 		return new Entry(path, segment, Files.isRegularFile(path.resolve(CLIENT_SERVICE)), packages);
 	}
 
@@ -163,8 +166,7 @@ final class WorkerClasspath {
 	}
 
 	private static Path path(URL url) {
-		if (!url.getProtocol().equals("file"))
-			throw new IllegalArgumentException("Worker classpath requires local file URLs: " + url);
+		if (!url.getProtocol().equals("file")) throw new IllegalArgumentException("Worker classpath requires local file URLs: " + url);
 		try {
 			return Path.of(url.toURI()).toAbsolutePath();
 		} catch (URISyntaxException | IllegalArgumentException exception) {

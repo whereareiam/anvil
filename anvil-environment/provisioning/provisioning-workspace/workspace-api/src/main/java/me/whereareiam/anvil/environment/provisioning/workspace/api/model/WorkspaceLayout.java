@@ -37,8 +37,7 @@ public class WorkspaceLayout {
 	 */
 	public @NotNull Path processDirectory(@NotNull String name) {
 		Path directory = processDirectories.get(name);
-		if (directory == null)
-			throw new IllegalArgumentException("No workspace directory is assigned to process: " + name);
+		if (directory == null) throw new IllegalArgumentException("No workspace directory is assigned to process: " + name);
 
 		return directory;
 	}

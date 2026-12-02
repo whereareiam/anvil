@@ -2,6 +2,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import com.github.steveice10.mc.auth.data.GameProfile;
 import com.github.steveice10.mc.auth.service.SessionService;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
@@ -23,22 +25,14 @@ import org.jetbrains.annotations.NotNull;
  * for a virtual host. The session's {@link ClientProtocol} starts its configuration, and {@link KeepAliveAnswers}
  * answer its keep-alives in both phases.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class TcpClientSessions implements ClientSessions<Session> {
 	/**
 	 * Separates the session server's address from the paths the session service appends to it.
 	 */
 	private static final String PATH_SEPARATOR = "/";
 
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the sessions of the release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	TcpClientSessions(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	@Override
 	public @NotNull Class<Session> type() {
@@ -54,6 +48,7 @@ final class TcpClientSessions implements ClientSessions<Session> {
 		ClientCredentials credentials = login.credentials();
 		ClientConnection connection = login.connection();
 		ClientProtocol protocol = new ClientProtocol(login);
+
 		Session session = connection.sourceAddress() == null
 				? new FramedClientSession(connection.host(), connection.port(), protocol, listener, packets)
 				: new FramedClientSession(connection.host(), connection.port(), connection.sourceAddress(),

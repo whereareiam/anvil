@@ -1,7 +1,5 @@
 package me.whereareiam.anvil.api.model;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,7 +23,6 @@ import java.util.regex.Pattern;
  * }</pre>
  */
 @Value
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class MinecraftVersion implements Comparable<MinecraftVersion> {
 	private static final Pattern RELEASE = Pattern.compile("\\d+(\\.\\d+){1,2}");
 
@@ -33,6 +30,10 @@ public class MinecraftVersion implements Comparable<MinecraftVersion> {
 	 * Numeric components without trailing zeros.
 	 */
 	@NotNull List<Integer> components;
+
+	private MinecraftVersion(@NotNull List<Integer> components) {
+		this.components = List.copyOf(components);
+	}
 
 	/**
 	 * Parses a dotted release version such as {@code 1.16.5}, {@code 1.20} or {@code 26.1.2}.
@@ -42,15 +43,15 @@ public class MinecraftVersion implements Comparable<MinecraftVersion> {
 	 * @throws IllegalArgumentException when the text is not a release version
 	 */
 	public static @NotNull MinecraftVersion parse(@NotNull String text) {
-		if (!RELEASE.matcher(text).matches())
-			throw new IllegalArgumentException("Not a Minecraft release version: '" + text + "'");
+		if (!RELEASE.matcher(text).matches()) throw new IllegalArgumentException("Not a Minecraft release version: '" + text + "'");
 
 		List<Integer> parsed = new ArrayList<>();
 		for (String component : text.split("\\."))
 			parsed.add(Integer.parseInt(component));
 		while (parsed.size() > 1 && parsed.getLast() == 0)
 			parsed.removeLast();
-		return new MinecraftVersion(List.copyOf(parsed));
+
+		return new MinecraftVersion(parsed);
 	}
 
 	/**

@@ -3,6 +3,7 @@ package me.whereareiam.anvil.edition.java.protocol.model.world.chunk;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -47,8 +48,10 @@ public final class LevelChunkSection {
 	 */
 	private final int @Nullable [] palette;
 	/**
-	 * The bits of each entry; zero for a section of one block state, which has no entries.
+	 * How many bits each block's entry takes, as the server encoded the section; zero for a uniform section, a section
+	 * of one block state, which has no entries.
 	 */
+	@Getter
 	@ToString.Include
 	private final int bitsPerEntry;
 	private final long @NotNull [] data;
@@ -78,8 +81,7 @@ public final class LevelChunkSection {
 			int bitsPerEntry,
 			long @NotNull [] data
 	) {
-		if (palette.length == 0)
-			throw new IllegalArgumentException("A paletted section needs at least one palette entry");
+		if (palette.length == 0) throw new IllegalArgumentException("A paletted section needs at least one palette entry");
 
 		LevelChunkSection section = new LevelChunkSection(palette.clone(), checkedBits(bitsPerEntry),
 				checkedData(bitsPerEntry, data));
@@ -116,6 +118,7 @@ public final class LevelChunkSection {
 		if (bitsPerEntry == 0) return Objects.requireNonNull(palette)[0];
 
 		int entry = entry(index);
+
 		return palette == null ? entry : palette[entry];
 	}
 
@@ -127,15 +130,6 @@ public final class LevelChunkSection {
 	 */
 	public int @Nullable [] palette() {
 		return palette == null ? null : palette.clone();
-	}
-
-	/**
-	 * Returns how many bits each block's entry takes, as the server encoded the section.
-	 *
-	 * @return the bits per entry, {@code 0} for a uniform section
-	 */
-	public int bitsPerEntry() {
-		return bitsPerEntry;
 	}
 
 	/**

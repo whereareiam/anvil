@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.living;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.entity.BlockEffects;
 import me.whereareiam.anvil.edition.java.physics.entity.FluidState;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
  * factor and jump boost, ten ticks apart while it keeps jumping, rising in water and lava, and a sprint jump's push
  * along its view.
  */
+@RequiredArgsConstructor
 public final class Jumping {
 	private static final int JUMP_DELAY = 10;
 
@@ -22,19 +24,6 @@ public final class Jumping {
 	private final @NotNull FluidState fluids;
 	private final @NotNull BlockEffects effects;
 	private int noJumpDelay;
-
-	/**
-	 * Creates the jumping of a living entity.
-	 *
-	 * @param body the entity
-	 * @param fluids how it is in fluids
-	 * @param effects what the blocks do to it
-	 */
-	public Jumping(@NotNull LivingBody body, @NotNull FluidState fluids, @NotNull BlockEffects effects) {
-		this.body = body;
-		this.fluids = fluids;
-		this.effects = effects;
-	}
 
 	/**
 	 * Counts the jump delay down, as {@code LivingEntity.aiStep} does first.
@@ -94,6 +83,7 @@ public final class Jumping {
 		float strength = (float) body.attributes().value(LivingAttributes.JUMP_STRENGTH);
 		int boost = body.effects().amplifier(MobEffect.JUMP_BOOST).orElse(-1);
 		float boostPower = boost < 0 ? 0.0F : 0.1F * (boost + 1.0F);
+
 		return strength * 1.0F * effects.jumpFactor() + boostPower;
 	}
 }

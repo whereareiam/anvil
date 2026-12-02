@@ -85,6 +85,7 @@ public final class DialogPress {
 			String value = values.getOrDefault(input.key(), input.initial());
 			filled.put(input.key(), new Filled(input, check(input, value)));
 		}
+
 		return filled;
 	}
 
@@ -106,6 +107,7 @@ public final class DialogPress {
 			case NUMBER_RANGE -> checkNumber(input, value);
 			case OTHER -> throw new IllegalStateException("Inputs of unknown types are not filled");
 		}
+
 		return new DialogValue(input.key(), input.type(), value);
 	}
 
@@ -135,6 +137,7 @@ public final class DialogPress {
 			macro.appendReplacement(command, Matcher.quoteReplacement(input.substitution()));
 		}
 		macro.appendTail(command);
+
 		return command.toString();
 	}
 

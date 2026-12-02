@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.commands.parse;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import me.whereareiam.anvil.capability.commands.model.CommandTreeNode;
 import me.whereareiam.anvil.capability.commands.type.StringArgumentMode;
 import org.jetbrains.annotations.NotNull;
@@ -9,14 +11,11 @@ import org.jetbrains.annotations.Nullable;
  * Reads one argument of a command as the client's parsers do, after Brigadier's string reader: the Brigadier
  * types exactly and the Minecraft types as {@link CommandVerifier} describes.
  */
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
 final class ArgumentReader {
+	@NotNull
 	private final String input;
 	private int cursor;
-
-	ArgumentReader(@NotNull String input, int cursor) {
-		this.input = input;
-		this.cursor = cursor;
-	}
 
 	/**
 	 * Reads the argument.

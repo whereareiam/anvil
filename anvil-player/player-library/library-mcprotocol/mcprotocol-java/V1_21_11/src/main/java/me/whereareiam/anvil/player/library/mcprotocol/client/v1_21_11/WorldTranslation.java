@@ -95,6 +95,7 @@ public abstract class WorldTranslation implements PacketTranslation<Packet> {
 			case LIMITED_CRAFTING -> GameEventType.LIMITED_CRAFTING;
 			case LEVEL_CHUNKS_LOAD_START -> GameEventType.LEVEL_CHUNKS_LOAD_START;
 		};
+
 		return new ClientboundGameEvent(type, value(event.getValue()));
 	}
 

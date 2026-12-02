@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.workbench.server;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
 import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
 import org.jetbrains.annotations.NotNull;
@@ -19,22 +21,18 @@ import java.util.function.Consumer;
  * workbench listens on the same loopback port, and every connection to it is carried back to the engine, which
  * opens a reverse stream for it.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class Exposures implements AutoCloseable {
+	/**
+	 * Sends an event to the engine.
+	 */
 	private final @NotNull Consumer<ServerMessage> events;
+	/**
+	 * Connections waiting for their reverse stream, shared by every engine connection.
+	 */
 	private final @NotNull Map<String, Socket> waiting;
 	private final List<ServerSocket> listeners = new ArrayList<>();
 	private final List<String> announced = new ArrayList<>();
-
-	/**
-	 * Creates the exposures of one engine connection.
-	 *
-	 * @param events sends an event to the engine
-	 * @param waiting connections waiting for their reverse stream, shared by every engine connection
-	 */
-	Exposures(@NotNull Consumer<ServerMessage> events, @NotNull Map<String, Socket> waiting) {
-		this.events = events;
-		this.waiting = waiting;
-	}
 
 	/**
 	 * Listens on a loopback port and announces every connection to the engine.

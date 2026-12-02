@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.environment.execution.docker;
 
 import com.github.dockerjava.api.DockerClient;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 
@@ -10,12 +11,9 @@ import me.whereareiam.anvil.api.exception.ProvisioningException;
 @RequiredArgsConstructor
 public final class DockerNetwork implements AutoCloseable {
 	private final DockerClient client;
+	@Getter
 	private final String id;
 	private boolean closed;
-
-	public String id() {
-		return id;
-	}
 
 	@Override
 	public synchronized void close() {
