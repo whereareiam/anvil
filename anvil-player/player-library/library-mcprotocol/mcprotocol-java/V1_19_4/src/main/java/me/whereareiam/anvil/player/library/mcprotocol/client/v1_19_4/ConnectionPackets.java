@@ -8,6 +8,7 @@ import com.github.steveice10.opennbt.tag.builtin.ListTag;
 import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
@@ -35,20 +36,12 @@ import java.util.Set;
  * that flag, breaks the protocol: a vanilla client cannot read the
  * packet and disconnects, and the translation throws, which makes MCProtocolLib disconnect the session as well.
  */
+@RequiredArgsConstructor
 public final class ConnectionPackets implements PacketTranslation<Packet> {
 	private static final String DEFAULT_EFFECTS = "minecraft:overworld";
 
 	private volatile Map<String, DimensionType> types = Map.of();
-	private final ConnectionLevel level;
-
-	/**
-	 * Creates the connection translation of one connection.
-	 *
-	 * @param level the connection's level, which the translation records for the connection's other translations
-	 */
-	public ConnectionPackets(@NotNull ConnectionLevel level) {
-		this.level = level;
-	}
+	private final @NotNull ConnectionLevel level;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -106,8 +99,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 
 	private @NotNull DimensionType type(@NotNull String key) {
 		DimensionType type = types.get(key);
-		if (type == null)
-			throw new IllegalStateException("The server sent the dimension type " + key + ", which its login did not list");
+		if (type == null) throw new IllegalStateException("The server sent the dimension type " + key + ", which its login did not list");
 
 		return type;
 	}
@@ -153,8 +145,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 
 	private static int height(@NotNull String key, @NotNull CompoundTag description, @NotNull String field) {
 		IntTag value = description.get(field);
-		if (value == null)
-			throw new IllegalStateException("The server described the dimension type " + key + " without its " + field);
+		if (value == null) throw new IllegalStateException("The server described the dimension type " + key + " without its " + field);
 
 		return value.getValue();
 	}

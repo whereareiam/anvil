@@ -70,8 +70,7 @@ final class AccountRequirement {
 		owners.forEach((accountId, libraries) -> {
 			if (libraries == 1) accountIds.add(accountId);
 		});
-		if (accountIds.isEmpty())
-			throw new TestAbortedException(describe() + ", but none is stored on this machine");
+		if (accountIds.isEmpty()) throw new TestAbortedException(describe() + ", but none is stored on this machine");
 
 		return accounts.pool(accountIds);
 	}

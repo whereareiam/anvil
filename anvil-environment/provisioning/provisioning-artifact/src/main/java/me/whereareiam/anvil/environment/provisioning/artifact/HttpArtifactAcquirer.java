@@ -87,8 +87,7 @@ public final class HttpArtifactAcquirer implements ArtifactAcquirer {
 
 			return entry.replace(staging -> {
 				download(uri, staging);
-				if (!matches(staging, expectedSha256))
-					throw new ProvisioningException("SHA-256 mismatch for " + uri);
+				if (!matches(staging, expectedSha256)) throw new ProvisioningException("SHA-256 mismatch for " + uri);
 
 				return target;
 			});

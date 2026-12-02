@@ -82,10 +82,10 @@ final class ExecutionOperations {
 
 	private Handle open(OpenSession open) {
 		BoundExecutionProvider provider = workbench.executions().get(open.provider());
-		if (provider == null)
-			throw new IllegalArgumentException("The workbench offers no execution provider '" + open.provider() + "'");
+		if (provider == null) throw new IllegalArgumentException("The workbench offers no execution provider '" + open.provider() + "'");
 
 		ExecutionSession session = provider.open(open.context());
+
 		return new Handle(handles.register(owner, session, session::close));
 	}
 

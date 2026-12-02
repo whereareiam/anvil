@@ -101,6 +101,7 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 				.build();
 
 		JsonNode installed = worker.control(WorkerControlOperation.CREATE_PLAYER, id, options);
+
 		return codec.decodePayload(installed, WorkerPlayerCapabilities.class);
 	}
 
@@ -192,6 +193,7 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 
 		ensureOpen();
 		JsonNode result = worker.request(operation.id(), id, arguments -> arguments.setAll(codec.envelope(request)));
+
 		return codec.open(result, operation.responseType());
 	}
 

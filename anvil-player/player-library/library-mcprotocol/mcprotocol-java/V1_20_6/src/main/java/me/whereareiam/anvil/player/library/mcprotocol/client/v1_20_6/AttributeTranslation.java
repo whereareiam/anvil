@@ -80,6 +80,7 @@ public abstract class AttributeTranslation implements PacketTranslation<Packet> 
 
 			return key.namespace() + ":" + value.substring(prefix.length());
 		}
+
 		return key.asString();
 	}
 

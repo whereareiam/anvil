@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.account;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.api.player.account.AccountPool.AccountLease;
 import org.jetbrains.annotations.NotNull;
@@ -49,16 +51,12 @@ public final class AccountReservations {
 		return new Lease(account, onSettled);
 	}
 
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Lease implements AccountLease {
 		private final AuthenticationAccount account;
 		private final Consumer<AccountLease> onSettled;
 		private boolean claimed;
 		private boolean closed;
-
-		private Lease(AuthenticationAccount account, Consumer<AccountLease> onSettled) {
-			this.account = account;
-			this.onSettled = onSettled;
-		}
 
 		@Override
 		public @NotNull AuthenticationAccount account() {

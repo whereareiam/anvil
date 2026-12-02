@@ -58,8 +58,7 @@ public final class TestOperations implements OperationRegistry {
 		synchronized (this) {
 			registered = operations.get(operation.id());
 		}
-		if (registered == null)
-			throw new IllegalArgumentException("Operation not registered: " + operation.id());
+		if (registered == null) throw new IllegalArgumentException("Operation not registered: " + operation.id());
 		if (!registered.descriptor().equals(operation))
 			throw new IllegalArgumentException("Operation " + operation.id() + " is registered with another schema");
 

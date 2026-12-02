@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.vitals;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.capability.api.history.HistoryCursor;
 import me.whereareiam.anvil.capability.vitals.channel.VitalsChannel;
@@ -90,12 +92,9 @@ final class ChannelVitals implements Vitals {
 	/**
 	 * Follows the player's deaths through a cursor and waits through the player's channel.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private final class Watch implements DeathWatch {
 		private final HistoryCursor<Death> cursor;
-
-		private Watch(HistoryCursor<Death> cursor) {
-			this.cursor = cursor;
-		}
 
 		@Override
 		public @NotNull Death died(@NotNull Predicate<Death> matcher, @NotNull Duration timeout) {

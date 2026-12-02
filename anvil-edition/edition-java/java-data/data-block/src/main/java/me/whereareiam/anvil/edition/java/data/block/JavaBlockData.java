@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.block;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.block.exception.BlockDataUnavailableException;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,6 +34,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class JavaBlockData {
 	private static final String INDEX = "block-data.dat";
 
+	/**
+	 * The protocol numbers Anvil has block data for, lowest first.
+	 */
+	@Getter
 	private final @NotNull Set<Integer> protocols;
 	private final @NotNull Map<Integer, String> missing;
 	private final @NotNull Map<Integer, BlockRegistry> registries = new ConcurrentHashMap<>();
@@ -61,15 +66,6 @@ public final class JavaBlockData {
 	 */
 	public static @NotNull JavaBlockData shipped() {
 		return Shipped.DATA;
-	}
-
-	/**
-	 * The protocol numbers Anvil has block data for.
-	 *
-	 * @return the protocols, lowest first
-	 */
-	public @NotNull Set<Integer> protocols() {
-		return protocols;
 	}
 
 	/**

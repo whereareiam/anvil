@@ -1,6 +1,9 @@
 package me.whereareiam.anvil.workbench.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.protocol.CertificateFingerprint;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +34,7 @@ import javax.net.ssl.SSLContext;
  * one-time code an engine pairs with. Everything lives in the workbench's data directory; a token is kept only as
  * its SHA-256, so the directory leaks no credential.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class ServerIdentity {
 	private static final String KEYSTORE = "identity.p12";
 	private static final String ALIAS = "workbench";
@@ -41,15 +45,20 @@ final class ServerIdentity {
 
 	private final @NotNull Path directory;
 	private final @NotNull ObjectMapper mapper;
+	/**
+	 * The TLS context engines connect through.
+	 *
+	 * @return server TLS context
+	 */
+	@Getter(AccessLevel.PACKAGE)
 	private final @NotNull SSLContext tls;
+	/**
+	 * The fingerprint engines pin.
+	 *
+	 * @return certificate fingerprint
+	 */
+	@Getter(AccessLevel.PACKAGE)
 	private final @NotNull String fingerprint;
-
-	private ServerIdentity(@NotNull Path directory, @NotNull ObjectMapper mapper, @NotNull SSLContext tls, @NotNull String fingerprint) {
-		this.directory = directory;
-		this.mapper = mapper;
-		this.tls = tls;
-		this.fingerprint = fingerprint;
-	}
 
 	/**
 	 * Opens the identity in a data directory, creating its certificate with the JDK's {@code keytool} the first
@@ -70,6 +79,7 @@ final class ServerIdentity {
 		try (InputStream input = Files.newInputStream(keystore)) {
 			KeyStore store = KeyStore.getInstance("PKCS12");
 			store.load(input, password);
+
 			KeyManagerFactory keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
 			keys.init(store, password);
 			SSLContext tls = SSLContext.getInstance("TLS");
@@ -80,24 +90,6 @@ final class ServerIdentity {
 		} catch (GeneralSecurityException failure) {
 			throw new IOException("Could not read the workbench certificate " + keystore, failure);
 		}
-	}
-
-	/**
-	 * Returns the TLS context engines connect through.
-	 *
-	 * @return server TLS context
-	 */
-	@NotNull SSLContext tls() {
-		return tls;
-	}
-
-	/**
-	 * Returns the fingerprint engines pin.
-	 *
-	 * @return certificate fingerprint
-	 */
-	@NotNull String fingerprint() {
-		return fingerprint;
 	}
 
 	/**
@@ -196,8 +188,7 @@ final class ServerIdentity {
 				.redirectErrorStream(true).start();
 		String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
 		try {
-			if (process.waitFor() != 0)
-				throw new IOException("keytool could not create the workbench certificate: " + output.trim());
+			if (process.waitFor() != 0) throw new IOException("keytool could not create the workbench certificate: " + output.trim());
 		} catch (InterruptedException interrupted) {
 			Thread.currentThread().interrupt();
 			throw new IOException("Interrupted while creating the workbench certificate", interrupted);

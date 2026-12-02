@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.platform.planning.topology;
 
+import lombok.Value;
 import me.whereareiam.anvil.api.model.process.MinecraftProcess;
 import me.whereareiam.anvil.api.model.process.MinecraftProxy;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -83,5 +84,9 @@ public final class ProcessTopology {
 		return Collections.unmodifiableSet(new LinkedHashSet<>(values));
 	}
 
-	record Component(@NotNull Set<String> processes, @Nullable MinecraftProxy entry) { }
+	@Value
+	static class Component {
+		@NotNull Set<String> processes;
+		@Nullable MinecraftProxy entry;
+	}
 }

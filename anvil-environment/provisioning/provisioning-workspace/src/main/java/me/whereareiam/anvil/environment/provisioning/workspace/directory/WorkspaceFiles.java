@@ -41,6 +41,7 @@ public final class WorkspaceFiles {
 			if (Files.isSymbolicLink(current))
 				throw new ScenarioValidationException(label + " must not pass through a symbolic link: " + relative);
 		}
+
 		return normalized;
 	}
 
@@ -79,8 +80,7 @@ public final class WorkspaceFiles {
 	 * @param relativeTarget target path relative to the workspace
 	 */
 	public void copy(Path source, Path workspace, Path relativeTarget) {
-		if (source == null || !Files.exists(source))
-			throw new ProvisioningException("Workspace asset does not exist: " + source);
+		if (source == null || !Files.exists(source)) throw new ProvisioningException("Workspace asset does not exist: " + source);
 
 		Path normalizedSource = source.toAbsolutePath().normalize();
 		Path target = resolveRelative(workspace, relativeTarget, "Asset target");
@@ -122,8 +122,7 @@ public final class WorkspaceFiles {
 	 * @param destination destination path
 	 */
 	public void copyAbsolute(Path source, Path destination) {
-		if (!Files.exists(source))
-			throw new ProvisioningException("Source does not exist: " + source);
+		if (!Files.exists(source)) throw new ProvisioningException("Source does not exist: " + source);
 		try {
 			if (Files.isSymbolicLink(source))
 				throw new ProvisioningException("Workspace cache path must not be a symbolic link: " + source);
@@ -136,8 +135,7 @@ public final class WorkspaceFiles {
 			Files.createDirectories(destination);
 			try (var paths = Files.walk(source)) {
 				for (Path path : paths.toList()) {
-					if (Files.isSymbolicLink(path))
-						throw new ProvisioningException("Workspace tree contains a symbolic link: " + path);
+					if (Files.isSymbolicLink(path)) throw new ProvisioningException("Workspace tree contains a symbolic link: " + path);
 					Path target = destination.resolve(source.relativize(path).toString());
 					if (Files.isDirectory(path)) {
 						Files.createDirectories(target);
@@ -198,8 +196,7 @@ public final class WorkspaceFiles {
 	 */
 	public void deleteAbsolute(Path target) {
 		try {
-			if (!Files.exists(target))
-				return;
+			if (!Files.exists(target)) return;
 			try (var paths = Files.walk(target)) {
 				for (Path path : paths.sorted(Comparator.reverseOrder()).toList())
 					Files.deleteIfExists(path);
@@ -216,8 +213,7 @@ public final class WorkspaceFiles {
 	 * @param destination workspace root
 	 */
 	public void overlay(Path source, Path destination) {
-		if (!Files.exists(source))
-			throw new ProvisioningException("Overlay does not exist: " + source);
+		if (!Files.exists(source)) throw new ProvisioningException("Overlay does not exist: " + source);
 		copyAbsolute(source, Files.isDirectory(source) ? destination : destination.resolve(source.getFileName()));
 	}
 

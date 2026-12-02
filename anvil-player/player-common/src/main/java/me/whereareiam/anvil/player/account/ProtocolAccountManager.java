@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.account;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.api.player.account.AccountPool;
@@ -28,27 +29,11 @@ import java.util.Set;
  * player selects the leased account's library. The ID stays reserved until the lease closes.
  * Named pools are declared in the account directory's {@value AccountPoolFile#FILE_NAME} file.
  */
+@RequiredArgsConstructor
 public final class ProtocolAccountManager implements AccountManager {
-	private final ProtocolLibraryRegistry libraries;
-	private final Path accountsDirectory;
-	private final AccountReservations reservations;
-
-	/**
-	 * Creates an account manager backed by every installed protocol library offering authentication.
-	 *
-	 * @param libraries installed protocol libraries that own stored credentials
-	 * @param accountsDirectory directory holding account files and pool declarations
-	 * @param reservations engine-wide reservations shared with directly selected accounts
-	 */
-	public ProtocolAccountManager(
-			@NotNull ProtocolLibraryRegistry libraries,
-			@NotNull Path accountsDirectory,
-			@NotNull AccountReservations reservations
-	) {
-		this.libraries = libraries;
-		this.accountsDirectory = accountsDirectory;
-		this.reservations = reservations;
-	}
+	private final @NotNull ProtocolLibraryRegistry libraries;
+	private final @NotNull Path accountsDirectory;
+	private final @NotNull AccountReservations reservations;
 
 	/**
 	 * Lists the accounts of every installed library in discovery order. An account ID stored by several
@@ -94,6 +79,7 @@ public final class ProtocolAccountManager implements AccountManager {
 
 			selected.add(stored.getFirst());
 		}
+
 		return new Pool(selected);
 	}
 

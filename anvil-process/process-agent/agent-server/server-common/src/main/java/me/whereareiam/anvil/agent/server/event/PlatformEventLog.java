@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.agent.server.event;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
  * events are dropped once it holds {@value #LIMIT}. Each endpoint belongs to one process generation, so a restarted
  * process reports a new generation, whose positions start again.
  */
+@RequiredArgsConstructor
 public final class PlatformEventLog implements PlayerEvents {
 	/**
 	 * Most events the log keeps.
@@ -26,18 +28,12 @@ public final class PlatformEventLog implements PlayerEvents {
 	public static final int LIMIT = 10_000;
 
 	private final String generation = UUID.randomUUID().toString();
+	/**
+	 * Whether the process is a proxy.
+	 */
 	private final boolean proxy;
 	private final Deque<AgentPlayerEvent> events = new ArrayDeque<>();
 	private long position;
-
-	/**
-	 * Creates an empty log for one process generation.
-	 *
-	 * @param proxy whether the process is a proxy
-	 */
-	public PlatformEventLog(boolean proxy) {
-		this.proxy = proxy;
-	}
 
 	@Override
 	public void joined(@NotNull AgentProfile profile, @Nullable String server) {

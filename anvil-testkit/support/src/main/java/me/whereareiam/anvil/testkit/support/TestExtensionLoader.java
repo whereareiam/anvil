@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.testkit.support;
 
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -16,7 +17,8 @@ import java.util.Enumeration;
 public final class TestExtensionLoader implements AutoCloseable {
 	private static final String PROTOCOL_SERVICE = "META-INF/services/me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider";
 
-	private final Path artifact;
+	@Getter
+	private final @NotNull Path artifact;
 	private final ClassLoader previous;
 	private final URLClassLoader loader;
 
@@ -32,18 +34,13 @@ public final class TestExtensionLoader implements AutoCloseable {
 		ClassLoader parent = new ClassLoader(previous) {
 			@Override
 			public Enumeration<URL> getResources(String name) throws IOException {
-				if (name.equals(PROTOCOL_SERVICE) && !includeInstalledProtocols)
-					return Collections.emptyEnumeration();
+				if (name.equals(PROTOCOL_SERVICE) && !includeInstalledProtocols) return Collections.emptyEnumeration();
 
 				return super.getResources(name);
 			}
 		};
 		loader = new URLClassLoader(new URL[] {artifact.toUri().toURL()}, parent);
 		Thread.currentThread().setContextClassLoader(loader);
-	}
-
-	public @NotNull Path artifact() {
-		return artifact;
 	}
 
 	public @NotNull Class<?> load(@NotNull String name) throws ClassNotFoundException {

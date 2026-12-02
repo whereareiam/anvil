@@ -39,8 +39,7 @@ public final class ItemDataGenerator {
 	 * @throws IllegalStateException when an item file breaks the expected shape
 	 */
 	public static void main(String @NotNull [] arguments) throws IOException {
-		if (arguments.length != 1)
-			throw new IllegalArgumentException("The item data generator takes one argument, its request as JSON");
+		if (arguments.length != 1) throw new IllegalArgumentException("The item data generator takes one argument, its request as JSON");
 
 		generate(JSON.readValue(arguments[0], GenerationRequest.class));
 	}

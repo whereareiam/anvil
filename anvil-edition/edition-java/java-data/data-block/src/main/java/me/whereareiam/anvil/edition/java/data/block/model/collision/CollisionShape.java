@@ -27,6 +27,15 @@ public class CollisionShape {
 	@NotNull List<CollisionBox> boxes;
 
 	/**
+	 * Creates a collision shape.
+	 *
+	 * @param boxes the boxes of the shape, in the data's order; empty for no collision. The shape keeps a copy
+	 */
+	public CollisionShape(@NotNull List<CollisionBox> boxes) {
+		this.boxes = List.copyOf(boxes);
+	}
+
+	/**
 	 * Tests whether the shape has no box, so entities move through the block.
 	 *
 	 * @return whether the shape is empty

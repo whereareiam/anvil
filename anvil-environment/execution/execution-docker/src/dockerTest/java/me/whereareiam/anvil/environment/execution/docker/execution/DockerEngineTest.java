@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSelection;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
+import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
@@ -11,8 +12,11 @@ import me.whereareiam.anvil.environment.execution.api.model.process.ContainerIma
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
+import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
 import me.whereareiam.anvil.environment.execution.docker.DockerEngine;
 import me.whereareiam.anvil.environment.execution.docker.DockerNetwork;
+import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import me.whereareiam.anvil.environment.execution.managed.process.PortSelection;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import org.junit.jupiter.api.AfterEach;
@@ -92,20 +96,24 @@ class DockerEngineTest {
 	void coordinatesAndValidatesTheImageThenRunsThePreparedCommand() throws Exception {
 		ReentrantLock metadata = new ReentrantLock();
 		AtomicBoolean validated = new AtomicBoolean();
-		ExecutionServices services = ExecutionServices.builder().cacheDirectory(directory)
-				.localRuntime((request, source) -> { throw new AssertionError("Docker must not acquire host Java"); })
-				.imageLocks(path -> {
-					assertTrue(path.startsWith(directory.resolve("docker-images")));
-					metadata.lock();
-					return metadata::unlock;
-				})
-				.runtimeValidator((properties, request) -> {
-					assertTrue(metadata.isHeldByCurrentThread());
-					assertTrue(properties.contains("java.specification.version = 21"));
-					assertEquals(21, request.javaSelection().requirement().featureVersion());
-					validated.set(true);
-				})
-				.ports(new PortSelection()).build();
+		RuntimeValidator validationUnderLock = (properties, request) -> {
+			assertTrue(metadata.isHeldByCurrentThread());
+			assertTrue(properties.contains("java.specification.version = 21"));
+			assertEquals(21, request.javaSelection().requirement().featureVersion());
+			validated.set(true);
+		};
+		ImageLocks metadataLock = path -> {
+			assertTrue(path.startsWith(directory.resolve("docker-images")));
+			metadata.lock();
+			return metadata::unlock;
+		};
+		ExecutionServices services = new ExecutionServices(
+				directory,
+				noHostJava(),
+				validationUnderLock,
+				metadataLock,
+				new PortSelection()
+		);
 		run(services, process -> {
 			assertTrue(validated.get());
 			assertFalse(metadata.isLocked());
@@ -119,11 +127,7 @@ class DockerEngineTest {
 
 	@Test
 	void killsTheContainerWithoutItsStopCommand() throws Exception {
-		ExecutionServices services = ExecutionServices.builder().cacheDirectory(directory)
-				.localRuntime((request, source) -> { throw new AssertionError("Docker must not acquire host Java"); })
-				.imageLocks(path -> () -> { })
-				.runtimeValidator((properties, request) -> { })
-				.ports(new PortSelection()).build();
+		ExecutionServices services = plainServices();
 		run(services, process -> {
 			var output = new BufferedReader(new InputStreamReader(process.output(), StandardCharsets.UTF_8));
 			assertEquals("READY", output.readLine());
@@ -236,11 +240,16 @@ class DockerEngineTest {
 	}
 
 	private ExecutionServices plainServices() {
-		return ExecutionServices.builder().cacheDirectory(directory)
-				.localRuntime((request, source) -> { throw new AssertionError("Docker must not acquire host Java"); })
-				.imageLocks(path -> () -> { })
-				.runtimeValidator((properties, request) -> { })
-				.ports(new PortSelection()).build();
+		RuntimeValidator acceptAnyRuntime = (properties, request) -> { };
+		ImageLocks noCoordination = path -> () -> { };
+
+		return new ExecutionServices(directory, noHostJava(), acceptAnyRuntime, noCoordination, new PortSelection());
+	}
+
+	private static LocalRuntimePreparation noHostJava() {
+		return (request, source) -> {
+			throw new AssertionError("Docker must not acquire host Java");
+		};
 	}
 
 	/**

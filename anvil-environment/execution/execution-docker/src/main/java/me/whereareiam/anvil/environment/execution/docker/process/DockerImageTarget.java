@@ -58,6 +58,7 @@ public final class DockerImageTarget implements ProcessTarget {
 				.build());
 
 		container = created;
+
 		return new DockerProcess(docker, created);
 	}
 

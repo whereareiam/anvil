@@ -5,6 +5,7 @@ import com.github.dockerjava.core.DefaultDockerClientConfig;
 import com.github.dockerjava.core.DockerClientImpl;
 import com.github.dockerjava.transport.DockerHttpClient;
 import com.github.dockerjava.zerodep.ZerodepDockerHttpClient;
+import lombok.Getter;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.environment.execution.docker.image.DockerImageClient;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,9 @@ public final class DockerEngine implements AutoCloseable {
 	private static final Duration PING_TIMEOUT = Duration.ofSeconds(5);
 
 	private final DockerClient client;
+	@Getter
 	private final DockerImageClient images;
+	@Getter
 	private final DockerContainerFactory containers;
 
 	/**
@@ -58,14 +61,6 @@ public final class DockerEngine implements AutoCloseable {
 			String detail = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
 			return "the Docker daemon does not answer (" + detail + ")";
 		}
-	}
-
-	public DockerImageClient images() {
-		return images;
-	}
-
-	public DockerContainerFactory containers() {
-		return containers;
 	}
 
 	public DockerNetwork createNetwork(String name, boolean internal) {

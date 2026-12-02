@@ -126,6 +126,7 @@ public interface PlayerManager extends AutoCloseable {
 		if (!login.isLeased())
 			throw new IllegalArgumentException("Player '" + options.name() + "' declares a " + login.authentication()
 					+ " login that takes no lease; declare PlayerLogin.leased(AuthenticationMode) to sign in with a leased account");
+
 		return login;
 	}
 }

@@ -1,18 +1,24 @@
 package me.whereareiam.anvil.environment.execution.docker.execution;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.docker.DockerEngine;
+import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Executes a scenario in containers on the local Docker daemon.
  */
+@RequiredArgsConstructor
 public final class DockerExecutionProvider implements ExecutionProvider {
-	private final DockerExecutionSettings settings;
+	/**
+	 * Docker image configuration.
+	 */
+	private final @NotNull DockerExecutionSettings settings;
 
 	/**
 	 * Creates the service-discovered provider with no image overrides.
@@ -22,15 +28,6 @@ public final class DockerExecutionProvider implements ExecutionProvider {
 	 */
 	public DockerExecutionProvider() {
 		this(DockerExecutionSettings.builder().build());
-	}
-
-	/**
-	 * Creates a Docker execution provider with the supplied image mappings.
-	 *
-	 * @param settings Docker image configuration
-	 */
-	public DockerExecutionProvider(@NotNull DockerExecutionSettings settings) {
-		this.settings = settings;
 	}
 
 	@Override

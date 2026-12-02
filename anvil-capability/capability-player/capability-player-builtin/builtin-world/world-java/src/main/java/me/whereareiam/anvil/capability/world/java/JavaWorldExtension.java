@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.world.java;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;
 import me.whereareiam.anvil.capability.world.model.environment.Clock;
 import me.whereareiam.anvil.capability.world.model.environment.SpawnPoint;
@@ -125,6 +127,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 	 * packet thread of the connection enters levels and changes the state, while the connection's end may arrive from
 	 * another thread.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Dimension {
 		private final PlayerBindingContext<Object> player;
 		private @Nullable Level current;
@@ -134,10 +137,6 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 		private WorldState state = WorldState.EMPTY;
 		private @Nullable ClientboundSetTime lastTime;
 		private final Map<String, Clock> clocks = new LinkedHashMap<>();
-
-		private Dimension(PlayerBindingContext<Object> player) {
-			this.player = player;
-		}
 
 		private synchronized void joined(ClientboundLogin login) {
 			lastTime = null;
@@ -197,6 +196,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 
 			String clockKey = type == null ? null : type.defaultClock();
 			Clock clock = clockKey == null ? null : clocks.get(clockKey);
+
 			return WorldTime.builder()
 					.gameTime(time.gameTime())
 					.dayTime(clock == null ? null : clock.ticks())
@@ -274,6 +274,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 			type = null;
 			lastTime = null;
 			clocks.clear();
+
 			boolean known = state != WorldState.EMPTY;
 			state = WorldState.EMPTY;
 			if (!observed) return;
@@ -301,8 +302,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 		 * other pair, such as a mod's.
 		 */
 		private static Environment environment(DimensionType type) {
-			if (type.skybox() == Skybox.OVERWORLD && type.cardinalLight() == CardinalLight.DEFAULT)
-				return Environment.OVERWORLD;
+			if (type.skybox() == Skybox.OVERWORLD && type.cardinalLight() == CardinalLight.DEFAULT) return Environment.OVERWORLD;
 			if (type.skybox() == Skybox.NONE && type.cardinalLight() == CardinalLight.NETHER) return Environment.NETHER;
 			if (type.skybox() == Skybox.END && type.cardinalLight() == CardinalLight.DEFAULT) return Environment.END;
 

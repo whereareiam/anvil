@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.process;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.exception.CapabilityUnavailableException;
@@ -23,6 +25,7 @@ final class ProcessCapabilities implements CapabilityOwner<ProcessCapability>, A
 	private @Nullable CapabilitySet<ProcessCapability> capabilities;
 
 	private boolean closed;
+	@Getter(AccessLevel.PACKAGE)
 	private volatile boolean failed;
 
 	/**
@@ -69,16 +72,10 @@ final class ProcessCapabilities implements CapabilityOwner<ProcessCapability>, A
 		return created.report(event, first);
 	}
 
-	boolean failed() {
-		return failed;
-	}
-
 	@Override
 	public synchronized @NotNull <C extends ProcessCapability> C capability(@NotNull Class<C> type) {
 		requireOpen();
-		if (capabilities == null) {
-			throw new CapabilityUnavailableException("Process '" + name + "' has not reached initial readiness");
-		}
+		if (capabilities == null) throw new CapabilityUnavailableException("Process '" + name + "' has not reached initial readiness");
 
 		return capabilities.capability(type);
 	}

@@ -67,8 +67,7 @@ final class PacketTaps {
 	}
 
 	private synchronized Integer open(TapRequest request) {
-		if (taps.containsKey(request.id()))
-			throw new IllegalArgumentException("Tap " + request.id() + " is already open");
+		if (taps.containsKey(request.id())) throw new IllegalArgumentException("Tap " + request.id() + " is already open");
 
 		PacketSelection selection = selection(request);
 		Set<Class<? extends ClientboundPacket>> costly = new HashSet<>();
@@ -116,6 +115,7 @@ final class PacketTaps {
 	 */
 	private void received(ClientboundFrame frame) {
 		String name = frame.name().orElse(null);
+
 		ClientboundPacket packet = frame.packet().orElse(null);
 		List<Integer> taking = new ArrayList<>();
 		boolean payloads = false;

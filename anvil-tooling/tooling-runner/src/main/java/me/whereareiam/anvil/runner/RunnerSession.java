@@ -308,8 +308,7 @@ public final class RunnerSession implements ToolingSession {
 
 	private ScenarioContext requireRunning() {
 		ensureOpen();
-		if (context == null || latest.state() != SessionState.RUNNING)
-			throw new IllegalStateException("No scenario is ready for commands");
+		if (context == null || latest.state() != SessionState.RUNNING) throw new IllegalStateException("No scenario is ready for commands");
 		return context;
 	}
 
@@ -355,6 +354,7 @@ public final class RunnerSession implements ToolingSession {
 			if (cause.getSuppressed().length != 0) return false;
 			if (cause instanceof InterruptedException || cause instanceof CancellationException) interrupted = true;
 		}
+
 		return interrupted;
 	}
 

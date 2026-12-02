@@ -886,15 +886,15 @@ class DefaultScenarioFactoryIntegrationTest {
 		var platforms = new DefaultPlatformPlanner(options, Map.of(provider.id(), provider),
 				new ArtifactPlatformSource(workbench), descriptor -> executable,
 				new ProvisionedPlatformJavaSource(workbench.java()));
-		var processes = ProcessLauncher.builder()
-				.options(options)
-				.workbench(workbench)
-				.processes(new ManagedProcessService(workbench.executions()))
-				.workspaces(workbench.workspaces())
-				.platforms(platforms)
-				.connections(connections)
-				.plans(new ExecutionPlanMapper(options, workbench))
-				.build();
+		var processes = new ProcessLauncher(
+				options,
+				workbench,
+				new ManagedProcessService(workbench.executions()),
+				workbench.workspaces(),
+				platforms,
+				connections,
+				new ExecutionPlanMapper(options, workbench)
+		);
 		var players = new DefaultPlayerService(new ProtocolLibraryRegistry(libraries), options, workbench.cacheDirectory(),
 				new WorkbenchProtocolArtifacts(workbench), new WorkbenchWorkerLauncher(workbench));
 		var retained = new RetainedProcesses<RetainedProcessSet>();

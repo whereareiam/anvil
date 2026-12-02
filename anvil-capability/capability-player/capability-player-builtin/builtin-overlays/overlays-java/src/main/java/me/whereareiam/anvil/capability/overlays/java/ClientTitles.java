@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.overlays.java;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.overlays.channel.OverlaysChannel;
 import me.whereareiam.anvil.capability.overlays.model.Title;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundClearTitles;
@@ -20,13 +22,16 @@ import java.util.function.LongSupplier;
  *
  * <p>Only the packet thread of its connection calls it.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientTitles {
 	private static final int DEFAULT_FADE_IN_TICKS = 10;
 	private static final int DEFAULT_STAY_TICKS = 70;
 	private static final int DEFAULT_FADE_OUT_TICKS = 20;
 	private static final long TICK_NANOS = 50_000_000L;
 
+	@NotNull
 	private final PlayerBindingContext<Object> player;
+	@NotNull
 	private final LongSupplier nanoClock;
 	private @Nullable String title;
 	private @Nullable String subtitle;
@@ -34,11 +39,6 @@ final class ClientTitles {
 	private int fadeInTicks = DEFAULT_FADE_IN_TICKS;
 	private int stayTicks = DEFAULT_STAY_TICKS;
 	private int fadeOutTicks = DEFAULT_FADE_OUT_TICKS;
-
-	ClientTitles(@NotNull PlayerBindingContext<Object> player, @NotNull LongSupplier nanoClock) {
-		this.player = player;
-		this.nanoClock = nanoClock;
-	}
 
 	void title(@NotNull ClientboundSetTitleText packet) {
 		expire();

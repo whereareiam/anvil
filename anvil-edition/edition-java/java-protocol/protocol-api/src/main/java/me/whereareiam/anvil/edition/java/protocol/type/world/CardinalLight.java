@@ -1,11 +1,14 @@
 package me.whereareiam.anvil.edition.java.protocol.type.world;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * How a client shades the faces of blocks in a dimension, as its dimension type names it.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public enum CardinalLight {
 	/**
 	 * The shading of the overworld and the end.
@@ -17,10 +20,6 @@ public enum CardinalLight {
 	NETHER("nether");
 
 	private final String serializedName;
-
-	CardinalLight(String serializedName) {
-		this.serializedName = serializedName;
-	}
 
 	/**
 	 * Returns the shading a dimension type's description names.

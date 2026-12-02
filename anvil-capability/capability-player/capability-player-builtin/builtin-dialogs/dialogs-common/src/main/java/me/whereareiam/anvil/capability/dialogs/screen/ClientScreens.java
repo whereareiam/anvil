@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.capability.dialogs.screen;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Value;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
@@ -16,6 +19,7 @@ import java.time.Instant;
  * Each screen knows the screen it returns to; {@code null} is the game without a screen. Callers synchronize on the
  * instance.
  */
+@RequiredArgsConstructor
 public final class ClientScreens {
 	/**
 	 * How long the waiting screen keeps its back button disabled.
@@ -23,11 +27,8 @@ public final class ClientScreens {
 	public static final Duration WAITING_BACK_DELAY = Duration.ofSeconds(5);
 
 	private final Clock clock;
+	@Getter
 	private @Nullable Screen screen;
-
-	public ClientScreens(@NotNull Clock clock) {
-		this.clock = clock;
-	}
 
 	/**
 	 * The screens dialogs lead to.
@@ -38,23 +39,29 @@ public final class ClientScreens {
 	/**
 	 * A dialog, which returns to {@code previous} when it closes.
 	 */
-	public record DialogScreen(Dialog dialog, @Nullable Screen previous) implements Screen {
+	@Value
+	public static class DialogScreen implements Screen {
+		Dialog dialog;
+		@Nullable Screen previous;
 	}
 
 	/**
 	 * The screen that waits for the server's response to a button.
 	 */
-	public record WaitingScreen(@Nullable Screen previous, Instant since) implements Screen {
+	@Value
+	public static class WaitingScreen implements Screen {
+		@Nullable Screen previous;
+		Instant since;
 	}
 
 	/**
 	 * The screen asking whether to run a command; confirming leads to {@code confirmed}, declining to {@code declined}.
 	 */
-	public record ConfirmScreen(CommandConfirmation confirmation, @Nullable Screen confirmed, @Nullable Screen declined) implements Screen {
-	}
-
-	public @Nullable Screen screen() {
-		return screen;
+	@Value
+	public static class ConfirmScreen implements Screen {
+		CommandConfirmation confirmation;
+		@Nullable Screen confirmed;
+		@Nullable Screen declined;
 	}
 
 	public @Nullable Dialog dialog() {

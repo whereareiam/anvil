@@ -60,6 +60,7 @@ final class ClientPacketListener extends SessionAdapter {
 	public void packetReceived(PacketReceivedEvent event) {
 		Session session = event.getSession();
 		Packet packet = event.getPacket();
+
 		if (packet instanceof EncryptionRequestPacket && login.credentials() == null) authenticationRequired = true;
 		if (packet instanceof LoginSuccessPacket success) {
 			granted = ClientProfile.builder()
@@ -81,6 +82,7 @@ final class ClientPacketListener extends SessionAdapter {
 		}
 		if (packet instanceof ServerEntityAnimationPacket animation && animation.getEntityId() == entityId)
 			swingBack(session, animation.getAnimation());
+
 		if (packet instanceof ServerDisconnectPacket disconnect)
 			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
 		if (packet instanceof LoginDisconnectPacket disconnect)

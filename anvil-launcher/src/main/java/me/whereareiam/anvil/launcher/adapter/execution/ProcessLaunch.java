@@ -9,6 +9,8 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.net.InetSocketAddress;
+
 /**
  * Connects execution addresses and generation callbacks to an agent-owned session.
  */
@@ -31,13 +33,8 @@ final class ProcessLaunch implements PreparedLaunch {
 			return;
 		}
 
-		agent = AgentSession.builder()
-				.client(client)
-				.connections(connections)
-				.bindPort(target.agentPort())
-				.bindAddress(target.agentBindAddress())
-				.connectPort(target.agentAddress().getPort())
-				.build();
+		InetSocketAddress bind = InetSocketAddress.createUnresolved(target.agentBindAddress(), target.agentPort());
+		agent = new AgentSession(client, connections, bind, target.agentAddress().getPort());
 		this.command = command.toBuilder().environment(agent.environment()).build();
 	}
 

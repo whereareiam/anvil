@@ -39,8 +39,7 @@ public final class PacketDataGenerator {
 	 * @throws IllegalStateException when a protocol file breaks the expected shape
 	 */
 	public static void main(String @NotNull [] arguments) throws IOException {
-		if (arguments.length != 1)
-			throw new IllegalArgumentException("The packet data generator takes one argument, its request as JSON");
+		if (arguments.length != 1) throw new IllegalArgumentException("The packet data generator takes one argument, its request as JSON");
 
 		generate(JSON.readValue(arguments[0], GenerationRequest.class));
 	}

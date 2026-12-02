@@ -107,6 +107,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 			throw new IllegalArgumentException("Invalid hotbar button: " + action.button());
 
 		int slot = action.slot();
+
 		return switch (action.click()) {
 			case LEFT -> screen.click(slot, ClickType.PICKUP, ClickType.PRIMARY_BUTTON);
 			case RIGHT -> screen.click(slot, ClickType.PICKUP, ClickType.SECONDARY_BUTTON);
@@ -227,6 +228,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 			this.containerState = 0;
 			this.containerSlots = 0;
 			this.containerFilled = false;
+
 			this.menuType = menuType;
 			this.title = title;
 			container.clear();
@@ -240,6 +242,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 			menuType = null;
 			title = null;
 			container.clear();
+
 			return snapshot();
 		}
 
@@ -264,6 +267,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 			container.clear();
 			for (int slot = 0; slot < stacks.size(); slot++)
 				putContainer(slot, stacks.get(slot));
+
 			return snapshot();
 		}
 
@@ -281,6 +285,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 
 			containerState = stateId;
 			putContainer(slot, stack);
+
 			return published(containerId);
 		}
 
@@ -322,6 +327,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 			if (slot.isEmpty()) return false;
 
 			put(container, slot.getAsInt(), inventory.get(index));
+
 			return true;
 		}
 
@@ -364,6 +370,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 			Map<Integer, ItemStack> bySlot = new TreeMap<>();
 			inventory.forEach((index, stack) -> bySlot.put(PlayerInventoryLayout.containerSlot(index).orElseThrow(), stack));
 			bySlot.forEach((slot, stack) -> snapshot.item(stacks.item(slot, stack)));
+
 			return snapshot.build();
 		}
 	}

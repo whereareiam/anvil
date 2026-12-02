@@ -96,6 +96,7 @@ public final class JavaEntitiesExtension implements WorkerExtension<Object> {
 			optionalFacts(ClientboundStartConfiguration.class, (tracker, configuration) -> tracker.clear());
 			facts(ClientboundAddEntity.class, (tracker, add) -> tracker.spawn(add.entityId().value(),
 					add.uniqueId(), add.type().toString(), add.position(), add.yaw(), add.pitch()));
+
 			moves();
 			facts(ClientboundSetEntityData.class, (tracker, data) ->
 					tracker.change(data.entityId().value(), data.values()));
@@ -152,6 +153,7 @@ public final class JavaEntitiesExtension implements WorkerExtension<Object> {
 							false, false, false);
 					tracker.turn(sync.entityId().value(), sync.yaw(), sync.pitch(), false, false);
 				});
+
 			state(ClientboundPlayerPosition.class, (tracker, placed) -> {
 				Vec3d position = placed.position();
 				Set<Relative> relatives = placed.relatives();

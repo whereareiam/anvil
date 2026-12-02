@@ -52,18 +52,17 @@ final class PlatformAgentRequestDispatcher {
 	) {
 		this.platformAgent = platformAgent;
 		this.events = new PlatformEventLog(platformAgent.info().role() == AgentRole.PROXY);
+
 		register(new TypedAgentOperation<>(AgentOperations.PING, new PingHandler(), mapper));
 		register(new TypedAgentOperation<>(AgentOperations.COMMAND, new CommandHandler(), mapper));
 		register(new TypedAgentOperation<>(AgentOperations.PLAYER_EVENTS, new PlayerEventsHandler(events), mapper));
 		Set<String> installed = new HashSet<>();
 		for (AgentOperationProvider provider : providers) {
-			if (!provider.supports(platformAgent.info()))
-				continue;
+			if (!provider.supports(platformAgent.info())) continue;
 			String id = provider.id();
 			if (!id.matches("[a-zA-Z0-9_-]+(?:\\.[a-zA-Z0-9_-]+)+"))
 				throw new IllegalArgumentException("Agent operation provider needs a qualified namespace: " + id);
-			if (!installed.add(id))
-				throw new IllegalArgumentException("Duplicate agent operation provider: " + id);
+			if (!installed.add(id)) throw new IllegalArgumentException("Duplicate agent operation provider: " + id);
 			Registration registration = new Registration(id);
 			try {
 				provider.install(platformAgent, registration);
@@ -91,8 +90,7 @@ final class PlatformAgentRequestDispatcher {
 	 */
 	public @NotNull JsonNode handle(@NotNull String operation, @NotNull JsonNode arguments) throws Exception {
 		TypedAgentOperation<?, ?> operationHandler = operations.get(operation);
-		if (operationHandler == null)
-			throw new IllegalArgumentException("Unknown platform agent operation: " + operation);
+		if (operationHandler == null) throw new IllegalArgumentException("Unknown platform agent operation: " + operation);
 		return operationHandler.handle(platformAgent, arguments);
 	}
 

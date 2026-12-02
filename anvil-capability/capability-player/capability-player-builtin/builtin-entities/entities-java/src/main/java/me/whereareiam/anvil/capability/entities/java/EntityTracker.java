@@ -73,6 +73,7 @@ final class EntityTracker {
 			changes.add(new EntityChange(EntityChangeKind.DISAPPEARED, measure(entity, entities), null));
 
 		entities = new LinkedHashMap<>();
+
 		return changes;
 	}
 
@@ -124,10 +125,10 @@ final class EntityTracker {
 				.z(position.z())
 				.yaw(yaw)
 				.pitch(pitch)
-				.passengerIds(List.of())
 				.build();
 		entities.put(entityId, entity);
 		changes.add(new EntityChange(EntityChangeKind.APPEARED, measure(entity, entities), null));
+
 		return changes;
 	}
 
@@ -190,6 +191,7 @@ final class EntityTracker {
 		}
 		Map<Integer, SeenEntity> next = new LinkedHashMap<>(entities);
 		next.put(entityId, builder.build());
+
 		return replace(next);
 	}
 
@@ -209,9 +211,10 @@ final class EntityTracker {
 			SeenEntity.SeenEntityBuilder builder = entity.toBuilder();
 			if (rides) builder.vehicleId(vehicleId);
 			else if (rode) builder.vehicleId(null);
-			if (id == vehicleId) builder.passengerIds(List.copyOf(passengerIds));
+			if (id == vehicleId) builder.clearPassengerIds().passengerIds(passengerIds);
 			return builder.build();
 		});
+
 		return replace(next);
 	}
 
@@ -238,10 +241,11 @@ final class EntityTracker {
 			if (entity.vehicleId() != null && removed.contains(entity.vehicleId())) builder.vehicleId(null);
 			List<Integer> passengers = entity.passengerIds();
 			if (passengers.stream().anyMatch(removed::contains))
-				builder.passengerIds(passengers.stream().filter(passenger -> !removed.contains(passenger)).toList());
+				builder.clearPassengerIds().passengerIds(passengers.stream().filter(passenger -> !removed.contains(passenger)).toList());
 			return builder.build();
 		});
 		changes.addAll(replace(next));
+
 		return changes;
 	}
 
@@ -270,6 +274,7 @@ final class EntityTracker {
 
 			changes.add(new EntityChange(EntityChangeKind.CHANGED, measure(entity, next), measure(before, previous)));
 		}
+
 		return changes;
 	}
 
@@ -298,6 +303,7 @@ final class EntityTracker {
 			SeenEntity vehicle = known.get(vehicleId);
 			vehicleId = vehicle == null ? null : vehicle.vehicleId();
 		}
+
 		return false;
 	}
 
@@ -305,6 +311,7 @@ final class EntityTracker {
 		double x = entity.x() - playerX;
 		double y = entity.y() - playerY;
 		double z = entity.z() - playerZ;
+
 		return Math.sqrt(x * x + y * y + z * z);
 	}
 

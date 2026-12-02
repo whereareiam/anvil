@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.workbench.remote;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Tunnel;
 import org.jetbrains.annotations.NotNull;
@@ -22,23 +23,19 @@ import java.util.Set;
  * address means the same on both machines. Each connection is carried to the workbench through a tunnel of its
  * own, only while it is open.
  */
+@RequiredArgsConstructor
 public final class PortMirror implements Closeable {
+	/**
+	 * Connection to the workbench.
+	 */
 	private final @NotNull WorkbenchConnection connection;
+	/**
+	 * Address on the engine's loopback to mirror at, normally {@code 127.0.0.1}.
+	 */
 	private final @NotNull InetAddress loopback;
 	private final List<ServerSocket> listeners = new ArrayList<>();
 	private final Set<Integer> mirrored = new HashSet<>();
 	private boolean closed;
-
-	/**
-	 * Creates a mirror that mirrors nothing yet.
-	 *
-	 * @param connection connection to the workbench
-	 * @param loopback address on the engine's loopback to mirror at, normally {@code 127.0.0.1}
-	 */
-	public PortMirror(@NotNull WorkbenchConnection connection, @NotNull InetAddress loopback) {
-		this.connection = connection;
-		this.loopback = loopback;
-	}
 
 	/**
 	 * Mirrors one address of the workbench; an address that is not on the loopback is the workbench's own concern

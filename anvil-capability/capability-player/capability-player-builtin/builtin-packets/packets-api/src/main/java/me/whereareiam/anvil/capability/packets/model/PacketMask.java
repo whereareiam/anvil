@@ -1,7 +1,5 @@
 package me.whereareiam.anvil.capability.packets.model;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
@@ -42,7 +40,6 @@ import java.util.Set;
  * }</pre>
  */
 @Value
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class PacketMask {
 	/**
 	 * The minecraft-data names of the packets left out of both streams.
@@ -52,6 +49,14 @@ public class PacketMask {
 	 * The packet classes compared by value, each with the fields left out of the comparison.
 	 */
 	@NotNull Map<Class<? extends ClientboundPacket>, Set<String>> fields;
+
+	private PacketMask(@NotNull Set<String> names, @NotNull Map<Class<? extends ClientboundPacket>, Set<String>> fields) {
+		Map<Class<? extends ClientboundPacket>, Set<String>> copy = new HashMap<>();
+		fields.forEach((type, ignored) -> copy.put(type, Set.copyOf(ignored)));
+
+		this.names = Set.copyOf(names);
+		this.fields = Map.copyOf(copy);
+	}
 
 	/**
 	 * Leaves nothing out.
@@ -93,7 +98,8 @@ public class PacketMask {
 
 		Set<String> joined = new HashSet<>(names);
 		joined.add(name);
-		return new PacketMask(Set.copyOf(joined), fields);
+
+		return new PacketMask(joined, fields);
 	}
 
 	/**
@@ -113,8 +119,8 @@ public class PacketMask {
 		Map<Class<? extends ClientboundPacket>, Set<String>> joined = new HashMap<>(fields);
 		Set<String> union = new HashSet<>(joined.getOrDefault(type, Set.of()));
 		union.addAll(List.of(ignored));
-		joined.put(type, Set.copyOf(union));
+		joined.put(type, union);
 
-		return new PacketMask(names, Map.copyOf(joined));
+		return new PacketMask(names, joined);
 	}
 }

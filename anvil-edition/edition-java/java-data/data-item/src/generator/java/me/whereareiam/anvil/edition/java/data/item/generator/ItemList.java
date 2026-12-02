@@ -47,8 +47,7 @@ public final class ItemList {
 		byId.putIfAbsent(0, AIR);
 		List<String> keys = new ArrayList<>(byId.size());
 		for (Map.Entry<Integer, String> entry : byId.entrySet()) {
-			if (entry.getKey() != keys.size())
-				throw new IllegalStateException(context + " has no item with ID " + keys.size());
+			if (entry.getKey() != keys.size()) throw new IllegalStateException(context + " has no item with ID " + keys.size());
 			keys.add(entry.getValue());
 		}
 

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.environment.execution.local;
+package me.whereareiam.anvil.environment.execution.local.config;
 
 import lombok.Builder;
 import lombok.Singular;
@@ -8,6 +8,7 @@ import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSource;
 import me.whereareiam.anvil.api.model.java.local.LocalJavaHome;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.Map;
@@ -30,11 +31,18 @@ public class LocalExecutionSettings {
 	 */
 	@NotNull @Singular("javaArchive") Map<String, JavaArchive> javaArchives;
 
-	JavaSource source(@NotNull JavaRequirement requirement) {
+	/**
+	 * Returns the Java source configured for a requirement: its Java home when one is mapped, else its archive.
+	 *
+	 * @param requirement planned Java requirement
+	 * @return configured source, or null when neither a home nor an archive is mapped to the requirement's key
+	 */
+	public @Nullable JavaSource source(@NotNull JavaRequirement requirement) {
 		String key = key(requirement);
 		Path home = javaHomes.get(key);
 
 		if (home != null) return new LocalJavaHome(home);
+
 		return javaArchives.get(key);
 	}
 

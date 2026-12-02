@@ -47,6 +47,7 @@ final class InsideBlocks {
 		BlockMovement movement = state.block().movement();
 		StuckSpeed stuck = movement.stuckSpeed();
 		boolean powderSnow = state.block().kind() == BlockKind.POWDER_SNOW;
+
 		if (stuck != null && (!powderSnow || state(body.blockPosition()).block() == state.block())) makeStuck(stuck);
 		if (movement.has(MovementBehaviour.HONEY_SLIDE) && slidingDown(block)) slideDown();
 		if (movement.has(MovementBehaviour.BUBBLE_COLUMN)) bubbleColumn(state, block);
@@ -62,10 +63,10 @@ final class InsideBlocks {
 	 */
 	private boolean slidingDown(int @NotNull [] block) {
 		Vector position = body.position();
-		if (body.onGround() || position.y > block[1] + 0.9375 - 1.0E-7 || body.deltaMovement().y >= -0.08)
-			return false;
+		if (body.onGround() || position.y > block[1] + 0.9375 - 1.0E-7 || body.deltaMovement().y >= -0.08) return false;
 
 		double reach = 0.4375 + body.dimensions().width() / 2.0F;
+
 		return Math.abs(block[0] + 0.5 - position.x) + 1.0E-7 > reach
 				|| Math.abs(block[2] + 0.5 - position.z) + 1.0E-7 > reach;
 	}

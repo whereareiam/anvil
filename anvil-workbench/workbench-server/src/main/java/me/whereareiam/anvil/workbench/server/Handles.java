@@ -61,6 +61,7 @@ final class Handles {
 		if (entry == null || !entry.owner().equals(owner)) return null;
 
 		entries.remove(handle);
+
 		return entry.value();
 	}
 
@@ -84,6 +85,7 @@ final class Handles {
 				failures.add(failure);
 			}
 		}
+
 		return failures;
 	}
 

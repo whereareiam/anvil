@@ -39,8 +39,7 @@ public final class RequirementCheck {
 			@NotNull WorkbenchFacts facts
 	) {
 		List<String> unmet = unmet(scenario, defaultExecutionProviderId, facts);
-		if (!unmet.isEmpty())
-			throw new ScenarioRequirementsException(scenario.name(), facts.workbenchName(), unmet);
+		if (!unmet.isEmpty()) throw new ScenarioRequirementsException(scenario.name(), facts.workbenchName(), unmet);
 	}
 
 	/**
@@ -94,6 +93,7 @@ public final class RequirementCheck {
 			if (localJava(process.javaSelection()) || localJava(scenario.javaSelection()))
 				unmet.add("process '" + process.name() + "' names a Java installation by its path on the engine's machine");
 		}
+
 		return unmet;
 	}
 

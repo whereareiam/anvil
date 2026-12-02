@@ -74,6 +74,7 @@ public abstract class JavaClient implements McProtocolClient<Session> {
 		MinecraftProtocol protocol = new MinecraftProtocol(new GameProfile(profile.uniqueId(), profile.name()),
 				credentials == null ? null : credentials.accessToken());
 		PacketTable<Packet> table = tables.apply(listener);
+
 		Session session = connection.sourceAddress() == null
 				? new FramedClientSession(connection.host(), connection.port(), protocol, listener, table)
 				: new FramedClientSession(connection.host(), connection.port(), connection.sourceAddress(),

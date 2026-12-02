@@ -122,6 +122,7 @@ final class McProtocolReleaseReader {
 					.additional(additional)
 					.launchRefusal(launchRefusal(version, artifacts))
 					.build();
+
 			return ReleaseDefinition.builder().release(release).module(module).artifacts(artifacts).build();
 		}
 
@@ -132,6 +133,7 @@ final class McProtocolReleaseReader {
 				String remedy = additional ? "set its sha256 in " + source : "run `" + PIN_TASK + "`";
 				return "MCProtocolLib release " + version + " has no pinned checksum for " + artifact.module() + "; " + remedy;
 			}
+
 			return null;
 		}
 
@@ -242,6 +244,7 @@ final class McProtocolReleaseReader {
 
 			List<String> strings = new ArrayList<>();
 			value.forEach(element -> strings.add(element.asText()));
+
 			return strings;
 		}
 

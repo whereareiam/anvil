@@ -199,8 +199,7 @@ public final class WorkspaceSession implements PreparedWorkspace {
 		try {
 			Files.createDirectories(workspace);
 			lockChannel = FileChannel.open(workspace.resolve(".anvil.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-			if (lockChannel.tryLock() == null)
-				throw new ProvisioningException("Persistent workspace is already in use: " + workspace);
+			if (lockChannel.tryLock() == null) throw new ProvisioningException("Persistent workspace is already in use: " + workspace);
 			ownsWorkspace = true;
 		} catch (OverlappingFileLockException failure) {
 			throw new ProvisioningException("Persistent workspace is already in use: " + workspace, failure);
@@ -240,8 +239,7 @@ public final class WorkspaceSession implements PreparedWorkspace {
 	private void installAssets(List<WorkspaceAsset> assets) {
 		for (WorkspaceAsset asset : assets) {
 			Path target = files.resolveRelative(workspace, asset.target(), "Asset target");
-			if (asset.mode() == AssetInstallMode.SEED_ONCE && Files.exists(target))
-				continue;
+			if (asset.mode() == AssetInstallMode.SEED_ONCE && Files.exists(target)) continue;
 			AssetSource source = asset.source();
 			if (source.isText()) {
 				files.write(text.apply(source.text()), workspace, asset.target());
@@ -249,8 +247,7 @@ public final class WorkspaceSession implements PreparedWorkspace {
 			}
 
 			Path sourcePath = source.path();
-			if (sourcePath == null)
-				throw new ProvisioningException("Workspace asset source must be resolved to a local path: " + source);
+			if (sourcePath == null) throw new ProvisioningException("Workspace asset source must be resolved to a local path: " + source);
 			if (asset.mode() == AssetInstallMode.ALWAYS && Files.isDirectory(sourcePath))
 				files.deleteAbsolute(target);
 			files.copy(sourcePath, workspace, asset.target());

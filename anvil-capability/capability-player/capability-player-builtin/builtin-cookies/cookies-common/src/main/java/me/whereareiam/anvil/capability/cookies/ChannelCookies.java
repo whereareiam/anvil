@@ -43,6 +43,7 @@ final class ChannelCookies implements Cookies {
 
 		Map<String, byte[]> copy = new HashMap<>();
 		current.cookies().forEach((key, payload) -> copy.put(key, payload.clone()));
+
 		return Map.copyOf(copy);
 	}
 

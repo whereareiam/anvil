@@ -178,8 +178,7 @@ public final class ClientboundPackets {
 	 */
 	public static @NotNull String kind(@NotNull Class<? extends ClientboundPacket> type) {
 		String kind = type.getSimpleName();
-		if (KINDS.get(kind) != type)
-			throw new IllegalArgumentException(type.getName() + " is no packet value of the Java protocol");
+		if (KINDS.get(kind) != type) throw new IllegalArgumentException(type.getName() + " is no packet value of the Java protocol");
 
 		return kind;
 	}

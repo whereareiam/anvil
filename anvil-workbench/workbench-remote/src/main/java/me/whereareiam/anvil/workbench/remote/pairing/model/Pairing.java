@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.remote.pairing;
+package me.whereareiam.anvil.workbench.remote.pairing.model;
 
 import lombok.Builder;
 import lombok.Value;

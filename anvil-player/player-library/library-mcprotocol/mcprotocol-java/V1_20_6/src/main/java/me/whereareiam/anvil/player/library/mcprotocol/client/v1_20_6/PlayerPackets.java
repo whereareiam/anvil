@@ -123,6 +123,7 @@ public final class PlayerPackets implements PacketTranslation<Packet> {
 				case PITCH -> relatives.add(Relative.PITCH);
 			}
 		}
+
 		return Collections.unmodifiableSet(relatives);
 	}
 }

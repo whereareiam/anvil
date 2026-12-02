@@ -33,12 +33,10 @@ public final class RunnerArgumentsParser {
 		String definition = optional(options, RunnerOption.DEFINITION);
 		boolean list = options.containsKey(RunnerOption.LIST);
 
-		if (list && (scenario != null || definition != null)) {
+		if (list && (scenario != null || definition != null))
 			throw new IllegalArgumentException("Select --list or exactly one of --scenario=<name> or --definition=<class>");
-		}
-		if (!list && (scenario == null) == (definition == null)) {
+		if (!list && (scenario == null) == (definition == null))
 			throw new IllegalArgumentException("Select exactly one of --scenario=<name> or --definition=<class>");
-		}
 
 		return RunnerArguments.builder()
 				.list(list)
@@ -49,9 +47,7 @@ public final class RunnerArgumentsParser {
 
 	private static String optional(Map<RunnerOption, String> options, RunnerOption option) {
 		String value = options.get(option);
-		if (value != null && value.isBlank()) {
-			throw new IllegalArgumentException("--" + option.token() + "=<value> must not be blank");
-		}
+		if (value != null && value.isBlank()) throw new IllegalArgumentException("--" + option.token() + "=<value> must not be blank");
 
 		return value;
 	}

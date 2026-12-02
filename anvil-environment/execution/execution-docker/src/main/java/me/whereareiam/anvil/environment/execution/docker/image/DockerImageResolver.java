@@ -8,7 +8,7 @@ import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLease;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
-import me.whereareiam.anvil.environment.execution.docker.execution.DockerExecutionSettings;
+import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -94,8 +94,7 @@ public final class DockerImageResolver {
 		try {
 			return docker.inspectMetadata(reference);
 		} catch (ProvisioningException missing) {
-			if (context.offline())
-				throw new ProvisioningException("Docker image is unavailable offline: " + reference, missing);
+			if (context.offline()) throw new ProvisioningException("Docker image is unavailable offline: " + reference, missing);
 			docker.pull(reference);
 			return docker.inspectMetadata(reference);
 		}

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.planning.topology;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.NetworkPolicy;
 import me.whereareiam.anvil.api.model.java.JavaSelection;
@@ -32,6 +33,12 @@ import java.util.Set;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LifetimeSplit {
 	private final @NotNull PlatformPlan scenario;
+	/**
+	 * The plan of the processes that outlive the scenario, as a scenario of their own.
+	 *
+	 * @return plan to start those processes from when none are running yet
+	 */
+	@Getter
 	private final @NotNull PlatformPlan retained;
 
 	/**
@@ -45,6 +52,7 @@ public final class LifetimeSplit {
 		AnvilScenario declaration = scenario.scenario();
 		List<MinecraftServer> servers = declaration.servers().stream().filter(LifetimeSplit::retained).toList();
 		List<MinecraftProxy> proxies = declaration.proxies().stream().filter(LifetimeSplit::retained).toList();
+
 		List<String> names = new ArrayList<>();
 		servers.forEach(server -> names.add(server.name()));
 		proxies.forEach(proxy -> names.add(proxy.name()));
@@ -67,15 +75,6 @@ public final class LifetimeSplit {
 		names.forEach(name -> retained.process(name, scenario.processes().get(name)));
 
 		return new LifetimeSplit(scenario, retained.build());
-	}
-
-	/**
-	 * Returns the plan of the processes that outlive the scenario, as a scenario of their own.
-	 *
-	 * @return plan to start those processes from when none are running yet
-	 */
-	public @NotNull PlatformPlan retained() {
-		return retained;
 	}
 
 	/**

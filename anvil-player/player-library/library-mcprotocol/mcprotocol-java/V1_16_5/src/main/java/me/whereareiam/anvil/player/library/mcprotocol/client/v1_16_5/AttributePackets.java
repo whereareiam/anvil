@@ -65,6 +65,7 @@ public final class AttributePackets implements PacketTranslation<Packet> {
 		if (!key.startsWith(MINECRAFT)) return key;
 
 		int category = key.indexOf(CATEGORY_SEPARATOR, MINECRAFT.length());
+
 		return category < 0 ? key : MINECRAFT + key.substring(category + 1);
 	}
 

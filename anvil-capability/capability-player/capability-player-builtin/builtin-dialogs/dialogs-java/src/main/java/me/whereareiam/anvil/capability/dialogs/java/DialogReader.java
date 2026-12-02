@@ -210,6 +210,7 @@ final class DialogReader {
 		DialogAction action = button.compound(ACTION)
 				.map(this::action)
 				.orElse(null);
+
 		return new DialogButton(ComponentText.plain(button.get(LABEL)), action, exit);
 	}
 
@@ -268,8 +269,7 @@ final class DialogReader {
 	 * Reads an item description, which is either a message with a width or only its text.
 	 */
 	private static String message(NbtTag message) {
-		if (message instanceof NbtCompound compound && compound.contains(CONTENTS))
-			return ComponentText.plain(compound.get(CONTENTS));
+		if (message instanceof NbtCompound compound && compound.contains(CONTENTS)) return ComponentText.plain(compound.get(CONTENTS));
 
 		return ComponentText.plain(message);
 	}

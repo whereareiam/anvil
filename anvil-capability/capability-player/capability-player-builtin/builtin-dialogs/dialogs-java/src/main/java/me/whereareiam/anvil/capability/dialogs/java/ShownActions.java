@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
+import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -90,6 +91,9 @@ final class ShownActions {
 	/**
 	 * A kept custom action: its click ID and the payload or additions it declared, or {@code null} for none.
 	 */
-	record CustomAction(@NotNull String id, @Nullable NbtTag payload) {
+	@Value
+	static class CustomAction {
+		@NotNull String id;
+		@Nullable NbtTag payload;
 	}
 }

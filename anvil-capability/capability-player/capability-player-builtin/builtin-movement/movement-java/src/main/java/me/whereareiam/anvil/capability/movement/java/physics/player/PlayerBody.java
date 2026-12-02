@@ -158,6 +158,7 @@ public final class PlayerBody extends LivingBody {
 		float radians = yaw() * (float) (Math.PI / 180.0);
 		double sin = trigonometry.sin(radians);
 		double cos = trigonometry.cos(radians);
+
 		double inputX = xxa() * cos - zza() * sin;
 		double inputZ = zza() * cos + xxa() * sin;
 		double inputSqr = inputX * inputX + inputZ * inputZ;
@@ -165,6 +166,7 @@ public final class PlayerBody extends LivingBody {
 		if (inputSqr < 1.0E-5F || movementSqr < 1.0E-5F) return false;
 
 		double dot = inputX * movement.x + inputZ * movement.z;
+
 		return Math.acos(dot / Math.sqrt(inputSqr * movementSqr)) < 0.13962634F;
 	}
 

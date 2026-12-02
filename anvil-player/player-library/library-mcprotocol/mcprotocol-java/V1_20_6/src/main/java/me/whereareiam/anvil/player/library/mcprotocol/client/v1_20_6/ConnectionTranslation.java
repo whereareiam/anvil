@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
@@ -48,24 +50,14 @@ import java.util.Set;
  * type without its description that no vanilla client knows break the protocol: a vanilla client cannot read the
  * packet and disconnects, and the translation throws, which makes MCProtocolLib disconnect the session as well.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ConnectionTranslation implements PacketTranslation<Packet> {
 	private static final String DIMENSION_TYPES = "minecraft:dimension_type";
 	private static final String FAST_LAVA = "gameplay/fast_lava";
 	private static final String DEFAULT_NAMESPACE = "minecraft:";
 
-	private final SynchronizedRegistries registries;
-	private final ConnectionLevel level;
-
-	/**
-	 * Creates the connection translation of one connection.
-	 *
-	 * @param registries the connection's registries, in which the translation looks up dimension types
-	 * @param level the connection's level, which the translation records for the connection's other translations
-	 */
-	protected ConnectionTranslation(@NotNull SynchronizedRegistries registries, @NotNull ConnectionLevel level) {
-		this.registries = registries;
-		this.level = level;
-	}
+	private final @NotNull SynchronizedRegistries registries;
+	private final @NotNull ConnectionLevel level;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -249,6 +241,7 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 					+ ", which its configuration did not list");
 
 		NbtCompound description = entry.data();
+
 		return description == null ? known(entry.key()) : described(entry.key(), description);
 	}
 
@@ -278,6 +271,7 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 
 		String skybox = string(description, "skybox");
 		String cardinalLight = string(description, "cardinal_light");
+
 		return DimensionType.builder()
 				.key(key)
 				.skybox(Skybox.named(skybox == null ? "overworld" : skybox))

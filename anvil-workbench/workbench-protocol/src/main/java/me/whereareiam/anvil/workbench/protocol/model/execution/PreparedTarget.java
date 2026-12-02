@@ -5,6 +5,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.InetSocketAddress;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -61,4 +63,45 @@ public class PreparedTarget {
 	 * Where its peers reach its listeners.
 	 */
 	@NotNull Map<String, InetSocketAddress> peerListeners;
+
+	/**
+	 * Creates a prepared target.
+	 *
+	 * @param handle           handle of the target
+	 * @param address          where the engine reaches the process's game port
+	 * @param peerAddress      where its peers reach it
+	 * @param bindAddress      address it binds
+	 * @param agentAddress     where the engine reaches its agent, or null when it runs none
+	 * @param agentPort        port its agent binds
+	 * @param agentBindAddress address its agent binds, or null when it runs none
+	 * @param noAgent          why it runs no agent, or null when it does
+	 * @param listeners        where the engine reaches its listeners, by listener name; the target keeps a copy in the
+	 *                         order given
+	 * @param peerListeners    where its peers reach its listeners, by listener name; the target keeps a copy in the
+	 *                         order given
+	 */
+	public PreparedTarget(
+			@NotNull String handle,
+			@NotNull InetSocketAddress address,
+			@NotNull InetSocketAddress peerAddress,
+			@NotNull String bindAddress,
+			@Nullable InetSocketAddress agentAddress,
+			int agentPort,
+			@Nullable String agentBindAddress,
+			@Nullable String noAgent,
+			@NotNull Map<String, InetSocketAddress> listeners,
+			@NotNull Map<String, InetSocketAddress> peerListeners
+	) {
+		this.handle = handle;
+		this.address = address;
+		this.peerAddress = peerAddress;
+		this.bindAddress = bindAddress;
+
+		this.agentAddress = agentAddress;
+		this.agentPort = agentPort;
+		this.agentBindAddress = agentBindAddress;
+		this.noAgent = noAgent;
+		this.listeners = Collections.unmodifiableMap(new LinkedHashMap<>(listeners));
+		this.peerListeners = Collections.unmodifiableMap(new LinkedHashMap<>(peerListeners));
+	}
 }

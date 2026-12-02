@@ -18,15 +18,12 @@ final class BungeeCordDistributionResolver {
 		var distribution = proxy.distribution();
 		if (distribution.isLocal()) {
 			Path jar = distribution.localJar().toAbsolutePath().normalize();
-			if (!Files.isRegularFile(jar))
-				throw new PlatformException("BungeeCord JAR does not exist: " + jar);
+			if (!Files.isRegularFile(jar)) throw new PlatformException("BungeeCord JAR does not exist: " + jar);
 
 			return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local BungeeCord").build();
 		}
 		String build = distribution.build();
-		if (build == null || build.isBlank()) {
-			throw new PlatformException("BungeeCord build is required for a remote distribution");
-		}
+		if (build == null || build.isBlank()) throw new PlatformException("BungeeCord build is required for a remote distribution");
 
 		String selected = build.equals("latest") ? "lastStableBuild" : build;
 		URI uri = URI.create("https://ci.md-5.net/job/BungeeCord/" + selected
@@ -35,6 +32,7 @@ final class BungeeCordDistributionResolver {
 				.resolve(build).resolve("BungeeCord.jar");
 
 		Path jar = context.artifactSource().obtain(uri, destination, distribution.sha256());
+
 		return ResolvedDistribution.builder().jar(jar).description("BungeeCord build " + build).build();
 	}
 }

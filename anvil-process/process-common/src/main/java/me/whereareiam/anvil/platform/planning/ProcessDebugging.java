@@ -48,6 +48,7 @@ final class ProcessDebugging {
 
 		var debuggable = scenario.toBuilder().clearServers().servers(servers).clearProxies().proxies(proxies);
 		if (options.debugSuspend()) debuggable.processTimeouts(longStartup(scenario.processTimeouts()));
+
 		return debuggable.build();
 	}
 

@@ -4,6 +4,8 @@ import com.github.steveice10.mc.protocol.data.game.BossBarColor;
 import com.github.steveice10.mc.protocol.data.game.BossBarDivision;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerBossBarPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventAdd;
 import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventOperation;
 import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventRemove;
@@ -34,20 +36,12 @@ import java.util.Set;
  * whose action says which part it changes; each release's {@code OverlayPackets} reads the titles, which share one
  * packet before Minecraft 1.17 and have packets of their own since.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class OverlayTranslation implements PacketTranslation<Packet> {
 	/**
 	 * Translates the release's text components.
 	 */
 	protected final @NotNull ComponentTranslator text;
-
-	/**
-	 * Creates the translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	protected OverlayTranslation(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {

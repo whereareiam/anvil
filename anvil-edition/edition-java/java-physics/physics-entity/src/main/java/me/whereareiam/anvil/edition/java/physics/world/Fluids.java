@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.world;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
  * face that stops a falling fluid ({@code isSolidFace}) are read from the block's collision shape, which is what
  * vanilla derives them from for the blocks that do not force them.
  */
+@RequiredArgsConstructor
 public final class Fluids {
 	private static final int SOURCE = 8;
 	/**
@@ -23,15 +25,6 @@ public final class Fluids {
 	private static final int[][] HORIZONTAL = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
 	private final @NotNull BlockReader reader;
-
-	/**
-	 * Creates the fluids of the world a player's client knows.
-	 *
-	 * @param reader the blocks the client knows
-	 */
-	public Fluids(@NotNull BlockReader reader) {
-		this.reader = reader;
-	}
 
 	/**
 	 * Returns the fluid of a block.
@@ -101,6 +94,7 @@ public final class Fluids {
 		if (!affectsFlow(below, state.fluid())) return 0.0F;
 
 		float belowHeight = ownHeight(below);
+
 		return belowHeight > 0.0F ? ownHeight(state) - (belowHeight - 0.8888889F) : 0.0F;
 	}
 
@@ -185,9 +179,7 @@ public final class Fluids {
 
 	private static boolean coversFace(@NotNull CollisionBox box, int @NotNull [] direction) {
 		if (box.minY() > 0.0 || box.maxY() < 1.0) return false;
-		if (direction[0] != 0)
-			return box.minZ() <= 0.0 && box.maxZ() >= 1.0
-					&& (direction[0] < 0 ? box.minX() <= 0.0 : box.maxX() >= 1.0);
+		if (direction[0] != 0) return box.minZ() <= 0.0 && box.maxZ() >= 1.0 && (direction[0] < 0 ? box.minX() <= 0.0 : box.maxX() >= 1.0);
 
 		return box.minX() <= 0.0 && box.maxX() >= 1.0
 				&& (direction[1] < 0 ? box.minZ() <= 0.0 : box.maxZ() >= 1.0);

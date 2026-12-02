@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.movement.java.physics.player.input;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerBody;
 import me.whereareiam.anvil.capability.movement.java.physics.player.Pose;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
@@ -13,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
  * key ({@code canStartSprinting}) and stops without forward input, at a wall the player does not run along, or when it
  * is no longer possible ({@code shouldStopRunSprinting}).
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class VectorInput implements KeyInput {
 	private final @NotNull PlayerBody body;
 	private final @NotNull Pose pose;
@@ -20,12 +23,6 @@ public final class VectorInput implements KeyInput {
 	private float leftImpulse;
 	private float forwardImpulse;
 	private int sprintTriggerTime;
-
-	VectorInput(@NotNull PlayerBody body, @NotNull Pose pose, @NotNull FluidState fluids) {
-		this.body = body;
-		this.pose = pose;
-		this.fluids = fluids;
-	}
 
 	@Override
 	public void read(@NotNull MovementInput keys) {
@@ -35,6 +32,7 @@ public final class VectorInput implements KeyInput {
 		boolean hadForwardImpulse = hasForwardImpulse();
 		body.crouching(KeyInput.crouches(body, pose, wasSneaking));
 		body.keys(keys);
+
 		float left = KeyInput.impulse(keys.left(), keys.right());
 		float forward = KeyInput.impulse(keys.forward(), keys.backward());
 		float length = (float) Math.sqrt(left * left + forward * forward);
@@ -120,6 +118,7 @@ public final class VectorInput implements KeyInput {
 		float unitY = y * (1.0F / length);
 		float absX = Math.abs(unitX);
 		float absY = Math.abs(unitY);
+
 		float ratio = absY > absX ? absX / absY : absY / absX;
 		float scale = Math.min(length * (float) Math.sqrt(1.0F + ratio * ratio), 1.0F);
 		body.xxa(unitX * scale);

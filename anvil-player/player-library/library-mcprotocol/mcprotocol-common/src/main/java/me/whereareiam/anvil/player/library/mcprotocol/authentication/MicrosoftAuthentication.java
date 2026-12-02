@@ -98,8 +98,7 @@ public final class MicrosoftAuthentication implements ProtocolAuthentication {
 	private AuthenticationSession refreshAndSave(String accountId, JavaAuthManager manager) throws IOException {
 		MinecraftProfile profile = manager.getMinecraftProfile().getUpToDate();
 		MinecraftToken token = manager.getMinecraftToken().getUpToDate();
-		if (profile == null || token == null)
-			throw new IllegalStateException("Microsoft account has no licensed Minecraft Java profile");
+		if (profile == null || token == null) throw new IllegalStateException("Microsoft account has no licensed Minecraft Java profile");
 		accounts.write(
 				accountId,
 				McProtocolClient.LIBRARY_ID,
@@ -107,6 +106,7 @@ public final class MicrosoftAuthentication implements ProtocolAuthentication {
 				profile.getId(),
 				JavaAuthManager.toJson(manager).toString()
 		);
+
 		return AuthenticationSession.builder()
 				.username(profile.getName())
 				.uuid(profile.getId())

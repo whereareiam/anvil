@@ -29,6 +29,20 @@ public class DialogClick {
 	@NotNull List<DialogValue> values;
 
 	/**
+	 * Creates a click; {@link #command(String)} and {@link #custom(long, List)} create the two kinds.
+	 *
+	 * @param command command to run without its leading slash, or {@code null} for a custom click
+	 * @param action  handle of the pressed custom action, or {@code null} for a command
+	 * @param values  input values a dynamic custom click puts into its payload, empty for a command or a static
+	 *                custom click; the click keeps a copy
+	 */
+	public DialogClick(@Nullable String command, @Nullable Long action, @NotNull List<DialogValue> values) {
+		this.command = command;
+		this.action = action;
+		this.values = List.copyOf(values);
+	}
+
+	/**
 	 * Creates a click that runs a command.
 	 *
 	 * @param commandWithoutSlash command and arguments without the leading slash
@@ -46,6 +60,6 @@ public class DialogClick {
 	 * @return custom click
 	 */
 	public static @NotNull DialogClick custom(long action, @NotNull List<DialogValue> values) {
-		return new DialogClick(null, action, List.copyOf(values));
+		return new DialogClick(null, action, values);
 	}
 }

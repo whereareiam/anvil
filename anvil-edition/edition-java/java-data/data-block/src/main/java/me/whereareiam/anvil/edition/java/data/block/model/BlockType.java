@@ -93,6 +93,7 @@ public class BlockType {
 		Map<String, String> named = new LinkedHashMap<>();
 		for (int index = 0; index < values.length; index++)
 			named.put(properties.get(index).name(), values[index]);
+
 		return Collections.unmodifiableMap(named);
 	}
 

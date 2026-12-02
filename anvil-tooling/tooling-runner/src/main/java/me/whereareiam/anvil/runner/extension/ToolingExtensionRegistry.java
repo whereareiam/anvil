@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.runner.extension;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.process.RunningProcess;
@@ -119,9 +121,8 @@ public final class ToolingExtensionRegistry implements ToolingRegistry {
 
 		ActionResult supplied = Objects.requireNonNull(action.invoke(context, request), "Action returned no result");
 		ActionResult result = supplied.toBuilder().clearRows().rows(supplied.rows().stream().map(List::copyOf).toList()).build();
-		if (result.rows().stream().anyMatch(row -> row.size() != result.columns().size())) {
+		if (result.rows().stream().anyMatch(row -> row.size() != result.columns().size()))
 			throw new IllegalStateException("Action result row does not match its columns: " + request.actionId());
-		}
 
 		return result;
 	}
@@ -136,9 +137,8 @@ public final class ToolingExtensionRegistry implements ToolingRegistry {
 					"Unsupported tooling action scope; extend ScenarioAction, PlayerAction or ProcessAction.");
 		};
 
-		if (actions.putIfAbsent(definition.id(), bound) != null) {
+		if (actions.putIfAbsent(definition.id(), bound) != null)
 			throw new IllegalArgumentException("Duplicate tooling action: " + definition.id());
-		}
 	}
 
 	private void addObservation(@NotNull ToolingObservation<?> contribution) {
@@ -152,9 +152,8 @@ public final class ToolingExtensionRegistry implements ToolingRegistry {
 					"Unsupported tooling observation scope; extend ScenarioObservation, PlayerObservation or ProcessObservation.");
 		};
 
-		if (observations.putIfAbsent(definition.id(), bound) != null) {
+		if (observations.putIfAbsent(definition.id(), bound) != null)
 			throw new IllegalArgumentException("Duplicate tooling observation: " + definition.id());
-		}
 	}
 
 	private final class Registration implements ToolingRegistration, AutoCloseable {
@@ -187,14 +186,11 @@ public final class ToolingExtensionRegistry implements ToolingRegistry {
 	/** Resolves one typed tooling target family from a live scenario context. */
 	@RequiredArgsConstructor
 	private static final class TargetScope<T> {
+		@Getter(AccessLevel.PRIVATE)
 		private final @NotNull ActionTargetType type;
 		private final @NotNull Function<ScenarioContext, List<T>> targets;
 		private final @NotNull Function<T, String> name;
 		private final @NotNull Predicate<T> ready;
-
-		private @NotNull ActionTargetType type() {
-			return type;
-		}
 
 		private @NotNull List<T> targets(@NotNull ScenarioContext context) {
 			return targets.apply(context);
@@ -254,6 +250,7 @@ public final class ToolingExtensionRegistry implements ToolingRegistry {
 			ActionAvailability availability = availability(target);
 			if (!availability.enabled())
 				throw new IllegalStateException(availability.reason() == null ? "Action is unavailable" : availability.reason());
+
 			return handler.execute(target, ToolingDefinitionValidator.arguments(definition, request.arguments()));
 		}
 

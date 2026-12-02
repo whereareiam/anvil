@@ -56,13 +56,14 @@ public final class LocalWorkbench implements Workbench {
 		this.options = options;
 		provisioning = new ProvisioningServices(options);
 		JavaExecutionRuntime java = new JavaExecutionRuntime(provisioning.java());
-		ExecutionServices services = ExecutionServices.builder()
-				.cacheDirectory(options.cacheDirectory())
-				.localRuntime(java)
-				.runtimeValidator(java)
-				.imageLocks(new CacheImageLocks(provisioning.cache()))
-				.ports(new PortSelection())
-				.build();
+		ExecutionServices services = new ExecutionServices(
+				options.cacheDirectory(),
+				java,
+				java,
+				new CacheImageLocks(provisioning.cache()),
+				new PortSelection()
+		);
+
 		Map<String, BoundExecutionProvider> bound = new LinkedHashMap<>();
 		executions.forEach((id, provider) -> bound.put(id, new ServicedExecutionProvider(provider, services)));
 		this.executions = Collections.unmodifiableMap(bound);
@@ -133,6 +134,7 @@ public final class LocalWorkbench implements Workbench {
 		String executable = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
 		List<String> command = new ArrayList<>();
 		command.add(Path.of(System.getProperty("java.home"), "bin", executable).toString());
+
 		command.addAll(launch.jvmArguments());
 		command.add("-cp");
 		command.add(String.join(File.pathSeparator, launch.classpath().stream().map(Path::toString).toList()));

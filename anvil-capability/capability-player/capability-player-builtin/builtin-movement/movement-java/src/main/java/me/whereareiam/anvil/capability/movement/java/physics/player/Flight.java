@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.movement.java.physics.player;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.edition.java.physics.living.Jumping;
 import org.jetbrains.annotations.NotNull;
@@ -10,23 +12,16 @@ import org.jetbrains.annotations.NotNull;
  * jump and sneak, and ended by landing. Each time the client starts or stops flying on its own, it tells the server
  * through the abilities packet ({@code onUpdateAbilities}).
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class Flight {
 	private static final int DOUBLE_TAP_WINDOW = 7;
 
 	private final @NotNull PlayerBody body;
+	/**
+	 * The player's jump, with which it starts flying from the ground.
+	 */
 	private final @NotNull Jumping jumping;
 	private int jumpTriggerTime;
-
-	/**
-	 * Creates the flight of a player.
-	 *
-	 * @param body the player
-	 * @param jumping its jump, with which it starts flying from the ground
-	 */
-	Flight(@NotNull PlayerBody body, @NotNull Jumping jumping) {
-		this.body = body;
-		this.jumping = jumping;
-	}
 
 	/**
 	 * Toggles flight with the jump key of this tick, for a player that may fly.

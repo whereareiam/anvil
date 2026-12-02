@@ -44,6 +44,7 @@ public final class LocalProcessTarget implements ProcessTarget {
 		arguments.add(executable.toString());
 		arguments.add("-Xms256m");
 		arguments.add("-Xmx" + command.memoryMegabytes() + "m");
+
 		arguments.addAll(command.jvmArguments());
 		arguments.add("-jar");
 		arguments.add(command.jar().toAbsolutePath().toString());

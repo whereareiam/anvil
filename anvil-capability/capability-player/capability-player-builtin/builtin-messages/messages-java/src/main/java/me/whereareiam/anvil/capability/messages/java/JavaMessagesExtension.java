@@ -76,6 +76,7 @@ public final class JavaMessagesExtension implements WorkerExtension<Object> {
 		boolean logsIn = protocol.supports(ClientboundLogin.class);
 		AtomicReference<ConnectionChat> connection = new AtomicReference<>(new ConnectionChat(!logsIn));
 		List<Subscription> listening = new ArrayList<>();
+
 		listening.add(player.bindConnection(() -> {
 			connection.set(new ConnectionChat(!logsIn));
 			player.emit(MessagesChannel.CHAT_CLEARED, null);
@@ -86,6 +87,7 @@ public final class JavaMessagesExtension implements WorkerExtension<Object> {
 			listening.add(protocol.listen(ClientboundLogin.class, ignored -> connection.get().login()));
 		if (protocol.supports(ClientboundStartConfiguration.class))
 			listening.add(protocol.listen(ClientboundStartConfiguration.class, ignored -> connection.get().configure()));
+
 		listening.add(protocol.listen(ClientboundSystemChat.class, chat -> {
 			if (chat.overlay()) return;
 
@@ -133,6 +135,7 @@ public final class JavaMessagesExtension implements WorkerExtension<Object> {
 
 		long id = ids.getAndIncrement();
 		player.emit(MessagesChannel.CHAT_ADDED, new ChatMessage(id, text));
+
 		return id;
 	}
 

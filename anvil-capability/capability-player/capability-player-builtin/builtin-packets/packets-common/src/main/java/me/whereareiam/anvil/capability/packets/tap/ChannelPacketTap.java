@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.packets.tap;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.capability.api.history.HistoryCursor;
 import me.whereareiam.anvil.capability.packets.PacketTap;
@@ -22,21 +24,18 @@ import java.util.function.Predicate;
  * One open tap: it keeps the packets the worker sent for it, numbered in the order they arrived, and reads them through
  * a cursor, which each wait advances past the packet it returns.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ChannelPacketTap implements PacketTap {
 	private final int id;
+	@NotNull
 	private final PacketSelection selection;
+	@NotNull
 	private final ProtocolChannel channel;
+	@NotNull
 	private final IntConsumer closer;
 	private final List<TappedPacket> packets = new CopyOnWriteArrayList<>();
 	private final HistoryCursor<TappedPacket> cursor = new HistoryCursor<>(() -> packets);
 	private final AtomicBoolean closed = new AtomicBoolean();
-
-	ChannelPacketTap(int id, @NotNull PacketSelection selection, @NotNull ProtocolChannel channel, @NotNull IntConsumer closer) {
-		this.id = id;
-		this.selection = selection;
-		this.channel = channel;
-		this.closer = closer;
-	}
 
 	@Override
 	public @NotNull PacketSelection selection() {

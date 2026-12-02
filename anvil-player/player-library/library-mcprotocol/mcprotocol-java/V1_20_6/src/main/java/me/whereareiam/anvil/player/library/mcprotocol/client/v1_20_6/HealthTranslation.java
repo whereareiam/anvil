@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -24,17 +26,9 @@ import java.util.Set;
  * The player's health, death and the client's commands of the MCProtocolLib releases from 1.20.5 on; each release's
  * {@code HealthPackets} names the client's commands, which MCProtocolLib renamed for Minecraft 26.1.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class HealthTranslation implements PacketTranslation<Packet> {
 	private final @NotNull ComponentTranslator text;
-
-	/**
-	 * Creates the translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	protected HealthTranslation(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {

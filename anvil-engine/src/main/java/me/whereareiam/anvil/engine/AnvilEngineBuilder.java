@@ -82,9 +82,8 @@ public final class AnvilEngineBuilder implements EngineBuilder {
 		@Override
 		public synchronized void own(@NotNull AutoCloseable resource) {
 			ensureOpen();
-			if (resources.stream().anyMatch(existing -> existing == resource)) {
+			if (resources.stream().anyMatch(existing -> existing == resource))
 				throw new IllegalArgumentException("Engine resource is already registered");
-			}
 
 			resources.add(resource);
 		}

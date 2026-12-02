@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.edition.java.physics.geometry;
 
 import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import org.jetbrains.annotations.NotNull;
 
@@ -10,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
  */
 @ToString
 @EqualsAndHashCode
+@RequiredArgsConstructor
 public final class Vector {
 	/**
 	 * The zero vector, {@code Vec3.ZERO}.
@@ -28,19 +30,6 @@ public final class Vector {
 	 * The north-south component.
 	 */
 	public final double z;
-
-	/**
-	 * Creates a vector.
-	 *
-	 * @param x the east-west component
-	 * @param y the vertical component
-	 * @param z the north-south component
-	 */
-	public Vector(double x, double y, double z) {
-		this.x = x;
-		this.y = y;
-		this.z = z;
-	}
 
 	/**
 	 * Returns the component along an axis.

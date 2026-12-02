@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.worlds.agent;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChange;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChanges;
@@ -16,8 +18,11 @@ import java.util.function.LongSupplier;
  * tells a restarted process's log from the one it read before. A platform side records each change as its platform
  * reports it; the host reads what it has not read yet.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class WorldChangeLog {
+	@NotNull
 	private final String identity;
+	@NotNull
 	private final LongSupplier clock;
 	private final List<AgentWorldChange> changes = new ArrayList<>();
 
@@ -26,11 +31,6 @@ public final class WorldChangeLog {
 	 */
 	public WorldChangeLog() {
 		this(UUID.randomUUID().toString(), System::currentTimeMillis);
-	}
-
-	WorldChangeLog(@NotNull String identity, @NotNull LongSupplier clock) {
-		this.identity = identity;
-		this.clock = clock;
 	}
 
 	/**

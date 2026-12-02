@@ -43,8 +43,7 @@ public final class ScenarioValidator {
 	}
 
 	private void validateDeclaration(@NotNull AnvilScenario scenario) {
-		if (blank(scenario.name()))
-			throw new ScenarioValidationException("Scenario name must not be blank");
+		if (blank(scenario.name())) throw new ScenarioValidationException("Scenario name must not be blank");
 		if (scenario.servers().isEmpty() && scenario.proxies().isEmpty() && scenario.remotes().isEmpty())
 			throw new ScenarioValidationException("Scenario '" + scenario.name() + "' has no servers, proxies or remotes");
 	}
@@ -74,8 +73,7 @@ public final class ScenarioValidator {
 
 	private void validateProcessReferences(@NotNull AnvilScenario scenario) {
 		String entrypoint = scenario.entrypoint();
-		if (blank(entrypoint))
-			throw new ScenarioValidationException("Scenario '" + scenario.name() + "' must declare an entrypoint");
+		if (blank(entrypoint)) throw new ScenarioValidationException("Scenario '" + scenario.name() + "' must declare an entrypoint");
 
 		Set<String> serverNames = new HashSet<>();
 		for (MinecraftServer server : scenario.servers())
@@ -122,15 +120,12 @@ public final class ScenarioValidator {
 	}
 
 	private void registerProcessName(@NotNull String name, @NotNull Set<String> names) {
-		if (name.isBlank())
-			throw new ScenarioValidationException("Every server and proxy needs a non-blank name");
-		if (!names.add(name))
-			throw new ScenarioValidationException("Duplicate server or proxy name: " + name);
+		if (name.isBlank()) throw new ScenarioValidationException("Every server and proxy needs a non-blank name");
+		if (!names.add(name)) throw new ScenarioValidationException("Duplicate server or proxy name: " + name);
 	}
 
 	private void registerRemoteName(@NotNull String name, @NotNull Set<String> names) {
-		if (name.isBlank())
-			throw new ScenarioValidationException("Every remote needs a non-blank name");
+		if (name.isBlank()) throw new ScenarioValidationException("Every remote needs a non-blank name");
 		if (!names.add(name))
 			throw new ScenarioValidationException("Remote '" + name + "' shares its name with another server, proxy or remote");
 	}
@@ -145,12 +140,9 @@ public final class ScenarioValidator {
 					+ "' must be lowercase letters, digits and dashes, starting with a letter or digit");
 		if (!names.add(name))
 			throw new ScenarioValidationException("Container '" + name + "' shares its name with another process or remote");
-		if (blank(container.image()))
-			throw new ScenarioValidationException("Container '" + name + "' needs an image");
-		if (container.ports().isEmpty())
-			throw new ScenarioValidationException("Container '" + name + "' needs at least one port");
-		if (container.memoryMegabytes() < 1)
-			throw new ScenarioValidationException("Container '" + name + "' needs a positive memory");
+		if (blank(container.image())) throw new ScenarioValidationException("Container '" + name + "' needs an image");
+		if (container.ports().isEmpty()) throw new ScenarioValidationException("Container '" + name + "' needs at least one port");
+		if (container.memoryMegabytes() < 1) throw new ScenarioValidationException("Container '" + name + "' needs a positive memory");
 
 		Set<Integer> ports = new HashSet<>();
 		for (int port : container.ports())
@@ -193,8 +185,7 @@ public final class ScenarioValidator {
 	}
 
 	private void validateProxyRoutes(@NotNull MinecraftProxy proxy, @NotNull Set<String> serverNames) {
-		if (proxy.servers().isEmpty())
-			throw new ScenarioValidationException("Proxy '" + proxy.name() + "' has no registered servers");
+		if (proxy.servers().isEmpty()) throw new ScenarioValidationException("Proxy '" + proxy.name() + "' has no registered servers");
 
 		Set<String> registered = new HashSet<>();
 		for (String server : proxy.servers()) {

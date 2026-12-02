@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.capability.packets.recording;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -12,14 +15,12 @@ import java.util.List;
  * number of differences; past {@value #MOST_DIFFERENCES} differences the streams are told apart only up to the first
  * one.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class StreamAlignment {
 	/**
 	 * The most differences an alignment looks for.
 	 */
 	static final int MOST_DIFFERENCES = 1024;
-
-	private StreamAlignment() {
-	}
 
 	/**
 	 * Aligns two key sequences.
@@ -34,6 +35,7 @@ final class StreamAlignment {
 		int offset = max + 1;
 		int[] furthest = new int[2 * max + 3];
 		List<int[]> trace = new ArrayList<>();
+
 		for (int d = 0; d <= max; d++) {
 			trace.add(furthest.clone());
 			for (int k = -d; k <= d; k += 2) {
@@ -63,6 +65,7 @@ final class StreamAlignment {
 			int previousK = k == -d || (k != d && furthest[offset + k - 1] < furthest[offset + k + 1]) ? k + 1 : k - 1;
 			int previousX = furthest[offset + previousK];
 			int previousY = previousX - previousK;
+
 			while (x > previousX && y > previousY) steps.add(new Step(--x, --y));
 			if (x == previousX) steps.add(new Step(-1, --y));
 			else steps.add(new Step(--x, -1));
@@ -76,10 +79,17 @@ final class StreamAlignment {
 	/**
 	 * One step of an alignment: two positions that pair up, or one position and {@code -1} for a frame only one side
 	 * has.
-	 *
-	 * @param expected the position in the expected sequence, or {@code -1}
-	 * @param actual the position in the actual sequence, or {@code -1}
 	 */
-	record Step(int expected, int actual) {
+	@Value
+	static class Step {
+		/**
+		 * The position in the expected sequence, or {@code -1}.
+		 */
+		int expected;
+
+		/**
+		 * The position in the actual sequence, or {@code -1}.
+		 */
+		int actual;
 	}
 }

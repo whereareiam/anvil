@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.packets.tap;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.packets.PacketRecording;
 import me.whereareiam.anvil.capability.packets.channel.TappedFrame;
 import me.whereareiam.anvil.capability.packets.model.RecordedPackets;
@@ -16,18 +18,15 @@ import java.util.function.IntConsumer;
 /**
  * One running recording: it keeps every frame the worker sent for it, with its bytes, until it stops.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ChannelPacketRecording implements PacketRecording {
 	private final int id;
+	@NotNull
 	private final RecordingHeader header;
+	@NotNull
 	private final IntConsumer closer;
 	private final List<ClientboundFrame> frames = new CopyOnWriteArrayList<>();
 	private final AtomicBoolean stopped = new AtomicBoolean();
-
-	ChannelPacketRecording(int id, @NotNull RecordingHeader header, @NotNull IntConsumer closer) {
-		this.id = id;
-		this.header = header;
-		this.closer = closer;
-	}
 
 	@Override
 	public @NotNull RecordedPackets stop() {

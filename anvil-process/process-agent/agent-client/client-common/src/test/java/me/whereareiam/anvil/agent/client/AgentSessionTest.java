@@ -6,6 +6,7 @@ import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -100,8 +101,7 @@ class AgentSessionTest {
 		AtomicInteger rejectedCloses = new AtomicInteger();
 		AgentClient rejected = (AgentClient) Proxy.newProxyInstance(getClass().getClassLoader(),
 				new Class<?>[]{AgentClient.class}, (proxy, method, arguments) -> {
-					if (!method.getName().equals("close"))
-						throw new AssertionError("Rejected connection must not handle requests");
+					if (!method.getName().equals("close")) throw new AssertionError("Rejected connection must not handle requests");
 
 					rejectedCloses.incrementAndGet();
 					throw cleanupFailure;
@@ -139,8 +139,7 @@ class AgentSessionTest {
 		AtomicInteger failedCloses = new AtomicInteger();
 		AgentClient failed = (AgentClient) Proxy.newProxyInstance(getClass().getClassLoader(),
 				new Class<?>[]{AgentClient.class}, (proxy, method, arguments) -> {
-					if (!method.getName().equals("close"))
-						throw new AssertionError("No requests were expected");
+					if (!method.getName().equals("close")) throw new AssertionError("No requests were expected");
 
 					failedCloses.incrementAndGet();
 					throw cleanupFailure;
@@ -160,13 +159,7 @@ class AgentSessionTest {
 	}
 
 	private AgentSession session(ProcessAgentClient client, AgentConnectionProvider connections) {
-		return AgentSession.builder()
-				.client(client)
-				.connections(connections)
-				.bindPort(20001)
-				.bindAddress("127.0.0.1")
-				.connectPort(30001)
-				.build();
+		return new AgentSession(client, connections, InetSocketAddress.createUnresolved("127.0.0.1", 20001), 30001);
 	}
 
 	private AgentClient agent(String generation, List<String> calls) {

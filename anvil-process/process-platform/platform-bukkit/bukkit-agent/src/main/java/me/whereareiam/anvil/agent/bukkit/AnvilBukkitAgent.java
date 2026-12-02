@@ -83,17 +83,14 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 
 	@Override
 	public <T> @NotNull Optional<T> findService(@NotNull Class<T> type) {
-		if (type.isInstance(getServer()))
-			return Optional.of(type.cast(getServer()));
-		if (type.isInstance(this))
-			return Optional.of(type.cast(this));
+		if (type.isInstance(getServer())) return Optional.of(type.cast(getServer()));
+		if (type.isInstance(this)) return Optional.of(type.cast(this));
 		return Optional.empty();
 	}
 
 	@Override
 	public <T> T call(@NotNull Supplier<T> supplier) throws Exception {
-		if (Bukkit.isPrimaryThread())
-			return supplier.get();
+		if (Bukkit.isPrimaryThread()) return supplier.get();
 		CompletableFuture<T> result = new CompletableFuture<>();
 		Bukkit.getScheduler().runTask(this, () -> {
 			try {
@@ -102,6 +99,7 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 				result.completeExceptionally(failure);
 			}
 		});
+
 		return result.get(5, TimeUnit.SECONDS);
 	}
 }

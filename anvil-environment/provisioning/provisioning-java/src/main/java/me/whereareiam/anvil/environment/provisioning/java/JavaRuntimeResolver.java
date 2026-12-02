@@ -87,11 +87,9 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 	@Override
 	public @NotNull Path resolve(@NotNull JavaRequirement selection, @Nullable JavaSource source) {
 		int version = inspector.featureVersion(selection);
-		if (source instanceof LocalJavaHome home)
-			return requireSource(JavaExecutables.atHome(home.home()), selection, version);
+		if (source instanceof LocalJavaHome home) return requireSource(JavaExecutables.atHome(home.home()), selection, version);
 
-		if (source instanceof LocalJavaExecutable executable)
-			return requireSource(executable.executable(), selection, version);
+		if (source instanceof LocalJavaExecutable executable) return requireSource(executable.executable(), selection, version);
 
 		if (source instanceof JavaArchive archive) return archive(archive, selection, version);
 
@@ -147,10 +145,8 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 
 	@Override
 	public @NotNull Optional<JavaInstallation> inspect(@NotNull JavaSource source) {
-		if (source instanceof LocalJavaHome home)
-			return Optional.of(inspector.installation(JavaExecutables.atHome(home.home())));
-		if (source instanceof LocalJavaExecutable executable)
-			return Optional.of(inspector.installation(executable.executable()));
+		if (source instanceof LocalJavaHome home) return Optional.of(inspector.installation(JavaExecutables.atHome(home.home())));
+		if (source instanceof LocalJavaExecutable executable) return Optional.of(inspector.installation(executable.executable()));
 
 		return Optional.empty();
 	}
@@ -176,11 +172,9 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 		Path destination = root.resolve("java-sources").resolve(source.sha256()).resolve("jdk");
 		try (JavaInstallationAccess ignored = storage.acquire(destination)) {
 			Path executable = Files.isDirectory(destination) ? findJava(destination) : null;
-			if (executable != null && Files.isExecutable(executable))
-				return requireArchive(executable, selection, source, version);
+			if (executable != null && Files.isExecutable(executable)) return requireArchive(executable, selection, source, version);
 
-			if (!download)
-				throw new ProvisioningException("Java archive is not cached and downloads are disabled: " + source.uri());
+			if (!download) throw new ProvisioningException("Java archive is not cached and downloads are disabled: " + source.uri());
 
 			Path archive = packages.archive(source, archivePath(source));
 			new JavaArchiveInstaller().install(archive, destination);

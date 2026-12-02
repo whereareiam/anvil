@@ -131,6 +131,7 @@ public final class PlayerPackets implements PacketTranslation<Packet> {
 			case DELTA_Z -> Relative.DELTA_Z;
 			case ROTATE_DELTA -> Relative.ROTATE_DELTA;
 		});
+
 		return Collections.unmodifiableSet(relatives);
 	}
 

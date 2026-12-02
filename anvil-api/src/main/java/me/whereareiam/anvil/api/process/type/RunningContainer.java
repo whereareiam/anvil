@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.api.process.type;
 
+import lombok.Value;
 import me.whereareiam.anvil.api.model.process.ContainerProcess;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import org.jetbrains.annotations.NotNull;
@@ -49,10 +50,17 @@ public interface RunningContainer extends RunningProcess {
 
 	/**
 	 * What a command run inside a container returned.
-	 *
-	 * @param exitCode the command's exit code
-	 * @param output   what it printed, standard output and standard error together
 	 */
-	record CommandResult(int exitCode, @NotNull String output) {
+	@Value
+	class CommandResult {
+		/**
+		 * The command's exit code.
+		 */
+		int exitCode;
+
+		/**
+		 *   what it printed, standard output and standard error together.
+		 */
+		@NotNull String output;
 	}
 }

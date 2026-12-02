@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.packet;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.packet.model.PacketDataSource;
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +27,15 @@ import java.util.OptionalInt;
  * }</pre>
  */
 public final class PacketRegistry {
+	/**
+	 * The protocol number the names belong to, such as {@code 774}.
+	 */
+	@Getter
 	private final int protocol;
+	/**
+	 * Where the names come from.
+	 */
+	@Getter
 	private final @NotNull PacketDataSource source;
 	private final @NotNull Map<ConnectionState, List<String>> clientbound;
 
@@ -57,24 +66,6 @@ public final class PacketRegistry {
 		this.protocol = protocol;
 		this.source = source;
 		this.clientbound = Collections.unmodifiableMap(names);
-	}
-
-	/**
-	 * Returns the protocol number the names belong to.
-	 *
-	 * @return the protocol, such as {@code 774}
-	 */
-	public int protocol() {
-		return protocol;
-	}
-
-	/**
-	 * Returns where the names come from.
-	 *
-	 * @return the data's source
-	 */
-	public @NotNull PacketDataSource source() {
-		return source;
 	}
 
 	/**

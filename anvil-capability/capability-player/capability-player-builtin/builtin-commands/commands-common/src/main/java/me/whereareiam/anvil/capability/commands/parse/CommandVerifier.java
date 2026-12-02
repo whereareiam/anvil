@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.commands.parse;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.model.CommandTreeNode;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
@@ -61,15 +62,11 @@ public final class CommandVerifier {
 	 * otherwise every argument is; each candidate that parses continues with its children or its redirect, and the
 	 * candidate that read the whole input without errors wins.
 	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Parser {
 		private final CommandTree tree;
 		private final boolean withRestricted;
 		private String input = "";
-
-		private Parser(CommandTree tree, boolean withRestricted) {
-			this.tree = tree;
-			this.withRestricted = withRestricted;
-		}
 
 		private Parse parse(String command) {
 			input = command;
@@ -113,6 +110,7 @@ public final class CommandVerifier {
 			if (end + (redirect == null ? 2 : 1) > input.length()) return new Parse(end, input.length(), false, child, signed);
 
 			CommandTreeNode next = redirect == null ? child : node(redirect);
+
 			return parseNodes(next, end + 1, child, signed);
 		}
 
@@ -128,6 +126,7 @@ public final class CommandVerifier {
 				if (child.type() == CommandNodeType.LITERAL && word.equals(child.name())) return List.of(child);
 				if (child.type() == CommandNodeType.ARGUMENT) arguments.add(child);
 			}
+
 			return arguments;
 		}
 
@@ -141,6 +140,7 @@ public final class CommandVerifier {
 				int end = cursor + node.name().length();
 				return input.startsWith(node.name(), cursor) ? end : -1;
 			}
+
 			return new ArgumentReader(input, cursor).read(node);
 		}
 

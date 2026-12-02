@@ -43,6 +43,7 @@ final class EdgeBackOff {
 		if (movement.y > 0.0 || !aboveGround(stepHeight)) return movement;
 
 		Fall fall = (dx, dz) -> canFallAtLeast(dx, dz, stepHeight);
+
 		return shorten(movement, fall);
 	}
 
@@ -52,6 +53,7 @@ final class EdgeBackOff {
 			return body.fallDistance() < stepHeight && !canFallAtLeast(0.0, 0.0, stepHeight - body.fallDistance());
 
 		float fallDistance = (float) body.fallDistance();
+
 		return fallDistance < stepHeight && !canFallAtLeast(0.0, 0.0, stepHeight - fallDistance);
 	}
 
@@ -77,6 +79,7 @@ final class EdgeBackOff {
 		if (!aboveGround) return movement;
 
 		Fall fall = (dx, dz) -> collisions.noCollision(body.box().move(dx, -stepHeight, dz), body.context());
+
 		return shortenLegacy(movement, fall);
 	}
 
@@ -88,6 +91,7 @@ final class EdgeBackOff {
 		double dz = movement.z;
 		double stepX = Math.signum(dx) * STEP;
 		double stepZ = Math.signum(dz) * STEP;
+
 		while (dx != 0.0 && fall.can(dx, 0.0)) {
 			if (Math.abs(dx) <= STEP) {
 				dx = 0.0;

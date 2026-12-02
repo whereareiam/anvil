@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.worker;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.Subscription;
@@ -214,13 +216,11 @@ public final class WorkerExtensions {
 	 * One player's operations and extension bindings. Operations are registered only through each extension's scope
 	 * while the player binds.
 	 */
+	@NoArgsConstructor(access = AccessLevel.PRIVATE)
 	public final class PlayerBindings implements AutoCloseable {
 		private final Map<String, WorkerOperation<?, ?>> operations = new LinkedHashMap<>();
 		private final List<WorkerBinding> bindings = new ArrayList<>();
 		private boolean installing = true;
-
-		private PlayerBindings() {
-		}
 
 		/**
 		 * Binds one extension through its own scope, keeping its operations only when the binding returns.
@@ -247,6 +247,7 @@ public final class WorkerExtensions {
 			scope.open = false;
 			bindings.add(binding);
 			operations.putAll(scope.pending);
+
 			return null;
 		}
 

@@ -39,6 +39,29 @@ public class PrepareWorkspace implements WorkspaceProvisioningRequest<PreparedWo
 	 */
 	@NotNull List<WorkspaceCache> providerDefaults;
 
+	/**
+	 * Creates the request.
+	 *
+	 * @param root             work root on the workbench
+	 * @param directory        the process's directory
+	 * @param process          the process's declaration
+	 * @param plan             its workspace plan
+	 * @param providerDefaults caches its platform provider adds; the request keeps a copy
+	 */
+	public PrepareWorkspace(
+			@NotNull Path root,
+			@NotNull Path directory,
+			@NotNull MinecraftProcess process,
+			@NotNull WorkspacePlan plan,
+			@NotNull List<WorkspaceCache> providerDefaults
+	) {
+		this.root = root;
+		this.directory = directory;
+		this.process = process;
+		this.plan = plan;
+		this.providerDefaults = List.copyOf(providerDefaults);
+	}
+
 	@Override
 	public @NotNull Class<PreparedWorkspaceHandle> responseType() {
 		return PreparedWorkspaceHandle.class;

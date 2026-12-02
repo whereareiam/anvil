@@ -30,6 +30,7 @@ public final class WorkspaceLayoutResolver {
 		Path scenarioDirectory = root.toAbsolutePath().normalize().resolve(safeName(scenario.name()));
 		Path runDirectory = scenarioDirectory.resolve(runId);
 		var layout = WorkspaceLayout.builder().runDirectory(runDirectory);
+
 		Map<Path, String> names = new HashMap<>();
 		Stream.concat(scenario.servers().stream(), scenario.proxies().stream()).forEach(process -> {
 			Path parent = process.workspace().mode() == WorkspaceMode.PERSISTENT

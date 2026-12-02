@@ -29,9 +29,8 @@ public final class ArtifactRegistry {
 
 	public void register(@NotNull String name, Object notation) {
 		Objects.requireNonNull(name, "name");
-		if (!name.matches("[A-Za-z0-9_.-]+")) {
+		if (!name.matches("[A-Za-z0-9_.-]+"))
 			throw new IllegalArgumentException("Anvil artifact names may contain only letters, digits, '.', '_' and '-'");
-		}
 
 		if (artifacts.containsKey(name)) throw new IllegalArgumentException("Duplicate Anvil artifact: " + name);
 

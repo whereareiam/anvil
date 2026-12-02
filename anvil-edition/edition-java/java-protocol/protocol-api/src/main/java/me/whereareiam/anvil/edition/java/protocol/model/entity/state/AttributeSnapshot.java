@@ -24,4 +24,17 @@ public class AttributeSnapshot {
 	 * The modifiers on the attribute, in the order the server sent them.
 	 */
 	@NotNull List<AttributeModifier> modifiers;
+
+	/**
+	 * Creates an attribute as the server sent it.
+	 *
+	 * @param attribute the attribute's key in the names of Minecraft 1.21.2, such as {@code minecraft:movement_speed}
+	 * @param base      the attribute's base value
+	 * @param modifiers the modifiers on the attribute, in the order the server sent them; the snapshot keeps a copy
+	 */
+	public AttributeSnapshot(@NotNull String attribute, double base, @NotNull List<AttributeModifier> modifiers) {
+		this.attribute = attribute;
+		this.base = base;
+		this.modifiers = List.copyOf(modifiers);
+	}
 }

@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.worlds.bukkit;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.worlds.agent.ServerWorlds;
 import me.whereareiam.anvil.capability.worlds.agent.WorldChangeLog;
 import me.whereareiam.anvil.capability.worlds.agent.WorldEventLog;
@@ -47,16 +49,14 @@ import java.util.stream.Stream;
  * {@code minecraft} namespace, so only such keys can be created or loaded. A world is loaded from its folder in the
  * server's worlds' folder or, since 26.1, among the dimensions of the main world.</p>
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class BukkitWorlds implements ServerWorlds, Listener {
+	@NotNull
 	private final Server server;
+	@NotNull
 	private final WorldChangeLog changes;
+	@NotNull
 	private final WorldEventLog events;
-
-	BukkitWorlds(@NotNull Server server, @NotNull WorldChangeLog changes, @NotNull WorldEventLog events) {
-		this.server = server;
-		this.changes = changes;
-		this.events = events;
-	}
 
 	@Override
 	public @NotNull List<AgentWorld> worlds() {

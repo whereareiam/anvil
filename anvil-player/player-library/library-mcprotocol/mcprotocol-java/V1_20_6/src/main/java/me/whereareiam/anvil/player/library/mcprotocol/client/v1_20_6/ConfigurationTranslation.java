@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -22,17 +24,9 @@ import java.util.Set;
  * {@link SynchronizedRegistries} for the packets that name an entry by ID. Each release's {@code ConfigurationPackets}
  * reads an entry's data, whose type Minecraft 26.3 widened to any tag.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ConfigurationTranslation implements PacketTranslation<Packet> {
-	private final SynchronizedRegistries registries;
-
-	/**
-	 * Creates the configuration translation of one connection.
-	 *
-	 * @param registries the connection's registries, which the translation records each registry's entries in
-	 */
-	protected ConfigurationTranslation(@NotNull SynchronizedRegistries registries) {
-		this.registries = registries;
-	}
+	private final @NotNull SynchronizedRegistries registries;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {

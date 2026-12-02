@@ -47,8 +47,7 @@ public final class InventoryPackets extends InventoryTranslation {
 		if (!(packet instanceof ClientboundContainerSetSlotPacket slot)) return null;
 
 		int containerId = (byte) slot.getContainerId();
-		if (containerId == INVENTORY_INDEX_CONTAINER)
-			return new ClientboundSetPlayerInventory(slot.getSlot(), items.item(slot.getItem()));
+		if (containerId == INVENTORY_INDEX_CONTAINER) return new ClientboundSetPlayerInventory(slot.getSlot(), items.item(slot.getItem()));
 
 		return new ClientboundContainerSetSlot(containerId, slot.getStateId(), slot.getSlot(),
 				items.item(slot.getItem()));

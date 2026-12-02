@@ -98,6 +98,7 @@ public final class Pose {
 		float scale = scale();
 		EntityDimensions dimensions = wanted.dimensions;
 		Box box = Box.at(body.position(), dimensions.width() * scale, dimensions.height() * scale).deflate(1.0E-7);
+
 		return collisions.noCollision(box, body.context());
 	}
 

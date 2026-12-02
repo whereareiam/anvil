@@ -3,6 +3,8 @@ package me.whereareiam.anvil.capability.world.model.block;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -24,6 +26,20 @@ public class BlockIdentity {
 	 * Whether the state is one of air's, which the game treats as no block.
 	 */
 	boolean air;
+
+	/**
+	 * Creates the identity of a block state.
+	 *
+	 * @param name       the block's name with its namespace, such as {@code minecraft:stone}
+	 * @param properties each property of the block, by name, with its value in this state, in the block's property
+	 *                   order; the identity keeps a copy in that order
+	 * @param air        whether the state is one of air's
+	 */
+	public BlockIdentity(@NotNull String name, @NotNull Map<String, String> properties, boolean air) {
+		this.name = name;
+		this.properties = Collections.unmodifiableMap(new LinkedHashMap<>(properties));
+		this.air = air;
+	}
 
 	/**
 	 * Returns the value of one property in this state.

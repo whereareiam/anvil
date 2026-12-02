@@ -53,9 +53,7 @@ final class ToolingDefinitionValidator {
 			values.put(input.name(), value);
 		}
 
-		if (!names.containsAll(supplied.keySet())) {
-			throw new IllegalArgumentException("Unknown action inputs: " + supplied.keySet());
-		}
+		if (!names.containsAll(supplied.keySet())) throw new IllegalArgumentException("Unknown action inputs: " + supplied.keySet());
 
 		return new ToolingArguments(values);
 	}

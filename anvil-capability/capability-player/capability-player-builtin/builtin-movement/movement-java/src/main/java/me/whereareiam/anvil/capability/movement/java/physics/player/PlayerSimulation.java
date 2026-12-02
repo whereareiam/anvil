@@ -58,6 +58,7 @@ public final class PlayerSimulation extends LivingSimulation {
 		PlayerSimulation simulation = new PlayerSimulation(new PlayerBody(rules, reader, server));
 		simulation.place(new Vector(at.x(), at.y(), at.z()), deltaMovement, at.yaw(), at.pitch());
 		simulation.body.onGround(at.onGround());
+
 		return simulation;
 	}
 
@@ -148,6 +149,7 @@ public final class PlayerSimulation extends LivingSimulation {
 			if (body.spectator()) body.onGround(false);
 			body.underWater(fluids().eyeInWater());
 			pose.refresh();
+
 			baseTick();
 			aiStep();
 			clampToWorld();
@@ -169,6 +171,7 @@ public final class PlayerSimulation extends LivingSimulation {
 			body.addDeltaMovement(0.0, -0.04F, 0.0);
 		flight.steer();
 		flight.countDown();
+
 		boolean flying = body.server().flying();
 		if (flying && body.has(ClientBehaviour.FLIGHT_RESETS_FALL_FIRST)) body.resetFallDistance();
 		super.aiStep();

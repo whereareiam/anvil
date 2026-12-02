@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.environment.execution.docker.execution;
+package me.whereareiam.anvil.environment.execution.docker.execution.config;
 
 import lombok.Builder;
 import lombok.Singular;
@@ -56,6 +56,7 @@ public class DockerExecutionSettings {
 		String distribution = requirement.distribution() == null
 				? "temurin"
 				: requirement.distribution();
+
 		return distribution + ":" + requirement.featureVersion();
 	}
 }

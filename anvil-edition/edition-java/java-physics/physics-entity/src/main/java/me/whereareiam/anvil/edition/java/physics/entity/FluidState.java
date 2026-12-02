@@ -52,6 +52,7 @@ public final class FluidState {
 		waterHeight = 0.0;
 		lavaHeight = 0.0;
 		updateWater();
+
 		Contact lava = contact(FluidType.LAVA, reader.fastLava() ? FAST_LAVA_PUSH : LAVA_PUSH);
 		if (lava != null) lavaHeight = lava.depth();
 		updateEyes();
@@ -108,6 +109,7 @@ public final class FluidState {
 					if (fluids.type(x, y, z) == type) flow.take(new int[] {x, y, z}, inner.minY);
 
 		if (body.pushedByFluid()) push(flow, pushScale);
+
 		return new Contact(flow.touching, flow.depth);
 	}
 
@@ -127,6 +129,7 @@ public final class FluidState {
 		eyeInWater = false;
 		double offset = body.has(EntityBehaviour.LOWERED_EYE_FLUID_TEST) ? 0.11111111F : 0.0;
 		double eyes = body.position().y + body.dimensions().eyeHeight() - offset;
+
 		int x = Coordinates.floor(body.position().x);
 		int y = Coordinates.floor(eyes);
 		int z = Coordinates.floor(body.position().z);

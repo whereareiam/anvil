@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.item;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.item.model.ItemDataSource;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,8 +29,20 @@ public final class ItemRegistry {
 	 */
 	static final String NAMESPACE = "minecraft:";
 
+	/**
+	 * The protocol number the items belong to, such as {@code 774}.
+	 */
+	@Getter
 	private final int protocol;
+	/**
+	 * Where the keys come from.
+	 */
+	@Getter
 	private final @NotNull ItemDataSource source;
+	/**
+	 * Every item's registry key, by item ID.
+	 */
+	@Getter
 	private final @NotNull List<String> keys;
 	private final @NotNull Map<String, Integer> ids;
 
@@ -47,32 +60,13 @@ public final class ItemRegistry {
 			String key = keys.get(id);
 			if (!key.startsWith(NAMESPACE) || key.length() == NAMESPACE.length())
 				throw new IllegalArgumentException("Protocol " + protocol + " names item " + id + " '" + key + "'");
-			if (ids.put(key, id) != null)
-				throw new IllegalArgumentException("Protocol " + protocol + " names two items " + key);
+			if (ids.put(key, id) != null) throw new IllegalArgumentException("Protocol " + protocol + " names two items " + key);
 		}
 
 		this.protocol = protocol;
 		this.source = source;
 		this.keys = List.copyOf(keys);
 		this.ids = Map.copyOf(ids);
-	}
-
-	/**
-	 * Returns the protocol number the items belong to.
-	 *
-	 * @return the protocol, such as {@code 774}
-	 */
-	public int protocol() {
-		return protocol;
-	}
-
-	/**
-	 * Returns where the keys come from.
-	 *
-	 * @return the data's source
-	 */
-	public @NotNull ItemDataSource source() {
-		return source;
 	}
 
 	/**
@@ -96,14 +90,5 @@ public final class ItemRegistry {
 	public @NotNull OptionalInt id(@NotNull String key) {
 		Integer id = ids.get(key);
 		return id == null ? OptionalInt.empty() : OptionalInt.of(id);
-	}
-
-	/**
-	 * Lists every item's registry key.
-	 *
-	 * @return the keys by item ID
-	 */
-	public @NotNull List<String> keys() {
-		return keys;
 	}
 }

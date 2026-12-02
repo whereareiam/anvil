@@ -146,6 +146,7 @@ final class WorldBlocks {
 	private List<BlockReading> column(WorldView view, Level level, ChunkPosition chunk, BlockArea area) {
 		int westX = chunk.x() * ChunkPosition.SIZE;
 		int northZ = chunk.z() * ChunkPosition.SIZE;
+
 		int fromX = Math.max(area.min().x(), westX);
 		int toX = Math.min(area.max().x(), westX + ChunkPosition.SIZE - 1);
 		int fromZ = Math.max(area.min().z(), northZ);

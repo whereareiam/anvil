@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.remote.pairing;
 
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

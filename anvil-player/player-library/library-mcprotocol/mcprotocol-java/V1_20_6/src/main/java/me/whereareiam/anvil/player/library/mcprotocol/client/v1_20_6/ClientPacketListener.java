@@ -84,6 +84,7 @@ public final class ClientPacketListener extends SessionAdapter {
 			listener.teleported(session, position.getYaw(), position.getPitch());
 			session.send(new ServerboundAcceptTeleportationPacket(position.getTeleportId()));
 		}
+
 		if (packet instanceof ClientboundChunkBatchStartPacket) chunkBatches.started();
 		if (packet instanceof ClientboundChunkBatchFinishedPacket finished)
 			session.send(new ServerboundChunkBatchReceivedPacket(chunkBatches.finished(finished.getBatchSize())));

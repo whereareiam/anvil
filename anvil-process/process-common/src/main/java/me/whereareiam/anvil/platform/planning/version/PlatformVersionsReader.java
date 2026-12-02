@@ -10,8 +10,11 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -67,34 +70,40 @@ public final class PlatformVersionsReader {
 
 	private PlatformVersions versions(JsonNode document) {
 		refuseUnknownKeys(document, DOCUMENT_KEYS, "the document");
-		PlatformVersions.PlatformVersionsBuilder versions = PlatformVersions.builder();
+		Set<MinecraftVersion> known = new LinkedHashSet<>();
 		for (JsonNode version : array(document, "known"))
-			versions.knownVersion(MinecraftVersion.parse(version.asText()));
+			known.add(MinecraftVersion.parse(version.asText()));
 
 		JsonNode agent = table(document, "agent");
 		refuseUnknownKeys(agent, AGENT_KEYS, "[agent]");
-		if (agent.has("minimumJava")) versions.agentMinimumJava(integer(agent.path("minimumJava"), "agent.minimumJava"));
+		Integer agentMinimumJava = agent.has("minimumJava") ? integer(agent.path("minimumJava"), "agent.minimumJava") : null;
 
 		JsonNode verified = table(document, "verified");
+		Map<MinecraftVersion, Set<Integer>> verifiedJava = new LinkedHashMap<>();
 		for (var entry : verified.properties()) {
 			Set<Integer> java = new LinkedHashSet<>();
 			for (JsonNode feature : array(verified, entry.getKey()))
 				java.add(integer(feature, "verified." + entry.getKey()));
-			versions.verifiedJavaVersion(MinecraftVersion.parse(entry.getKey()), java);
+			verifiedJava.put(MinecraftVersion.parse(entry.getKey()), java);
 		}
 
+		List<JavaCompatibility> rows = new ArrayList<>();
 		for (JsonNode row : array(document, "java")) {
 			refuseUnknownKeys(row, ROW_KEYS, "a [[java]] row");
-			versions.javaCompatibility(JavaCompatibility.builder()
-					.since(row.has("since") ? MinecraftVersion.parse(text(row, "since")) : null)
-					.minimum(integer(row.path("minimum"), "java.minimum"))
-					.maximum(row.has("maximum") ? integer(row.path("maximum"), "java.maximum") : null)
-					.preferred(integer(row.path("preferred"), "java.preferred"))
-					.maximumBypassProperty(row.has("maximumBypassProperty") ? text(row, "maximumBypassProperty") : null)
-					.build());
+			rows.add(javaCompatibility(row));
 		}
 
-		return versions.build();
+		return new PlatformVersions(rows, agentMinimumJava, verifiedJava, known);
+	}
+
+	private static JavaCompatibility javaCompatibility(JsonNode row) {
+		MinecraftVersion since = row.has("since") ? MinecraftVersion.parse(text(row, "since")) : null;
+		int minimum = integer(row.path("minimum"), "java.minimum");
+		Integer maximum = row.has("maximum") ? integer(row.path("maximum"), "java.maximum") : null;
+		int preferred = integer(row.path("preferred"), "java.preferred");
+		String maximumBypassProperty = row.has("maximumBypassProperty") ? text(row, "maximumBypassProperty") : null;
+
+		return new JavaCompatibility(since, minimum, maximum, preferred, maximumBypassProperty);
 	}
 
 	private static void refuseUnknownKeys(JsonNode node, Set<String> keys, String location) {

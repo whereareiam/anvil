@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
@@ -23,18 +25,10 @@ import org.jetbrains.annotations.NotNull;
  * bind-address constructor; the handshake always announces the session host, so {@link ClientPacketListener} rewrites
  * the handshake for a virtual host. The session's {@link ClientProtocol} starts its configuration.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class TcpClientSessions implements ClientSessions<Session> {
 
-	private final ComponentTranslator text;
-
-	/**
-	 * Creates the sessions of the release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	TcpClientSessions(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
+	private final @NotNull ComponentTranslator text;
 
 	@Override
 	public @NotNull Class<Session> type() {

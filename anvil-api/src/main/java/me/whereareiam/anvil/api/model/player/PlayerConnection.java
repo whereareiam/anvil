@@ -105,6 +105,7 @@ public class PlayerConnection {
 					+ " characters a handshake allows");
 		if (value.chars().anyMatch(Character::isWhitespace))
 			throw new IllegalArgumentException("A player connection's virtual host '" + value + "' contains whitespace");
+
 		return value;
 	}
 
@@ -117,6 +118,7 @@ public class PlayerConnection {
 		if (!address.isLoopbackAddress())
 			throw new IllegalArgumentException("A player connection's source address '" + value + "' is not a loopback "
 					+ "address; players connect from the loopback interface, for example from 127.0.0.2");
+
 		return value;
 	}
 

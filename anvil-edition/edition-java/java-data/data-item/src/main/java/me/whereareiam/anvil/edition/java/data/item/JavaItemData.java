@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.item;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.item.exception.ItemDataUnavailableException;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,6 +32,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class JavaItemData {
 	private static final String INDEX = "item-data.dat";
 
+	/**
+	 * The protocol numbers Anvil has item keys for, lowest first.
+	 */
+	@Getter
 	private final @NotNull Set<Integer> protocols;
 	private final @NotNull Map<Integer, String> missing;
 	private final @NotNull Map<Integer, ItemRegistry> registries = new ConcurrentHashMap<>();
@@ -59,15 +64,6 @@ public final class JavaItemData {
 	 */
 	public static @NotNull JavaItemData shipped() {
 		return Shipped.DATA;
-	}
-
-	/**
-	 * The protocol numbers Anvil has item keys for.
-	 *
-	 * @return the protocols, lowest first
-	 */
-	public @NotNull Set<Integer> protocols() {
-		return protocols;
 	}
 
 	/**

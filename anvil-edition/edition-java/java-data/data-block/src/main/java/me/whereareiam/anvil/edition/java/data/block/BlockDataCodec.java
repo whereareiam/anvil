@@ -173,6 +173,7 @@ final class BlockDataCodec {
 		data.writeInt(block.defaultStateId());
 		data.writeUTF(block.kind().name());
 		data.writeUTF(block.collision().name());
+
 		writeMovement(data, block.movement());
 		data.writeInt(block.properties().size());
 		for (BlockProperty property : block.properties()) {
@@ -209,6 +210,7 @@ final class BlockDataCodec {
 		data.writeFloat(movement.speedFactor());
 		data.writeFloat(movement.jumpFactor());
 		data.writeDouble(movement.bounceFactor());
+
 		StuckSpeed stuck = movement.stuckSpeed();
 		data.writeBoolean(stuck != null);
 		if (stuck != null) {

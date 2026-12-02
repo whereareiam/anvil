@@ -112,8 +112,7 @@ public final class ExecutionPlanMapper {
 	 */
 	private @NotNull Path consoleDirectory(@NotNull ProcessRequest request) {
 		Path workspace = request.workspace();
-		if (workbench.workDirectory().equals(options.workDirectory()) || !workspace.startsWith(workbench.workDirectory()))
-			return workspace;
+		if (workbench.workDirectory().equals(options.workDirectory()) || !workspace.startsWith(workbench.workDirectory())) return workspace;
 
 		return options.workDirectory().resolve(workbench.workDirectory().relativize(workspace).toString());
 	}

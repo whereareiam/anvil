@@ -64,8 +64,7 @@ class ExternalAgentOperationTest {
 		ClassLoader apiLoader = new ClassLoader(getClass().getClassLoader()) {
 			@Override
 			protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-				if (name.equals(provider))
-					throw new ClassNotFoundException(name);
+				if (name.equals(provider)) throw new ClassNotFoundException(name);
 				return super.loadClass(name, resolve);
 			}
 		};

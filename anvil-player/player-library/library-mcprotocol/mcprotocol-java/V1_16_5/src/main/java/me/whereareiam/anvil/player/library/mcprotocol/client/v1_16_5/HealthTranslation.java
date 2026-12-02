@@ -4,6 +4,8 @@ import com.github.steveice10.mc.protocol.data.game.ClientRequest;
 import com.github.steveice10.mc.protocol.packet.ingame.client.ClientRequestPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.player.ServerPlayerHealthPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
@@ -22,20 +24,12 @@ import java.util.Set;
  * release's {@code HealthPackets} reads the player's death, which is a state of the combat packet before Minecraft
  * 1.17 and a packet of its own since.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class HealthTranslation implements PacketTranslation<Packet> {
 	/**
 	 * Translates the release's text components.
 	 */
 	protected final @NotNull ComponentTranslator text;
-
-	/**
-	 * Creates the translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	protected HealthTranslation(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {

@@ -22,9 +22,7 @@ final class VelocityDistributionResolver {
 		var distribution = process.distribution();
 		if (distribution.isLocal()) {
 			Path jar = distribution.localJar().toAbsolutePath().normalize();
-			if (!Files.isRegularFile(jar)) {
-				throw new PlatformException("Velocity JAR does not exist: " + jar);
-			}
+			if (!Files.isRegularFile(jar)) throw new PlatformException("Velocity JAR does not exist: " + jar);
 
 			return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local Velocity").build();
 		}
@@ -36,9 +34,8 @@ final class VelocityDistributionResolver {
 		JsonNode download = selected.path("downloads").path("server:default");
 
 		String name = required(download.path("name").asText(), "artifact filename");
-		if (!Path.of(name).getFileName().toString().equals(name)) {
+		if (!Path.of(name).getFileName().toString().equals(name))
 			throw new PlatformException("Invalid Velocity artifact filename: " + name);
-		}
 
 		String checksum = required(download.path("checksums").path("sha256").asText(), "artifact SHA-256");
 		URI url = URI.create(required(download.path("url").asText(), "artifact URL"));
@@ -51,17 +48,14 @@ final class VelocityDistributionResolver {
 	}
 
 	private JsonNode selectBuild(JsonNode builds, String requested) {
-		if (builds == null || !builds.isArray())
-			throw new PlatformException("Invalid PaperMC Fill build response for Velocity");
+		if (builds == null || !builds.isArray()) throw new PlatformException("Invalid PaperMC Fill build response for Velocity");
 		for (JsonNode build : builds)
-			if (requested.equals("latest") || requested.equals(build.path("id").asText()))
-				return build;
+			if (requested.equals("latest") || requested.equals(build.path("id").asText())) return build;
 		throw new PlatformException("Velocity build " + requested + " was not found");
 	}
 
 	private String required(String value, String label) {
-		if (value == null || value.isBlank())
-			throw new PlatformException(label + " is required for a remote distribution");
+		if (value == null || value.isBlank()) throw new PlatformException(label + " is required for a remote distribution");
 		return value;
 	}
 }

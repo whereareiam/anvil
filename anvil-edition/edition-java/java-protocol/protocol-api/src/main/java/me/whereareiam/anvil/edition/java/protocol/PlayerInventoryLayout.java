@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.edition.java.protocol;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.OptionalInt;
@@ -11,6 +13,7 @@ import java.util.OptionalInt;
  * container, which the client shows and clicks address, lists the same slots in another order: the crafting result
  * and grid, the armor from head to feet, the main inventory, the hotbar, then the off hand.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PlayerInventoryLayout {
 	/**
 	 * ID of the player's inventory container, which the player has open whenever no other container is.
@@ -59,9 +62,6 @@ public final class PlayerInventoryLayout {
 	 */
 	private static final int CONTAINER_OFF_HAND = CONTAINER_HOTBAR + HOTBAR_SIZE;
 
-	private PlayerInventoryLayout() {
-	}
-
 	/**
 	 * Tells whether an inventory index is a hotbar slot.
 	 *
@@ -96,8 +96,7 @@ public final class PlayerInventoryLayout {
 	 * @return the inventory index, or empty for a slot that holds no slot of the inventory
 	 */
 	public static @NotNull OptionalInt inventoryIndex(int slot) {
-		if (slot >= CONTAINER_HOTBAR && slot < CONTAINER_HOTBAR + HOTBAR_SIZE)
-			return OptionalInt.of(HOTBAR + slot - CONTAINER_HOTBAR);
+		if (slot >= CONTAINER_HOTBAR && slot < CONTAINER_HOTBAR + HOTBAR_SIZE) return OptionalInt.of(HOTBAR + slot - CONTAINER_HOTBAR);
 		if (slot >= MAIN && slot < ARMOR) return OptionalInt.of(slot);
 		if (slot >= CONTAINER_HEAD && slot < CONTAINER_HEAD + ARMOR_SIZE)
 			return OptionalInt.of(ARMOR + ARMOR_SIZE - 1 - (slot - CONTAINER_HEAD));

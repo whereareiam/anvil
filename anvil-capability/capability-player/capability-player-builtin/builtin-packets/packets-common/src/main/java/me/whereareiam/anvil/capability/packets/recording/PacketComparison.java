@@ -148,8 +148,7 @@ public final class PacketComparison {
 			return null;
 		}
 		if (expected.isArray() && actual.isArray()) {
-			if (expected.size() != actual.size())
-				return at(path) + "expected " + expected.size() + " elements, found " + actual.size();
+			if (expected.size() != actual.size()) return at(path) + "expected " + expected.size() + " elements, found " + actual.size();
 			for (int index = 0; index < expected.size(); index++) {
 				String difference = trees(path + "[" + index + "]", expected.get(index), actual.get(index), entities);
 				if (difference != null) return difference;

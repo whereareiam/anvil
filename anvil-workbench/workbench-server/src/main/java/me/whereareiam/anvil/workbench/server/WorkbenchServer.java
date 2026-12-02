@@ -21,6 +21,7 @@ import me.whereareiam.anvil.workbench.protocol.model.connection.Stdio;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Tunnel;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Upload;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Uploaded;
+import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -289,6 +290,7 @@ public final class WorkbenchServer implements AutoCloseable {
 		}
 		if (!allowed.containsKey(ServerSettings.LOCAL) && allowed.containsKey(ServerSettings.DOCKER))
 			allowed.put(ServerSettings.LOCAL, allowed.get(ServerSettings.DOCKER));
+
 		return allowed;
 	}
 
@@ -316,6 +318,7 @@ public final class WorkbenchServer implements AutoCloseable {
 			if (remaining <= 0) return -1;
 			int value = input.read();
 			if (value >= 0) remaining--;
+
 			return value;
 		}
 
@@ -324,6 +327,7 @@ public final class WorkbenchServer implements AutoCloseable {
 			if (remaining <= 0) return -1;
 			int read = input.read(buffer, offset, (int) Math.min(length, remaining));
 			if (read > 0) remaining -= read;
+
 			return read;
 		}
 	}

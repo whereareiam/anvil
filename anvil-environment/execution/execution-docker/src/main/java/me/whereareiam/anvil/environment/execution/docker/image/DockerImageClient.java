@@ -2,6 +2,7 @@ package me.whereareiam.anvil.environment.execution.docker.image;
 
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.command.InspectImageResponse;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 
@@ -43,17 +44,10 @@ public final class DockerImageClient {
 		return javaInspector.probe(image);
 	}
 
+	@Getter
 	@RequiredArgsConstructor
 	public static final class DockerImageMetadata {
 		private final String id;
 		private final List<String> repoDigests;
-
-		public String id() {
-			return id;
-		}
-
-		public List<String> repoDigests() {
-			return repoDigests;
-		}
 	}
 }

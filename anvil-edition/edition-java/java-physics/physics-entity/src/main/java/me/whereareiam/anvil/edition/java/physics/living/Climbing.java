@@ -37,10 +37,10 @@ public final class Climbing {
 	public static boolean isClimbable(@NotNull BlockReader reader, int @NotNull [] at) {
 		BlockState state = reader.state(at[0], at[1], at[2]);
 		if (state.block().movement().has(MovementBehaviour.CLIMBABLE)) return true;
-		if (state.block().kind() != BlockKind.TRAPDOOR || !"true".equals(state.property("open").orElse("false")))
-			return false;
+		if (state.block().kind() != BlockKind.TRAPDOOR || !"true".equals(state.property("open").orElse("false"))) return false;
 
 		BlockState below = reader.state(at[0], at[1] - 1, at[2]);
+
 		return below.block().kind() == BlockKind.LADDER && below.property("facing").equals(state.property("facing"));
 	}
 

@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.java.JavaSource;
 import me.whereareiam.anvil.api.model.process.MinecraftProcess;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -80,6 +81,7 @@ public final class WireMapper {
 				.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
 				.build();
 		mapper.registerSubtypes(requests());
+
 		return mapper;
 	}
 
@@ -99,6 +101,7 @@ public final class WireMapper {
 		module.addDeserializer(Path.class, new PathDeserializer());
 		module.addSerializer(InetSocketAddress.class, new AddressSerializer());
 		module.addDeserializer(InetSocketAddress.class, new AddressDeserializer());
+
 		module.addSerializer(Duration.class, new ToStringSerializer<>());
 		module.addDeserializer(Duration.class, new FromStringDeserializer<>(Duration::parse));
 		module.addSerializer(Pattern.class, new ToStringSerializer<>());
@@ -170,12 +173,9 @@ public final class WireMapper {
 		}
 	}
 
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class FromStringDeserializer<T> extends JsonDeserializer<T> {
 		private final Function<String, T> parse;
-
-		private FromStringDeserializer(Function<String, T> parse) {
-			this.parse = parse;
-		}
 
 		@Override
 		public T deserialize(JsonParser parser, DeserializationContext context) throws IOException {

@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,27 +13,19 @@ import javax.net.ssl.X509TrustManager;
  * Trusts exactly one workbench certificate, the one an engine pinned when pairing, as SSH trusts a known host. A
  * manager without a pin trusts the first certificate it sees and remembers it, which only pairing does.
  */
+@RequiredArgsConstructor
 public final class PinnedTrustManager implements X509TrustManager {
-	private final @Nullable String pinned;
-	private volatile @Nullable String seen;
-
 	/**
-	 * Creates a manager trusting one fingerprint, or, without one, the first certificate it sees.
-	 *
-	 * @param pinned fingerprint the engine pinned, or null while pairing
+	 * Fingerprint the engine pinned, or null while pairing.
 	 */
-	public PinnedTrustManager(@Nullable String pinned) {
-		this.pinned = pinned;
-	}
-
+	private final @Nullable String pinned;
 	/**
-	 * Returns the fingerprint of the certificate the workbench presented.
+	 * The fingerprint of the certificate the workbench presented.
 	 *
 	 * @return fingerprint, or null before a handshake
 	 */
-	public @Nullable String seen() {
-		return seen;
-	}
+	@Getter
+	private volatile @Nullable String seen;
 
 	@Override
 	public void checkServerTrusted(@NotNull X509Certificate[] chain, @NotNull String authType) throws CertificateException {

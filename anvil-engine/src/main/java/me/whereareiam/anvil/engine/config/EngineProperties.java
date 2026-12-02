@@ -308,6 +308,7 @@ public final class EngineProperties {
 		String archiveSha256 = properties.getProperty(JAVA_ARCHIVE_SHA256_PROPERTY);
 		int selected = (home != null ? 1 : 0) + (executable != null ? 1 : 0) + (archiveUri != null || archiveSha256 != null ? 1 : 0);
 		if (selected > 1) throw new IllegalArgumentException("Configure only one explicit Java source");
+
 		if (home != null) return new LocalJavaHome(Path.of(home));
 		if (executable != null) return new LocalJavaExecutable(Path.of(executable));
 		if (archiveUri == null && archiveSha256 == null) return null;
@@ -315,6 +316,7 @@ public final class EngineProperties {
 			throw new IllegalArgumentException("Java archive URI and SHA-256 must be configured together");
 		if (!archiveSha256.matches("[a-fA-F0-9]{64}"))
 			throw new IllegalArgumentException("Java archive SHA-256 must contain 64 hexadecimal characters");
+
 		return JavaArchive.builder().uri(URI.create(archiveUri)).sha256(archiveSha256).build();
 	}
 
@@ -340,6 +342,7 @@ public final class EngineProperties {
 		String value = properties.getProperty(key);
 		int result = value == null ? fallback : Integer.parseInt(value);
 		if (result < 1) throw new IllegalArgumentException(key + " must be positive");
+
 		return result;
 	}
 

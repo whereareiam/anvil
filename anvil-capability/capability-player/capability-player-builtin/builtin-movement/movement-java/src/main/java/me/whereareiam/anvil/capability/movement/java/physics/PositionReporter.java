@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.movement.java.physics;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerBody;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
@@ -27,11 +29,18 @@ import java.util.List;
  * rotation when it changed, both together, or the ground state (and, from 1.21.2, the horizontal collision) when only
  * that changed. A new player told nothing, so it remembers the origin, as a new {@code LocalPlayer} does.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class PositionReporter {
 	private static final double MOVED = 2.0E-4 * 2.0E-4;
 
 	private final @NotNull MovementRules rules;
+	/**
+	 * What the server set of the player, which names its entity.
+	 */
 	private final @NotNull PlayerState state;
+	/**
+	 * Whether the release carries the held keys, which then also tell sneaking.
+	 */
 	private final boolean inputPackets;
 
 	private @NotNull Position last = Position.builder().build();
@@ -40,19 +49,6 @@ final class PositionReporter {
 	private boolean wasSprinting;
 	private boolean wasSneaking;
 	private @NotNull MovementInput lastSentInput = MovementInput.NONE;
-
-	/**
-	 * Creates the reporter of a new player, which told the server nothing yet.
-	 *
-	 * @param rules the client's rules
-	 * @param state what the server set of the player, which names its entity
-	 * @param inputPackets whether the release carries the held keys, which then also tell sneaking
-	 */
-	PositionReporter(@NotNull MovementRules rules, @NotNull PlayerState state, boolean inputPackets) {
-		this.rules = rules;
-		this.state = state;
-		this.inputPackets = inputPackets;
-	}
 
 	/**
 	 * Returns the packets for the end of a tick, in the order the client sends them, and remembers what they report.
@@ -74,6 +70,7 @@ final class PositionReporter {
 		}
 
 		movement(player, packets);
+
 		return packets;
 	}
 
@@ -81,6 +78,7 @@ final class PositionReporter {
 		double dx = player.position().x - last.x();
 		double dy = player.position().y - last.y();
 		double dz = player.position().z - last.z();
+
 		positionReminder++;
 		boolean moved = dx * dx + dy * dy + dz * dz > MOVED || positionReminder >= 20;
 		boolean turned = player.yaw() != last.yaw() || player.pitch() != last.pitch();

@@ -20,8 +20,7 @@ public final class McProtocolWorkerMain {
 	 * @throws Exception when the loaded runtime does not match or the worker fails
 	 */
 	public static void main(@NotNull String[] arguments) throws Exception {
-		if (arguments.length != 2)
-			throw new IllegalArgumentException("Expected the release key version and the native protocol number");
+		if (arguments.length != 2) throw new IllegalArgumentException("Expected the release key version and the native protocol number");
 
 		MinecraftVersion version = MinecraftVersion.parse(arguments[0]);
 		int expected = Integer.parseInt(arguments[1]);
@@ -29,6 +28,7 @@ public final class McProtocolWorkerMain {
 		try (ClassPath classPath = ClassPath.running()) {
 			segments = WorkerSegments.verify(McProtocolWorkerMain.class.getClassLoader(), classPath, version, System.err::println);
 		}
+
 		McProtocolClient<Object> client = segments.client();
 		int actual = client.protocolNumber();
 		if (expected != actual) throw new IllegalStateException("Expected protocol " + expected + " but loaded " + actual);

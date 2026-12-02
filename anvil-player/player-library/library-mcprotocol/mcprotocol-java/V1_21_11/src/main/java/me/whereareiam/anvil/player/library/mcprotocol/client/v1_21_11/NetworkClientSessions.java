@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
@@ -25,27 +26,16 @@ import java.util.function.BiFunction;
  * remote address instead. How a client accepts a teleport and answers a swing changed in Minecraft 26.3, so each
  * segment's adapter hands over its release's {@code ReleaseAnswers}. The session's {@link ClientProtocol} starts its configuration.
  */
+@RequiredArgsConstructor
 public final class NetworkClientSessions implements ClientSessions<ClientSession> {
 	private static final int ANY_PORT = 0;
 
-	private final ComponentTranslator text;
-	private final BiFunction<ClientSession, ClientListener<? super ClientSession>, SessionListener> answers;
-
+	private final @NotNull ComponentTranslator text;
 	/**
-	 * Creates the sessions of a release.
-	 *
-	 * @param text translates the release's text components
-	 * @param answers creates the listener that gives one session the answers of the release's own packets and reports
-	 * its teleports to the session's listener; the sessions add it before the listener that delivers the session's
-	 * packets
+	 * Creates the listener that gives one session the answers of the release's own packets and reports its teleports
+	 * to the session's listener; the sessions add it before the listener that delivers the session's packets.
 	 */
-	public NetworkClientSessions(
-			@NotNull ComponentTranslator text,
-			@NotNull BiFunction<ClientSession, ClientListener<? super ClientSession>, SessionListener> answers
-	) {
-		this.text = text;
-		this.answers = answers;
-	}
+	private final @NotNull BiFunction<ClientSession, ClientListener<? super ClientSession>, SessionListener> answers;
 
 	@Override
 	public @NotNull Class<ClientSession> type() {
@@ -60,6 +50,7 @@ public final class NetworkClientSessions implements ClientSessions<ClientSession
 	) {
 		ClientCredentials credentials = login.credentials();
 		ClientConnection connection = login.connection();
+
 		InetSocketAddress source = connection.sourceAddress() == null
 				? null
 				: new InetSocketAddress(connection.sourceAddress(), ANY_PORT);

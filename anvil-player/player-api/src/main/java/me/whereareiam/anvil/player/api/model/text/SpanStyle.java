@@ -80,6 +80,7 @@ public class SpanStyle {
 				.underlined(style.decorations().getOrDefault(TextDecoration.UNDERLINED, underlined))
 				.strikethrough(style.decorations().getOrDefault(TextDecoration.STRIKETHROUGH, strikethrough))
 				.obfuscated(style.decorations().getOrDefault(TextDecoration.OBFUSCATED, obfuscated));
+
 		if (style.color() != null) resolved.color(style.color());
 		if (style.shadowColor() != null) resolved.shadowColor(style.shadowColor());
 		if (style.font() != null) resolved.font(style.font());

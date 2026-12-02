@@ -107,15 +107,13 @@ public final class PlatformAgentServer implements AgentServer {
 
 	private static int readPort() {
 		String value = System.getenv("ANVIL_AGENT_PORT");
-		if (value == null)
-			throw new IllegalStateException("Anvil agent environment is missing ANVIL_AGENT_PORT");
+		if (value == null) throw new IllegalStateException("Anvil agent environment is missing ANVIL_AGENT_PORT");
 		return Integer.parseInt(value);
 	}
 
 	private static String readToken() {
 		String value = System.getenv("ANVIL_AGENT_TOKEN");
-		if (value == null)
-			throw new IllegalStateException("Anvil agent environment is missing ANVIL_AGENT_TOKEN");
+		if (value == null) throw new IllegalStateException("Anvil agent environment is missing ANVIL_AGENT_TOKEN");
 		return value;
 	}
 

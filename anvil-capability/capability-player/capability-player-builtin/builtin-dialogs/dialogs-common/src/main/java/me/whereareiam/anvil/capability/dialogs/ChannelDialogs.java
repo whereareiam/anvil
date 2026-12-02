@@ -54,6 +54,7 @@ final class ChannelDialogs implements Dialogs {
 		this.channel = channel;
 		this.commands = commands;
 		this.screens = new ClientScreens(clock);
+
 		channel.subscribe(DialogsChannel.REGISTRY, update -> registry = update);
 		channel.subscribe(DialogsChannel.SHOWN, dialog -> {
 			synchronized (screens) {
@@ -237,6 +238,7 @@ final class ChannelDialogs implements Dialogs {
 		if (found == null)
 			throw new IllegalArgumentException("The button opens the registry dialog " + action.value()
 					+ ", which the server did not send");
+
 		return found;
 	}
 
@@ -270,6 +272,7 @@ final class ChannelDialogs implements Dialogs {
 			String label = button.label().equals(action.value()) ? target.externalTitle() : button.label();
 			builder.button(new DialogButton(label, DialogAction.show(action.value(), target), button.exit()));
 		}
+
 		return builder.build();
 	}
 

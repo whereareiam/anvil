@@ -1,6 +1,8 @@
 package me.whereareiam.anvil.tooling.extension.api.action;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionAvailability;
 import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
 import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
@@ -18,21 +20,13 @@ import org.jetbrains.annotations.NotNull;
  *
  * @param <T> target supplied by the typed specialization
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ToolingAction<T> {
 	/**
 	 * Portable identity and presentation captured when this contribution is registered.
 	 */
 	@Getter
 	private final @NotNull ActionDefinition definition;
-
-	/**
-	 * Binds the contribution's portable definition without acquiring runtime resources.
-	 *
-	 * @param definition identity, presentation, and any declared inputs
-	 */
-	protected ToolingAction(@NotNull ActionDefinition definition) {
-		this.definition = definition;
-	}
 
 	/**
 	 * Reports whether this contribution applies to a target, independently of readiness.

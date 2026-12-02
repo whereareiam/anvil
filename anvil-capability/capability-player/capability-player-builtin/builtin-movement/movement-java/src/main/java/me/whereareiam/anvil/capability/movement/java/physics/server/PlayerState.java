@@ -201,6 +201,7 @@ public final class PlayerState {
 	private void renew(@NotNull GameMode mode) {
 		effects.clear();
 		dead = false;
+
 		food = DEFAULT_FOOD;
 		flyingSpeed = DEFAULT_FLYING_SPEED;
 		walkingSpeed = DEFAULT_WALKING_SPEED;

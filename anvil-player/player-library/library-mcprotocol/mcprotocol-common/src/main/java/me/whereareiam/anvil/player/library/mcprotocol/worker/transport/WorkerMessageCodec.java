@@ -38,8 +38,7 @@ public final class WorkerMessageCodec {
 
 	public @NotNull WorkerRequest decodeRequest(@NotNull String line) {
 		WorkerRequest request = decode(readObject(line), WorkerRequest.class);
-		if (request.id() <= 0 || request.operation().isBlank() || !request.arguments().isObject())
-			throw invalidMessage();
+		if (request.id() <= 0 || request.operation().isBlank() || !request.arguments().isObject()) throw invalidMessage();
 		return request;
 	}
 

@@ -20,6 +20,18 @@ public class CommandTree {
 	int root;
 
 	/**
+	 * Creates a command tree.
+	 *
+	 * @param nodes the tree's nodes, in the order the server sent them, which their children's indexes refer to; the
+	 *              tree keeps a copy
+	 * @param root  index of the root node
+	 */
+	public CommandTree(@NotNull List<CommandTreeNode> nodes, int root) {
+		this.nodes = List.copyOf(nodes);
+		this.root = root;
+	}
+
+	/**
 	 * Finds a command by its name, a literal child of the root.
 	 *
 	 * @param name the command's name without a slash, such as {@code login}

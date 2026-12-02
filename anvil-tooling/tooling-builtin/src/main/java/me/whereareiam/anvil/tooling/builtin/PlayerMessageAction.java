@@ -50,6 +50,7 @@ final class PlayerMessageAction extends PlayerCapabilityAction<Messages> {
 			throw new IllegalArgumentException("Supply one non-blank line");
 
 		operation.accept(messages, text);
+
 		return ActionResult.builder().message("Submitted").build();
 	}
 }

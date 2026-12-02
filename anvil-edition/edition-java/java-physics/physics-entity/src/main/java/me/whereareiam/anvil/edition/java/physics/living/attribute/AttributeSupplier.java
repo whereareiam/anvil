@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.living.attribute;
 
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -19,6 +20,10 @@ import java.util.Optional;
  * }</pre>
  */
 public final class AttributeSupplier {
+	/**
+	 * The attributes and their bases, in the order they were added; unmodifiable.
+	 */
+	@Getter
 	private final @NotNull Map<Attribute, Double> bases;
 
 	private AttributeSupplier(@NotNull Map<Attribute, Double> bases) {
@@ -58,15 +63,6 @@ public final class AttributeSupplier {
 		Map<Attribute, Double> changed = new LinkedHashMap<>(bases);
 		changed.put(attribute, base);
 		return new AttributeSupplier(changed);
-	}
-
-	/**
-	 * Returns the attributes and their bases, in the order they were added.
-	 *
-	 * @return the bases by attribute, unmodifiable
-	 */
-	public @NotNull Map<Attribute, Double> bases() {
-		return bases;
 	}
 
 	/**

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.environment.provisioning.java.installation;
 
+import lombok.Value;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,22 +12,32 @@ import java.util.Locale;
 
 /**
  * The machine a downloaded JDK must run on, in the terms Java catalogs file their packages under.
- *
- * @param os operating system: {@code linux}, {@code mac} or {@code windows}
- * @param architecture processor architecture: {@code x64} or {@code aarch64}
- * @param libc C library a Linux JDK links against, {@code glibc} or {@code musl}; {@code null} elsewhere,
- *             where catalogs file packages under no C library
- * @param archiveType archive the platform's packages ship as: {@code zip} on Windows, {@code tar.gz} elsewhere
  */
-public record JavaPlatform(
-		@NotNull String os,
-		@NotNull String architecture,
-		@Nullable String libc,
-		@NotNull String archiveType
-) {
+@Value
+public class JavaPlatform {
 	/** Where musl's dynamic loader lives on a Linux that uses it, such as Alpine. */
 	private static final Path MUSL_LOADERS = Path.of("/lib");
 
+	/**
+	 * Operating system: {@code linux}, {@code mac} or {@code windows}.
+	 */
+	@NotNull String os;
+
+	/**
+	 * Processor architecture: {@code x64} or {@code aarch64}.
+	 */
+	@NotNull String architecture;
+
+	/**
+	 * C library a Linux JDK links against, {@code glibc} or {@code musl}; {@code null} elsewhere, where catalogs file
+	 * packages under no C library.
+	 */
+	@Nullable String libc;
+
+	/**
+	 * Archive the platform's packages ship as: {@code zip} on Windows, {@code tar.gz} elsewhere.
+	 */
+	@NotNull String archiveType;
 	/**
 	 * Describes the machine this JVM runs on.
 	 *

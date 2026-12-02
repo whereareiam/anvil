@@ -141,8 +141,7 @@ public final class TestProtocolChannel implements ProtocolChannel {
 		requests.add(operation.id());
 		payloads.add(request == null ? Optional.empty() : request);
 		Function<Object, Object> handler = answers.get(operation.id());
-		if (handler == null)
-			throw new IllegalStateException("The test's worker does not answer " + operation.id());
+		if (handler == null) throw new IllegalStateException("The test's worker does not answer " + operation.id());
 
 		return operation.response(handler.apply(request));
 	}
@@ -166,8 +165,7 @@ public final class TestProtocolChannel implements ProtocolChannel {
 		meanwhile = () -> {
 		};
 		events.run();
-		if (!condition.getAsBoolean())
-			throw new IllegalStateException("Player did not " + description);
+		if (!condition.getAsBoolean()) throw new IllegalStateException("Player did not " + description);
 	}
 
 	@Override

@@ -84,8 +84,7 @@ final class LockedFileCacheEntry implements CacheEntry {
 
 	private Path prepareParent(Path destination) throws IOException {
 		Path target = destination.toAbsolutePath().normalize();
-		if (target.getParent() == null)
-			throw new IllegalArgumentException("Cache write target must not be a filesystem root: " + target);
+		if (target.getParent() == null) throw new IllegalArgumentException("Cache write target must not be a filesystem root: " + target);
 		Files.createDirectories(target.getParent());
 
 		return target;

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.packet;
 
+import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.packet.exception.PacketDataUnavailableException;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,6 +32,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class JavaPacketData {
 	private static final String INDEX = "packet-data.dat";
 
+	/**
+	 * The protocol numbers Anvil has packet names for, lowest first.
+	 */
+	@Getter
 	private final @NotNull Set<Integer> protocols;
 	private final @NotNull Map<Integer, String> missing;
 	private final @NotNull Map<Integer, PacketRegistry> registries = new ConcurrentHashMap<>();
@@ -59,15 +64,6 @@ public final class JavaPacketData {
 	 */
 	public static @NotNull JavaPacketData shipped() {
 		return Shipped.DATA;
-	}
-
-	/**
-	 * The protocol numbers Anvil has packet names for.
-	 *
-	 * @return the protocols, lowest first
-	 */
-	public @NotNull Set<Integer> protocols() {
-		return protocols;
 	}
 
 	/**

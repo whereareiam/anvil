@@ -42,8 +42,7 @@ final class ChannelInventory implements Inventory {
 
 	@Override
 	public void selectSlot(int slot) {
-		if (slot < 0 || slot > 8)
-			throw new IllegalArgumentException("Hotbar slot must be in range 0..8");
+		if (slot < 0 || slot > 8) throw new IllegalArgumentException("Hotbar slot must be in range 0..8");
 
 		channel.request(InventoryChannel.SELECT, new SlotSelection(slot));
 	}

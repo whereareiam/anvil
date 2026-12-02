@@ -9,7 +9,8 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
-import me.whereareiam.anvil.workbench.remote.pairing.Pairing;
+import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
+import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

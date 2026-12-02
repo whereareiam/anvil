@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.chat.MessageSignature;
 import me.whereareiam.anvil.edition.java.protocol.model.chat.PackedMessageSignature;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
@@ -34,6 +36,7 @@ import java.util.Set;
  * The player sends chat unsigned, as a client without a profile key does; each release's {@code ChatPackets} builds
  * the chat packet, whose fields change between releases,.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ChatTranslation implements PacketTranslation<Packet> {
 	/**
 	 * Number of last seen messages a chat message acknowledges.
@@ -57,15 +60,6 @@ public abstract class ChatTranslation implements PacketTranslation<Packet> {
 	 */
 	protected final @NotNull ComponentTranslator text;
 
-	/**
-	 * Creates the translation of a release.
-	 *
-	 * @param text translates the release's text components
-	 */
-	protected ChatTranslation(@NotNull ComponentTranslator text) {
-		this.text = text;
-	}
-
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
 		return Set.of(
@@ -82,10 +76,8 @@ public abstract class ChatTranslation implements PacketTranslation<Packet> {
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ClientboundSystemChatPacket chat)
 			return new ClientboundSystemChat(text.translate(chat.getContent()), chat.isOverlay());
-		if (packet instanceof ClientboundDisguisedChatPacket chat)
-			return new ClientboundDisguisedChat(text.translate(chat.getMessage()));
-		if (packet instanceof ClientboundDeleteChatPacket delete)
-			return new ClientboundDeleteChat(packed(delete.getMessageSignature()));
+		if (packet instanceof ClientboundDisguisedChatPacket chat) return new ClientboundDisguisedChat(text.translate(chat.getMessage()));
+		if (packet instanceof ClientboundDeleteChatPacket delete) return new ClientboundDeleteChat(packed(delete.getMessageSignature()));
 		if (!(packet instanceof ClientboundPlayerChatPacket chat)) return null;
 
 		Component unsigned = chat.getUnsignedContent();
@@ -121,8 +113,7 @@ public abstract class ChatTranslation implements PacketTranslation<Packet> {
 	@Override
 	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
 		if (packet instanceof ServerboundChat chat) return chat(chat);
-		if (packet instanceof ServerboundChatCommand command)
-			return new ServerboundChatCommandPacket(command.command());
+		if (packet instanceof ServerboundChatCommand command) return new ServerboundChatCommandPacket(command.command());
 
 		return null;
 	}

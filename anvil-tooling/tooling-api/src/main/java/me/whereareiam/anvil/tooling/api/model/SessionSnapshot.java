@@ -79,4 +79,33 @@ public class SessionSnapshot {
 	 */
 	@Nullable String failure;
 
+	SessionSnapshot(
+			@Nullable String sessionId,
+			@Nullable String definition,
+			@Nullable String scenario,
+			@Nullable String entrypoint,
+			@Nullable String displayName,
+			@NotNull SessionState state,
+			boolean setupComplete,
+			@NotNull List<ProcessSnapshot> processes,
+			@NotNull List<PlayerDescriptor> players,
+			@NotNull List<ActionDescriptor> actions,
+			@NotNull List<ObservationDescriptor> observations,
+			@Nullable String failure
+	) {
+		this.sessionId = sessionId;
+		this.definition = definition;
+		this.scenario = scenario;
+		this.entrypoint = entrypoint;
+		this.displayName = displayName;
+
+		this.state = state;
+		this.setupComplete = setupComplete;
+
+		this.processes = List.copyOf(processes);
+		this.players = List.copyOf(players);
+		this.actions = List.copyOf(actions);
+		this.observations = List.copyOf(observations);
+		this.failure = failure;
+	}
 }

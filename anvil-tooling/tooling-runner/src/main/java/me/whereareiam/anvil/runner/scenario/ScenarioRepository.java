@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.runner.scenario;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
@@ -46,6 +49,7 @@ public final class ScenarioRepository {
 				throw new IllegalArgumentException("Duplicate scenario definition: " + entry.definition());
 			names.computeIfAbsent(entry.scenario().name(), ignored -> new ArrayList<>()).add(entry);
 		}
+
 		this.byDefinition = Collections.unmodifiableMap(definitions);
 		Map<String, List<Entry>> immutableNames = new LinkedHashMap<>();
 		names.forEach((name, values) -> immutableNames.put(name, List.copyOf(values)));
@@ -153,8 +157,7 @@ public final class ScenarioRepository {
 		}
 
 		AnvilScenario scenario = definition.define();
-		if (scenario.name().isBlank())
-			throw new IllegalArgumentException("Scenario name must not be blank: " + name);
+		if (scenario.name().isBlank()) throw new IllegalArgumentException("Scenario name must not be blank: " + name);
 
 		return new Entry(name, scenario);
 	}
@@ -178,21 +181,10 @@ public final class ScenarioRepository {
 	/**
 	 * One definition class and its evaluated scenario declaration.
 	 */
+	@Getter
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	public static final class Entry {
-		private final String definition;
-		private final AnvilScenario scenario;
-
-		private Entry(@NotNull String definition, @NotNull AnvilScenario scenario) {
-			this.definition = definition;
-			this.scenario = scenario;
-		}
-
-		public @NotNull String definition() {
-			return definition;
-		}
-
-		public @NotNull AnvilScenario scenario() {
-			return scenario;
-		}
+		private final @NotNull String definition;
+		private final @NotNull AnvilScenario scenario;
 	}
 }

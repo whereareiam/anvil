@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.capability.worlds.agent;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentPlacements;
@@ -16,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
  * The agent channel of the worlds capability: the operations its host provider requests and every platform side
  * answers, in the namespace the platform sides own.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorldsOperations {
 	/**
 	 * The namespace the operations belong to, which the platform sides own.
@@ -77,7 +80,4 @@ public final class WorldsOperations {
 			AgentOperation.<AgentLogRequest, AgentWorldEvents>builder()
 					.name(NAMESPACE + ".events").requestType(AgentLogRequest.class)
 					.responseType(AgentWorldEvents.class).build();
-
-	private WorldsOperations() {
-	}
 }
