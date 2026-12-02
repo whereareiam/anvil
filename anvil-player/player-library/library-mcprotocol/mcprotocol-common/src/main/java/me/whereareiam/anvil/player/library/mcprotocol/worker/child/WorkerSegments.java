@@ -3,9 +3,10 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
-import me.whereareiam.anvil.player.library.mcprotocol.segment.SegmentDescriptor;
-import me.whereareiam.anvil.player.library.mcprotocol.segment.SegmentLinkage;
-import me.whereareiam.anvil.player.library.mcprotocol.segment.linkage.ClassPath;
+import me.whereareiam.anvil.player.library.mcprotocol.model.SegmentDescriptor;
+import me.whereareiam.toolkit.linkage.ClassPath;
+import me.whereareiam.toolkit.linkage.Linkage;
+import me.whereareiam.toolkit.linkage.model.LinkageProblem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,6 +15,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -30,8 +32,9 @@ import java.util.function.Consumer;
  * The segments on a worker's class path, the result of their linkage self-check against the loaded release, and
  * the adapters they provide.
  *
- * <p>The host selects one segment per owner before launch. The worker checks each selected segment's linkage
- * manifest against the class files of the class path it runs on, without loading a class, then hands out adapters on
+ * <p>The host selects one segment per owner before launch. The worker checks that each selected segment's classes link
+ * against the class files of the class path it runs on, as the JVM would link them, without loading a class
+ * ({@link Linkage}), then hands out adapters on
  * request: the adapter of a port is its one service provider that {@link ServiceLoader} finds, which must come from
  * the class path root of a selected segment. The provider is created only once its segment is known to link. A port
  * without a provider, a provider outside a segment or in a segment that does not link, more than one provider, or a
@@ -53,7 +56,7 @@ final class WorkerSegments {
 	 * Reads and verifies every MCProtocolLib segment visible to a class loader.
 	 *
 	 * @param loader loader that defines the worker's classes
-	 * @param classPath the class files that loader defines classes from, on which each segment's manifest is checked
+	 * @param classPath the class files that loader defines classes from, on which each segment's classes are checked
 	 * @param version key version of the loaded release, used in messages
 	 * @param warnings receiver of one line per segment that does not link
 	 * @return verified segments
@@ -73,7 +76,9 @@ final class WorkerSegments {
 			if (owners.putIfAbsent(descriptor.owner(), descriptor.since()) != null)
 				throw new IllegalStateException("The worker class path holds more than one segment of " + descriptor.owner());
 
-			Optional<String> failure = read(root + SegmentDescriptor.LINKAGE, SegmentLinkage::read).firstFailure(classPath);
+			Optional<String> failure = Linkage.of(List.of(path(root))).problems(classPath).stream()
+					.findFirst()
+					.map(LinkageProblem::toString);
 			Segment segment = new Segment(descriptor, failure.orElse(null));
 			verified.segments.put(root, segment);
 			if (failure.isPresent()) warnings.accept("[Anvil] Warning: " + verified.unlinked(segment) + "; its adapters are unavailable");
@@ -194,6 +199,16 @@ final class WorkerSegments {
 
 		String found = location.toString();
 		return found.substring(0, found.length() - resource.length());
+	}
+
+	/**
+	 * Returns the file of a class path root as {@link #roots} names it: a JAR file for {@code jar:file:...!/}, else a
+	 * class directory.
+	 */
+	private static Path path(String root) {
+		String location = root.startsWith("jar:") ? root.substring("jar:".length(), root.length() - "!/".length()) : root;
+
+		return Path.of(URI.create(location));
 	}
 
 	private static <T> T read(String location, BiFunction<InputStream, String, T> reader) {

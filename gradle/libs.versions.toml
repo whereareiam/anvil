@@ -9,6 +9,8 @@ kotlin = "2.4.21"
 shadow = "9.6.1"
 freefair = "9.8.3"
 toolkit = "0.3.0"
+# Toolkit's linkage library, until a Toolkit release carries it with the plugins.
+toolkit-linkage = "dev-ba14865"
 
 # compile time processing
 lombok = "1.18.42"
@@ -65,6 +67,7 @@ shadow = { group = "com.gradleup.shadow", name = "shadow-gradle-plugin", version
 toolkit-publish-maven = { group = "me.whereareiam.toolkit", name = "publish-maven", version.ref = "toolkit" }
 toolkit-project-discovery = { group = "me.whereareiam.toolkit", name = "project-discovery", version.ref = "toolkit" }
 toolkit-architecture = { group = "me.whereareiam.toolkit", name = "architecture", version.ref = "toolkit" }
+toolkit-linkage = { group = "me.whereareiam.toolkit", name = "linkage", version.ref = "toolkit-linkage" }
 
 # compile time processing
 lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }
