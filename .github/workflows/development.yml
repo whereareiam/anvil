@@ -23,6 +23,7 @@ jobs:
     permissions:
       contents: read
       checks: write
+      pull-requests: read
       packages: read
     uses: ./.github/workflows/reusable-verify.yml
     with:
@@ -36,6 +37,7 @@ jobs:
     permissions:
       contents: read
       checks: write
+      pull-requests: read
     uses: ./.github/workflows/reusable-live.yml
     with:
       commit: ${{ needs.verify.outputs.commit }}
@@ -91,6 +93,7 @@ jobs:
     permissions:
       contents: read
       checks: write
+      pull-requests: read
     uses: ./.github/workflows/reusable-intellij.yml
     with:
       ref: ${{ github.sha }}
