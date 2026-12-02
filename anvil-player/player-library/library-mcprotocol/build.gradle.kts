@@ -30,12 +30,12 @@ dependencies {
 	implementation(projects.anvilEdition.editionJava.javaProtocol.protocolWorker)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolApi)
 	implementation(projects.anvilPlayer.playerWorker)
-	implementation(libs.asm)
 	implementation(libs.jackson.databind)
 	implementation(libs.jackson.parameters)
 	implementation(libs.jackson.toml)
 	implementation(libs.minecraft.auth)
 	implementation(libs.slf4j.api)
+	implementation(libs.toolkit.linkage)
 
 	embedded(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolCommon) { isTransitive = false }
 

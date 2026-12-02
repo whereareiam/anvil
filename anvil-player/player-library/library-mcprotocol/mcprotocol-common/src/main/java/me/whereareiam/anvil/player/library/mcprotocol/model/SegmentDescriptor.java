@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player.library.mcprotocol.segment;
+package me.whereareiam.anvil.player.library.mcprotocol.model;
 
 import lombok.Value;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
@@ -21,10 +21,6 @@ public class SegmentDescriptor {
 	 * Resource holding a segment's selection properties.
 	 */
 	public static final String PROPERTIES = "META-INF/anvil/segment.properties";
-	/**
-	 * Resource listing every class, field and method a segment links against outside the JDK and the build.
-	 */
-	public static final String LINKAGE = "META-INF/anvil/segment/linkage.txt";
 
 	/**
 	 * Registered library id the segment adapts to.

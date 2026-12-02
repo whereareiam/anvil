@@ -1,6 +1,6 @@
-package me.whereareiam.anvil.buildlogic.adapter
+package me.whereareiam.anvil.buildlogic.adapter.segment
 
-import me.whereareiam.anvil.buildlogic.adapter.linkage.SegmentLinkageTool
+import me.whereareiam.toolkit.linkage.Linkage
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
@@ -8,16 +8,13 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.CacheableTask
-import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.gradle.workers.WorkerExecutor
 import java.io.File
-import javax.inject.Inject
 
 /**
  * Collects the classes a segment takes from its base chain: every class of the bases except their adapters, the
@@ -50,23 +47,10 @@ abstract class SyncSegmentBase : DefaultTask() {
 	abstract val replaced: SetProperty<String>
 
 	/**
-	 * The library's common project with its runtime dependencies, whose segment linkage tool finds the classes a
-	 * class file uses.
-	 */
-	@get:Classpath
-	abstract val linkageTool: ConfigurableFileCollection
-
-	/**
 	 * Directory receiving the shared classes.
 	 */
 	@get:OutputDirectory
 	abstract val destination: DirectoryProperty
-
-	/**
-	 * Runs the linkage tool in a class loader of its own.
-	 */
-	@get:Inject
-	abstract val workers: WorkerExecutor
 
 	@TaskAction
 	fun sync() {
@@ -96,7 +80,7 @@ abstract class SyncSegmentBase : DefaultTask() {
 		}
 
 		val kept = classes.filterKeys { topLevel(it) !in replaced }
-		requireUnused(kept, replaced)
+		requireUnused(roots, kept.keys, replaced)
 
 		val target = destination.get().asFile
 		target.deleteRecursively()
@@ -106,20 +90,16 @@ abstract class SyncSegmentBase : DefaultTask() {
 	/**
 	 * Fails when a kept class still uses a replaced one, which the extending segment would not carry.
 	 */
-	private fun requireUnused(kept: Map<String, File>, replaced: Set<String>) {
+	private fun requireUnused(roots: List<File>, kept: Set<String>, replaced: Set<String>) {
 		if (replaced.isEmpty() || kept.isEmpty()) return
 
-		val uses = SegmentLinkageTool(workers, linkageTool, temporaryDir)
-			.run("uses", "--of", replaced.joinToString(","), "--files", SegmentLinkageTool.paths(kept.values))
-			.map { it.split('\t', limit = 2) }
-			.groupBy({ it[0] }, { it[1] })
-		for ((name, file) in kept) {
-			val used = uses[file.path]?.first() ?: continue
-			throw GradleException(
-				"Segment ${segmentPath.get()} replaces ${binaryName(topLevel(used))}, which its base class "
-					+ "${binaryName(name)} still uses; replace ${binaryName(topLevel(name))} too"
-			)
-		}
+		val use = Linkage.of(roots.map(File::toPath)).references()
+			.firstOrNull { it.from() in kept && topLevel(it.owner()) in replaced }
+			?: return
+		throw GradleException(
+			"Segment ${segmentPath.get()} replaces ${binaryName(topLevel(use.owner()))}, which its base class "
+				+ "${binaryName(use.from())} still uses; replace ${binaryName(topLevel(use.from()))} too"
+		)
 	}
 
 	private fun internalName(binaryName: String): String = binaryName.replace('.', '/')

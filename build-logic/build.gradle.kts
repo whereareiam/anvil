@@ -37,20 +37,9 @@ dependencies {
 	implementation(libs.lombok.plugin)
 	implementation(libs.shadow)
 	implementation(libs.toolkit.architecture)
+	implementation(libs.toolkit.linkage)
 	implementation(libs.toolkit.publish.maven)
 }
-
-// The segment conventions run the segment linkage tool of a library's common project, so the functional tests build
-// the consumer's MCProtocolLib common project from the tool's own sources.
-val linkageToolRoot = layout.settingsDirectory.dir("../anvil-player/player-library/library-mcprotocol/mcprotocol-common/src/main")
-val linkageToolSources = fileTree(linkageToolRoot) {
-	include("java/me/whereareiam/anvil/player/library/mcprotocol/segment/SegmentLinkage.java")
-	include("java/me/whereareiam/anvil/player/library/mcprotocol/segment/SegmentLinkageTool.java")
-	include("java/me/whereareiam/anvil/player/library/mcprotocol/segment/linkage/**")
-	include("resources/META-INF/services/java.util.spi.ToolProvider")
-}
-// The tool's sources read Lombok's accessors in the repository's one style, which its root lombok.config sets.
-val linkageToolLombokConfig = layout.settingsDirectory.file("../lombok.config")
 
 testing {
 	suites {
@@ -69,7 +58,6 @@ testing {
 			targets.configureEach {
 				testTask.configure {
 					jvmArgumentProviders.add(VersionCatalogArgument(layout.settingsDirectory.file("../gradle/libs.versions.toml")))
-					jvmArgumentProviders.add(LinkageToolSources(linkageToolRoot, linkageToolSources, linkageToolLombokConfig))
 				}
 			}
 		}
@@ -101,27 +89,4 @@ class VersionCatalogArgument(
 	val catalog: RegularFile,
 ) : CommandLineArgumentProvider {
 	override fun asArguments(): Iterable<String> = listOf("-Danvil.buildlogic.catalog=${catalog.asFile.absolutePath}")
-}
-
-/**
- * Passes the sources of the segment linkage tool to the functional tests, which copy them into their consumer's
- * library common project: the root they are relative to, the files and the Lombok configuration they are written
- * for, which the consumer's root holds as the repository's does. The files' content is the input and their location
- * is not, so the build cache stays relocatable.
- */
-class LinkageToolSources(
-	@get:Internal
-	val root: Directory,
-	@get:InputFiles
-	@get:PathSensitive(PathSensitivity.RELATIVE)
-	val sources: FileTree,
-	@get:InputFile
-	@get:PathSensitive(PathSensitivity.NONE)
-	val lombokConfig: RegularFile,
-) : CommandLineArgumentProvider {
-	override fun asArguments(): Iterable<String> = listOf(
-		"-Danvil.buildlogic.linkageTool.root=${root.asFile.absolutePath}",
-		"-Danvil.buildlogic.linkageTool.files=" + sources.files.joinToString(File.pathSeparator) { it.absolutePath },
-		"-Danvil.buildlogic.linkageTool.lombokConfig=${lombokConfig.asFile.absolutePath}",
-	)
 }

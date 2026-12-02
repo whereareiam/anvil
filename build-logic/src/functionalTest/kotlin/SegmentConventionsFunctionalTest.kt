@@ -25,10 +25,9 @@ class SegmentConventionsFunctionalTest {
 
 		val build = project.run("build", "publishAllPublicationsToFunctionalRepository")
 		assertEquals(TaskOutcome.SUCCESS, build.task(":demo-mcprotocol:V1_18_2:checkSegmentLinkage")?.outcome, build.output)
-		assertEquals(
-			"compiled against 1.18.2-1; 5 library references\nlater releases: 1.19.4-1\n",
-			project.file("demo-mcprotocol/V1_18_2/build/reports/segment/linkage.txt").readText(),
-		)
+		val report = project.file("demo-mcprotocol/V1_18_2/build/reports/segment/linkage.txt").readLines()
+		assertTrue(report[0].startsWith("compiled against 1.18.2-1; "), report.toString())
+		assertEquals(listOf("later releases: 1.19.4-1"), report.drop(1), report.toString())
 		assertTrue(project.file("demo-mcprotocol/V1_20_6/build/reports/segment/linkage.txt").readText().contains("later releases: none"))
 
 		val early = project.dependencies(":demo-mcprotocol:V1_18_2", "compileClasspath")
@@ -44,16 +43,7 @@ class SegmentConventionsFunctionalTest {
 
 		val jar = "demo-mcprotocol/V1_18_2/build/libs/demo-mcprotocol-V1_18_2-1.0.0.jar"
 		assertEquals("library=mcprotocol\nowner=demo-mcprotocol\nsince=1.18.2\n", project.jarText(jar, "META-INF/anvil/segment.properties"))
-		assertEquals(
-			listOf(
-				"class com.example.auth.GameProfile public",
-				"method com.example.auth.GameProfile getName()Ljava/lang/String; public instance class",
-				"class com.example.legacy.MinecraftProtocol public class",
-				"method com.example.legacy.MinecraftProtocol <init>(Ljava/lang/String;)V public instance class",
-				"method com.example.legacy.MinecraftProtocol getProfile()Lcom/example/auth/GameProfile; public instance class",
-			),
-			project.jarText(jar, "META-INF/anvil/segment/linkage.txt").lines().filter(String::isNotEmpty),
-		)
+		assertFalse(project.jarEntries(jar).any { it.startsWith("META-INF/anvil/segment/") }, project.jarEntries(jar).toString())
 		val published = project.file("repository-out/me/whereareiam/anvil/demo-mcprotocol")
 		assertTrue(File(published, "V1_18_2/1.0.0/V1_18_2-1.0.0.pom").isFile, published.walkTopDown().joinToString())
 		assertTrue(File(published, "V1_20_6/1.0.0/V1_20_6-1.0.0.pom").isFile, published.walkTopDown().joinToString())
@@ -69,7 +59,8 @@ class SegmentConventionsFunctionalTest {
 		""")
 		val broken = project.fail(":demo-mcprotocol:V1_18_2:checkSegmentLinkage")
 		assertTrue(broken.output.contains(
-			"1.19.4-1 (Minecraft 1.19.4): missing method com.example.legacy.ChatPacket <init>(Ljava/lang/String;)V"
+			"1.19.4-1 (Minecraft 1.19.4): missing method com.example.legacy.ChatPacket <init>(Ljava/lang/String;)V, "
+				+ "referenced by demo.mcprotocol.v1_18_2.McProtocolDemoPackets"
 		), broken.output)
 		segmentSource(project, "1_18_2", "com.example.legacy", "")
 
@@ -197,10 +188,6 @@ class SegmentConventionsFunctionalTest {
 			project.jarEntries(jar).filter { it.endsWith(".class") }.sorted(),
 		)
 		assertEquals("library=mcprotocol\nowner=demo-mcprotocol\nsince=1.19.4\n", project.jarText(jar, "META-INF/anvil/segment.properties"))
-		val linkage = project.jarText(jar, "META-INF/anvil/segment/linkage.txt").lines()
-		assertTrue(linkage.contains("method com.example.legacy.MinecraftProtocol <init>(Ljava/lang/String;)V public instance class"), linkage.toString())
-		assertTrue(linkage.contains("method com.example.legacy.ChatPacket <init>(Ljava/lang/String;J)V public instance class"), linkage.toString())
-		assertFalse(linkage.contains("method com.example.legacy.ChatPacket <init>(Ljava/lang/String;)V public instance class"), linkage.toString())
 
 		project.write("demo-mcprotocol/V1_18_2/build.gradle.kts", """
 			plugins {
@@ -288,11 +275,6 @@ class SegmentConventionsFunctionalTest {
 			),
 			project.jarEntries(jar).filter { it.endsWith(".class") }.sorted(),
 		)
-		val linkage = project.jarText(jar, "META-INF/anvil/segment/linkage.txt").lines()
-		assertTrue(linkage.contains("method com.example.legacy.ChatPacket <init>(Ljava/lang/String;J)V public instance class"),
-			linkage.toString())
-		assertFalse(linkage.contains("method com.example.legacy.ChatPacket <init>(Ljava/lang/String;)V public instance class"),
-			linkage.toString())
 
 		extendingSegment(project, "demo.mcprotocol.v1_18_2.DemoChats")
 		val missing = project.fail(":demo-mcprotocol:V1_19_4:syncSegmentBase")
@@ -366,24 +348,13 @@ class SegmentConventionsFunctionalTest {
 			include(":anvil-player:player-library:library-mcprotocol:mcprotocol-common")
 		""")
 		project.write("anvil-player/player-library/library-mcprotocol/build.gradle.kts", "plugins {\n\tid(\"module-library\")\n}\n")
-		// The library's common project provides the segment linkage tool that the segment conventions run, built from
-		// the tool's own sources.
+		// The library's common project writes the locked closures its worker tests run on.
 		project.write("anvil-player/player-library/library-mcprotocol/mcprotocol-common/build.gradle.kts", """
 			plugins {
 				id("module-java")
 				id("test-library-closures")
 			}
-
-			dependencies {
-				implementation(libs.asm)
-			}
 		""")
-		val toolRoot = File(System.getProperty("anvil.buildlogic.linkageTool.root"))
-		val commonSources = project.file("anvil-player/player-library/library-mcprotocol/mcprotocol-common/src/main")
-		System.getProperty("anvil.buildlogic.linkageTool.files").split(File.pathSeparator).map(::File).forEach { source ->
-			source.copyTo(File(commonSources, source.relativeTo(toolRoot).path))
-		}
-		File(System.getProperty("anvil.buildlogic.linkageTool.lombokConfig")).copyTo(project.file("lombok.config"))
 		project.write("build.gradle.kts", """
 			allprojects {
 				group = "me.whereareiam.anvil"

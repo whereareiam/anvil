@@ -153,9 +153,10 @@ After adding a release, check every segment against the locked closures:
 ```
 
 The `check` task runs the same verification. A segment's report is
-`build/reports/segment/linkage.txt` in its project. The check reads class files and runs the MCProtocolLib
-library's own linkage code, the code each worker checks its segments with at run time, so a segment that passes
-the build also passes the worker's self-check on every release it serves.
+`build/reports/segment/linkage.txt` in its project. The check reads class files with Toolkit's linkage library,
+which each worker checks its segments with at run time, on the release's locked closure and the segment's own
+class paths without the library, so a segment that passes the build also passes the worker's self-check on every
+release it serves.
 
 - **Everything links:** the new release reuses the newest segment of each side; no code changes.
 - **The release is older than every segment of a side:** no segment serves it. Add one named after its key that
@@ -175,7 +176,7 @@ the build also passes the worker's self-check on every release it serves.
   ```
 
   The segment carries every class of its base chain but the bases' adapters and the classes it names in
-  `replaces`, which leave its JAR and its linkage manifest; the build fails when a replaced class is not a
+  `replaces`, which leave its JAR; the build fails when a replaced class is not a
   class of the base chain, or a class the segment still takes from its base uses it. Its adapter, a
   `McProtocolClientAdapter` extending the side's client base, lists the release's translations: the base's
   ones that still link and its own replacements. Release-neutral code shared by a chain, such as the client

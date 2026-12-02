@@ -9,6 +9,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.TestSegment
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,10 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WorkerSegmentsTest {
 	private static final String PROBE_SERVICE = ProbePackets.class.getName();
 	private static final String CLIENT = "client.segment.SegmentClient";
-	private static final String CLIENT_LINKAGE = "class " + RecordingClient.class.getName() + " public class\nmethod "
-			+ RecordingClient.class.getName() + " protocolNumber()I public instance class\n";
 	private static final String PROBE = "probe.segment.ProbeAdapter";
-	private static final String PROBE_LINKAGE = "class " + PROBE + " public class\n";
+	private static final String GONE = "gone.Gone";
 
 	@TempDir
 	Path temporary;
@@ -36,11 +35,11 @@ class WorkerSegmentsTest {
 
 	@Test
 	void verifiesSelectedSegmentsAndHandsOutTheirAdapters() throws Exception {
-		TestSegment client = client("client", CLIENT_LINKAGE);
-		TestSegment probe = TestSegment.create(temporary.resolve("probe"), "mcprotocol", "probe-mcprotocol", "1.18.2", PROBE_LINKAGE)
+		TestSegment client = client("client");
+		TestSegment probe = TestSegment.create(temporary.resolve("probe"), "mcprotocol", "probe-mcprotocol", "1.18.2")
 				.probe(PROBE);
-		TestSegment other = TestSegment.create(temporary.resolve("other"), "otherlib", "probe-otherlib", "1.16.5",
-				"class example.Missing\n");
+		TestSegment other = TestSegment.create(temporary.resolve("other"), "otherlib", "probe-otherlib", "1.16.5")
+				.compile("other.segment.Uses", usesGone("other.segment"), gone());
 
 		try (SegmentRoots worker = SegmentRoots.open(roots(client, probe, other))) {
 			WorkerSegments segments = worker.verify(MinecraftVersion.parse("1.18.2"), warnings::add);
@@ -60,15 +59,16 @@ class WorkerSegmentsTest {
 
 	@Test
 	void makesTheAdaptersOfASegmentThatDoesNotLinkUnavailableWithTheFailingMember() throws Exception {
-		TestSegment client = client("client", CLIENT_LINKAGE);
-		TestSegment probe = TestSegment.create(temporary.resolve("probe"), "mcprotocol", "probe-mcprotocol", "1.16.5",
-				PROBE_LINKAGE + "method " + PROBE + " name()Ljava/lang/String; public static class\n").probe(PROBE);
+		TestSegment client = client("client");
+		TestSegment probe = TestSegment.create(temporary.resolve("probe"), "mcprotocol", "probe-mcprotocol", "1.16.5")
+				.probe(PROBE)
+				.compile("probe.segment.Uses", usesGone("probe.segment"), gone());
 
 		try (SegmentRoots worker = SegmentRoots.open(roots(client, probe))) {
 			WorkerSegments segments = worker.verify(MinecraftVersion.parse("1.17.1"), warnings::add);
 
 			String reason = "segment probe-mcprotocol 1.16.5 does not link against the MCProtocolLib release for Minecraft 1.17.1: "
-					+ "method " + PROBE + " name()Ljava/lang/String; is not static, linked as static";
+					+ "missing class " + GONE + ", referenced by probe.segment.Uses";
 			assertEquals(List.of("[Anvil] Warning: " + reason + "; its adapters are unavailable"), warnings);
 			ProtocolUnavailableException unavailable = assertThrows(ProtocolUnavailableException.class,
 					() -> segments.adapter(ProbePackets.class));
@@ -79,10 +79,10 @@ class WorkerSegmentsTest {
 
 	@Test
 	void namesWhyAPortHasNoAdapter() throws Exception {
-		TestSegment client = client("client", CLIENT_LINKAGE);
-		TestSegment first = TestSegment.create(temporary.resolve("first"), "mcprotocol", "probe-mcprotocol", "1.16.5", "")
+		TestSegment client = client("client");
+		TestSegment first = TestSegment.create(temporary.resolve("first"), "mcprotocol", "probe-mcprotocol", "1.16.5")
 				.probe("probe.first.ProbeAdapter");
-		TestSegment second = TestSegment.create(temporary.resolve("second"), "mcprotocol", "other-mcprotocol", "1.16.5", "")
+		TestSegment second = TestSegment.create(temporary.resolve("second"), "mcprotocol", "other-mcprotocol", "1.16.5")
 				.probe("probe.second.ProbeAdapter");
 		TestSegment plain = TestSegment.plain(temporary.resolve("plain")).probe("probe.plain.ProbeAdapter");
 
@@ -96,10 +96,10 @@ class WorkerSegmentsTest {
 
 	@Test
 	void reportsAnAdapterThatCannotBeLoadedOrCreated() throws Exception {
-		TestSegment client = client("client", CLIENT_LINKAGE);
-		TestSegment unrelated = TestSegment.create(temporary.resolve("unrelated"), "mcprotocol", "probe-mcprotocol", "1.16.5", "")
+		TestSegment client = client("client");
+		TestSegment unrelated = TestSegment.create(temporary.resolve("unrelated"), "mcprotocol", "probe-mcprotocol", "1.16.5")
 				.provide(ProbePackets.class, "probe.unrelated.Unrelated", "package probe.unrelated; public final class Unrelated { }");
-		TestSegment refusing = TestSegment.create(temporary.resolve("refusing"), "mcprotocol", "probe-mcprotocol", "1.16.5", "")
+		TestSegment refusing = TestSegment.create(temporary.resolve("refusing"), "mcprotocol", "probe-mcprotocol", "1.16.5")
 				.provide(ProbePackets.class, "probe.refusing.ProbeAdapter", """
 						package probe.refusing;
 						public final class ProbeAdapter implements %s {
@@ -116,7 +116,7 @@ class WorkerSegmentsTest {
 
 	@Test
 	void failsTheWorkerWhenTheClientSegmentDoesNotLinkOrIsMissing() throws Exception {
-		TestSegment client = client("client", "method " + RecordingClient.class.getName() + " absent()V public instance class\n");
+		TestSegment client = client("client").compile("client.segment.Uses", usesGone("client.segment"), gone());
 
 		try (SegmentRoots worker = SegmentRoots.open(roots(client))) {
 			WorkerSegments segments = worker.verify(MinecraftVersion.parse("1.16.5"), warnings::add);
@@ -126,7 +126,7 @@ class WorkerSegmentsTest {
 					failure.getMessage()
 			);
 			assertTrue(
-					failure.getMessage().endsWith("missing method " + RecordingClient.class.getName() + " absent()V"),
+					failure.getMessage().endsWith("missing class " + GONE + ", referenced by client.segment.Uses"),
 					failure.getMessage()
 			);
 		}
@@ -139,8 +139,8 @@ class WorkerSegmentsTest {
 
 	@Test
 	void requiresOneSegmentPerOwner() throws Exception {
-		TestSegment probe = TestSegment.create(temporary.resolve("probe"), "mcprotocol", "probe-mcprotocol", "1.16.5", "");
-		TestSegment duplicate = TestSegment.create(temporary.resolve("duplicate"), "mcprotocol", "probe-mcprotocol", "1.18.2", "");
+		TestSegment probe = TestSegment.create(temporary.resolve("probe"), "mcprotocol", "probe-mcprotocol", "1.16.5");
+		TestSegment duplicate = TestSegment.create(temporary.resolve("duplicate"), "mcprotocol", "probe-mcprotocol", "1.18.2");
 
 		try (SegmentRoots worker = SegmentRoots.open(roots(probe, duplicate))) {
 			IllegalStateException failure = assertThrows(IllegalStateException.class,
@@ -161,10 +161,27 @@ class WorkerSegmentsTest {
 	/**
 	 * Creates the client segment, which provides a recording client compiled into it.
 	 */
-	private TestSegment client(String name, String linkage) {
-		return TestSegment.create(temporary.resolve(name), "mcprotocol", "mcprotocol-java", "1.16.5", linkage)
+	private TestSegment client(String name) {
+		return TestSegment.create(temporary.resolve(name), "mcprotocol", "mcprotocol-java", "1.16.5")
 				.provide(McProtocolClient.class, CLIENT,
 						"package client.segment; public final class SegmentClient extends " + RecordingClient.class.getName() + " { }");
+	}
+
+	/**
+	 * Compiles a library that the worker's class path lacks, which classes of a segment that does not link use.
+	 */
+	private Path gone() {
+		Path library = temporary.resolve("gone");
+		if (Files.isDirectory(library)) return library;
+
+		return TestSegment.plain(library).compile(GONE, "package gone; public final class Gone { public static void call() { } }").root();
+	}
+
+	/**
+	 * Returns the source of a class of a package that calls the library the worker's class path lacks.
+	 */
+	private static String usesGone(String packageName) {
+		return "package " + packageName + "; public final class Uses { void use() { " + GONE + ".call(); } }";
 	}
 
 	private static Path[] roots(TestSegment... segments) {

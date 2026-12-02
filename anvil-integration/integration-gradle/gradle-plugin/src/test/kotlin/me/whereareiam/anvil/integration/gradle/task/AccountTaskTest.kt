@@ -40,6 +40,7 @@ class AccountTaskTest {
             repositories {
                 maven { url = uri("$repository") }
                 mavenCentral()
+                maven("https://registry.whereareiam.me/maven/packages")
                 maven("https://repo.opencollab.dev/main/")
                 maven("https://repo.opencollab.dev/maven-snapshots/")
             }

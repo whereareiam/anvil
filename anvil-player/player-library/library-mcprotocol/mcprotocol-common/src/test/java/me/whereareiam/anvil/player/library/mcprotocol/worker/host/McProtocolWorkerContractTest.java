@@ -135,7 +135,7 @@ class McProtocolWorkerContractTest {
 	@Test
 	void installsTheCapabilityOfAProbeSegmentThroughItsAdapter() throws Exception {
 		ProtocolRelease release = release("1.21.11");
-		try (ProtocolWorkerProcess worker = workerWithProbe(release, "class " + PROBE_ADAPTER + " public class\n")) {
+		try (ProtocolWorkerProcess worker = workerWithProbe(release, false)) {
 			ProtocolPlayer player = worker.create(request(release, "Alice"), null);
 			try {
 				ProtocolChannel channel = player.channel().orElseThrow();
@@ -150,15 +150,14 @@ class McProtocolWorkerContractTest {
 	@Test
 	void makesTheCapabilityOfASegmentThatDoesNotLinkUnavailableWithTheFailingMember() throws Exception {
 		ProtocolRelease release = release("1.21.11");
-		String linkage = "class " + PROBE_ADAPTER + " public interface\nclass example.AbsentFromRelease public\n";
-		try (ProtocolWorkerProcess worker = workerWithProbe(release, linkage)) {
+		try (ProtocolWorkerProcess worker = workerWithProbe(release, true)) {
 			assertTrue(worker.diagnosticTail().contains("probe-mcprotocol=1.16.5"), worker.diagnosticTail());
 			ProtocolPlayer player = worker.create(request(release, "Alice"), null);
 			try {
 				ProtocolChannel channel = player.channel().orElseThrow();
 				assertFalse(channel.installedCapabilities().contains(ProbeWorkerExtension.ID));
 				assertEquals("segment probe-mcprotocol 1.16.5 does not link against the MCProtocolLib release for Minecraft 1.21.11: "
-						+ PROBE_ADAPTER + " is a class, linked as an interface",
+						+ "missing class gone.Gone, referenced by probe.segment.Uses",
 						channel.unavailableCapabilities().get(ProbeWorkerExtension.ID));
 				assertTrue(channel.installedCapabilities().contains(EventWorkerExtension.ID));
 			} finally {
@@ -168,12 +167,19 @@ class McProtocolWorkerContractTest {
 	}
 
 	/**
-	 * Starts a worker whose host class path also holds a probe segment of the probe capability with the given linkage.
+	 * Starts a worker whose host class path also holds a probe segment of the probe capability; a segment that does not
+	 * link also holds a class that uses a library the worker's class path lacks.
 	 */
-	private ProtocolWorkerProcess workerWithProbe(ProtocolRelease release, String linkage) throws Exception {
-		Path probe = TestSegment.create(temporary.resolve("probe-segment"), "mcprotocol", "probe-mcprotocol", "1.16.5", linkage)
-				.probe(PROBE_ADAPTER)
-				.root();
+	private ProtocolWorkerProcess workerWithProbe(ProtocolRelease release, boolean unlinked) throws Exception {
+		TestSegment segment = TestSegment.create(temporary.resolve("probe-segment"), "mcprotocol", "probe-mcprotocol", "1.16.5")
+				.probe(PROBE_ADAPTER);
+		if (unlinked) {
+			Path gone = TestSegment.plain(temporary.resolve("gone"))
+					.compile("gone.Gone", "package gone; public final class Gone { public static void call() { } }")
+					.root();
+			segment.compile("probe.segment.Uses", "package probe.segment; final class Uses { void use() { gone.Gone.call(); } }", gone);
+		}
+		Path probe = segment.root();
 
 		Thread thread = Thread.currentThread();
 		ClassLoader previous = thread.getContextClassLoader();

@@ -2,12 +2,11 @@ import me.whereareiam.anvil.buildlogic.library.LibraryRepositories
 import me.whereareiam.anvil.buildlogic.library.releaseClosureClasspath
 import me.whereareiam.anvil.buildlogic.library.releaseModule
 import me.whereareiam.anvil.buildlogic.adapter.SegmentExtension
-import me.whereareiam.anvil.buildlogic.adapter.SegmentPackageRule
 import me.whereareiam.anvil.buildlogic.adapter.SegmentPlanSource
-import me.whereareiam.anvil.buildlogic.adapter.SyncSegmentBase
-import me.whereareiam.anvil.buildlogic.adapter.WriteSegmentManifest
-import me.whereareiam.anvil.buildlogic.adapter.linkage.CheckSegmentLinkage
-import me.whereareiam.anvil.buildlogic.adapter.linkage.segmentLinkageTool
+import me.whereareiam.anvil.buildlogic.adapter.segment.CheckSegmentLinkage
+import me.whereareiam.anvil.buildlogic.adapter.segment.SegmentPackageRule
+import me.whereareiam.anvil.buildlogic.adapter.segment.SyncSegmentBase
+import me.whereareiam.anvil.buildlogic.adapter.segment.WriteSegmentDescriptor
 
 plugins {
 	java
@@ -42,9 +41,6 @@ base {
 // the classes it takes from its base, through a variant of its own, so the chain resolves transitively and a class
 // that one segment replaced never returns to the segments extending it.
 val segmentProjectPath = path
-// The library's own segment linkage tool writes the linkage manifest, finds the classes base classes use and checks
-// the manifest against each release, as the library's worker checks it at run time.
-val linkageToolClasspath = segmentLinkageTool(plan.library)
 val segment = extensions.create("segment", SegmentExtension::class, dependencies, segmentProjectPath, plan.segment)
 val segmentBase = configurations.dependencyScope(SegmentExtension.BASE_CONFIGURATION)
 val segmentClassesUsage = objects.named<Usage>(SegmentExtension.CLASSES_USAGE)
@@ -57,7 +53,6 @@ val sharedBase = tasks.register<SyncSegmentBase>("syncSegmentBase") {
 	base.from(baseClasses)
 	segmentPath.set(segmentProjectPath)
 	replaced.set(segment.replaced)
-	linkageTool.from(linkageToolClasspath)
 	destination.set(layout.buildDirectory.dir("segment/base"))
 }
 configurations.consumable("segmentClassesElements") {
@@ -90,49 +85,35 @@ tasks.named<JavaCompile>("compileJava") {
 }
 
 val toolchainJdk = javaToolchains.launcherFor(java.toolchain)
-val projectClasses = configurations.named("compileClasspath").map { classpath ->
-	classpath.incoming.artifactView { componentFilter { it is ProjectComponentIdentifier } }.files
-}
 
-val manifest = tasks.register<WriteSegmentManifest>("writeSegmentManifest") {
-	description = "Writes the segment's selection properties and linkage manifest."
+val descriptor = tasks.register<WriteSegmentDescriptor>("writeSegmentDescriptor") {
+	description = "Writes the segment's selection properties."
 	library.set(plan.library)
 	owner.set(plan.owner)
 	since.set(plan.segment.since.toString())
-	classes.from(sourceSets.main.map { it.output.classesDirs })
-	classes.from(sharedBaseClasses)
-	classpath.from(configurations.named("compileClasspath"))
-	projectDependencies.from(projectClasses)
-	jdk.set(toolchainJdk)
-	linkageTool.from(linkageToolClasspath)
 	destination.set(layout.buildDirectory.dir("generated/segment"))
 }
 
 tasks.named<ProcessResources>("processResources") {
-	from(manifest)
+	from(descriptor)
 }
 
-// The release module's dependency graph tells which references belong to the library; the locked closures of
-// release data are what workers load, so the references must link on the compiled release's closure and on the
-// closure of every later release the segment serves.
-val libraryModule = releaseModule(plan.release)
+// Workers load the locked closures of release data before the host's class path, which the segment's own class paths
+// without the release module stand for, so the segment's classes must link there on the closure of the compiled release
+// and of every later release the segment serves.
 val compiledRelease = releaseClosureClasspath(plan.release)
 val laterReleaseClasspaths = plan.laterReleases.map { releaseClosureClasspath(it) }
-
-// Classes taken from a base chain were compiled against the release of an earlier segment, so the releases of the
-// earlier segments also tell which of their references belong to the library.
-val baseLibraryModules = plan.earlierReleases.map { releaseModule(it) }
 
 val linkageCheck = tasks.register<CheckSegmentLinkage>("checkSegmentLinkage") {
 	group = LifecycleBasePlugin.VERIFICATION_GROUP
 	description = "Verifies that the segment links against every library release it serves, as workers load them."
-	linkage.set(manifest.flatMap { it.destination.file("META-INF/anvil/segment/linkage.txt") })
-	library.from(libraryModule)
-	library.from(segment.base.map { baseLibraryModules }.orElse(emptyList()))
+	classes.from(sourceSets.main.map { it.output.classesDirs })
+	classes.from(sharedBaseClasses)
+	host.from(configurations.named("compileClasspath"), configurations.named("runtimeClasspath"))
+	library.from(releaseModule(plan.release))
 	release.set(compiledRelease)
 	laterReleases.set(laterReleaseClasspaths)
 	jdk.set(toolchainJdk)
-	linkageTool.from(linkageToolClasspath)
 	report.set(layout.buildDirectory.file("reports/segment/linkage.txt"))
 }
 

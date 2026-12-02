@@ -79,7 +79,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-api`                   | Release-neutral MCProtocolLib client port that client segments implement for the worker shell, and, in `client.translation`, what their translations share: `PacketTranslation`, `PacketTable`, `EntityDataLayout`, the `PacketDemand` a session's listener answers and the `ConnectionLevel` a connection's translations share, and in its test fixtures the `TestClientListener` segment tests report to |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-adventure`             | `ComponentTranslator`, which translates Adventure components to the protocol's `Text` through Adventure API stable since 4.0, for the segments of releases whose components are Adventure's; each chain extends it once as its `TextTranslator` with the accessors its releases' Adventure keeps differently, a later segment whose Adventure moved further replaces that subclass, and Adventure comes from the release's closure |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-netty`                | `ReceivedFrames`, the netty handlers every client segment puts around its session's decoder (`codec`): one copies each frame's bytes while the player wants frames, the other translates the decoded packet and delivers both to the session's `ClientListener` on the channel's thread, so delivery follows the wire on every release; netty comes from the release's closure, as Adventure does for `mcprotocol-adventure` |
-| `anvil-player/player-library/library-mcprotocol/mcprotocol-common`                | MCProtocolLib library provider, release data, worker host and segment selection, MCProtocolLib-free worker shell with its extension registry and typed transport, private authentication store, and the segments' linkage (`segment.linkage`): the one writer and checker of `linkage.txt` over class files, which the worker's self-check uses and the build runs as the `anvil-segment-linkage` tool |
+| `anvil-player/player-library/library-mcprotocol/mcprotocol-common`                | MCProtocolLib library provider, release data, worker host and segment selection, MCProtocolLib-free worker shell with its extension registry and typed transport, and private authentication store; the worker checks that each selected segment's classes link with Toolkit's linkage library |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-java`                | Source-free side folder exporting one client segment per MCProtocolLib release whose client code differs                                                                            |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-java/V*`             | Client segments `V1_16_5`, `V1_17_1`, `V1_18_2`, `V1_19_4`, `V1_20_6`, `V1_21_1`, `V1_21_11`, `V26_1_2` and `V26_3`, each implementing only `McProtocolClient` from its release key on through an adapter over its chain's `JavaClient` base; `V1_17_1` extends `V1_16_5`, `V1_19_4` extends `V1_18_2`, `V1_21_1` extends `V1_20_6`, `V1_21_11` extends `V1_21_1`, `V26_1_2` extends `V1_21_11` and `V26_3` extends `V26_1_2`, each replacing the base classes that changed |
 | `anvil-process/process-api`                                         | Platform-provider/planning SPI, version data contract, artifact sources, distribution validation, and configuration contracts                                                      |
@@ -619,7 +619,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   combination the live suites should run, which makes it verified; every other listed version is COMPATIBLE, and user-supplied release
   data is UNTESTED. Update the versions page, the Java table, the README, and the FAQ. The worker shell never
   imports MCProtocolLib; release-specific client code lives only in `mcprotocol-java` segments, whose
-  `linkage.txt` requirement keywords the worker's self-check enforces. A release with an unpinned closure is
+  classes the worker's self-check links before it uses them. A release with an unpinned closure is
   listed but cannot be launched: preparing a scenario whose servers would use it by default prints a warning,
   and creating a player that selects it is refused.
 
@@ -896,14 +896,13 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   platform agent data applies `module-platform-provider`.
 - Segments check their linkage against the locked `[[release.artifact]]` closures that workers download, not the
   release module's dependency graph; worker tests run on the same closures through the `test-library-closures`
-  convention. A segment's linkage has one owner, its library's common project (`LibraryRegistry.commonProjectPath`):
-  `segment.linkage` reads class files with ASM, never loading a class, collects what compiled classes link against
-  (`LinkageCollector`) and resolves each reference on a class path over a JDK's `jrt:` image as the JVM links it
-  (`ClassPath`). The worker checks each selected segment's `linkage.txt` on the class path it runs on; the segment
-  conventions run the same code as the `java.util.spi.ToolProvider` `anvil-segment-linkage` through the Worker API,
-  in a class loader of the common project's runtime classpath (the non-production `segmentLinkageTool`
-  configuration), to write the manifest (`writeSegmentManifest`), find the classes base classes use
-  (`syncSegmentBase`, `checkAdapterLookup`) and check every release a segment serves (`checkSegmentLinkage`). `compileForLegacyJava` compiles a source set for the legacy Java release and registers its
+  convention. Linkage belongs to Toolkit's linkage library (`me.whereareiam.toolkit:linkage`, catalog
+  `toolkit-linkage`), which reads class files with ASM, never loading a class, and resolves each reference as the JVM
+  links it, access from the referencing class included: the worker checks each selected segment's classes on the
+  class path it runs on (`ClassPath.running()`), and build-logic calls it directly to check every release a segment
+  serves on the release's closure and the segment's own class paths without the release module
+  (`checkSegmentLinkage`) and to find the classes base classes use (`syncSegmentBase`, `checkAdapterLookup`). A
+  segment carries no manifest: `writeSegmentDescriptor` writes only its `segment.properties`. `compileForLegacyJava` compiles a source set for the legacy Java release and registers its
   `check<SourceSet>ClassRelease`; the `module-java-legacy` convention applies it to the main classes, and no other
   compilation gets the check. The platform provider convention checks the agent JAR against its version data.
 - `settings.gradle.kts` declares the included builds and, through `projectDiscovery { exclude(...) }`, the projects a

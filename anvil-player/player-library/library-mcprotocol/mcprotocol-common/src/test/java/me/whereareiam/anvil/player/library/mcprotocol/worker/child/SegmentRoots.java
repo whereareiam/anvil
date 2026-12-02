@@ -3,8 +3,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.player.library.mcprotocol.segment.linkage.ClassPath;
-import me.whereareiam.anvil.player.library.mcprotocol.segment.linkage.JdkClasses;
+import me.whereareiam.toolkit.linkage.ClassPath;
+import me.whereareiam.toolkit.linkage.JdkClasses;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;

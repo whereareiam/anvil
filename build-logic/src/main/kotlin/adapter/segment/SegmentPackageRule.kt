@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.buildlogic.adapter
+package me.whereareiam.anvil.buildlogic.adapter.segment
 
 import org.gradle.api.Action
 import org.gradle.api.GradleException

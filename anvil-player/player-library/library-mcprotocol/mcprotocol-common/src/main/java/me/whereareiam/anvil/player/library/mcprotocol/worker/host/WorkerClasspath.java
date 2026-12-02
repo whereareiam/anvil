@@ -3,7 +3,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
-import me.whereareiam.anvil.player.library.mcprotocol.segment.SegmentDescriptor;
+import me.whereareiam.anvil.player.library.mcprotocol.model.SegmentDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
