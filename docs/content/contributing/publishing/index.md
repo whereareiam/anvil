@@ -141,8 +141,8 @@ read the shared caches.
 ## Publish a development build
 
 Run **Development build** manually and select the intended branch, normally `dev`. It verifies the
-build, the Docker engine tests and the standalone consumers, and then publishes the next release with its commit, such as
-`3.0.0-dev.a123bcd`: release-drafter works out the next release from the labels of the merged pull requests, and Gradle
+build, the Docker engine tests and the standalone consumers, and then publishes the next release with the commits since the last one and its commit, such as
+`3.0.0-dev.17+a123bcd`: release-drafter works out the next release from the labels of the merged pull requests, and Gradle
 orders the version above every earlier release and below the release itself. Development versions do not use a
 `-SNAPSHOT` suffix. After
 publication it creates a GitHub pre-release of that version with the changes since the previous pre-release. The IntelliJ

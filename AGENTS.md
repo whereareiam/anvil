@@ -743,8 +743,8 @@ failures.
 
 Build each change in its own `feature/...` branch and merge it into `dev` through a pull request.
 Publishing a release draft tags `dev`, verifies it with the live suites, publishes the Maven artifacts and
-Gradle plugins, and then the IntelliJ plugin. A development build is versioned as the next release with its commit,
-such as `3.0.0-dev.a123bcd` (devops' `release/version/resolve`), which Gradle orders above every earlier release and
+Gradle plugins, and then the IntelliJ plugin. A development build is versioned as the next release with the commits since the last one and its commit,
+such as `3.0.0-dev.17+a123bcd` (devops' `release/version/resolve`), which Gradle orders above every earlier release and
 below the release itself; consumers resolve it by that version.
 
 ### Release notes
