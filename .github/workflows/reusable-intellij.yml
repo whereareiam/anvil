@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       version:
-        description: Artifact version; defaults to a development build of the next release, such as 3.0.0-dev.a92e014.
+        description: Artifact version; defaults to a development build of the next release, such as 3.0.0-dev.17+a92e014.
         required: false
         type: string
         default: ""
