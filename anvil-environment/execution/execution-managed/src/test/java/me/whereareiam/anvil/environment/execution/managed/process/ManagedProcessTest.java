@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -145,9 +147,7 @@ class ManagedProcessTest {
 		ManagedServer process = process("crashed");
 		start(process, List.of("sh", "-c", "echo READY; sleep 0.2; exit 3"), Map.of(), Pattern.compile("READY"),
 				Duration.ofSeconds(3));
-		assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
-			while (process.state() != ProcessState.FAILED) Thread.sleep(20);
-		});
+		await("the crash").atMost(Duration.ofSeconds(3)).until(() -> process.state() == ProcessState.FAILED);
 
 		process.kill(Duration.ofSeconds(1));
 
@@ -210,8 +210,8 @@ class ManagedProcessTest {
 			Thread.ofVirtual().start(() -> {
 				while (!listener.isClosed()) {
 					try (var accepted = listener.accept()) {
-						Thread.sleep(500);
-					} catch (IOException | InterruptedException ignored) {
+						accepted.getInputStream().transferTo(OutputStream.nullOutputStream());
+					} catch (IOException ignored) {
 						return;
 					}
 				}

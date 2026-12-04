@@ -307,6 +307,37 @@ class SegmentConventionsFunctionalTest {
 		), used.output)
 	}
 
+	@Test
+	fun `the library's common classes reference nothing its releases bring`() {
+		val project = TestProject(directory)
+		writeProject(project)
+		val common = ":anvil-player:player-library:library-mcprotocol:mcprotocol-common"
+
+		val clean = project.run("$common:check")
+		assertEquals(TaskOutcome.SUCCESS, clean.task("$common:checkReleaseIsolation")?.outcome, clean.output)
+		val report = project.file("anvil-player/player-library/library-mcprotocol/mcprotocol-common/build/reports/library/release-isolation.txt")
+		assertEquals(listOf("1 classes checked for release packages"), report.readLines())
+
+		// A common class that uses the protocol library would link against one release's copy of it on every release.
+		project.write("anvil-player/player-library/library-mcprotocol/mcprotocol-common/build.gradle.kts",
+			commonBuild("compileOnly(\"com.example.legacy:protocol:1.18.2-1\")"))
+		commonSource(project, """
+			public String profileName(String username) {
+				return new com.example.legacy.MinecraftProtocol(username).getProfile().getName();
+			}
+		""")
+		val leaking = project.fail("$common:check")
+		assertTrue(leaking.output.contains(
+			"The library's common classes must not reference what its releases bring (com.example.legacy, com.example.modern); "
+				+ "only client segments may:\n  demo.common.DemoWorker -> com.example.legacy.MinecraftProtocol"
+		), leaking.output)
+
+		project.write("other/build.gradle.kts", "plugins {\n\tid(\"module-library-common\")\n}\n")
+		project.write("settings.gradle.kts", project.file("settings.gradle.kts").readText() + "include(\":other\")\n")
+		val foreign = project.fail("help")
+		assertTrue(foreign.output.contains(":other applies module-library-common, but only a library's common project"), foreign.output)
+	}
+
 	/**
 	 * Writes the 1.19.4 segment extending the 1.18.2 one and replacing [replaced] base classes.
 	 */
@@ -348,13 +379,10 @@ class SegmentConventionsFunctionalTest {
 			include(":anvil-player:player-library:library-mcprotocol:mcprotocol-common")
 		""")
 		project.write("anvil-player/player-library/library-mcprotocol/build.gradle.kts", "plugins {\n\tid(\"module-library\")\n}\n")
-		// The library's common project writes the locked closures its worker tests run on.
-		project.write("anvil-player/player-library/library-mcprotocol/mcprotocol-common/build.gradle.kts", """
-			plugins {
-				id("module-java")
-				id("test-library-closures")
-			}
-		""")
+		// The library's common project writes the locked closures its worker tests run on, and its classes stay free of
+		// the protocol packages each release brings.
+		project.write("anvil-player/player-library/library-mcprotocol/mcprotocol-common/build.gradle.kts", commonBuild(""))
+		commonSource(project, "")
 		project.write("build.gradle.kts", """
 			allprojects {
 				group = "me.whereareiam.anvil"
@@ -403,6 +431,25 @@ class SegmentConventionsFunctionalTest {
 
 			dependencies {
 				implementation(project(":demo-mcprotocol"))
+			}
+		""")
+	}
+
+	/**
+	 * The library's common project's build file, with [dependency] as its only dependency when not blank.
+	 */
+	private fun commonBuild(dependency: String): String {
+		val dependencies = if (dependency.isBlank()) "" else "dependencies {\n\t$dependency\n}\n\n"
+		return "plugins {\n\tid(\"module-library-common\")\n\tid(\"test-library-closures\")\n}\n\n$dependencies" +
+			"releaseIsolation {\n\tpackages.addAll(\"com.example.legacy\", \"com.example.modern\")\n}\n"
+	}
+
+	private fun commonSource(project: TestProject, extra: String) {
+		project.write("anvil-player/player-library/library-mcprotocol/mcprotocol-common/src/main/java/demo/common/DemoWorker.java", """
+			package demo.common;
+
+			public final class DemoWorker {
+				$extra
 			}
 		""")
 	}

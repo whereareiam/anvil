@@ -4,6 +4,7 @@ import me.whereareiam.anvil.buildlogic.module.JavaRelease
 import me.whereareiam.anvil.buildlogic.module.catalog
 import me.whereareiam.anvil.buildlogic.module.featureVersion
 import me.whereareiam.anvil.buildlogic.module.library
+import me.whereareiam.anvil.buildlogic.packaging.CheckServiceDescriptors
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
@@ -45,6 +46,7 @@ dependencies {
 	compileOnly(catalog.library("annotations"))
 
 	testCompileOnly(catalog.library("annotations"))
+	testImplementation(catalog.library("awaitility"))
 	testImplementation(catalog.library("junit-jupiter"))
 	testRuntimeOnly(catalog.library("junit-platform"))
 }
@@ -90,8 +92,22 @@ val sharedTestDoubles = tasks.register<CheckSharedTestDoubles>("checkSharedTestD
 	report.set(layout.buildDirectory.file("reports/test-doubles/shared-test-doubles.txt"))
 }
 
+// Services whose providers one project owns: only that project's JAR ships their descriptor. The agent's embedded
+// endpoint is server side, so the agent client, which the launcher embeds, must not install it in the host.
+val serviceOwners = mapOf(
+	"me.whereareiam.anvil.agent.server.api.transport.AgentServerProvider" to ":anvil-process:process-agent:agent-server:server-common",
+)
+
+val serviceDescriptors = tasks.register<CheckServiceDescriptors>("checkServiceDescriptors") {
+	group = LifecycleBasePlugin.VERIFICATION_GROUP
+	description = "Verifies that the module's JAR ships no provider of a service another project owns."
+	jar.set(tasks.named<Jar>("jar").flatMap { it.archiveFile })
+	ownedServices.putAll(serviceOwners.filterValues { it != project.path })
+	report.set(layout.buildDirectory.file("reports/packaging/service-descriptors.txt"))
+}
+
 tasks.named("check") {
-	dependsOn(sharedTestDoubles)
+	dependsOn(sharedTestDoubles, serviceDescriptors)
 }
 
 // An edition's members derive their family and published artifact ID from their folders through module-edition, so a

@@ -16,6 +16,9 @@ dependencies {
 	compileOnly(libs.bukkit.spigot)
 
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
+
+	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
+	testImplementation(libs.bukkit.spigot)
 }
 
 // The agent uses only API names that Mojang and Spigot mappings share, so Paper loads it without remapping.

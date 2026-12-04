@@ -22,4 +22,5 @@ dependencies {
 	testImplementation(projects.anvilEdition.editionJava.javaProtocol.protocolApi)
 	testImplementation(projects.anvilPlayer.playerApi)
 	testImplementation(testFixtures(projects.anvilPlayer.playerApi))
+	testImplementation(libs.threeten.extra)
 }

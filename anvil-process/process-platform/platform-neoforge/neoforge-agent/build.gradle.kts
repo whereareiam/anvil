@@ -15,6 +15,9 @@ toolkitPublish {
 // later releases keep, so one mod JAR loads on every supported release.
 neoForge {
 	version = libs.versions.neoforge.get()
+
+	// The tests compare the agent's descriptor with its @Mod annotation.
+	addModdingDependenciesTo(sourceSets.test.get())
 }
 
 dependencies {
@@ -22,6 +25,10 @@ dependencies {
 	compileOnly(projects.anvilProcess.processAgent.agentServer.serverApi)
 
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
+
+	testImplementation(projects.anvilApi)
+	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
+	testImplementation(libs.jackson.toml)
 }
 
 // NeoForge refuses a mod whose version does not start with a digit, which a branch-qualified build such as

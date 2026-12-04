@@ -21,10 +21,10 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * A worker class path of chosen class-path roots: a loader that sees only those roots' resources, so a test controls
- * which segments a worker finds while classes still come from the test class path, where the real client segments
- * would otherwise be visible, and the class files that loader defines classes from, the test class path followed by
- * the roots, on which the worker checks each segment's linkage.
+ * A worker class path of chosen class-path roots and the class files on which the worker checks each segment's
+ * linkage. {@link #open} gives a loader that sees only those roots' resources, so a test controls which segments a
+ * worker finds while classes still come from the test class path, where the real client segments would otherwise be
+ * visible; {@link #worker} gives the class path of a real worker, whose loader defines every class from its roots.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class SegmentRoots implements AutoCloseable {
@@ -38,18 +38,10 @@ final class SegmentRoots implements AutoCloseable {
 	 * @return the class path, to close after use
 	 */
 	static @NotNull SegmentRoots open(@NotNull Path... roots) {
-		URL[] urls = new URL[roots.length];
 		List<Path> files = new ArrayList<>();
 		for (String entry : System.getProperty("java.class.path").split(Pattern.quote(File.pathSeparator)))
 			if (!entry.isEmpty()) files.add(Path.of(entry));
-		try {
-			for (int index = 0; index < roots.length; index++) {
-				urls[index] = roots[index].toUri().toURL();
-				files.add(roots[index]);
-			}
-		} catch (MalformedURLException exception) {
-			throw new IllegalArgumentException(exception);
-		}
+		files.addAll(List.of(roots));
 
 		ClassLoader classesOnly = new ClassLoader(SegmentRoots.class.getClassLoader()) {
 			@Override
@@ -62,7 +54,21 @@ final class SegmentRoots implements AutoCloseable {
 				return Collections.emptyEnumeration();
 			}
 		};
-		return new SegmentRoots(new URLClassLoader(urls, classesOnly), ClassPath.open(files, JdkClasses.running()));
+		return new SegmentRoots(new URLClassLoader(urls(List.of(roots)), classesOnly), ClassPath.open(files, JdkClasses.running()));
+	}
+
+	/**
+	 * Opens the class path of a real worker: a loader that defines every class and finds every resource of exactly the
+	 * given roots, apart from the test's classes as the worker JVM's own loader is, and the roots' class files on top
+	 * of the JDK. The adapters of its segments are classes of that loader, so a test reads which segments the worker
+	 * selects and whether they link, but cannot call their adapters.
+	 *
+	 * @param roots the worker's class path in order
+	 * @return the class path, to close after use
+	 */
+	static @NotNull SegmentRoots worker(@NotNull List<Path> roots) {
+		return new SegmentRoots(new URLClassLoader(urls(roots), ClassLoader.getPlatformClassLoader()),
+				ClassPath.open(roots, JdkClasses.running()));
 	}
 
 	/**
@@ -105,5 +111,16 @@ final class SegmentRoots implements AutoCloseable {
 		} catch (IOException exception) {
 			throw new IllegalStateException(exception);
 		}
+	}
+
+	private static URL[] urls(List<Path> roots) {
+		URL[] urls = new URL[roots.size()];
+		try {
+			for (int index = 0; index < urls.length; index++)
+				urls[index] = roots.get(index).toUri().toURL();
+		} catch (MalformedURLException exception) {
+			throw new IllegalArgumentException(exception);
+		}
+		return urls;
 	}
 }

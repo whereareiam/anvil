@@ -23,6 +23,7 @@ import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import me.whereareiam.anvil.testkit.support.TestExtensionLoader;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * of the built-in capabilities: the fixture library speaks the Java Edition protocol in-process to a server that puts
  * the player in a level with one chunk column and echoes chat.
  */
+@Tag("integration")
 class ExternalJavaLibraryIntegrationTest {
 	private static final String LIBRARY = "java-fixture";
 

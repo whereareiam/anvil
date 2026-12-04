@@ -15,4 +15,7 @@ neoForge {
 dependencies {
 	compileOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinTicks.ticksAgent)
 	compileOnly(projects.anvilProcess.processAgent.agentServer.serverApi)
+
+	testImplementation(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinTicks.ticksAgent)
+	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
 }

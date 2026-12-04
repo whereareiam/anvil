@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.buildlogic
 
+import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -7,12 +8,14 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
 /**
- * Builds a Gradle plugin module and a shaded agent to check what the packaging conventions stamp into JARs, and
- * that a published module must describe itself.
+ * Builds a Gradle plugin module and a shaded agent to check what the packaging conventions stamp into JARs, that a
+ * published module must describe itself, and that a module's JAR ships only the service descriptors it may.
  */
 class PackagingConventionsFunctionalTest {
 	@TempDir
 	lateinit var directory: File
+
+	private val serverProvider = "me.whereareiam.anvil.agent.server.api.transport.AgentServerProvider"
 
 	@Test
 	fun `descriptors and manifests carry the module version and published modules need a description`() {
@@ -48,6 +51,42 @@ class PackagingConventionsFunctionalTest {
 		project.write("published/build.gradle.kts", "plugins {\n\tid(\"module-java\")\n\tid(\"packaging-publication\")\n}\n")
 		val undescribed = project.fail("help")
 		assertTrue(undescribed.output.contains(":published is published and must declare a description"), undescribed.output)
+	}
+
+	@Test
+	fun `only the project that owns a service ships its descriptor`() {
+		val project = TestProject(directory)
+		val server = "anvil-process/process-agent/agent-server/server-common"
+		project.write("settings.gradle.kts", """
+			dependencyResolutionManagement {
+				repositories {
+					mavenCentral()
+				}
+			}
+
+			rootProject.name = "services-consumer"
+			include(":client", ":anvil-process:process-agent:agent-server:server-common")
+		""")
+		listOf("client", server).forEach { module ->
+			project.write("$module/build.gradle.kts", "plugins {\n\tid(\"module-java\")\n}\n")
+			project.write("$module/src/main/resources/META-INF/services/$serverProvider", "demo.server.Endpoint\n")
+			project.write("$module/src/main/resources/META-INF/services/demo.Unrelated", "demo.Unrelated\n")
+		}
+
+		val owner = project.run(":anvil-process:process-agent:agent-server:server-common:check")
+		assertEquals(TaskOutcome.SUCCESS, owner.task(":anvil-process:process-agent:agent-server:server-common:checkServiceDescriptors")?.outcome,
+			owner.output)
+		assertEquals(listOf("2 service descriptors checked", "demo.Unrelated", serverProvider),
+			project.file("$server/build/reports/packaging/service-descriptors.txt").readLines())
+
+		val client = project.fail(":client:check")
+		assertTrue(client.output.contains("client.jar must not ship providers of services another project owns:\n"
+			+ "  META-INF/services/$serverProvider, which only :anvil-process:process-agent:agent-server:server-common ships"),
+			client.output)
+
+		project.file("client/src/main/resources/META-INF/services/$serverProvider").delete()
+		val unrelated = project.run(":client:check")
+		assertEquals(TaskOutcome.SUCCESS, unrelated.task(":client:checkServiceDescriptors")?.outcome, unrelated.output)
 	}
 
 	private fun writeProject(project: TestProject) {

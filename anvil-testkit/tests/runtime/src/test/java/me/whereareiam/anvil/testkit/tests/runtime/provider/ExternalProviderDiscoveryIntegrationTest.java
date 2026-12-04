@@ -32,6 +32,7 @@ import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import me.whereareiam.anvil.testkit.support.TestExtensionLoader;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -53,6 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Verifies external protocol-library selection and capability validation without launching Minecraft.
  */
+@Tag("integration")
 class ExternalProviderDiscoveryIntegrationTest {
 	@TempDir
 	Path temporary;

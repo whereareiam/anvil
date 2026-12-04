@@ -19,6 +19,7 @@ import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Plans Java with the bundled platform providers and the version data they ship, through the
  * planner embedded in the launcher; every refusal happens before any artifact is downloaded.
  */
+@Tag("integration")
 class PlatformJavaPlanningIntegrationTest {
 	private static final Map<String, PlatformProvider> PROVIDERS = ServiceLoader.load(PlatformProvider.class).stream()
 			.map(ServiceLoader.Provider::get)

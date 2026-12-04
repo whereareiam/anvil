@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -341,8 +342,8 @@ class ClientMovementTest {
 		operations.call(MovementChannel.PHYSICS, false);
 		long ticks = state().ticks();
 
-		sleep(150);
-		assertEquals(ticks, state().ticks());
+		await("no tick after physics turned off").during(Duration.ofMillis(150)).atMost(Duration.ofSeconds(5))
+				.until(() -> state().ticks() == ticks);
 		assertFalse(state().physics());
 		assertTrue(state().position().y() < 200.0);
 	}
@@ -361,7 +362,8 @@ class ClientMovementTest {
 			client.player.deliver(teleport(new Vec3d(8.5, 66.0, 8.5), 0.0F, 0.0F, Set.of()));
 
 			awaitState(state -> state.failure() != null);
-			sleep(150);
+			await("the failure reported once").during(Duration.ofMillis(150)).atMost(Duration.ofSeconds(5))
+					.until(() -> reported.toString(StandardCharsets.UTF_8).lines().count() == 1);
 		} finally {
 			System.setErr(standardError);
 		}
@@ -376,20 +378,8 @@ class ClientMovementTest {
 	}
 
 	private void awaitState(@NotNull Predicate<MovementState> reached) {
-		long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
-		while (!reached.test(state())) {
-			assertTrue(System.nanoTime() < deadline, "the state was not reached: " + state());
-			sleep(5);
-		}
-	}
-
-	private static void sleep(long millis) {
-		try {
-			Thread.sleep(millis);
-		} catch (InterruptedException exception) {
-			Thread.currentThread().interrupt();
-			throw new IllegalStateException(exception);
-		}
+		await("the movement state").atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(5))
+				.until(this::state, reached);
 	}
 
 	private @NotNull TestClient bind(@NotNull TestClient client) {

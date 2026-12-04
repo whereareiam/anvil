@@ -16,6 +16,8 @@ import me.whereareiam.anvil.api.scenario.ScenarioFactory;
 import me.whereareiam.anvil.api.scenario.ScenarioHook;
 import me.whereareiam.anvil.api.scenario.ScenarioObserver;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -324,6 +326,95 @@ class AnvilEngineTest {
 		}
 		engine.close();
 		assertEquals(List.of("context:false", "shared"), events);
+	}
+
+	@Nested
+	class Preparation {
+		@Test
+		void defersGlobalExtensionsAndSetupUntilFullStartAndExecutesThemOnlyOnce() {
+			var executor = new RecordingFactory();
+			try (var engine = preparedEngine(executor)) {
+				ScenarioContext prepared = engine.prepare(preparedScenario());
+				assertEquals(List.of("prepare"), events);
+				prepared.start();
+				prepared.start();
+				assertEquals(List.of("prepare", "scoped-start", "extension", "setup", "scoped-start"), events);
+				prepared.finish(false);
+			}
+			assertEquals(List.of("prepare", "scoped-start", "extension", "setup", "scoped-start",
+					"extension-finish:false", "scoped-finish:false", "shared-close"), events);
+		}
+
+		@Test
+		void ordinaryStartUsesTheSamePreparationLifecycle() {
+			try (var engine = preparedEngine(new RecordingFactory()); var context = engine.start(preparedScenario())) {
+				assertEquals(List.of("prepare", "scoped-start", "extension", "setup"), events);
+			}
+			assertTrue(events.contains("scoped-finish:true"));
+		}
+
+		@Test
+		void failedDeferredSetupFinalizesWithFailureAndIsNotRetainedByEngine() {
+			var definition = preparedScenario().toBuilder()
+					.setupHook(context -> { throw new IllegalStateException("Setup failed"); }).build();
+			try (var engine = preparedEngine(new RecordingFactory())) {
+				var prepared = engine.prepare(definition);
+				assertThrows(RuntimeException.class, prepared::start);
+				assertTrue(events.contains("extension-finish:false"));
+				assertTrue(events.contains("scoped-finish:false"));
+				assertThrows(IllegalStateException.class, prepared::start);
+			}
+			assertEquals(1, events.stream().filter("scoped-finish:false"::equals).count());
+		}
+
+		private AnvilEngine preparedEngine(ScenarioFactory executor) {
+			return new AnvilEngine(EngineOptions.builder().eulaAccepted(true).build(), executor,
+					List.of(context -> {
+						events.add("extension");
+						return successful -> events.add("extension-finish:" + successful);
+					}), List.of(() -> events.add("shared-close")));
+		}
+
+		private AnvilScenario preparedScenario() {
+			return AnvilScenario.builder().name("prepared").entrypoint("server")
+					.server(MinecraftServer.builder().name("server").platform("paper")
+							.distribution(Distribution.remote("1.21.11", "132")).build())
+					.setupHook(context -> events.add("setup")).build();
+		}
+
+		private final class RecordingFactory implements ScenarioFactory {
+			@Override
+			public @NotNull ScenarioContext create(@NotNull AnvilScenario scenario, @Nullable ScenarioObserver observer) {
+				events.add("prepare");
+				return new RecordingContext(scenario);
+			}
+		}
+
+		private final class RecordingContext implements ScenarioContext {
+			private final AnvilScenario scenario;
+			private boolean finished;
+
+			private RecordingContext(AnvilScenario scenario) { this.scenario = scenario; }
+
+			@Override
+			public void start() { events.add("scoped-start"); }
+
+			@Override
+			public @NotNull AnvilScenario definition() { return scenario; }
+
+			@Override
+			public @NotNull ScenarioProcesses processes() { throw new UnsupportedOperationException("Global lifecycle fixture"); }
+
+			@Override
+			public @NotNull PlayerManager players() { throw new UnsupportedOperationException("Global lifecycle fixture"); }
+
+			@Override
+			public void finish(boolean successful) {
+				if (finished) return;
+				finished = true;
+				events.add("scoped-finish:" + successful);
+			}
+		}
 	}
 
 	private ScenarioEngine engine(ScenarioFactory executor, ScenarioExtension... extensions) {

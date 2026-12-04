@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,8 +44,8 @@ class PhysicsLoopTest {
 		assertTrue(thread.get().isVirtual());
 		assertEquals("anvil-physics-Alice", thread.get().getName());
 		assertFalse(loop.running());
-		sleep(50);
-		assertEquals(stopped, ticks.get());
+		await("no tick after the loop stopped").during(Duration.ofMillis(50)).atMost(Duration.ofSeconds(5))
+				.until(() -> ticks.get() == stopped);
 	}
 
 	@Test
@@ -65,41 +66,44 @@ class PhysicsLoopTest {
 			}
 			woken.countDown();
 		});
-		while (waiter.getState() != Thread.State.WAITING && waiter.getState() != Thread.State.TIMED_WAITING) sleep(1);
+		await("the waiter waits").atMost(Duration.ofSeconds(5)).pollInterval(Duration.ofMillis(1))
+				.until(() -> waiter.getState() == Thread.State.TIMED_WAITING);
 
 		broken.set(true);
 
 		assertTrue(woken.await(5, TimeUnit.SECONDS));
 		assertEquals("turned off", waited.get().getMessage());
-		sleep(30);
-		assertEquals(List.of(failure), failures);
+		await("the failure reported once").during(Duration.ofMillis(30)).atMost(Duration.ofSeconds(5))
+				.until(() -> failures.equals(List.of(failure)));
 		assertFalse(loop.running());
 	}
 
 	@Test
 	void runsNoTickThatWaitedForTheLockAfterItClosed() {
+		Thread thread = startedThread();
 		loop.run(() -> {
-			loop.start();
-			sleep(30);
+			awaitTickWaitingForTheLock(thread);
 			loop.close();
 		});
+		int closed = ticks.get();
 
-		sleep(50);
-		assertEquals(0, ticks.get());
+		await("no tick after the loop closed").during(Duration.ofMillis(50)).atMost(Duration.ofSeconds(5))
+				.until(() -> ticks.get() == closed);
 		assertFalse(loop.running());
 		assertThrows(IllegalStateException.class, loop::start);
 	}
 
 	@Test
 	void runsNoTickAfterItStopped() {
+		Thread thread = startedThread();
 		loop.run(() -> {
-			loop.start();
-			sleep(30);
+			awaitTickWaitingForTheLock(thread);
 			loop.stop();
 		});
+		int stopped = ticks.get();
 
-		sleep(50);
-		assertEquals(0, ticks.get());
+		await("no tick after the loop stopped").during(Duration.ofMillis(50)).atMost(Duration.ofSeconds(5))
+				.until(() -> ticks.get() == stopped);
 	}
 
 	@Test
@@ -112,12 +116,26 @@ class PhysicsLoopTest {
 		assertTrue(failure.getMessage().contains("did not reach"), failure.getMessage());
 	}
 
-	private static void sleep(long millis) {
-		try {
-			Thread.sleep(millis);
-		} catch (InterruptedException exception) {
-			Thread.currentThread().interrupt();
-			throw new IllegalStateException(exception);
-		}
+	/**
+	 * Starts the loop and returns its thread once its first tick ran.
+	 */
+	private Thread startedThread() {
+		AtomicReference<Thread> thread = new AtomicReference<>();
+		tick.set(() -> {
+			thread.set(Thread.currentThread());
+			ticks.incrementAndGet();
+		});
+		loop.start();
+		loop.await(() -> ticks.get() >= 1, Duration.ofSeconds(5), "stopped");
+		return thread.get();
+	}
+
+	/**
+	 * Waits, holding the loop's lock, until the loop's next tick is due and waits for the lock: its thread parks
+	 * without a timeout, where between ticks it sleeps with one.
+	 */
+	private static void awaitTickWaitingForTheLock(Thread thread) {
+		await("a tick waits for the lock").atMost(Duration.ofSeconds(5)).pollInterval(Duration.ofMillis(1))
+				.until(() -> thread.getState() == Thread.State.WAITING);
 	}
 }
