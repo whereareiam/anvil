@@ -1,17 +1,26 @@
 package me.whereareiam.anvil.agent.client.transport.connection;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import org.junit.jupiter.api.Test;
 
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.time.Duration;
+import java.util.ServiceLoader;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JsonLineAgentConnectionProviderTest {
+	@Test
+	void isFoundAsTheConnectionProviderService() {
+		assertInstanceOf(JsonLineAgentConnectionProvider.class,
+				ServiceLoader.load(AgentConnectionProvider.class, getClass().getClassLoader()).findFirst().orElseThrow());
+	}
+
 	@Test
 	void reportsHowLongItWaitedAndWhyTheLastAttemptFailedWhenNoAgentListens() throws Exception {
 		int port;

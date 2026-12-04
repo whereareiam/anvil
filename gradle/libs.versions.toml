@@ -8,7 +8,7 @@ asm = "9.11.1"
 kotlin = "2.4.21"
 shadow = "9.6.1"
 freefair = "9.8.3"
-toolkit = "dev-489d527"
+toolkit = "dev-711bb78"
 
 # compile time processing
 lombok = "1.18.42"
@@ -52,8 +52,10 @@ netty = "4.2.21.Final"
 minecraft-auth = "5.0.2"
 
 # testing
+awaitility = "4.3.0"
 junit4 = "4.13.2"
 junit = "6.1.3"
+threeten-extra = "1.8.0"
 
 [libraries]
 
@@ -97,10 +99,12 @@ netty-all = { group = "io.netty", name = "netty-all", version.ref = "netty" }
 minecraft-auth = { group = "net.raphimc", name = "MinecraftAuth", version.ref = "minecraft-auth" }
 
 # testing
+awaitility = { group = "org.awaitility", name = "awaitility", version.ref = "awaitility" }
 junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit" }
 junit-platform = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junit" }
 junit-vintage = { group = "org.junit.vintage", name = "junit-vintage-engine", version.ref = "junit" }
+threeten-extra = { group = "org.threeten", name = "threeten-extra", version.ref = "threeten-extra" }
 
 [plugins]
 

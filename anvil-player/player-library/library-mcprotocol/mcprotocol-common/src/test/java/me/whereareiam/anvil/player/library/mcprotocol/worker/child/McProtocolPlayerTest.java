@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -119,27 +121,29 @@ class McProtocolPlayerTest {
 	}
 
 	@Test
-	void prefersTheServersReasonOverAConnectionThatClosedFirst() throws Exception {
+	void prefersTheServersReasonOverAConnectionThatClosedFirst() {
 		try (McProtocolPlayer player = player(null)) {
 			player.connect();
 			Object session = client.sessions().getFirst();
 
 			client.listener(session).disconnected(session, DisconnectCause.CONNECTION_LOST, "disconnect.endOfStream");
 			client.listener(session).disconnected(session, DisconnectCause.SERVER, "anvil:kicked");
-			Thread.sleep(600);
+			// The closed connection's report, due after its grace period, never follows the server's reason.
+			await("one disconnect").during(Duration.ofMillis(600)).atMost(Duration.ofSeconds(5))
+					.until(() -> events().size() == 1);
 
 			assertEquals(List.of(new PlayerConnectionEvent(false, "anvil:kicked", DisconnectCause.SERVER, null)), events());
 		}
 	}
 
 	@Test
-	void reportsAClosedConnectionOnceNoReasonFollowsAndARefusedEncryptionAtOnce() throws Exception {
+	void reportsAClosedConnectionOnceNoReasonFollowsAndARefusedEncryptionAtOnce() {
 		try (McProtocolPlayer player = player(null)) {
 			player.connect();
 			Object first = client.sessions().getFirst();
 			client.listener(first).disconnected(first, DisconnectCause.CONNECTION_LOST, "disconnect.endOfStream");
 			assertEquals(List.of(), events());
-			Thread.sleep(600);
+			await("the closed connection").atMost(Duration.ofSeconds(5)).until(() -> !events().isEmpty());
 			assertEquals(DisconnectCause.CONNECTION_LOST, events().getFirst().cause());
 
 			player.rejoin();

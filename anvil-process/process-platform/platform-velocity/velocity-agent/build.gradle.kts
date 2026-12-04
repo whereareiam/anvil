@@ -18,4 +18,8 @@ dependencies {
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
 
 	annotationProcessor(libs.velocity)
+
+	testImplementation(projects.anvilApi)
+	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
+	testImplementation(libs.velocity)
 }

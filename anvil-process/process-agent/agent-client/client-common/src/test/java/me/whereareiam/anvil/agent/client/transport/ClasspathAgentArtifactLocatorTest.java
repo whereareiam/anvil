@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.agent.client.transport;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.client.api.AgentArtifactLocator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -8,16 +9,24 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ServiceLoader;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClasspathAgentArtifactLocatorTest {
 	@TempDir
 	Path temporary;
+
+	@Test
+	void isFoundAsTheArtifactLocatorService() {
+		assertInstanceOf(ClasspathAgentArtifactLocator.class,
+				ServiceLoader.load(AgentArtifactLocator.class, getClass().getClassLoader()).findFirst().orElseThrow());
+	}
 
 	@Test
 	void usesTheExactClasspathJar() throws Exception {

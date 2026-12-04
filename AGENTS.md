@@ -127,7 +127,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   exposes `player-api` declares it through `architecture.dependsOnApis`, and the player, library and capability
   families declare each edition API they use the same way. The editions depend on no player, library or capability
   family but `player-api`. The agent protocol's client and server families (`agent-client`, `agent-server`) share only
-  `agent-api`; they must not depend on or re-export each other's API or implementation.
+  `agent-api`; they must not depend on or re-export each other's API or implementation, and only `server-common`'s JAR
+  ships the `AgentServerProvider` service descriptor, which `checkServiceDescriptors` of `module-defaults` enforces.
 - Keep concrete platform SDKs, MCProtocolLib, serialization, transport implementations, and assembly
   modules out of `anvil-api`. Global declarations and engine/scenario registration belong in core;
   scoped services stay in their owning APIs even when another family needs them.
@@ -614,12 +615,14 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   (`segment { extends(...) }`) and names each base class it brings its own version of in `replaces("<binary
   name>")`, which the build validates; code a chain shares, its public `JavaClient` base and abstract bases of
   translations whose bulk does not change, lives in the chain's earliest segment, and each segment has its own
-  `McProtocolClientAdapter`. Add the release to `McProtocolWorkerContractTest`,
+  `McProtocolClientAdapter`. Add the release to `ProtocolWorkerProcessIntegrationTest`,
   platform `known` versions and `[[java]]` rows only where Java changes, and add a `live-matrix.toml` row for each
   combination the live suites should run, which makes it verified; every other listed version is COMPATIBLE, and user-supplied release
   data is UNTESTED. Update the versions page, the Java table, the README, and the FAQ. The worker shell never
   imports MCProtocolLib; release-specific client code lives only in `mcprotocol-java` segments, whose
-  classes the worker's self-check links before it uses them. A release with an unpinned closure is
+  classes the worker's self-check links before it uses them. `checkReleaseIsolation` of the `module-library-common`
+  convention, part of the common project's `check`, fails a common class that references a package the releases
+  bring, which the project's `releaseIsolation { }` lists. A release with an unpinned closure is
   listed but cannot be launched: preparing a scenario whose servers would use it by default prints a warning,
   and creating a player that selects it is refused.
 
@@ -892,8 +895,9 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   settings/composite convention classpath. Keep it independent of the producer and of project plugins such as
   architecture, publication, and the IntelliJ plugin. Its `build-libraries` plugin owns the library registry, the
   library repositories that `settings.gradle.kts` declares as data (`libraryRepositories { url(...) }`, searched in
-  order by `pinLibraryReleases`), and checks that each library family root applies `module-library` and each
-  folder holding segments applies `module-adapter`. Its `build-platforms` plugin checks that each project shipping
+  order by `pinLibraryReleases`), and checks that each library family root applies `module-library`, each library's
+  common project (`LibraryRegistry.commonProjectPath`) applies `module-library-common` and each folder holding
+  segments applies `module-adapter`. Its `build-platforms` plugin checks that each project shipping
   platform agent data applies `module-platform-provider`.
 - Segments check their linkage against the locked `[[release.artifact]]` closures that workers download, not the
   release module's dependency graph; worker tests run on the same closures through the `test-library-closures`

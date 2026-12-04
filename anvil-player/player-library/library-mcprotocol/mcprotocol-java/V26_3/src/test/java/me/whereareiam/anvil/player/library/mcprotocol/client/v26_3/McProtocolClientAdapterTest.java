@@ -1,8 +1,17 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_3;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufUtil;
+import io.netty.buffer.Unpooled;
+import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
+import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.LevelChunkSection;
 import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
 import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
 import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
 import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowDialog;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundEntityPositionSync;
@@ -25,28 +34,53 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.move.Serverbound
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerRot;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerStatusOnly;
+import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.InteractionHand;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
+import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
+import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import net.kyori.adventure.key.Key;
+import org.cloudburstmc.nbt.NbtMap;
 import org.geysermc.mcprotocollib.network.ClientSession;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
+import org.geysermc.mcprotocollib.protocol.codec.MinecraftTypes;
+import org.geysermc.mcprotocollib.protocol.data.game.RegistryEntry;
+import org.geysermc.mcprotocollib.protocol.data.game.chunk.ChunkSection;
+import org.geysermc.mcprotocollib.protocol.data.game.chunk.DataPalette;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.Attribute;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.AttributeType;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.player.GameMode;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerSpawnInfo;
+import org.geysermc.mcprotocollib.protocol.data.game.level.LightUpdateData;
+import org.geysermc.mcprotocollib.protocol.data.game.level.block.BlockEntityInfo;
+import org.geysermc.mcprotocollib.protocol.packet.configuration.clientbound.ClientboundRegistryDataPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundUpdateAttributesPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.ClientboundLevelChunkWithLightPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundPlayerAbilitiesPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundPunchPacket;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
+import java.util.Map;
 import java.util.ServiceLoader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class McProtocolClientAdapterTest {
+	private final PacketTable<Packet> packets = McProtocolClientAdapter.packets(PacketDemand.EVERY);
+
 	@Test
 	void isTheOnlyClientOfTheSegment() {
 		List<Class<?>> clients = ServiceLoader.load(McProtocolClient.class).stream()
@@ -120,6 +154,162 @@ class McProtocolClientAdapterTest {
 		assertTrue(client.supports(ServerboundAttack.class));
 		assertTrue(client.supports(ServerboundPunch.class));
 		assertFalse(client.supports(ServerboundSwing.class));
+	}
+
+	/**
+	 * The release's packet table decodes chunk columns through the 1.21.11 chunk translation, which sizes a column by
+	 * the level the connection's last respawn named.
+	 */
+	@Nested
+	class Chunks {
+		/**
+		 * The registry sizes the library's section writer grows a section by; reading needs neither.
+		 */
+		private static final int BLOCK_STATES = 30_000;
+		private static final int BIOMES = 64;
+
+		@Test
+		void skipsTheFluidCountEachSectionStartsWith() {
+			ChunkSection water = section(3);
+			water.setBlock(1, 2, 3, 86);
+			ChunkSection stone = section(0);
+			stone.setBlock(4, 5, 6, 1);
+			respawnInTwoSections();
+
+			ClientboundLevelChunkWithLight chunk = assertInstanceOf(ClientboundLevelChunkWithLight.class,
+					packets.decode(chunk(water, stone)));
+
+			assertEquals(new ChunkPosition(0, 0), chunk.position());
+			assertEquals(86, chunk.sections().getFirst().blockState(1, 2, 3));
+			assertEquals(LevelChunkSection.AIR, chunk.sections().getFirst().blockState(0, 0, 0));
+			assertEquals(1, chunk.sections().get(1).blockState(4, 5, 6));
+		}
+
+		/**
+		 * Respawns the connection in an overworld of two sections from height -64, which the table's chunk
+		 * translation sizes the column by.
+		 */
+		private void respawnInTwoSections() {
+			packets.decode(new ClientboundRegistryDataPacket(Key.key("minecraft:dimension_type"), List.of(
+					new RegistryEntry(Key.key("minecraft:overworld"), NbtMap.builder()
+							.putString("effects", "minecraft:overworld")
+							.putInt("min_y", -64)
+							.putInt("height", 32)
+							.build())
+			)));
+			ClientboundRespawn respawn = assertInstanceOf(ClientboundRespawn.class, packets.decode(
+					new ClientboundRespawnPacket(new PlayerSpawnInfo(0, Key.key("minecraft:overworld"), 0,
+							GameMode.SURVIVAL, GameMode.SURVIVAL, false, false, null, 0, 63), false, false)));
+			assertEquals(DimensionType.withEffects("minecraft:overworld", "minecraft:overworld", -64, 32),
+					respawn.dimensionType());
+		}
+
+		private static ChunkSection section(int fluids) {
+			return new ChunkSection(0, fluids, DataPalette.createForBlockState(LevelChunkSection.AIR, BLOCK_STATES),
+					DataPalette.createForBiome(0, BIOMES));
+		}
+
+		private static ClientboundLevelChunkWithLightPacket chunk(ChunkSection... sections) {
+			ByteBuf buf = Unpooled.buffer();
+			for (ChunkSection section : sections) MinecraftTypes.writeChunkSection(buf, section);
+
+			LightUpdateData light = new LightUpdateData(new BitSet(), new BitSet(), new BitSet(), new BitSet(), List.of(),
+					List.of());
+			return new ClientboundLevelChunkWithLightPacket(0, 0, ByteBufUtil.getBytes(buf), Map.of(),
+					new BlockEntityInfo[0], light);
+		}
+	}
+
+	/**
+	 * The release's packet table decodes the attributes Minecraft 26.2 added by the keys the release's library gives
+	 * them.
+	 */
+	@Nested
+	class Attributes {
+		@Test
+		void decodesTheAttributesTheReleaseAddedByTheirKeys() {
+			assertEquals(new ClientboundUpdateAttributes(new EntityId(7), List.of(
+					new AttributeSnapshot("minecraft:bounciness", 0.5, List.of()),
+					new AttributeSnapshot("minecraft:friction_modifier", 1, List.of())
+			)), packets.decode(new ClientboundUpdateAttributesPacket(7, List.of(
+					new Attribute(AttributeType.Builtin.BOUNCINESS, 0.5, List.of()),
+					new Attribute(AttributeType.Builtin.FRICTION_MODIFIER, 1, List.of())
+			))));
+		}
+	}
+
+	/**
+	 * The release's registry entries carry any tag as their data, and the release's packet table reads a dimension
+	 * type's description only from a compound, which names the type's block heights.
+	 */
+	@Nested
+	class Connection {
+		@Test
+		void readsTheEffectsOfACompoundDescriptionAndTakesVanillaEffectsWithoutOne() {
+			packets.decode(new ClientboundRegistryDataPacket(Key.key("minecraft:dimension_type"), List.of(
+					new RegistryEntry(Key.key("minecraft:the_end"), null),
+					new RegistryEntry(Key.key("example:void"), NbtMap.builder()
+							.putString("effects", "minecraft:the_nether")
+							.putInt("min_y", 0)
+							.putInt("height", 128)
+							.build())
+			)));
+
+			assertEquals(DimensionType.known("minecraft:the_end").toBuilder().defaultClock("minecraft:the_end").build(),
+					respawnInto(0).dimensionType());
+			assertEquals(DimensionType.withEffects("example:void", "minecraft:the_nether", 0, 128),
+					respawnInto(1).dimensionType());
+		}
+
+		@Test
+		void readsTheClockADescriptionNamesAndTheClockOfAVanillaTypeWithoutOne() {
+			packets.decode(new ClientboundRegistryDataPacket(Key.key("minecraft:dimension_type"), List.of(
+					new RegistryEntry(Key.key("minecraft:overworld"), null),
+					new RegistryEntry(Key.key("minecraft:the_nether"), null),
+					new RegistryEntry(Key.key("example:void"), NbtMap.builder()
+							.putString("skybox", "end")
+							.putString("default_clock", "example:slow")
+							.putInt("min_y", 0)
+							.putInt("height", 256)
+							.build())
+			)));
+
+			assertEquals("minecraft:overworld", respawnInto(0).dimensionType().defaultClock());
+			assertNull(respawnInto(1).dimensionType().defaultClock());
+			assertEquals("example:slow", respawnInto(2).dimensionType().defaultClock());
+		}
+
+		@Test
+		void readsFastLavaFromTheEnvironmentAttributeOfADescriptionAndOfTheVanillaNether() {
+			packets.decode(new ClientboundRegistryDataPacket(Key.key("minecraft:dimension_type"), List.of(
+					new RegistryEntry(Key.key("minecraft:the_nether"), null),
+					new RegistryEntry(Key.key("example:hot"), NbtMap.builder()
+							.putString("skybox", "none")
+							.putInt("min_y", 0)
+							.putInt("height", 256)
+							.putCompound("attributes", NbtMap.builder()
+									.putCompound("minecraft:gameplay/fast_lava", NbtMap.builder()
+											.putString("modifier", "xnor")
+											.putBoolean("argument", false)
+											.build())
+									.build())
+							.build()),
+					new RegistryEntry(Key.key("example:flagged"), NbtMap.builder()
+							.putInt("min_y", 0)
+							.putInt("height", 256)
+							.putBoolean("ultrawarm", true)
+							.build())
+			)));
+
+			assertTrue(respawnInto(0).dimensionType().fastLava());
+			assertTrue(respawnInto(1).dimensionType().fastLava());
+			assertFalse(respawnInto(2).dimensionType().fastLava());
+		}
+
+		private ClientboundRespawn respawnInto(int type) {
+			return (ClientboundRespawn) packets.decode(new ClientboundRespawnPacket(new PlayerSpawnInfo(type,
+					Key.key("minecraft:arena"), 0, GameMode.SURVIVAL, GameMode.SURVIVAL, false, false, null, 0, 63), false, false));
+		}
 	}
 
 	/**

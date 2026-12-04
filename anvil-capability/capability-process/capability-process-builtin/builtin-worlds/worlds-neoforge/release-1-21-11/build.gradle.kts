@@ -17,4 +17,7 @@ neoForge {
 dependencies {
 	compileOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinWorlds.worldsAgent)
 	compileOnly(projects.anvilProcess.processAgent.agentServer.serverApi)
+
+	testImplementation(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinWorlds.worldsAgent)
+	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
 }

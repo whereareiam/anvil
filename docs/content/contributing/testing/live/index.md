@@ -79,7 +79,7 @@ that every built-in capability is installed, none reported unavailable. `ClientS
 segments link against the class files of every release they serve, as the worker does:
 
 ```shell
-./gradlew :anvil-player:player-library:library-mcprotocol:mcprotocol-common:test --tests '*McProtocolWorkerContractTest'
+./gradlew :anvil-player:player-library:library-mcprotocol:mcprotocol-common:test --tests '*ProtocolWorkerProcessIntegrationTest'
 ```
 
 Retain coverage for every release. [Adding a Minecraft version](../../minecraft-versions/index.md)

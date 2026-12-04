@@ -4,7 +4,7 @@ import me.whereareiam.anvil.buildlogic.library.LibraryRepositories
 
 // The build's protocol libraries. The settings declare the repositories their releases download from as data, and
 // projects read them through the build's extension, since they cannot read the settings. Once the project tree is
-// known, every library family root and library side folder is checked for the convention it must apply.
+// known, every library family root, common project and library side folder is checked for the convention it must apply.
 val libraryRepositories = extensions.create<LibraryRepositories>("libraryRepositories")
 gradle.extensions.add(LibraryRepositories::class.java, "libraryRepositories", libraryRepositories)
 

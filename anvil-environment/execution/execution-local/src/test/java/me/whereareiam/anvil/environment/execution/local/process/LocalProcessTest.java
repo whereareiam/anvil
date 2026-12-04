@@ -12,7 +12,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,10 +36,12 @@ class LocalProcessTest {
 			awaitTicks(ticks, 3);
 
 			process.freeze();
-			Thread.sleep(300);
+			// A running process prints every 50 milliseconds, so the count stays the same for half a second only once
+			// the process froze; the lines already on their way when it froze may arrive first.
+			AtomicInteger seen = new AtomicInteger(-1);
+			await("a frozen process printed").during(Duration.ofMillis(500)).atMost(Duration.ofSeconds(5))
+					.until(() -> seen.getAndSet(ticks.get()) == seen.get());
 			int frozen = ticks.get();
-			Thread.sleep(500);
-			assertEquals(frozen, ticks.get(), "a frozen process printed");
 
 			process.thaw();
 			awaitTicks(ticks, frozen + 3);
@@ -54,12 +56,8 @@ class LocalProcessTest {
 		}
 	}
 
-	private static void awaitTicks(AtomicInteger ticks, int expected) throws InterruptedException {
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-		while (ticks.get() < expected) {
-			assertTrue(System.nanoTime() < deadline, "the process stopped printing");
-			Thread.sleep(20);
-		}
+	private static void awaitTicks(AtomicInteger ticks, int expected) {
+		await("the process stopped printing").atMost(Duration.ofSeconds(5)).until(() -> ticks.get() >= expected);
 	}
 
 	@Test

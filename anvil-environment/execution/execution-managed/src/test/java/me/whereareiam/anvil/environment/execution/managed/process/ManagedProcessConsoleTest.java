@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -86,13 +87,16 @@ class ManagedProcessConsoleTest {
 		PipedInputStream captured = new PipedInputStream(output);
 		console.attach(new Exited(captured), Pattern.compile("READY"), () -> { }, () -> { });
 
-		// The last line arrives after the process is gone, as it does when the capture thread is scheduled late.
+		// The last line arrives after the process is gone, as it does when the capture thread is scheduled late: only
+		// once the test waits for the output.
+		Thread waiting = Thread.currentThread();
 		Thread late = new Thread(() -> {
 			try {
-				Thread.sleep(300);
+				await("the test awaits the output").atMost(Duration.ofSeconds(10))
+						.until(() -> waiting.getState() == Thread.State.TIMED_WAITING);
 				output.write("last words\n".getBytes(StandardCharsets.UTF_8));
 				output.close();
-			} catch (IOException | InterruptedException failure) {
+			} catch (IOException failure) {
 				throw new IllegalStateException(failure);
 			}
 		});

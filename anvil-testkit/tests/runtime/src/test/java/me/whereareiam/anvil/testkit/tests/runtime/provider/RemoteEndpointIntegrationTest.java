@@ -14,6 +14,7 @@ import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import me.whereareiam.anvil.testkit.support.TestExtensionLoader;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and that its players keep the capabilities the client owns. The in-process fixture library answers the remote
  * itself, so no network is needed: the remote's address names a port on this machine, which looks no SRV record up.
  */
+@Tag("integration")
 class RemoteEndpointIntegrationTest {
 	private static final String LIBRARY = "java-fixture";
 

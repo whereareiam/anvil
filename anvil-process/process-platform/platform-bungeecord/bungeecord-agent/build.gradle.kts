@@ -16,4 +16,8 @@ dependencies {
 	compileOnly(libs.bungeecord)
 
 	embedded(projects.anvilProcess.processAgent.agentServer) { isTransitive = false }
+
+	testImplementation(projects.anvilApi)
+	testImplementation(projects.anvilProcess.processAgent.agentServer.serverApi)
+	testImplementation(libs.bungeecord)
 }

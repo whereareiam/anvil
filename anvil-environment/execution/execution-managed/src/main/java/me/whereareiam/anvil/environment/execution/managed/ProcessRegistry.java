@@ -4,7 +4,6 @@ import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
 import me.whereareiam.anvil.api.process.type.RunningServer;
-import me.whereareiam.anvil.environment.execution.managed.slot.ProcessSlot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

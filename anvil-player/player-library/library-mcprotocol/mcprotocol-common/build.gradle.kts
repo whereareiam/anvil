@@ -1,7 +1,7 @@
 import me.whereareiam.anvil.buildlogic.matrix.WriteVerifiedReleases
 
 plugins {
-	id("module-java")
+	id("module-library-common")
 	// Worker contract tests start real workers on each release's locked closure instead of downloading it.
 	id("test-library-closures")
 }
@@ -37,6 +37,11 @@ dependencies {
 
 	testRuntimeOnly(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolJava)
 	testRuntimeOnly(libs.slf4j.simple)
+}
+
+// Every release brings MCProtocolLib and the libraries it pins in its own closure; only client segments use them.
+releaseIsolation {
+	packages.addAll("com.github.steveice10", "io.netty", "net.kyori.adventure", "org.cloudburstmc", "org.geysermc.mcprotocollib")
 }
 
 // The release data lives at the family root, where build-logic reads it for segments. The runtime reads this copy,

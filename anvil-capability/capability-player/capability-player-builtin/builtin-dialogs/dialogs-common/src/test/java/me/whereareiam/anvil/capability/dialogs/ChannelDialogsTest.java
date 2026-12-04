@@ -21,12 +21,9 @@ import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
+import org.threeten.extra.MutableClock;
 
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -294,7 +291,7 @@ class ChannelDialogsTest {
 
 	@Test
 	void followsTheScreensTheClientShows() {
-		MutableClock clock = new MutableClock();
+		MutableClock clock = MutableClock.epochUTC();
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands, clock);
 		channel.publish(
 				DialogsChannel.SHOWN,
@@ -305,7 +302,7 @@ class ChannelDialogsTest {
 		assertTrue(dialogs.waitingForResponse());
 		assertEquals("The waiting screen allows going back 5 seconds after it appeared",
 				assertThrows(IllegalStateException.class, dialogs::close).getMessage());
-		clock.advance(ClientScreens.WAITING_BACK_DELAY);
+		clock.add(ClientScreens.WAITING_BACK_DELAY);
 		dialogs.close();
 		assertFalse(dialogs.waitingForResponse());
 
@@ -342,29 +339,6 @@ class ChannelDialogsTest {
 				.closeWithEscape(false)
 				.afterAction(afterAction)
 				.build();
-	}
-
-	private static final class MutableClock extends Clock {
-		private Instant now = Instant.EPOCH;
-
-		private void advance(Duration duration) {
-			now = now.plus(duration);
-		}
-
-		@Override
-		public ZoneId getZone() {
-			return ZoneOffset.UTC;
-		}
-
-		@Override
-		public Clock withZone(ZoneId zone) {
-			return this;
-		}
-
-		@Override
-		public Instant instant() {
-			return now;
-		}
 	}
 
 	/**

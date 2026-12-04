@@ -208,7 +208,7 @@ package, or the build fails.
 
 ## Update the worker contracts
 
-`McProtocolWorkerContractTest` starts a real worker for every release on its locked closure and
+`ProtocolWorkerProcessIntegrationTest` starts a real worker for every release on its locked closure and
 checks the protocol number, the selected client segment, and the installed built-in capabilities. Add
 a row for the new release key, its protocol number, and the client segment that serves it, then run:
 

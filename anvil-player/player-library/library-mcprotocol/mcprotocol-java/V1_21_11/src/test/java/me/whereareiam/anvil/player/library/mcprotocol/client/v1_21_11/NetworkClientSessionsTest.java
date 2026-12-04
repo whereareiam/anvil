@@ -6,7 +6,6 @@ import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
-import io.netty.channel.EventLoop;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
 import me.whereareiam.anvil.api.type.DisconnectCause;
@@ -42,6 +41,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -50,7 +50,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -75,20 +77,22 @@ class NetworkClientSessionsTest {
 				readFrame(input);
 				readFrame(input);
 
-				// Hold the client's event loop, so it answers before it reads what the server sent meanwhile.
+				// Hold the client's event loop, so it answers before it reads what the server sent meanwhile: its answers
+				// pass until the server's reset of the first reaches it, and the next one fails. Written on the event
+				// loop, an answer's write is done when it returns.
 				CountDownLatch closed = new CountDownLatch(1);
-				EventLoop loop = session.getChannel().eventLoop();
-				Future<?> answers = loop.submit(() -> {
+				Channel channel = session.getChannel();
+				Future<?> answers = channel.eventLoop().submit(() -> {
 					closed.await();
-					session.send(new ServerboundCustomQueryAnswerPacket(1));
-					Thread.sleep(50);
-					session.send(new ServerboundCustomQueryAnswerPacket(2));
+					AtomicInteger answer = new AtomicInteger();
+					await("a failed answer").pollInSameThread().pollInterval(Duration.ofMillis(10)).atMost(Duration.ofSeconds(5))
+							.until(() -> !channel.writeAndFlush(new ServerboundCustomQueryAnswerPacket(answer.incrementAndGet()))
+									.isSuccess());
 					return null;
 				});
 
 				writeFrame(connection.getOutputStream(), loginDisconnect("{\"text\":\"anvil:kicked\"}"));
 				connection.close();
-				Thread.sleep(50);
 				closed.countDown();
 				answers.get(5, TimeUnit.SECONDS);
 			}
