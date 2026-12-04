@@ -48,7 +48,7 @@ jobs:
 
       - name: Resolve artifact identity
         id: identity
-        uses: whereareiam/devops/primitive/release/version/resolve@feature/development-version
+        uses: whereareiam/devops/primitive/release/version/resolve@v3
         with:
           version: ${{ inputs.version }}
 
