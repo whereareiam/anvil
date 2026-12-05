@@ -17,11 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class PhysicsLoopTest {
+class TickLoopTest {
 	private final AtomicInteger ticks = new AtomicInteger();
 	private final List<Throwable> failures = new CopyOnWriteArrayList<>();
 	private final AtomicReference<Runnable> tick = new AtomicReference<>(ticks::incrementAndGet);
-	private final PhysicsLoop loop = new PhysicsLoop("Alice", Duration.ofMillis(5), () -> tick.get().run(), failures::add);
+	private final TickLoop loop = new TickLoop("Alice", Duration.ofMillis(5), () -> tick.get().run(), failures::add);
 
 	@AfterEach
 	void close() {
@@ -42,7 +42,7 @@ class PhysicsLoopTest {
 		int stopped = ticks.get();
 
 		assertTrue(thread.get().isVirtual());
-		assertEquals("anvil-physics-Alice", thread.get().getName());
+		assertEquals("anvil-client-Alice", thread.get().getName());
 		assertFalse(loop.running());
 		await("no tick after the loop stopped").during(Duration.ofMillis(50)).atMost(Duration.ofSeconds(5))
 				.until(() -> ticks.get() == stopped);

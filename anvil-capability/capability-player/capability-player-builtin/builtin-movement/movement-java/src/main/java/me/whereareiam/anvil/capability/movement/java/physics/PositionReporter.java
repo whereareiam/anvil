@@ -27,7 +27,9 @@ import java.util.List;
  * them ({@code ServerboundPlayerInput}), sprinting when it changed, sneaking when it changed where the release has no
  * input packet, and one movement packet: the position when it moved more than {@code 2.0E-4} or every 20 ticks, the
  * rotation when it changed, both together, or the ground state (and, from 1.21.2, the horizontal collision) when only
- * that changed. A new player told nothing, so it remembers the origin, as a new {@code LocalPlayer} does.
+ * that changed. A new player told nothing, so it remembers the origin, as a new {@code LocalPlayer} does. A player
+ * that stands where it was placed, without physics, reports only its movement packet, which repeats the position every
+ * 20 ticks.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class PositionReporter {
@@ -69,31 +71,49 @@ final class PositionReporter {
 			packets.add(command(wasSneaking ? PlayerCommandAction.PRESS_SHIFT_KEY : PlayerCommandAction.RELEASE_SHIFT_KEY));
 		}
 
-		movement(player, packets);
+		boolean collision = rules.has(ClientBehaviour.REPORTED_HORIZONTAL_COLLISION) && player.horizontalCollision();
+		movement(Position.builder()
+				.x(player.position().x)
+				.y(player.position().y)
+				.z(player.position().z)
+				.yaw(player.yaw())
+				.pitch(player.pitch())
+				.onGround(player.onGround())
+				.build(), collision, packets);
 
 		return packets;
 	}
 
-	private void movement(@NotNull PlayerBody player, @NotNull List<ServerboundPacket> packets) {
-		double dx = player.position().x - last.x();
-		double dy = player.position().y - last.y();
-		double dz = player.position().z - last.z();
+	/**
+	 * Returns the packets for the end of a tick of a player that stands where it was placed, without physics: the
+	 * movement packet alone, as a vanilla client whose player does not move sends it, and remembers what it reports.
+	 */
+	@NotNull List<ServerboundPacket> standing(@NotNull Position at) {
+		List<ServerboundPacket> packets = new ArrayList<>();
+		movement(at, false, packets);
+
+		return packets;
+	}
+
+	private void movement(@NotNull Position now, boolean collision, @NotNull List<ServerboundPacket> packets) {
+		double dx = now.x() - last.x();
+		double dy = now.y() - last.y();
+		double dz = now.z() - last.z();
 
 		positionReminder++;
 		boolean moved = dx * dx + dy * dy + dz * dz > MOVED || positionReminder >= 20;
-		boolean turned = player.yaw() != last.yaw() || player.pitch() != last.pitch();
-		boolean collision = rules.has(ClientBehaviour.REPORTED_HORIZONTAL_COLLISION) && player.horizontalCollision();
+		boolean turned = now.yaw() != last.yaw() || now.pitch() != last.pitch();
 		Packet packet = Packet.of(moved, turned);
-		if (packet != Packet.NONE || last.onGround() != player.onGround() || lastHorizontalCollision != collision)
-			packets.add(packet.build(player, collision));
+		if (packet != Packet.NONE || last.onGround() != now.onGround() || lastHorizontalCollision != collision)
+			packets.add(packet.build(now, collision));
 
 		last = Position.builder()
-				.x(moved ? player.position().x : last.x())
-				.y(moved ? player.position().y : last.y())
-				.z(moved ? player.position().z : last.z())
-				.yaw(turned ? player.yaw() : last.yaw())
-				.pitch(turned ? player.pitch() : last.pitch())
-				.onGround(player.onGround())
+				.x(moved ? now.x() : last.x())
+				.y(moved ? now.y() : last.y())
+				.z(moved ? now.z() : last.z())
+				.yaw(turned ? now.yaw() : last.yaw())
+				.pitch(turned ? now.pitch() : last.pitch())
+				.onGround(now.onGround())
 				.build();
 		if (moved) positionReminder = 0;
 		lastHorizontalCollision = collision;
@@ -140,7 +160,7 @@ final class PositionReporter {
 	private enum Packet {
 		NONE {
 			@Override
-			ServerboundPacket build(@NotNull PlayerBody player, boolean collision) {
+			ServerboundPacket build(@NotNull Position player, boolean collision) {
 				return ServerboundMovePlayerStatusOnly.builder()
 						.onGround(player.onGround())
 						.horizontalCollision(collision)
@@ -149,7 +169,7 @@ final class PositionReporter {
 		},
 		POSITION {
 			@Override
-			ServerboundPacket build(@NotNull PlayerBody player, boolean collision) {
+			ServerboundPacket build(@NotNull Position player, boolean collision) {
 				return ServerboundMovePlayerPos.builder()
 						.position(position(player))
 						.onGround(player.onGround())
@@ -159,7 +179,7 @@ final class PositionReporter {
 		},
 		ROTATION {
 			@Override
-			ServerboundPacket build(@NotNull PlayerBody player, boolean collision) {
+			ServerboundPacket build(@NotNull Position player, boolean collision) {
 				return ServerboundMovePlayerRot.builder()
 						.yaw(player.yaw())
 						.pitch(player.pitch())
@@ -170,7 +190,7 @@ final class PositionReporter {
 		},
 		BOTH {
 			@Override
-			ServerboundPacket build(@NotNull PlayerBody player, boolean collision) {
+			ServerboundPacket build(@NotNull Position player, boolean collision) {
 				return ServerboundMovePlayerPosRot.builder()
 						.position(position(player))
 						.yaw(player.yaw())
@@ -187,10 +207,10 @@ final class PositionReporter {
 			return turned ? ROTATION : NONE;
 		}
 
-		private static @NotNull Vec3d position(@NotNull PlayerBody player) {
-			return new Vec3d(player.position().x, player.position().y, player.position().z);
+		private static @NotNull Vec3d position(@NotNull Position player) {
+			return new Vec3d(player.x(), player.y(), player.z());
 		}
 
-		abstract ServerboundPacket build(@NotNull PlayerBody player, boolean collision);
+		abstract ServerboundPacket build(@NotNull Position player, boolean collision);
 	}
 }

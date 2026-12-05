@@ -7,7 +7,10 @@ description: Place a player and turn its view, or let it move as the vanilla cli
 Install the movement unit and its Session dependency, or explicitly select the default capability unit.
 Connect the player before moving it.
 
-A player starts without physics: it goes exactly where the test moves it and stays there. With client
+A player starts without physics: it goes exactly where the test moves it and stands there. Like a vanilla
+client whose player does not move, it still sends its position every 20 ticks, and from Minecraft 1.21.2 the
+end of every tick. Servers act on these packets: Spigot, for one, shows a player the others near it only when
+it moves, so a player that sent nothing could miss someone whose chunk arrived after it joined. With client
 physics on, it moves as a vanilla client of its Minecraft version does: it falls, walks, sprints, sneaks and
 jumps with the keys the test holds, collides with the blocks its world knows, steps up, climbs, moves through
 water and lava, and sends the movement packets that client sends.
