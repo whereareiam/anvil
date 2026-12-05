@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The game loop of one player's client physics: a virtual thread its binding owns runs a tick every 50 milliseconds,
+ * The game loop of one player's client: a virtual thread its binding owns runs a tick every 50 milliseconds,
  * as the vanilla client's loop ticks 20 times a second and catches up at most ten ticks it fell behind
  * ({@code Minecraft.runTick}). The loop holds one lock for each tick and for each packet and operation it
  * {@link #run runs}, so they apply between ticks, as the vanilla client runs its packets.
@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  * the same lock, so a tick that waited for the lock never runs after them. Every tick, stop and failure wakes the
  * threads waiting for the loop.
  */
-final class PhysicsLoop implements AutoCloseable {
+final class TickLoop implements AutoCloseable {
 	/**
 	 * The time between two ticks of the vanilla client, which ticks 20 times a second.
 	 */
@@ -44,7 +44,7 @@ final class PhysicsLoop implements AutoCloseable {
 	 * @param tick one tick, run under the lock
 	 * @param failed told under the lock why a tick failed, after the loop stopped
 	 */
-	PhysicsLoop(
+	TickLoop(
 			@NotNull String name,
 			@NotNull Duration period,
 			@NotNull Runnable tick,
@@ -108,12 +108,12 @@ final class PhysicsLoop implements AutoCloseable {
 	void start() {
 		lock.lock();
 		try {
-			if (closed) throw new IllegalStateException("The client physics of " + name + " is closed");
+			if (closed) throw new IllegalStateException("The client loop of " + name + " is closed");
 			if (current != null) return;
 
 			Run run = new Run();
 			current = run;
-			run.thread = Thread.ofVirtual().name("anvil-physics-" + name).start(run);
+			run.thread = Thread.ofVirtual().name("anvil-client-" + name).start(run);
 		} finally {
 			lock.unlock();
 		}
@@ -176,14 +176,14 @@ final class PhysicsLoop implements AutoCloseable {
 			long remaining = timeout.toNanos();
 			while (!reached.getAsBoolean()) {
 				if (current == null) throw new IllegalStateException(stopped);
-				if (remaining <= 0L) throw new IllegalStateException("The client physics of " + name + " did not reach "
+				if (remaining <= 0L) throw new IllegalStateException("The client loop of " + name + " did not reach "
 						+ "the awaited tick within " + timeout);
 
 				remaining = changed.awaitNanos(remaining);
 			}
 		} catch (InterruptedException exception) {
 			Thread.currentThread().interrupt();
-			throw new IllegalStateException("Interrupted while waiting for the client physics of " + name, exception);
+			throw new IllegalStateException("Interrupted while waiting for the client loop of " + name, exception);
 		} finally {
 			lock.unlock();
 		}

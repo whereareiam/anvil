@@ -4,9 +4,11 @@ import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerSimula
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
 import me.whereareiam.anvil.capability.movement.model.Position;
+import me.whereareiam.anvil.edition.java.physics.geometry.Coordinates;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.world.BlockReader;
 import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
+import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import org.jetbrains.annotations.NotNull;
@@ -124,6 +126,24 @@ final class ClientPosition {
 		ticking.tick(input);
 		ticking.body().abilityUpdates().forEach(send);
 		if (!state.dead()) reporter.report(ticking.body()).forEach(send);
+
+		return true;
+	}
+
+	/**
+	 * Runs the tick of a player that stands where it was placed, without physics, where it is in a loaded chunk: it moves
+	 * nowhere and, unless it is dead, sends what a vanilla client whose player does not move sends, its position every
+	 * 20 ticks. Servers act on each of them; Spigot, for one, re-checks then which players this player sees.
+	 *
+	 * @return whether the player ticked
+	 */
+	boolean stand(@NotNull JavaWorld world, @NotNull Consumer<ServerboundPacket> send) {
+		Position at = known;
+		if (at == null) return false;
+		ChunkPosition chunk = ChunkPosition.containing(Coordinates.floor(at.x()), Coordinates.floor(at.z()));
+		if (!world.isLoaded(chunk)) return false;
+
+		if (!state.dead()) reporter.standing(at).forEach(send);
 
 		return true;
 	}

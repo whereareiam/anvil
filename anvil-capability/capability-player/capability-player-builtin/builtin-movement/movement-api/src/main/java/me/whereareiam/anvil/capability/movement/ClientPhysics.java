@@ -37,7 +37,8 @@ public interface ClientPhysics {
 	void enable();
 
 	/**
-	 * Turns physics off: the client stays where it is and sends no more movement of its own.
+	 * Turns physics off: the client stands where it is and sends only what a vanilla client whose player does not move
+	 * sends.
 	 */
 	void disable();
 

@@ -37,10 +37,12 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * The movement of one player's client: the operations a test calls and, with physics on, the vanilla client's tick its
- * {@link PhysicsLoop} runs 20 times a second. It follows the server's state of the player ({@link PlayerState}), its
- * entity's velocity and its connections, where the client is ({@link ClientPosition}), and alone resolves server
- * teleports, answering each before 26.3 with the position it left the player at, as {@code handleMovePlayer} does.
+ * The movement of one player's client: the operations a test calls and the vanilla client's tick its {@link TickLoop}
+ * runs 20 times a second from the binding on. Without physics the player stands where it was placed and still sends
+ * what a standing vanilla client sends; with physics it moves as that client does. It follows the server's state of the
+ * player ({@link PlayerState}), its entity's velocity and its connections, where the client is
+ * ({@link ClientPosition}), and alone resolves server teleports, answering each before 26.3 with the position it left
+ * the player at, as {@code handleMovePlayer} does.
  */
 public final class ClientMovement implements WorkerBinding {
 	private final @NotNull PlayerBindingContext<Object> player;
@@ -49,7 +51,7 @@ public final class ClientMovement implements WorkerBinding {
 	private final @NotNull MovementRules rules;
 	private final @NotNull PlayerState state;
 	private final @NotNull ClientPosition position;
-	private final @NotNull PhysicsLoop loop;
+	private final @NotNull TickLoop loop;
 	private final @NotNull Subscription subscriptions;
 	private boolean enabled;
 	private @Nullable String failure;
@@ -65,7 +67,7 @@ public final class ClientMovement implements WorkerBinding {
 		this.rules = new MovementRules(player.clientVersion());
 		this.state = new PlayerState(player.clientVersion());
 		this.position = new ClientPosition(rules, state, protocol.supports(ServerboundPlayerInput.class));
-		this.loop = new PhysicsLoop(player.name(), period, this::tick, this::failed);
+		this.loop = new TickLoop(player.name(), period, this::tick, this::stopped);
 		this.subscriptions = Subscription.all(
 				PlayerStatePackets.follow(state, protocol, loop::run),
 				protocol.listen(ClientboundLogin.class, login -> loop.run(position::forget)),
@@ -91,7 +93,7 @@ public final class ClientMovement implements WorkerBinding {
 			@NotNull PlayerBindingContext<Object> player,
 			@NotNull OperationRegistry operations
 	) {
-		return bind(player, operations, PhysicsLoop.PERIOD);
+		return bind(player, operations, TickLoop.PERIOD);
 	}
 
 	static @NotNull ClientMovement bind(
@@ -100,7 +102,8 @@ public final class ClientMovement implements WorkerBinding {
 			@NotNull Duration period
 	) {
 		ClientMovement movement = new ClientMovement(player, period);
-		PhysicsLoop loop = movement.loop;
+		TickLoop loop = movement.loop;
+		loop.start();
 
 		operations.register(MovementChannel.MOVE, position -> loop.answering(() -> movement.move(position)));
 		operations.register(MovementChannel.LOOK, rotation -> loop.answering(() -> movement.look(rotation)));
@@ -157,26 +160,37 @@ public final class ClientMovement implements WorkerBinding {
 	}
 
 	/**
-	 * Runs one tick of the client, as the loop does under the lock: the player's own tick where it is in a loaded chunk,
-	 * with the packets it reports unless it is dead, then the end of the client tick where the release carries it.
+	 * Runs one tick of the client while it is in a level, as the loop does under the lock: the player's own tick where it
+	 * is in a loaded chunk, simulated with physics on and standing where it was placed without, with the packets it
+	 * reports unless it is dead, then the end of the client tick where the release carries it. A physics tick that
+	 * throws turns physics off with the reason, and the player stands from then on.
 	 */
 	void tick() {
-		if (!enabled || reader == null || state.entityId() == null || world.level().isEmpty()) return;
+		if (state.entityId() == null || world.level().isEmpty()) return;
 
-		if (position.tick(reader, world, input, protocol::send)) ticks++;
+		if (enabled && reader != null) simulate(reader);
+		else position.stand(world, protocol::send);
 		if (protocol.supports(ServerboundClientTickEnd.class)) protocol.send(new ServerboundClientTickEnd());
 	}
 
-	private void failed(@NotNull Throwable cause) {
+	private void simulate(@NotNull BlockReader blocks) {
+		try {
+			if (position.tick(blocks, world, input, protocol::send)) ticks++;
+		} catch (RuntimeException cause) {
+			turnOff(cause.toString());
+			System.err.println("Client physics of player '" + player.name() + "' turned off after a tick failed: " + cause);
+		}
+	}
+
+	private void stopped(@NotNull Throwable cause) {
 		turnOff(cause.toString());
-		System.err.println("Client physics of player '" + player.name() + "' turned off after a tick failed: " + cause);
+		System.err.println("The client of player '" + player.name() + "' stopped ticking after a tick failed: " + cause);
 	}
 
 	private void turnOff(@Nullable String reason) {
 		position.stop();
 		enabled = false;
 		failure = reason;
-		loop.stop();
 	}
 
 	private @Nullable String unavailable() {

@@ -138,6 +138,51 @@ class ClientMovementTest {
 	}
 
 	@Test
+	void standsWithoutPhysicsAndRepeatsItsPositionEveryTwentyTicks() {
+		TestClient client = bind(new TestClient("1.21.11").load(0, 0)).join().send();
+		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
+		int sent = client.player.sent().size();
+
+		ticks(41);
+
+		ServerboundMovePlayerPos reminder = ServerboundMovePlayerPos.builder().position(new Vec3d(8.5, 65.0, 8.5)).build();
+		List<?> ticked = client.player.sent().subList(sent, client.player.sent().size());
+		assertEquals(List.of(reminder, reminder, reminder), ticked.stream()
+				.filter(packet -> !(packet instanceof ServerboundClientTickEnd)).toList());
+		assertEquals(reminder, ticked.get(21), "twenty ticks after the first");
+		assertEquals(41, client.player.sent(ServerboundClientTickEnd.class).size());
+		assertEquals(0, state().ticks());
+		assertEquals(65.0, state().position().y());
+	}
+
+	@Test
+	void standsSilentlyInAnUnloadedChunkWhileDeadAndBefore1_21_2WithoutTheTickEnd() {
+		TestClient unloaded = bind(new TestClient("1.21.11")).join().send();
+		unloaded.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
+		int sent = unloaded.player.sent().size();
+		ticks(20);
+		assertEquals(20, unloaded.player.sent().size() - sent);
+		assertEquals(20, unloaded.player.sent(ServerboundClientTickEnd.class).size());
+		movement.close();
+
+		TestClient dead = bind(new TestClient("1.21.11").load(0, 0)).join().send();
+		dead.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
+		dead.player.deliver(new ClientboundSetHealth(0.0F, 20, 5.0F));
+		sent = dead.player.sent().size();
+		ticks(20);
+		List<?> ticked = dead.player.sent().subList(sent, dead.player.sent().size());
+		assertTrue(ticked.stream().allMatch(ServerboundClientTickEnd.class::isInstance), ticked.toString());
+		movement.close();
+
+		TestClient legacy = bind(new TestClient("1.20.6").load(0, 0)).join().send();
+		legacy.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
+		sent = legacy.player.sent().size();
+		ticks(20);
+		assertEquals(List.of(ServerboundMovePlayerPos.builder().position(new Vec3d(8.5, 65.0, 8.5)).build()),
+				legacy.player.sent().subList(sent, legacy.player.sent().size()));
+	}
+
+	@Test
 	void fallsToTheGroundAndReportsItAsTheVanillaClientDoes() {
 		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
 		client.player.deliver(teleport(new Vec3d(8.5, 67.0, 8.5), 0.0F, 0.0F, Set.of()));
@@ -349,7 +394,7 @@ class ClientMovementTest {
 	}
 
 	@Test
-	void turnsPhysicsOffWithTheReasonWhenATickFailsAndSaysSoOnce() {
+	void turnsPhysicsOffWithTheReasonWhenATickFailsSaysSoOnceAndKeepsTicking() {
 		TestClient client = new TestClient("1.21.11").load(0, 0);
 		client.state(8, 64, 8, client.registry.stateCount());
 		movement = ClientMovement.bind(client.player, operations);
@@ -373,6 +418,9 @@ class ClientMovementTest {
 		String lines = reported.toString(StandardCharsets.UTF_8);
 		assertEquals(1, lines.lines().count(), lines);
 		assertTrue(lines.contains("'Alice'"), lines);
+		int ended = client.player.sent(ServerboundClientTickEnd.class).size();
+		await("the standing player's next tick").atMost(Duration.ofSeconds(5))
+				.until(() -> client.player.sent(ServerboundClientTickEnd.class).size() > ended);
 		assertEquals(new PhysicsChange(null), operations.call(MovementChannel.PHYSICS, true));
 		assertNull(state().failure());
 	}
