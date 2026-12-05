@@ -54,7 +54,7 @@ netty = "4.2.21.Final"
 minecraft-auth = "5.0.2"
 
 # testing
-awaitility = "4.3.0"
+awaitility = "4.4.0"
 junit4 = "4.13.2"
 junit = "6.1.3"
 threeten-extra = "1.8.0"
