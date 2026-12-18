@@ -4,6 +4,7 @@ import org.geysermc.mcprotocollib.network.event.session.PacketErrorEvent;
 import org.geysermc.mcprotocollib.network.event.session.SessionAdapter;
 import org.geysermc.mcprotocollib.protocol.MinecraftProtocol;
 import org.geysermc.mcprotocollib.protocol.data.ProtocolState;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -25,10 +26,17 @@ import java.util.Set;
  */
 final class UnreadableModValues extends SessionAdapter {
 	private final Set<String> reported = new HashSet<>();
+	private final MinecraftProtocol protocol;
+
+	/**
+	 * @param protocol the protocol of the session the listener is added to, whose state tells a game packet
+	 */
+	UnreadableModValues(@NotNull MinecraftProtocol protocol) {
+		this.protocol = protocol;
+	}
 
 	@Override
 	public void packetError(PacketErrorEvent event) {
-		MinecraftProtocol protocol = (MinecraftProtocol) event.getSession().getPacketProtocol();
 		if (protocol.getInboundState() != ProtocolState.GAME) return;
 
 		event.setSuppress(true);

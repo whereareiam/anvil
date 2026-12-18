@@ -17,7 +17,7 @@ class UnreadableModValuesTest {
 	private static final Throwable MOD_RECIPE = new ArrayIndexOutOfBoundsException("Index 40 out of bounds for length 23");
 
 	private final MinecraftProtocol protocol = new MinecraftProtocol(MinecraftCodec.CODEC);
-	private final UnreadableModValues values = new UnreadableModValues();
+	private final UnreadableModValues values = new UnreadableModValues(protocol);
 
 	/**
 	 * The library decodes the packets after the server's login packet on the connection's thread before its listeners,
@@ -54,12 +54,10 @@ class UnreadableModValuesTest {
 		return event.shouldSuppress();
 	}
 
-	private Session session() {
+	private static Session session() {
 		Class<?>[] types = {Session.class};
 		return (Session) Proxy.newProxyInstance(Session.class.getClassLoader(), types, (proxy, method, arguments) -> {
-			if (!method.getName().equals("getPacketProtocol")) throw new UnsupportedOperationException(method.getName());
-
-			return protocol;
+			throw new UnsupportedOperationException(method.getName());
 		});
 	}
 }
