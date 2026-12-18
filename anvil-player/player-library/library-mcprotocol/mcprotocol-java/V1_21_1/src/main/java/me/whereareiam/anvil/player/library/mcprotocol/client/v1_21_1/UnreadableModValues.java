@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1;
 
+import lombok.RequiredArgsConstructor;
 import org.geysermc.mcprotocollib.network.event.session.PacketErrorEvent;
 import org.geysermc.mcprotocollib.network.event.session.SessionAdapter;
 import org.geysermc.mcprotocollib.protocol.MinecraftProtocol;
@@ -24,16 +25,11 @@ import java.util.Set;
  * library stops reading after the packet that ends a phase until its listener has switched the state, so the state
  * read here is that of the packet that failed.</p>
  */
+@RequiredArgsConstructor
 final class UnreadableModValues extends SessionAdapter {
 	private final Set<String> reported = new HashSet<>();
-	private final MinecraftProtocol protocol;
-
-	/**
-	 * @param protocol the protocol of the session the listener is added to, whose state tells a game packet
-	 */
-	UnreadableModValues(@NotNull MinecraftProtocol protocol) {
-		this.protocol = protocol;
-	}
+	/** The protocol of the session the listener is added to, whose state tells a game packet. */
+	private final @NotNull MinecraftProtocol protocol;
 
 	@Override
 	public void packetError(PacketErrorEvent event) {
