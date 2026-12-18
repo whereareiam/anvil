@@ -47,7 +47,7 @@ final class ClientProtocol extends MinecraftProtocol {
 		if (client.loader() != ClientLoader.NEOFORGE) return;
 
 		session.addListener(new NeoForgeConfiguration(client.channels()));
-		session.addListener(new UnreadableModValues());
+		session.addListener(new UnreadableModValues(this));
 	}
 
 	private static GameProfile profile(ClientProfile profile) {
