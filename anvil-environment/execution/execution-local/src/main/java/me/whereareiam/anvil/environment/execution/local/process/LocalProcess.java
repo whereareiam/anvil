@@ -8,11 +8,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 /**
  * Controls one host process tree and its standard streams.
@@ -87,15 +87,28 @@ public final class LocalProcess implements ProcessExecution {
 		if (System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win"))
 			throw new UnsupportedOperationException("Local execution freezes a process with POSIX signals, which Windows lacks");
 
-		List<String> command = new ArrayList<>(List.of("kill", "-" + signal, Long.toString(process.pid())));
-		process.descendants().forEach(child -> command.add(Long.toString(child.pid())));
+		List<ProcessHandle> tree = Stream.concat(Stream.of(process.toHandle()), process.descendants()).toList();
+		for (ProcessHandle target : tree)
+			signal(signal, target);
+	}
+
+	/**
+	 * Sends a signal to one process of a tree. A tree's children come and go while it runs, so a child listed a moment
+	 * ago may have exited before its signal: a process that is gone needs no signal, and only a failure for a process
+	 * that is still alive is one.
+	 *
+	 * @param signal the signal's name without {@code SIG}, such as {@code STOP}
+	 * @param target the process to send it to
+	 * @throws IllegalStateException if the signal did not reach a process that is still alive
+	 */
+	static void signal(@NotNull String signal, @NotNull ProcessHandle target) {
 		try {
-			Process kill = new ProcessBuilder(command).redirectErrorStream(true).start();
+			Process kill = new ProcessBuilder("kill", "-" + signal, Long.toString(target.pid())).redirectErrorStream(true).start();
 			if (!kill.waitFor(SIGNAL_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)) {
 				kill.destroyForcibly();
 				throw new IllegalStateException("Could not send SIG" + signal + " within " + SIGNAL_TIMEOUT);
 			}
-			if (kill.exitValue() != 0 && process.isAlive())
+			if (kill.exitValue() != 0 && target.isAlive())
 				throw new IllegalStateException("kill -" + signal + " failed: " + new String(kill.getInputStream().readAllBytes()).trim());
 		} catch (IOException failure) {
 			throw new IllegalStateException("Could not run kill -" + signal, failure);

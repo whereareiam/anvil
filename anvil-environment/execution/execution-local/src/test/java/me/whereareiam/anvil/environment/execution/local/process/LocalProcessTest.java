@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,6 +55,16 @@ class LocalProcessTest {
 			shell.destroyForcibly();
 			reader.join(5000);
 		}
+	}
+
+	/** A tree's children come and go, so one listed for a freeze may have exited before it is signalled. */
+	@Test
+	@DisabledOnOs(OS.WINDOWS)
+	void aChildThatExitedBeforeItsSignalNeedsNone() throws Exception {
+		Process child = new ProcessBuilder("true").start();
+		assertTrue(child.waitFor(5, TimeUnit.SECONDS));
+
+		assertDoesNotThrow(() -> LocalProcess.signal("STOP", child.toHandle()));
 	}
 
 	private static void awaitTicks(AtomicInteger ticks, int expected) {
