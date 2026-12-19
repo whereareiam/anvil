@@ -119,8 +119,12 @@ final class McProtocolWorker<S> implements AutoCloseable {
 			try {
 				player.close();
 			} catch (RuntimeException | Error exception) {
-				if (failure == null) failure = exception;
-				else if (failure != exception) failure.addSuppressed(exception);
+				if (failure == null) {
+					failure = exception;
+					continue;
+				}
+
+				if (failure != exception) failure.addSuppressed(exception);
 			}
 		}
 		players.clear();

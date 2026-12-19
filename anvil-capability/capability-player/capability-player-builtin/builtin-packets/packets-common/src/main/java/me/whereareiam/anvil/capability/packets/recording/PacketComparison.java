@@ -128,35 +128,45 @@ public final class PacketComparison {
 	 * @return {@code null} when they are equal, else the path where they differ and how
 	 */
 	private static @Nullable String trees(String path, JsonNode expected, JsonNode actual, EntityPairing entities) {
-		if (isEntity(expected) && isEntity(actual)) {
-			String broken = entities.pair(expected.get(JavaProtocolJson.ENTITY).asInt(),
-					actual.get(JavaProtocolJson.ENTITY).asInt());
-			return broken == null ? null : at(path) + broken;
-		}
-		if (expected.isObject() && actual.isObject()) {
-			Set<String> fields = new TreeSet<>();
-			expected.fieldNames().forEachRemaining(fields::add);
-			actual.fieldNames().forEachRemaining(fields::add);
-			for (String field : fields) {
-				JsonNode left = expected.get(field);
-				JsonNode right = actual.get(field);
-				if (left == null || right == null) return at(path + "." + field) + "only one value has it";
-
-				String difference = trees(path + "." + field, left, right, entities);
-				if (difference != null) return difference;
-			}
-			return null;
-		}
-		if (expected.isArray() && actual.isArray()) {
-			if (expected.size() != actual.size()) return at(path) + "expected " + expected.size() + " elements, found " + actual.size();
-			for (int index = 0; index < expected.size(); index++) {
-				String difference = trees(path + "[" + index + "]", expected.get(index), actual.get(index), entities);
-				if (difference != null) return difference;
-			}
-			return null;
-		}
+		if (isEntity(expected) && isEntity(actual)) return entityPair(path, expected, actual, entities);
+		if (expected.isObject() && actual.isObject()) return objects(path, expected, actual, entities);
+		if (expected.isArray() && actual.isArray()) return arrays(path, expected, actual, entities);
 
 		return expected.equals(actual) ? null : at(path) + "expected " + expected + ", found " + actual;
+	}
+
+	private static @Nullable String entityPair(String path, JsonNode expected, JsonNode actual, EntityPairing entities) {
+		String broken = entities.pair(expected.get(JavaProtocolJson.ENTITY).asInt(),
+				actual.get(JavaProtocolJson.ENTITY).asInt());
+
+		return broken == null ? null : at(path) + broken;
+	}
+
+	private static @Nullable String objects(String path, JsonNode expected, JsonNode actual, EntityPairing entities) {
+		Set<String> fields = new TreeSet<>();
+		expected.fieldNames().forEachRemaining(fields::add);
+		actual.fieldNames().forEachRemaining(fields::add);
+		for (String field : fields) {
+			JsonNode left = expected.get(field);
+			JsonNode right = actual.get(field);
+			if (left == null || right == null) return at(path + "." + field) + "only one value has it";
+
+			String difference = trees(path + "." + field, left, right, entities);
+			if (difference != null) return difference;
+		}
+
+		return null;
+	}
+
+	private static @Nullable String arrays(String path, JsonNode expected, JsonNode actual, EntityPairing entities) {
+		if (expected.size() != actual.size()) return at(path) + "expected " + expected.size() + " elements, found " + actual.size();
+
+		for (int index = 0; index < expected.size(); index++) {
+			String difference = trees(path + "[" + index + "]", expected.get(index), actual.get(index), entities);
+			if (difference != null) return difference;
+		}
+
+		return null;
 	}
 
 	private static boolean namesEntities(JsonNode node) {

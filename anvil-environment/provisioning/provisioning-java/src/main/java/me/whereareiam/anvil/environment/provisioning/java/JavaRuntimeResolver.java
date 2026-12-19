@@ -87,22 +87,33 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 	@Override
 	public @NotNull Path resolve(@NotNull JavaRequirement selection, @Nullable JavaSource source) {
 		int version = inspector.featureVersion(selection);
-		if (source instanceof LocalJavaHome home) return requireSource(JavaExecutables.atHome(home.home()), selection, version);
 
-		if (source instanceof LocalJavaExecutable executable) return requireSource(executable.executable(), selection, version);
+		return switch (source) {
+			case LocalJavaHome home -> requireSource(JavaExecutables.atHome(home.home()), selection, version);
+			case LocalJavaExecutable executable -> requireSource(executable.executable(), selection, version);
+			case JavaArchive archive -> archive(archive, selection, version);
+			case null, default -> automatic(selection, version);
+		};
+	}
 
-		if (source instanceof JavaArchive archive) return archive(archive, selection, version);
+	/**
+	 * Finds Java without a declared source: the current JVM, then the {@code JAVA_<version>_HOME} variable, then the
+	 * cache or a catalog download.
+	 */
+	private Path automatic(JavaRequirement selection, int version) {
+		LocalCandidates candidates = LocalCandidates.of(JavaExecutables.current(), version);
+		if (inspector.matches(candidates.current(), selection)) return candidates.current();
 
-		Path current = JavaExecutables.current();
-		if (inspector.matches(current, selection)) return current;
+		Path variable = candidates.variableExecutable();
+		if (variable != null && inspector.matches(variable, selection)) return variable;
 
-		String variable = "JAVA_" + version + "_HOME";
-		String environment = System.getenv(variable);
-		if (environment != null) {
-			Path executable = JavaExecutables.atHome(Path.of(environment));
-			if (inspector.matches(executable, selection)) return executable;
-		}
+		return installed(selection, version, candidates);
+	}
 
+	/**
+	 * Returns the cached catalog installation of the selection, downloading and installing it when it is missing.
+	 */
+	private Path installed(JavaRequirement selection, int version, LocalCandidates candidates) {
 		String distribution = selection.distribution() == null ? "temurin" : selection.distribution();
 		JavaPlatform platform = JavaPlatform.current();
 		String release = selection.release() == null ? "selected" : selection.release();
@@ -112,35 +123,52 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 		Path installation = root.resolve("java").resolve(distribution).resolve(version + "-" + platform.key()).resolve(release);
 		try (JavaInstallationAccess ignored = storage.acquire(installation)) {
 			Path marker = installation.resolve("executable");
-			if (!refresh && Files.isRegularFile(marker)) {
-				Path executable = installation.resolve(Files.readString(marker));
-				if (Files.isExecutable(executable)) return inspector.require(executable, selection).executable();
-			}
+			Path cached = refresh ? null : cached(installation, marker);
+			if (cached != null) return inspector.require(cached, selection).executable();
 
 			if (!download)
 				throw new ProvisioningException("No Java " + version + " installation matches " + selection
-						+ ": the current JVM is Java " + Runtime.version().feature() + " (" + current + "), "
-						+ (environment == null ? variable + " is not set" : variable + " points to " + environment
-						+ ", which does not match") + ", and nothing is cached at " + installation + ". Set " + variable
-						+ " or enable downloads with anvil.java.download=true.");
+						+ ": " + candidates.describe() + ", and nothing is cached at " + installation + ". Set "
+						+ candidates.variable() + " or enable downloads with anvil.java.download=true.");
 
 			FoojayJavaCatalog.Package selected = catalog.select(distribution, version, selection.release(), platform);
-			Path archive = packages.archive(JavaArchive.builder().uri(selected.uri()).sha256(selected.sha256()).build(),
-					root.resolve("java-archives").resolve(selected.sha256() + selected.extension()));
-			Path contents = installation.resolve(selected.sha256());
-			if (!Files.isDirectory(contents)) new JavaArchiveInstaller().install(archive, contents);
 
-			Path executable = findJava(contents);
-			inspector.require(executable, selection);
-			Files.createDirectories(installation);
-			Files.writeString(marker, installation.relativize(executable).toString());
-			Files.writeString(installation.resolve("release.properties"),
-					"source=" + selected.uri() + "\nsha256=" + selected.sha256() + "\n" + inspector.describe(executable));
-
-			return executable;
+			return install(selected, selection, installation, marker);
 		} catch (IOException failure) {
 			throw new ProvisioningException("Could not prepare Java " + selection, failure);
 		}
+	}
+
+	/**
+	 * Returns the executable an installation's marker names, or {@code null} when nothing usable is cached.
+	 */
+	private static @Nullable Path cached(Path installation, Path marker) throws IOException {
+		if (!Files.isRegularFile(marker)) return null;
+
+		Path executable = installation.resolve(Files.readString(marker));
+
+		return Files.isExecutable(executable) ? executable : null;
+	}
+
+	private Path install(
+			FoojayJavaCatalog.Package selected,
+			JavaRequirement selection,
+			Path installation,
+			Path marker
+	) throws IOException {
+		Path archive = packages.archive(JavaArchive.builder().uri(selected.uri()).sha256(selected.sha256()).build(),
+				root.resolve("java-archives").resolve(selected.sha256() + selected.extension()));
+		Path contents = installation.resolve(selected.sha256());
+		if (!Files.isDirectory(contents)) new JavaArchiveInstaller().install(archive, contents);
+
+		Path executable = findJava(contents);
+		inspector.require(executable, selection);
+		Files.createDirectories(installation);
+		Files.writeString(marker, installation.relativize(executable).toString());
+		Files.writeString(installation.resolve("release.properties"),
+				"source=" + selected.uri() + "\nsha256=" + selected.sha256() + "\n" + inspector.describe(executable));
+
+		return executable;
 	}
 
 	@Override
@@ -211,5 +239,28 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 		}
 	}
 
+	/**
+	 * The Java runtimes the automatic lookup tries on this machine before the cache: the current JVM and the one the
+	 * {@code JAVA_<version>_HOME} variable names.
+	 */
+	private record LocalCandidates(Path current, String variable, @Nullable String environment) {
+		static LocalCandidates of(Path current, int version) {
+			String variable = "JAVA_" + version + "_HOME";
 
+			return new LocalCandidates(current, variable, System.getenv(variable));
+		}
+
+		@Nullable Path variableExecutable() {
+			return environment == null ? null : JavaExecutables.atHome(Path.of(environment));
+		}
+
+		/**
+		 * Tells what the lookup found, for a failure that nothing matched.
+		 */
+		String describe() {
+			return "the current JVM is Java " + Runtime.version().feature() + " (" + current + "), "
+					+ (environment == null ? variable + " is not set" : variable + " points to " + environment
+					+ ", which does not match");
+		}
+	}
 }

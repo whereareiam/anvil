@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.Delegate;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.capability.CleanupFailures;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -29,7 +30,7 @@ final class CapabilityProcessGroup implements ProcessGroup {
 	@Override
 	public void startAll() {
 		processes.startAll();
-		if (scenario) ProcessCapabilityRuntime.rethrow(ProcessCapabilityRuntime.startScenario(capabilities.values(), null));
+		if (scenario) CleanupFailures.rethrow(ProcessCapabilityRuntime.startScenario(capabilities.values(), null));
 	}
 
 	@Override
@@ -41,14 +42,8 @@ final class CapabilityProcessGroup implements ProcessGroup {
 
 		Throwable failure = scenario ? ProcessCapabilityRuntime.finishScenario(capabilities.values(), successful, null) : null;
 		failure = ProcessCapabilityRuntime.close(capabilities.values(), failure);
-		try {
-			processes.finish(successful && capabilities.values().stream().noneMatch(ProcessCapabilities::failed) && failure == null);
-		} catch (RuntimeException | Error cleanup) {
-			if (failure == null) failure = cleanup;
-			else if (failure != cleanup) failure.addSuppressed(cleanup);
-		}
-
-		if (failure instanceof RuntimeException runtime) throw runtime;
-		if (failure instanceof Error error) throw error;
+		boolean passed = successful && capabilities.values().stream().noneMatch(ProcessCapabilities::failed) && failure == null;
+		failure = CleanupFailures.attempt(() -> processes.finish(passed), failure);
+		CleanupFailures.rethrow(failure);
 	}
 }

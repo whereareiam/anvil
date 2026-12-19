@@ -65,23 +65,28 @@ final class ClientPacketListener extends SessionAdapter {
 
 	@Override
 	public void packetReceived(Session ignored, Packet packet) {
-		if (packet instanceof ClientboundLoginFinishedPacket success) {
-			granted = ClientProfile.builder().name(success.getProfile().getName()).uniqueId(success.getProfile().getId()).build();
-			listener.granted(session, granted);
+		switch (packet) {
+			case ClientboundLoginFinishedPacket success -> granted(success);
+			case ClientboundLoginPacket game ->
+					listener.loggedIn(session, Objects.requireNonNull(granted, "The server started the game before it granted a profile"));
+			case ClientboundChunkBatchStartPacket start -> chunkBatches.started();
+			case ClientboundChunkBatchFinishedPacket finished ->
+					session.send(new ServerboundChunkBatchReceivedPacket(chunkBatches.finished(finished.getBatchSize())));
+			// A vanilla client answers every ping; NeoForge waits for the answer to tell a vanilla client from a
+			// modded one.
+			case ClientboundPingPacket ping -> session.send(new ServerboundPongPacket(ping.getId()));
+			case ClientboundDisconnectPacket disconnect ->
+					listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+			case ClientboundLoginDisconnectPacket disconnect ->
+					listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+			default -> {
+			}
 		}
-		if (packet instanceof ClientboundLoginPacket)
-			listener.loggedIn(session, Objects.requireNonNull(granted, "The server started the game before it granted a profile"));
-		if (packet instanceof ClientboundChunkBatchStartPacket) chunkBatches.started();
-		if (packet instanceof ClientboundChunkBatchFinishedPacket finished)
-			session.send(new ServerboundChunkBatchReceivedPacket(chunkBatches.finished(finished.getBatchSize())));
-		// A vanilla client answers every ping; NeoForge waits for the answer to tell a vanilla client from a modded
-		// one.
-		if (packet instanceof ClientboundPingPacket ping) session.send(new ServerboundPongPacket(ping.getId()));
+	}
 
-		if (packet instanceof ClientboundDisconnectPacket disconnect)
-			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
-		if (packet instanceof ClientboundLoginDisconnectPacket disconnect)
-			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+	private void granted(ClientboundLoginFinishedPacket success) {
+		granted = ClientProfile.builder().name(success.getProfile().getName()).uniqueId(success.getProfile().getId()).build();
+		listener.granted(session, granted);
 	}
 
 	/**

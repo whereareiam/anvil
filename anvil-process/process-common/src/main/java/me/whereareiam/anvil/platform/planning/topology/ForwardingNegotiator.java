@@ -45,18 +45,33 @@ public final class ForwardingNegotiator {
 			throw new ScenarioValidationException("No common identity-forwarding mode for processes " + component.processes());
 
 		ForwardingMode mode = compatible.getFirst();
-		if (mode != ForwardingMode.NONE)
-			for (String name : component.processes())
-				if (topology.process(name) instanceof MinecraftServer server && server.onlineMode())
-					throw new ScenarioValidationException("Forwarded server '" + name + "' must use offline game authentication");
-
-		if (mode == ForwardingMode.MODERN)
-			for (String name : component.processes())
-				if (topology.process(name) instanceof MinecraftProxy proxy && proxy.onlineMode() != entry.onlineMode())
-					throw new ScenarioValidationException(
-							"Modern forwarding requires matching proxy authentication modes: " + component.processes());
+		if (mode != ForwardingMode.NONE) requireOfflineServers(component, topology);
+		if (mode == ForwardingMode.MODERN) requireMatchingProxies(component, topology, entry);
 
 		return new ForwardingPlan.Group(component.processes(), mode, entry.onlineMode());
+	}
+
+	/**
+	 * Refuses a forwarded server that authenticates players itself, which the proxy in front of it already did.
+	 */
+	private static void requireOfflineServers(ProcessTopology.Component component, ProcessTopology topology) {
+		for (String name : component.processes())
+			if (topology.process(name) instanceof MinecraftServer server && server.onlineMode())
+				throw new ScenarioValidationException("Forwarded server '" + name + "' must use offline game authentication");
+	}
+
+	/**
+	 * Refuses proxies of a modern-forwarding component whose authentication differs from the entry proxy's.
+	 */
+	private static void requireMatchingProxies(
+			ProcessTopology.Component component,
+			ProcessTopology topology,
+			MinecraftProxy entry
+	) {
+		for (String name : component.processes())
+			if (topology.process(name) instanceof MinecraftProxy proxy && proxy.onlineMode() != entry.onlineMode())
+				throw new ScenarioValidationException(
+						"Modern forwarding requires matching proxy authentication modes: " + component.processes());
 	}
 
 	private PlatformProvider provider(@NotNull MinecraftProcess process, @NotNull Map<String, PlatformProvider> providers) {

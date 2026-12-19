@@ -248,8 +248,12 @@ public final class WorkerExtensions {
 				try {
 					binding.close();
 				} catch (RuntimeException | Error cleanup) {
-					if (failure == null) failure = cleanup;
-					else if (cleanup != failure) failure.addSuppressed(cleanup);
+					if (failure == null) {
+						failure = cleanup;
+						continue;
+					}
+
+					if (cleanup != failure) failure.addSuppressed(cleanup);
 				}
 			}
 

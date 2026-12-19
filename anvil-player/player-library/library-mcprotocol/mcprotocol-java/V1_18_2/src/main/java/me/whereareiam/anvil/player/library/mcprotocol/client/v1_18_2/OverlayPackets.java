@@ -58,18 +58,18 @@ public final class OverlayPackets implements PacketTranslation<Packet> {
 
 	@Override
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ClientboundSetTitleTextPacket title)
-			return new ClientboundSetTitleText(text.translate(title.getText()).plain());
-		if (packet instanceof ClientboundSetSubtitleTextPacket subtitle)
-			return new ClientboundSetSubtitleText(text.translate(subtitle.getText()).plain());
-		if (packet instanceof ClientboundSetTitlesAnimationPacket times)
-			return new ClientboundSetTitlesAnimation(times.getFadeIn(), times.getStay(), times.getFadeOut());
-		if (packet instanceof ClientboundClearTitlesPacket clear) return new ClientboundClearTitles(clear.isResetTimes());
-		if (packet instanceof ClientboundSetActionBarTextPacket actionBar)
-			return new ClientboundSetActionBarText(text.translate(actionBar.getText()).plain());
-		if (!(packet instanceof ClientboundBossEventPacket bossEvent)) return null;
-
-		return new ClientboundBossEvent(bossEvent.getUuid(), operation(bossEvent));
+		return switch (packet) {
+			case ClientboundSetTitleTextPacket title -> new ClientboundSetTitleText(text.translate(title.getText()).plain());
+			case ClientboundSetSubtitleTextPacket subtitle ->
+					new ClientboundSetSubtitleText(text.translate(subtitle.getText()).plain());
+			case ClientboundSetTitlesAnimationPacket times ->
+					new ClientboundSetTitlesAnimation(times.getFadeIn(), times.getStay(), times.getFadeOut());
+			case ClientboundClearTitlesPacket clear -> new ClientboundClearTitles(clear.isResetTimes());
+			case ClientboundSetActionBarTextPacket actionBar ->
+					new ClientboundSetActionBarText(text.translate(actionBar.getText()).plain());
+			case ClientboundBossEventPacket bossEvent -> new ClientboundBossEvent(bossEvent.getUuid(), operation(bossEvent));
+			default -> null;
+		};
 	}
 
 	@Override

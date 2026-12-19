@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -47,6 +48,14 @@ public final class CommandVerifier {
 	 * whether a signed argument was used.
 	 */
 	private record Parse(int cursor, int length, boolean failed, @Nullable CommandTreeNode last, boolean signed) {
+		/**
+		 * Brigadier's preference among candidates: one that read the whole input before one that did not, then one
+		 * without errors before one with errors.
+		 */
+		static final Comparator<Parse> PREFERENCE = Comparator.comparing(Parse::consumed)
+				.reversed()
+				.thenComparing(Parse::failed);
+
 		boolean valid() {
 			return cursor >= length && !failed && last != null && last.executable();
 		}
@@ -80,7 +89,7 @@ public final class CommandVerifier {
 				if (child.restricted() && !withRestricted) continue;
 
 				int end = read(child, cursor);
-				if (end < 0 || end < input.length() && input.charAt(end) != ' ') {
+				if (!endsArgument(end)) {
 					failed = true;
 					continue;
 				}
@@ -91,13 +100,16 @@ public final class CommandVerifier {
 			if (potentials.isEmpty()) return new Parse(cursor, input.length(), failed || cursor < input.length(), last, signed);
 
 			return potentials.stream()
-					.sorted((first, second) -> {
-						if (first.consumed() != second.consumed()) return first.consumed() ? -1 : 1;
-						if (first.failed() != second.failed()) return first.failed() ? 1 : -1;
-						return 0;
-					})
+					.sorted(Parse.PREFERENCE)
 					.findFirst()
 					.orElseThrow();
+		}
+
+		/**
+		 * Tells whether a node read up to {@code end} ends where an argument may end: at a space or the input's end.
+		 */
+		private boolean endsArgument(int end) {
+			return end >= 0 && (end >= input.length() || input.charAt(end) == ' ');
 		}
 
 		/**

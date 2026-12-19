@@ -161,24 +161,23 @@ public final class WorkspaceSession implements PreparedWorkspace {
 		if (finalized) return;
 		finalized = true;
 
-		List<Throwable> failures = new ArrayList<>();
-		if (ownsWorkspace) {
-			if (successful) attempt(this::saveCaches, failures);
-			for (WorkspaceCleanup cleanup : plan.cleanups()) {
-				boolean applies = cleanup.phase() == CleanupPhase.AFTER_STOP
-						|| ((!successful || !failures.isEmpty()) && cleanup.phase() == CleanupPhase.ON_FAILURE);
-				if (applies) attempt(() -> files.delete(workspace, cleanup.path()), failures);
-			}
+		Failures failures = new Failures();
+		if (ownsWorkspace) finishOwned(successful, failures);
+		failures.attempt(this::release);
+		failures.throwFirst();
+	}
+
+	/**
+	 * Saves a successful run's caches and deletes the cleanups that apply: those after every stop, and those on
+	 * failure when the run or an earlier step of finishing failed.
+	 */
+	private void finishOwned(boolean successful, Failures failures) {
+		if (successful) failures.attempt(this::saveCaches);
+		for (WorkspaceCleanup cleanup : plan.cleanups()) {
+			boolean applies = cleanup.phase() == CleanupPhase.AFTER_STOP
+					|| ((!successful || failures.any()) && cleanup.phase() == CleanupPhase.ON_FAILURE);
+			if (applies) failures.attempt(() -> files.delete(workspace, cleanup.path()));
 		}
-		attempt(this::release, failures);
-		if (failures.isEmpty()) return;
-
-		Throwable first = failures.getFirst();
-		for (Throwable failure : failures.subList(1, failures.size()))
-			if (failure != first) first.addSuppressed(failure);
-
-		if (first instanceof Error error) throw error;
-		throw (RuntimeException) first;
 	}
 
 	/**
@@ -275,11 +274,33 @@ public final class WorkspaceSession implements PreparedWorkspace {
 		}
 	}
 
-	private void attempt(Runnable action, List<Throwable> failures) {
-		try {
-			action.run();
-		} catch (RuntimeException | Error failure) {
-			failures.add(failure);
+	/**
+	 * The failures of finishing, which attempts every step: the first is thrown with the later ones suppressed on it.
+	 */
+	private static final class Failures {
+		private final List<Throwable> failures = new ArrayList<>();
+
+		void attempt(Runnable action) {
+			try {
+				action.run();
+			} catch (RuntimeException | Error failure) {
+				failures.add(failure);
+			}
+		}
+
+		boolean any() {
+			return !failures.isEmpty();
+		}
+
+		void throwFirst() {
+			if (failures.isEmpty()) return;
+
+			Throwable first = failures.getFirst();
+			for (Throwable failure : failures.subList(1, failures.size()))
+				if (failure != first) first.addSuppressed(failure);
+
+			if (first instanceof Error error) throw error;
+			throw (RuntimeException) first;
 		}
 	}
 }

@@ -1,6 +1,5 @@
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
-import me.whereareiam.toolkit.shipshape.rule.flow.FlowRules
 import me.whereareiam.toolkit.shipshape.rule.language.LanguageRules
 import me.whereareiam.toolkit.shipshape.rule.packages.PackageRules
 import me.whereareiam.toolkit.shipshape.rule.size.SizeRules
@@ -26,7 +25,6 @@ allprojects {
 // Anvil is held to the general rules of the standard. The categories below still have breaches, so their tasks warn
 // with what is wrong instead of failing the build; once a category has none, its defer fails until it is removed.
 shipshape {
-	defer(FlowRules.CATEGORY, "The MCProtocolLib worker and the process capabilities still branch through ladders and else-if chains")
 	defer(LanguageRules.CATEGORY, "Execution and provisioning still catch every exception and leave nullability unstated")
 	defer(PackageRules.CATEGORY, "The MCProtocolLib library has packages of over seven files, capabilities packages of one")
 	defer(SizeRules.CATEGORY, "Translations and execution classes take too many parameters and collaborators, some are too large")

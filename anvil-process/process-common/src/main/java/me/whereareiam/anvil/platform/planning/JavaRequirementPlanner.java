@@ -25,6 +25,7 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
@@ -319,28 +320,41 @@ final class JavaRequirementPlanner {
 		List<String> reasons = new ArrayList<>();
 		if (subject.version() == null)
 			reasons.add("the " + subject.provider().id() + " distribution carries no version Anvil can assess");
-		if (versionLevel == SupportLevel.COMPATIBLE)
-			reasons.add(subject.label() + " is a known version but is not verified");
-		if (versionLevel == SupportLevel.UNTESTED)
-			reasons.add(subject.label() + " is not a version Anvil knows (newest known: "
-					+ subject.versions().newestKnownVersion().map(MinecraftVersion::toString).orElse("none") + ")");
+		versionReason(subject, versionLevel).ifPresent(reasons::add);
+		javaReason(subject, range, java, bypass).ifPresent(reasons::add);
 
+		return reasons;
+	}
+
+	/**
+	 * Tells why the version's own support level is below verified.
+	 */
+	private static Optional<String> versionReason(Subject subject, SupportLevel versionLevel) {
+		return switch (versionLevel) {
+			case COMPATIBLE -> Optional.of(subject.label() + " is a known version but is not verified");
+			case UNTESTED -> Optional.of(subject.label() + " is not a version Anvil knows (newest known: "
+					+ subject.versions().newestKnownVersion().map(MinecraftVersion::toString).orElse("none") + ")");
+			case VERIFIED, UNSUPPORTED -> Optional.empty();
+		};
+	}
+
+	/**
+	 * Tells why the Java version is below verified for the version: it runs above the maximum through the bypass, or
+	 * inside the range without the live matrix verifying it.
+	 */
+	private static Optional<String> javaReason(Subject subject, JavaRange range, int java, boolean bypass) {
 		Set<Integer> verified = subject.versions().verifiedJava(subject.version());
 		String verifiedJava = verified.isEmpty()
 				? "no Java version is verified for " + subject.label()
 				: "verified Java for " + subject.label() + ": " + javaList(verified);
-		if (bypass) {
-			reasons.add("Java " + java + " is above the maximum Java " + range.row().maximum() + " for this version and runs with -D"
-					+ range.row().maximumBypassProperty() + "=true; " + (verified.contains(java)
+		if (bypass)
+			return Optional.of("Java " + java + " is above the maximum Java " + range.row().maximum() + " for this version and "
+					+ "runs with -D" + range.row().maximumBypassProperty() + "=true; " + (verified.contains(java)
 					? "Anvil's live matrix verifies this combination although the platform does not support it"
 					: verifiedJava));
-			return reasons;
-		}
+		if (verified.contains(java)) return Optional.empty();
 
-		if (!verified.contains(java))
-			reasons.add("Java " + java + " is inside the accepted range (" + bounds(range) + ") but " + verifiedJava);
-
-		return reasons;
+		return Optional.of("Java " + java + " is inside the accepted range (" + bounds(range) + ") but " + verifiedJava);
 	}
 
 	private String remedy(Subject subject, SupportLevel versionLevel, JavaRange range, boolean bypass) {

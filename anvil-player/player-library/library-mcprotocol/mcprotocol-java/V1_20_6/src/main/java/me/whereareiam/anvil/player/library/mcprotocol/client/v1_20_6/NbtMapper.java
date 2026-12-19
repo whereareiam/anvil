@@ -24,8 +24,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 /**
  * Maps between the NBT tree MCProtocolLib reads and writes, Cloudburst's {@link NbtMap} with its boxed values,
@@ -132,52 +130,36 @@ public final class NbtMapper {
 			return new org.cloudburstmc.nbt.NbtList<>(NbtType.COMPOUND,
 					elements.stream().map(NbtMapper::wrapped).toList());
 
-		return switch (elements.getFirst()) {
-			case NbtByte ignored -> typed(NbtType.BYTE, elements, (tag, out) -> {
-				if (tag instanceof NbtByte number) out.accept(number.value());
-			});
-			case NbtShort ignored -> typed(NbtType.SHORT, elements, (tag, out) -> {
-				if (tag instanceof NbtShort number) out.accept(number.value());
-			});
-			case NbtInt ignored -> typed(NbtType.INT, elements, (tag, out) -> {
-				if (tag instanceof NbtInt number) out.accept(number.value());
-			});
-			case NbtLong ignored -> typed(NbtType.LONG, elements, (tag, out) -> {
-				if (tag instanceof NbtLong number) out.accept(number.value());
-			});
-			case NbtFloat ignored -> typed(NbtType.FLOAT, elements, (tag, out) -> {
-				if (tag instanceof NbtFloat number) out.accept(number.value());
-			});
-			case NbtDouble ignored -> typed(NbtType.DOUBLE, elements, (tag, out) -> {
-				if (tag instanceof NbtDouble number) out.accept(number.value());
-			});
-			case NbtString ignored -> typed(NbtType.STRING, elements, (tag, out) -> {
-				if (tag instanceof NbtString text) out.accept(text.value());
-			});
-			case NbtByteArray ignored -> typed(NbtType.BYTE_ARRAY, elements, (tag, out) -> {
-				if (tag instanceof NbtByteArray array) out.accept(array.values());
-			});
-			case NbtIntArray ignored -> typed(NbtType.INT_ARRAY, elements, (tag, out) -> {
-				if (tag instanceof NbtIntArray array) out.accept(array.values());
-			});
-			case NbtLongArray ignored -> typed(NbtType.LONG_ARRAY, elements, (tag, out) -> {
-				if (tag instanceof NbtLongArray array) out.accept(array.values());
-			});
-			case NbtList ignored -> typed(NbtType.LIST, elements, (tag, out) -> {
-				if (tag instanceof NbtList nested) out.accept(list(nested));
-			});
-			case NbtCompound ignored -> typed(NbtType.COMPOUND, elements, (tag, out) -> {
-				if (tag instanceof NbtCompound compound) out.accept(map(compound));
-			});
+		return typed(type(elements.getFirst()), elements);
+	}
+
+	/**
+	 * Names the Cloudburst type a list of the tag's type holds.
+	 */
+	private static NbtType<?> type(NbtTag tag) {
+		return switch (tag) {
+			case NbtByte ignored -> NbtType.BYTE;
+			case NbtShort ignored -> NbtType.SHORT;
+			case NbtInt ignored -> NbtType.INT;
+			case NbtLong ignored -> NbtType.LONG;
+			case NbtFloat ignored -> NbtType.FLOAT;
+			case NbtDouble ignored -> NbtType.DOUBLE;
+			case NbtString ignored -> NbtType.STRING;
+			case NbtByteArray ignored -> NbtType.BYTE_ARRAY;
+			case NbtIntArray ignored -> NbtType.INT_ARRAY;
+			case NbtLongArray ignored -> NbtType.LONG_ARRAY;
+			case NbtList ignored -> NbtType.LIST;
+			case NbtCompound ignored -> NbtType.COMPOUND;
 		};
 	}
 
-	private static <T> org.cloudburstmc.nbt.NbtList<T> typed(
-			NbtType<T> type,
-			List<NbtTag> elements,
-			BiConsumer<NbtTag, Consumer<T>> value
-	) {
-		return new org.cloudburstmc.nbt.NbtList<>(type, elements.stream().<T>mapMulti(value).toList());
+	/**
+	 * Builds a list of one tag type, whose library values are all of the class the type keeps its tags in.
+	 */
+	private static <T> org.cloudburstmc.nbt.NbtList<T> typed(NbtType<T> type, List<NbtTag> elements) {
+		return new org.cloudburstmc.nbt.NbtList<>(type, elements.stream()
+				.map(tag -> type.getTagClass().cast(value(tag)))
+				.toList());
 	}
 
 	private static Object unwrapped(Object element) {

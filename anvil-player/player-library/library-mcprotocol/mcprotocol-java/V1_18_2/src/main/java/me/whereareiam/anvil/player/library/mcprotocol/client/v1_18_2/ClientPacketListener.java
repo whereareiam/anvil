@@ -58,24 +58,32 @@ final class ClientPacketListener extends SessionAdapter {
 
 	@Override
 	public void packetReceived(Session session, Packet packet) {
-		if (packet instanceof ClientboundGameProfilePacket success) {
-			granted = ClientProfile.builder().name(success.getProfile().getName()).uniqueId(success.getProfile().getId()).build();
-			listener.granted(session, granted);
+		switch (packet) {
+			case ClientboundGameProfilePacket success -> granted(session, success);
+			case ClientboundLoginPacket game -> startGame(session, game);
+			case ClientboundAnimatePacket animation when animation.getEntityId() == entityId ->
+					swingBack(session, animation.getAnimation());
+			case ClientboundPingPacket ping -> session.send(new ServerboundPongPacket(ping.getId()));
+			case ClientboundDisconnectPacket disconnect ->
+					listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+			case ClientboundLoginDisconnectPacket disconnect ->
+					listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+			default -> {
+			}
 		}
-		if (packet instanceof ClientboundLoginPacket game) {
-			entityId = game.getEntityId();
-			session.send(new ServerboundClientInformationPacket(login.settings().locale(), login.settings().viewDistance(),
-					ChatVisibility.FULL, true, Arrays.asList(SkinPart.values()), HandPreference.RIGHT_HAND, false, true));
-			session.send(new ServerboundCustomPayloadPacket(ClientBrand.CHANNEL, ClientBrand.payload()));
-			listener.loggedIn(session, Objects.requireNonNull(granted, "The server started the game before it granted a profile"));
-		}
-		if (packet instanceof ClientboundAnimatePacket animation && animation.getEntityId() == entityId)
-			swingBack(session, animation.getAnimation());
-		if (packet instanceof ClientboundPingPacket ping) session.send(new ServerboundPongPacket(ping.getId()));
-		if (packet instanceof ClientboundDisconnectPacket disconnect)
-			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
-		if (packet instanceof ClientboundLoginDisconnectPacket disconnect)
-			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+	}
+
+	private void granted(Session session, ClientboundGameProfilePacket success) {
+		granted = ClientProfile.builder().name(success.getProfile().getName()).uniqueId(success.getProfile().getId()).build();
+		listener.granted(session, granted);
+	}
+
+	private void startGame(Session session, ClientboundLoginPacket game) {
+		entityId = game.getEntityId();
+		session.send(new ServerboundClientInformationPacket(login.settings().locale(), login.settings().viewDistance(),
+				ChatVisibility.FULL, true, Arrays.asList(SkinPart.values()), HandPreference.RIGHT_HAND, false, true));
+		session.send(new ServerboundCustomPayloadPacket(ClientBrand.CHANNEL, ClientBrand.payload()));
+		listener.loggedIn(session, Objects.requireNonNull(granted, "The server started the game before it granted a profile"));
 	}
 
 	/**

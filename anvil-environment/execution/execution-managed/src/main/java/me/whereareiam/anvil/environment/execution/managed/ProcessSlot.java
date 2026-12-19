@@ -156,17 +156,10 @@ public final class ProcessSlot {
 	}
 
 	private void endGeneration(Runnable ending) {
-		Throwable failure = null;
-		for (Runnable action : List.<Runnable>of(this::closeLaunch, ending)) {
-			try {
-				action.run();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure == null) failure = cleanup;
-				else if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-		}
-		if (failure instanceof Error error) throw error;
-		if (failure != null) throw (RuntimeException) failure;
+		FirstFailure failure = new FirstFailure();
+		failure.attempt(this::closeLaunch);
+		failure.attempt(ending);
+		failure.rethrow();
 	}
 
 	/**

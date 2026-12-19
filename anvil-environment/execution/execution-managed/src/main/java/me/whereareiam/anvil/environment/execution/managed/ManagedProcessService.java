@@ -9,6 +9,7 @@ import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPrepa
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -112,35 +113,58 @@ public final class ManagedProcessService {
 	}
 
 	private List<List<ProcessSpec>> startupOrder(ExecutionPlan plan) {
+		checkLimits(plan);
+
+		return layers(processesByName(plan));
+	}
+
+	private static void checkLimits(ExecutionPlan plan) {
 		var scheduling = plan.processScheduling();
 		if (scheduling.parallelism() == null || scheduling.startupMemoryMegabytes() == null
 				|| scheduling.parallelism() < 1 || scheduling.startupMemoryMegabytes() < 1)
 			throw new IllegalArgumentException("Process scheduling limits must be resolved and positive");
-		var timeouts = plan.processTimeouts();
-		if (timeouts.startup() == null || timeouts.shutdown() == null
-				|| timeouts.startup().isNegative() || timeouts.startup().isZero()
-				|| timeouts.shutdown().isNegative() || timeouts.shutdown().isZero())
-			throw new IllegalArgumentException("Process timeouts must be resolved and positive");
 
-		Map<String, ProcessSpec> remaining = new LinkedHashMap<>();
+		var timeouts = plan.processTimeouts();
+		if (!positive(timeouts.startup()) || !positive(timeouts.shutdown()))
+			throw new IllegalArgumentException("Process timeouts must be resolved and positive");
+	}
+
+	private static boolean positive(@Nullable Duration duration) {
+		return duration != null && !duration.isNegative() && !duration.isZero();
+	}
+
+	/**
+	 * Returns the plan's processes by name, refusing a duplicate, a process without memory, a process also supplied
+	 * as a running peer and a dependency on a process the plan does not hold.
+	 */
+	private static Map<String, ProcessSpec> processesByName(ExecutionPlan plan) {
+		Map<String, ProcessSpec> processes = new LinkedHashMap<>();
 		for (ProcessSpec process : plan.processes()) {
 			String name = process.request().name();
-			if (remaining.putIfAbsent(name, process) != null) throw new IllegalArgumentException("Duplicate process: " + name);
+			if (processes.putIfAbsent(name, process) != null) throw new IllegalArgumentException("Duplicate process: " + name);
 			if (process.memoryMegabytes() < 1) throw new IllegalArgumentException("Process memory must be positive: " + name);
 		}
 		for (String peer : plan.peers().keySet())
-			if (remaining.containsKey(peer))
+			if (processes.containsKey(peer))
 				throw new IllegalArgumentException("Process '" + peer + "' is both planned and supplied as a running peer");
-		for (ProcessSpec process : remaining.values())
-			if (!remaining.keySet().containsAll(process.dependencies()))
+		for (ProcessSpec process : processes.values())
+			if (!processes.keySet().containsAll(process.dependencies()))
 				throw new IllegalArgumentException("Unknown startup dependency for process '" + process.request().name() + "'");
 
+		return processes;
+	}
+
+	/**
+	 * Orders processes into startup layers, each holding the processes whose dependencies earlier layers start.
+	 */
+	private static List<List<ProcessSpec>> layers(Map<String, ProcessSpec> remaining) {
 		Set<String> started = new HashSet<>();
 		List<List<ProcessSpec>> order = new ArrayList<>();
 		while (!remaining.isEmpty()) {
 			List<ProcessSpec> ready = remaining.values().stream()
 					.filter(process -> started.containsAll(process.dependencies())).toList();
 			if (ready.isEmpty()) throw new IllegalArgumentException("Cyclic process startup dependencies: " + remaining.keySet());
+
 			order.add(ready);
 			for (ProcessSpec process : ready) {
 				String name = process.request().name();

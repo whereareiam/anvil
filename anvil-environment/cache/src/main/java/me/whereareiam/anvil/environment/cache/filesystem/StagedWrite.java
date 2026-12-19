@@ -83,9 +83,13 @@ final class StagedWrite implements CacheWrite {
 
 		Throwable failure = cleanup(path, null);
 		if (committed && previous != null) failure = cleanup(previous, failure);
-		if (failure instanceof IOException checked) throw checked;
-		if (failure instanceof RuntimeException unchecked) throw unchecked;
-		if (failure instanceof Error fatal) throw fatal;
+		switch (failure) {
+			case null -> { }
+			case IOException checked -> throw checked;
+			case RuntimeException unchecked -> throw unchecked;
+			case Error fatal -> throw fatal;
+			default -> throw new IllegalStateException("Cleanup of a cache write failed", failure);
+		}
 	}
 
 	private void ensureOwner() {

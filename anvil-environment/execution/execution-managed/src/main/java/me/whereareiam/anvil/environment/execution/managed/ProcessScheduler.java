@@ -5,10 +5,12 @@ import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
@@ -39,35 +41,31 @@ public final class ProcessScheduler {
 	 * @param <T> work item type
 	 */
 	public <T> void run(@NotNull Collection<T> inputs, @NotNull Consumer<T> action) {
-		AtomicReference<Throwable> failure = new AtomicReference<>();
+		FirstFailure failure = new FirstFailure();
 		try (var executor = Executors.newFixedThreadPool(parallelism)) {
 			var tasks = inputs.stream().map(input -> executor.submit(() -> {
-				if (failure.get() != null) return;
-				try {
-					action.accept(input);
-				} catch (RuntimeException | Error caught) {
-					if (!failure.compareAndSet(null, caught)) {
-						Throwable first = failure.get();
-						if (caught != first) first.addSuppressed(caught);
-					}
-				}
+				if (failure.happened()) return;
+
+				failure.attempt(() -> action.accept(input));
 			})).toList();
 
-			try {
-				for (var task : tasks) task.get();
-			} catch (InterruptedException interrupted) {
-				executor.shutdownNow();
-				Thread.currentThread().interrupt();
-
-				throw new ProvisioningException("Interrupted during scenario preparation", interrupted);
-			} catch (ExecutionException unexpected) {
-				throw new ProvisioningException("Scenario preparation failed", unexpected.getCause());
-			}
+			await(executor, tasks);
 		}
 
-		Throwable first = failure.get();
-		if (first instanceof Error error) throw error;
-		if (first != null) throw (RuntimeException) first;
+		failure.rethrow();
+	}
+
+	private static void await(ExecutorService executor, List<? extends Future<?>> tasks) {
+		try {
+			for (var task : tasks) task.get();
+		} catch (InterruptedException interrupted) {
+			executor.shutdownNow();
+			Thread.currentThread().interrupt();
+
+			throw new ProvisioningException("Interrupted during scenario preparation", interrupted);
+		} catch (ExecutionException unexpected) {
+			throw new ProvisioningException("Scenario preparation failed", unexpected.getCause());
+		}
 	}
 
 	/**

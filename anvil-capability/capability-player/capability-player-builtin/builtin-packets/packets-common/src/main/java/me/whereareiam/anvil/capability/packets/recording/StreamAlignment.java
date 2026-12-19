@@ -39,20 +39,36 @@ final class StreamAlignment {
 		for (int d = 0; d <= max; d++) {
 			trace.add(furthest.clone());
 			for (int k = -d; k <= d; k += 2) {
-				int x = k == -d || (k != d && furthest[offset + k - 1] < furthest[offset + k + 1])
-						? furthest[offset + k + 1]
-						: furthest[offset + k - 1] + 1;
+				int start = fromAbove(furthest, offset, k, d) ? furthest[offset + k + 1] : furthest[offset + k - 1] + 1;
+				int x = snake(expected, actual, start, k);
 				int y = x - k;
-				while (x < n && y < m && expected.get(x).equals(actual.get(y))) {
-					x++;
-					y++;
-				}
 				furthest[offset + k] = x;
 				if (x >= n && y >= m) return steps(trace, offset, n, m, d);
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * Tells whether the furthest path on diagonal {@code k} after {@code d} differences comes from diagonal
+	 * {@code k + 1}, by a frame only the actual side has, rather than from {@code k - 1}, by one only the expected side
+	 * has.
+	 */
+	private static boolean fromAbove(int[] furthest, int offset, int k, int d) {
+		return k == -d || (k != d && furthest[offset + k - 1] < furthest[offset + k + 1]);
+	}
+
+	/**
+	 * Follows diagonal {@code k} from {@code x} while both sequences hold equal keys.
+	 *
+	 * @return the position in the expected sequence where the keys first differ or a sequence ends
+	 */
+	private static int snake(List<String> expected, List<String> actual, int x, int k) {
+		int end = x;
+		while (end < expected.size() && end - k < actual.size() && expected.get(end).equals(actual.get(end - k))) end++;
+
+		return end;
 	}
 
 	private static List<Step> steps(List<int[]> trace, int offset, int n, int m, int differences) {
@@ -62,7 +78,7 @@ final class StreamAlignment {
 		for (int d = differences; d > 0; d--) {
 			int[] furthest = trace.get(d);
 			int k = x - y;
-			int previousK = k == -d || (k != d && furthest[offset + k - 1] < furthest[offset + k + 1]) ? k + 1 : k - 1;
+			int previousK = fromAbove(furthest, offset, k, d) ? k + 1 : k - 1;
 			int previousX = furthest[offset + previousK];
 			int previousY = previousX - previousK;
 

@@ -159,22 +159,25 @@ public abstract class ComponentTranslator {
 	}
 
 	private TextContent read(Component component) {
-		if (component instanceof TextComponent value) return new LiteralContent(value.content());
-		if (component instanceof TranslatableComponent value)
-			return new TranslatedContent(value.key(), fallback(value), arguments(value).stream()
+		return switch (component) {
+			case TextComponent value -> new LiteralContent(value.content());
+			case TranslatableComponent value -> new TranslatedContent(value.key(), fallback(value), arguments(value).stream()
 					.map(argument -> translate(argument.asComponent()))
 					.toList());
-		if (component instanceof KeybindComponent value) return new KeybindContent(value.keybind());
-		if (component instanceof SelectorComponent value) return new SelectorContent(value.pattern(), optional(separator(value)));
-		if (component instanceof ScoreComponent value) return new ScoreContent(value.name(), value.objective());
+			case KeybindComponent value -> new KeybindContent(value.keybind());
+			case SelectorComponent value -> new SelectorContent(value.pattern(), optional(separator(value)));
+			case ScoreComponent value -> new ScoreContent(value.name(), value.objective());
+			case BlockNBTComponent value ->
+					nbt(value.nbtPath(), value.interpret(), separator(value), new BlockNbt(value.pos().asString()));
+			case EntityNBTComponent value ->
+					nbt(value.nbtPath(), value.interpret(), separator(value), new EntityNbt(value.selector()));
+			case StorageNBTComponent value ->
+					nbt(value.nbtPath(), value.interpret(), separator(value), new StorageNbt(key(value.storage())));
+			default -> added(component);
+		};
+	}
 
-		if (component instanceof BlockNBTComponent value)
-			return nbt(value.nbtPath(), value.interpret(), separator(value), new BlockNbt(value.pos().asString()));
-		if (component instanceof EntityNBTComponent value)
-			return nbt(value.nbtPath(), value.interpret(), separator(value), new EntityNbt(value.selector()));
-		if (component instanceof StorageNBTComponent value)
-			return nbt(value.nbtPath(), value.interpret(), separator(value), new StorageNbt(key(value.storage())));
-
+	private TextContent added(Component component) {
 		TextContent added = content(component);
 		if (added == null) throw new IllegalArgumentException("Unknown text component " + component.getClass().getName());
 
@@ -251,17 +254,16 @@ public abstract class ComponentTranslator {
 		};
 	}
 
+	/**
+	 * Reads a hover by its value, whose type each action of Adventure fixes: a component shows text, an item or an
+	 * entity shows itself.
+	 */
 	private @Nullable TextHover hover(HoverEvent<?> hover) {
-		if (hover.action() == HoverEvent.Action.SHOW_TEXT) return new ShowTextHover(translate((Component) hover.value()));
-		if (hover.action() == HoverEvent.Action.SHOW_ITEM) {
-			HoverEvent.ShowItem item = (HoverEvent.ShowItem) hover.value();
-			return new ShowItemHover(key(item.item()), item.count());
-		}
-		if (hover.action() == HoverEvent.Action.SHOW_ENTITY) {
-			HoverEvent.ShowEntity entity = (HoverEvent.ShowEntity) hover.value();
-			return new ShowEntityHover(key(entity.type()), entity.id(), optional(entity.name()));
-		}
-
-		return null;
+		return switch (hover.value()) {
+			case Component text -> new ShowTextHover(translate(text));
+			case HoverEvent.ShowItem item -> new ShowItemHover(key(item.item()), item.count());
+			case HoverEvent.ShowEntity entity -> new ShowEntityHover(key(entity.type()), entity.id(), optional(entity.name()));
+			default -> null;
+		};
 	}
 }

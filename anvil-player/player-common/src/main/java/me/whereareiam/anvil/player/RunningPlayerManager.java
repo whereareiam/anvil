@@ -179,13 +179,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 	@Override
 	public synchronized @NotNull SimulatedPlayer create(@NotNull PlayerOptions options) {
 		ensureOpen();
-		if (options.name().isBlank()) throw new IllegalArgumentException("Simulated player name must not be blank");
-		if (players.containsKey(options.name()))
-			throw new IllegalArgumentException("Simulated player '" + options.name() + "' already exists");
-		if (!LANGUAGE_CODE.matcher(options.language()).matches())
-			throw new ScenarioValidationException("Player '" + options.name() + "' declares the language '"
-					+ options.language() + "'; a Minecraft language code has lowercase letters with an optional "
-					+ "region, such as ru_ru");
+		validateOptions(options);
 
 		PlayerConnection connection = options.connection();
 		String targetName = connection.target() == null ? scenario.entrypoint() : connection.target();
@@ -226,11 +220,7 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 					driven,
 					connection.toBuilder().target(targetName).build(),
 					options.metadata(),
-					destroyed -> {
-					players.remove(options.name(), destroyed);
-					Runnable accountReturn = accountReturns.remove(options.name());
-					if (accountReturn != null) accountReturn.run();
-				}
+					destroyed -> forget(options.name(), destroyed)
 			);
 		} catch (RuntimeException | Error failure) {
 			if (directReturn != null && accountReturns.remove(options.name(), directReturn)) directReturn.run();
@@ -241,6 +231,25 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 		players.put(options.name(), player);
 
 		return player;
+	}
+
+	private void validateOptions(PlayerOptions options) {
+		if (options.name().isBlank()) throw new IllegalArgumentException("Simulated player name must not be blank");
+		if (players.containsKey(options.name()))
+			throw new IllegalArgumentException("Simulated player '" + options.name() + "' already exists");
+		if (!LANGUAGE_CODE.matcher(options.language()).matches())
+			throw new ScenarioValidationException("Player '" + options.name() + "' declares the language '"
+					+ options.language() + "'; a Minecraft language code has lowercase letters with an optional "
+					+ "region, such as ru_ru");
+	}
+
+	/**
+	 * Forgets a destroyed player and returns the account it held.
+	 */
+	private void forget(String name, SimulatedPlayer destroyed) {
+		players.remove(name, destroyed);
+		Runnable accountReturn = accountReturns.remove(name);
+		if (accountReturn != null) accountReturn.run();
 	}
 
 	/**

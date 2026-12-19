@@ -76,6 +76,13 @@ final class WorkspacePlanValidator {
 			List<WorkspaceCache> caches,
 			List<WorkspaceCleanup> cleanups
 	) {
+		validateCleanups(cleanups, cachePaths(caches));
+	}
+
+	/**
+	 * Returns the caches' paths in the workspace, refusing a blank group and paths that overlap.
+	 */
+	private List<Path> cachePaths(List<WorkspaceCache> caches) {
 		List<Path> cachePaths = new ArrayList<>();
 		for (WorkspaceCache cache : caches) {
 			if (cache.group() == null || cache.group().isBlank())
@@ -86,6 +93,11 @@ final class WorkspacePlanValidator {
 					throw new ScenarioValidationException("Workspace cache paths overlap: " + previous + " and " + path);
 			cachePaths.add(path);
 		}
+
+		return cachePaths;
+	}
+
+	private void validateCleanups(List<WorkspaceCleanup> cleanups, List<Path> cachePaths) {
 		for (WorkspaceCleanup cleanup : cleanups) {
 			if (cleanup.group() == null || cleanup.group().isBlank())
 				throw new ScenarioValidationException("Workspace cleanup group must not be blank");
