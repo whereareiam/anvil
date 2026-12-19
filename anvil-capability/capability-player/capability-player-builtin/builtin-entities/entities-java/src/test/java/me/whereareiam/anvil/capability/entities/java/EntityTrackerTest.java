@@ -11,6 +11,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -30,7 +31,7 @@ class EntityTrackerTest {
 		tracker.join(PLAYER);
 		tracker.movePlayer(0, 64, 0, false, false, false);
 
-		EntityChange change = single(spawn(tracker, 7, "minecraft:armor_stand", 3, 68, 0));
+		EntityChange change = single(spawn(tracker, 7, Key.minecraft("armor_stand"), 3, 68, 0));
 
 		assertEquals(EntityChangeKind.APPEARED, change.kind());
 		assertNull(change.previous());
@@ -38,7 +39,7 @@ class EntityTrackerTest {
 		assertEquals(3, stand.connection());
 		assertEquals(7, stand.id());
 		assertEquals(new UUID(0, 7), stand.uniqueId());
-		assertEquals("minecraft:armor_stand", stand.type());
+		assertEquals(Key.minecraft("armor_stand"), stand.type());
 		assertEquals(5.0, stand.playerDistance());
 		assertEquals(List.of(), stand.passengerIds());
 		assertFalse(stand.ridingPlayer());
@@ -48,13 +49,13 @@ class EntityTrackerTest {
 	void measuresNoDistanceBeforeThePlayerIsPlaced() {
 		EntityTracker tracker = new EntityTracker(1);
 
-		assertNull(single(spawn(tracker, 7, "minecraft:zombie", 3, 68, 0)).entity().playerDistance());
+		assertNull(single(spawn(tracker, 7, Key.minecraft("zombie"), 3, 68, 0)).entity().playerDistance());
 	}
 
 	@Test
 	void appliesDataAndReportsTheEntityBeforeAndAfter() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
 
 		EntityChange change = single(tracker.change(7, List.of(
 				SharedFlags.builder().onFire(true).sneaking(true).invisible(true).glowing(true).build(),
@@ -79,7 +80,7 @@ class EntityTrackerTest {
 	@Test
 	void showsNoItemForAnEmptyStack() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:item", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("item"), 0, 0, 0);
 		tracker.change(7, List.of(new ShownItem(ItemStack.of(871, 3))));
 
 		assertNull(single(tracker.change(7, List.of(new ShownItem(ItemStack.of(871, 0))))).entity().item());
@@ -89,7 +90,7 @@ class EntityTrackerTest {
 	@Test
 	void reportsNothingForAnUnchangedOrUnknownEntity() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
 
 		assertEquals(List.of(), tracker.change(7, List.of(SharedFlags.builder().build())));
 		assertEquals(List.of(), tracker.change(7, List.of()));
@@ -103,7 +104,7 @@ class EntityTrackerTest {
 	@Test
 	void movesByRelativeCoordinatesAndToAbsoluteOnes() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:zombie", 1, 2, 3);
+		spawn(tracker, 7, Key.minecraft("zombie"), 1, 2, 3);
 
 		tracker.move(7, 0.5, -1, 0, true, true, true);
 		SeenEntity moved = tracker.known().getFirst();
@@ -118,7 +119,7 @@ class EntityTrackerTest {
 	void measuresTheDistanceToWhereThePlayerIsWhenRead() {
 		EntityTracker tracker = new EntityTracker(1);
 		tracker.movePlayer(0, 64, 0, false, false, false);
-		spawn(tracker, 7, "minecraft:zombie", 0, 64, 10);
+		spawn(tracker, 7, Key.minecraft("zombie"), 0, 64, 10);
 
 		tracker.movePlayer(0, 0, 4, true, true, true);
 		assertEquals(6.0, tracker.known().getFirst().playerDistance());
@@ -129,7 +130,7 @@ class EntityTrackerTest {
 	@Test
 	void carriesTheCurrentPositionInTheNextFact() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
 		tracker.move(7, 5, 0, 0, false, false, false);
 
 		EntityChange named = single(tracker.change(7, List.of(new CustomName("hello"))));
@@ -141,7 +142,7 @@ class EntityTrackerTest {
 	@Test
 	void keepsTheSpawnRotationAndTurnsByRelativeAnglesAndToAbsoluteOnes() {
 		EntityTracker tracker = new EntityTracker(1);
-		SeenEntity spawned = single(tracker.spawn(7, null, "minecraft:zombie", new Vec3d(0, 0, 0), 90, 10))
+		SeenEntity spawned = single(tracker.spawn(7, null, Key.minecraft("zombie"), new Vec3d(0, 0, 0), 90, 10))
 				.entity();
 
 		tracker.turn(7, 180, 5, false, true);
@@ -156,8 +157,8 @@ class EntityTrackerTest {
 	void tracksWhatRidesThePlayerThroughEveryVehicle() {
 		EntityTracker tracker = new EntityTracker(1);
 		tracker.join(PLAYER);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
-		spawn(tracker, 8, "minecraft:text_display", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
+		spawn(tracker, 8, Key.minecraft("text_display"), 0, 0, 0);
 
 		List<EntityChange> onTop = tracker.mount(7, List.of(8));
 		List<EntityChange> mounted = tracker.mount(PLAYER, List.of(7));
@@ -179,8 +180,8 @@ class EntityTrackerTest {
 	void removesEntitiesAndDismountsTheirPassengers() {
 		EntityTracker tracker = new EntityTracker(1);
 		tracker.join(PLAYER);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
-		spawn(tracker, 8, "minecraft:text_display", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
+		spawn(tracker, 8, Key.minecraft("text_display"), 0, 0, 0);
 		tracker.mount(PLAYER, List.of(7));
 		tracker.mount(7, List.of(8));
 
@@ -196,23 +197,23 @@ class EntityTrackerTest {
 	@Test
 	void replacesAnEntitySpawnedAgainUnderItsId() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
 
-		List<EntityChange> changes = spawn(tracker, 7, "minecraft:zombie", 0, 0, 0);
+		List<EntityChange> changes = spawn(tracker, 7, Key.minecraft("zombie"), 0, 0, 0);
 
 		assertEquals(List.of(EntityChangeKind.DISAPPEARED, EntityChangeKind.APPEARED),
 				changes.stream().map(EntityChange::kind).toList());
-		assertEquals("minecraft:zombie", changes.get(1).entity().type());
+		assertEquals(Key.minecraft("zombie"), changes.get(1).entity().type());
 	}
 
 	@Test
 	void forgetsEveryEntityWhenThePlayerJoinsAgainOrTheWorldIsCleared() {
 		EntityTracker tracker = new EntityTracker(1);
-		spawn(tracker, 7, "minecraft:armor_stand", 0, 0, 0);
-		spawn(tracker, 8, "minecraft:zombie", 0, 0, 0);
+		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
+		spawn(tracker, 8, Key.minecraft("zombie"), 0, 0, 0);
 
 		List<EntityChange> joined = tracker.join(PLAYER);
-		spawn(tracker, 9, "minecraft:zombie", 0, 0, 0);
+		spawn(tracker, 9, Key.minecraft("zombie"), 0, 0, 0);
 		List<EntityChange> cleared = tracker.clear();
 
 		assertEquals(List.of(7, 8), joined.stream().map(change -> change.entity().id()).toList());
@@ -224,7 +225,7 @@ class EntityTrackerTest {
 	private static List<EntityChange> spawn(
 			EntityTracker tracker,
 			int entityId,
-			String type,
+			Key type,
 			double x,
 			double y,
 			double z

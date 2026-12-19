@@ -22,6 +22,8 @@ import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldList;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldOutcome;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import me.whereareiam.anvil.capability.worlds.model.ServerWorld;
 import me.whereareiam.anvil.capability.worlds.model.WorldChange;
 import me.whereareiam.anvil.capability.worlds.model.WorldCreation;
@@ -121,7 +123,7 @@ class AgentWorldsTest {
 	void createsAWorldUnderItsFullKeyAndReturnsItAsTheServerReportsIt() {
 		AgentLocation spawn = location("minecraft:arena_nether", 0.5, 64, 0.5);
 		server.outcome = AgentWorldOutcome.builder()
-				.world(AgentWorld.builder().key("minecraft:arena_nether").kind("NETHER").spawn(spawn).build())
+				.world(AgentWorld.builder().key("minecraft:arena_nether").kind(AgentWorldKind.NETHER).spawn(spawn).build())
 				.build();
 
 		ServerWorld created = worlds.create(WorldCreation.builder()
@@ -132,19 +134,22 @@ class AgentWorldsTest {
 				.build());
 
 		assertEquals(world("minecraft:arena_nether", WorldKind.NETHER, spawn), created);
-		assertEquals(List.of(AgentWorldCreation.builder().key("minecraft:arena_nether").kind("NETHER").seed(42L)
-				.generator("EMPTY").build()), server.requests);
+		assertEquals(List.of(AgentWorldCreation.builder().key("minecraft:arena_nether").kind(AgentWorldKind.NETHER).seed(42L)
+				.generator(AgentWorldGenerator.EMPTY).build()), server.requests);
 	}
 
 	@Test
 	void createsAnOverworldOfTheDefaultGeneratorWithASeedTheServerPicksUnlessToldOtherwise() {
 		server.outcome = AgentWorldOutcome.builder()
-				.world(AgentWorld.builder().key("minecraft:lobby").kind("OVERWORLD").spawn(OVERWORLD_SPAWN).build())
+				.world(AgentWorld.builder().key("minecraft:lobby").kind(AgentWorldKind.OVERWORLD).spawn(OVERWORLD_SPAWN).build())
 				.build();
 
 		worlds.create(WorldCreation.builder().key("minecraft:lobby").build());
 
-		assertEquals(List.of(AgentWorldCreation.builder().key("minecraft:lobby").kind("OVERWORLD").generator("DEFAULT")
+		assertEquals(List.of(AgentWorldCreation.builder()
+				.key("minecraft:lobby")
+				.kind(AgentWorldKind.OVERWORLD)
+				.generator(AgentWorldGenerator.DEFAULT)
 				.build()), server.requests);
 	}
 
@@ -188,14 +193,14 @@ class AgentWorldsTest {
 	void loadsAKeptWorldOfAKindAsAnOverworldUnlessToldOtherwise() {
 		AgentLocation spawn = location("minecraft:map", 0.5, 64, 0.5);
 		server.outcome = AgentWorldOutcome.builder()
-				.world(AgentWorld.builder().key("minecraft:map").kind("NETHER").spawn(spawn).build())
+				.world(AgentWorld.builder().key("minecraft:map").kind(AgentWorldKind.NETHER).spawn(spawn).build())
 				.build();
 
 		assertEquals(world("minecraft:map", WorldKind.NETHER, spawn), worlds.load("map", WorldKind.NETHER));
 		worlds.load("minecraft:map");
 
-		assertEquals(List.of(AgentWorldLoad.builder().key("minecraft:map").kind("NETHER").build(),
-				AgentWorldLoad.builder().key("minecraft:map").kind("OVERWORLD").build()), server.requests);
+		assertEquals(List.of(AgentWorldLoad.builder().key("minecraft:map").kind(AgentWorldKind.NETHER).build(),
+				AgentWorldLoad.builder().key("minecraft:map").kind(AgentWorldKind.OVERWORLD).build()), server.requests);
 	}
 
 	@Test
@@ -310,7 +315,7 @@ class AgentWorldsTest {
 		return AgentWorldOutcome.builder()
 				.world(AgentWorld.builder()
 						.key("minecraft:" + key)
-						.kind("OVERWORLD")
+						.kind(AgentWorldKind.OVERWORLD)
 						.spawn(location("minecraft:" + key, 0.5, 64, 0.5))
 						.build())
 				.build();
@@ -412,9 +417,9 @@ class AgentWorldsTest {
 		private final List<AgentTransfer> transfers = new ArrayList<>();
 		private final List<Object> requests = new ArrayList<>();
 		private final List<AgentWorld> loaded = new ArrayList<>(List.of(
-				AgentWorld.builder().key("minecraft:overworld").kind("OVERWORLD").spawn(OVERWORLD_SPAWN).build(),
-				AgentWorld.builder().key("minecraft:the_nether").kind("NETHER").spawn(NETHER_SPAWN).build(),
-				AgentWorld.builder().key("minecraft:arena").kind("CUSTOM").spawn(ARENA_SPAWN).build()
+				AgentWorld.builder().key("minecraft:overworld").kind(AgentWorldKind.OVERWORLD).spawn(OVERWORLD_SPAWN).build(),
+				AgentWorld.builder().key("minecraft:the_nether").kind(AgentWorldKind.NETHER).spawn(NETHER_SPAWN).build(),
+				AgentWorld.builder().key("minecraft:arena").kind(AgentWorldKind.CUSTOM).spawn(ARENA_SPAWN).build()
 		));
 		/**
 		 * Outcomes of the next deletions, each of which removes the world when it succeeds; once they are used up, a

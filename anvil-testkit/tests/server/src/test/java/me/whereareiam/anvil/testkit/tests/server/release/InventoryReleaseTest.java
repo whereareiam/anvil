@@ -10,6 +10,7 @@ import me.whereareiam.anvil.capability.inventory.model.InventoryItem;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
 import me.whereareiam.anvil.capability.messages.Messages;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import me.whereareiam.anvil.testkit.tests.server.fixture.FixtureServer;
@@ -54,7 +55,7 @@ class InventoryReleaseTest {
 		ItemLocator buy = shop.items().named("Buy").lore("Costs 64 coins");
 		InventoryItem item = buy.item(TIMEOUT);
 
-		assertEquals("minecraft:generic_9x3", shop.menuType());
+		assertEquals(Key.minecraft("generic_9x3"), shop.menuType());
 		assertEquals(TextColor.GREEN, item.display().name().span("Buy").orElseThrow().style().color());
 		assertEquals(ItemNameSource.CUSTOM, item.display().nameSource());
 		assertEquals(List.of("Costs 64 coins", "Click to buy"), item.display().lore().stream().map(Text::plain).toList());

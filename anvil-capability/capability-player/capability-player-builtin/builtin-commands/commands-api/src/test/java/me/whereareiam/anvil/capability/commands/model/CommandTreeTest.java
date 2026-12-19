@@ -1,6 +1,8 @@
 package me.whereareiam.anvil.capability.commands.model;
 
+import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -15,7 +17,7 @@ class CommandTreeTest {
 	private static final CommandTreeNode PASSWORD = CommandTreeNode.builder()
 			.type(CommandNodeType.ARGUMENT)
 			.name("password")
-			.parser("brigadier:string")
+			.parser(ArgumentParser.STRING).parserKey(Key.of("brigadier", "string"))
 			.executable(true)
 			.build();
 	private static final CommandTreeNode HELP = literal("help");

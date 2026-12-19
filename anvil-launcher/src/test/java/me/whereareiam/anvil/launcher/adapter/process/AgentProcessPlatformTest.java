@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.launcher.adapter.process;
 
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
@@ -124,16 +125,16 @@ class AgentProcessPlatformTest {
 		}
 
 		@Override
-		public <T> @Nullable T request(@NotNull String operation, @Nullable Object arguments, @NotNull Class<T> responseType) {
+		public <Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q arguments) {
 			if (!available) throw new AgentUnavailableException("The connection is closed");
-			if (operation.equals(AgentOperations.COMMAND.name()))
-				return responseType.cast(AgentCommandResponse.builder()
+			if (operation.equals(AgentOperations.COMMAND))
+				return operation.responseType().cast(AgentCommandResponse.builder()
 						.accepted(((AgentCommandRequest) arguments).command().equals("accepted"))
 						.build());
 
 			long after = ((AgentPlayerEventsRequest) arguments).after();
 			asked.add(after);
-			return responseType.cast(AgentPlayerEventsResponse.builder()
+			return operation.responseType().cast(AgentPlayerEventsResponse.builder()
 					.generation(generation)
 					.proxy(true)
 					.events(events.stream().filter(event -> event.position() > after).toList())

@@ -40,5 +40,13 @@ class ActionInputTest {
 		assertDoesNotThrow(() -> input.toBuilder().required(false).build().validate(null));
 	}
 
+	@Test
+	void namesTheTypeByItsWordWhenAValueIsInvalid() {
+		var input = ActionInput.builder().name("count").type(ActionInputType.INTEGER).build();
+
+		assertEquals("Invalid integer value for action input 'count'",
+				assertThrows(IllegalArgumentException.class, () -> input.validate("many")).getMessage());
+	}
+
 	private record Case(ActionInputType type, String value, boolean valid) { }
 }

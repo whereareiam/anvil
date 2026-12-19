@@ -160,6 +160,6 @@ class McProtocolReleaseCatalogTest {
 	}
 
 	private List<ReleaseDefinition> read(String text, boolean additional) {
-		return new McProtocolReleaseReader().read(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), "test.toml", additional);
+		return new McProtocolReleaseMapper().read(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), "test.toml", additional);
 	}
 }

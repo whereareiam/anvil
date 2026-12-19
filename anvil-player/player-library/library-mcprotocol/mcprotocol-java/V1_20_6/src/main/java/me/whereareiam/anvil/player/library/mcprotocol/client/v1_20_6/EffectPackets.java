@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -14,16 +15,17 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.Clie
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.Set;
 
 /**
  * The effects of entities in the MCProtocolLib releases from 1.20.5 on, which number each effect by its ID in the
- * game's {@code minecraft:mob_effect} registry. The library reads the number as its {@link Effect}, whose constants
- * follow that registry in its order and are named as it names them, so the translation reports the constant's name as
- * the effect's key in the {@code minecraft} namespace.
+ * game's {@code minecraft:mob_effect} registry, which the library reads as the index of its {@link Effect} constant;
+ * the registry data of the release's protocol names it ({@link RegistryTranslator}).
  */
+@RequiredArgsConstructor
 public final class EffectPackets implements PacketTranslation<Packet> {
+	private final @NotNull RegistryTranslator registries;
+
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
 		return Set.of(ClientboundUpdateMobEffect.class, ClientboundRemoveMobEffect.class);
@@ -34,12 +36,13 @@ public final class EffectPackets implements PacketTranslation<Packet> {
 		return switch (packet) {
 			case ClientboundUpdateMobEffectPacket update -> ClientboundUpdateMobEffect.builder()
 					.entityId(new EntityId(update.getEntityId()))
-					.effect(key(update.getEffect()))
+					.effect(registries.effect(update.getEffect()))
 					.amplifier(update.getAmplifier())
 					.duration(update.getDuration())
 					.build();
 			case ClientboundRemoveMobEffectPacket remove ->
-					new ClientboundRemoveMobEffect(new EntityId(remove.getEntityId()), key(remove.getEffect()));
+					new ClientboundRemoveMobEffect(new EntityId(remove.getEntityId()),
+							registries.effect(remove.getEffect()));
 			default -> null;
 		};
 	}
@@ -47,12 +50,5 @@ public final class EffectPackets implements PacketTranslation<Packet> {
 	@Override
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
 		return null;
-	}
-
-	/**
-	 * Returns the registry key of the library's effect.
-	 */
-	private static String key(Effect effect) {
-		return "minecraft:" + effect.name().toLowerCase(Locale.ROOT);
 	}
 }

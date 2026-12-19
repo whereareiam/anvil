@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.world.model.block;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,7 +13,7 @@ public class BlockChange {
 	/**
 	 * The key of the level the block is in, such as {@code minecraft:overworld}.
 	 */
-	@NotNull String level;
+	@NotNull Key level;
 	/**
 	 * The block in its new state.
 	 */

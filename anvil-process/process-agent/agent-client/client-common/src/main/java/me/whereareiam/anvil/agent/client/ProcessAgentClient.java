@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.agent.client;
 
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import org.jetbrains.annotations.NotNull;
@@ -33,12 +34,8 @@ public final class ProcessAgentClient implements AgentClient {
 	}
 
 	@Override
-	public synchronized <T> @Nullable T request(
-			@NotNull String operation,
-			@Nullable Object arguments,
-			@NotNull Class<T> responseType
-	) {
-		return connection().request(operation, arguments, responseType);
+	public synchronized <Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q request) {
+		return connection().request(operation, request);
 	}
 
 	@Override

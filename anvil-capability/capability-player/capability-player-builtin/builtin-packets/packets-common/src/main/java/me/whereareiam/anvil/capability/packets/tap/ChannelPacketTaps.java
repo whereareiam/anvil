@@ -7,7 +7,6 @@ import me.whereareiam.anvil.capability.packets.channel.TapRequest;
 import me.whereareiam.anvil.capability.packets.channel.TappedFrame;
 import me.whereareiam.anvil.capability.packets.model.PacketSelection;
 import me.whereareiam.anvil.capability.packets.model.RecordingHeader;
-import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,7 +18,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /**
  * The taps and recordings of one player's Packets capability: each opens on the player's worker under an ID of its
@@ -61,7 +59,7 @@ public final class ChannelPacketTaps {
 	public @NotNull PacketTap tap(@NotNull PacketSelection selection) {
 		int id = ids.incrementAndGet();
 		ChannelPacketTap tap = new ChannelPacketTap(id, selection, channel, this::closed);
-		open(id, tap::receive, new TapRequest(id, selection.everyPacket(), kinds(selection), selection.names(), false));
+		open(id, tap::receive, new TapRequest(id, selection.everyPacket(), selection.types(), selection.names(), false));
 
 		return tap;
 	}
@@ -99,10 +97,6 @@ public final class ChannelPacketTaps {
 	private void closed(int id) {
 		receivers.remove(id);
 		channel.request(PacketsChannel.UNTAP, id);
-	}
-
-	private static Set<String> kinds(PacketSelection selection) {
-		return selection.types().stream().map(ClientboundPackets::kind).collect(Collectors.toUnmodifiableSet());
 	}
 
 	/**

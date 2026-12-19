@@ -7,7 +7,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundClear
 import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowDialog;
 import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ServerboundCustomClickAction;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.NbtTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.NbtMapper;
 import net.kyori.adventure.key.Key;
 import org.cloudburstmc.nbt.NbtMap;
 import org.geysermc.mcprotocollib.network.packet.Packet;
@@ -22,9 +22,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 /**
- * Dialogs of the MCProtocolLib 1.21.11 release, carried as the NBT of the vanilla dialog
- * codec through {@link NbtTranslator}. The game's show-dialog packet carries the dialog or, in the game, its registry
- * ID, and the configuration one always the dialog.
+ * Dialogs of the MCProtocolLib 1.21.11 release, carried as the NBT of the vanilla dialog codec through
+ * {@link NbtMapper}. The game's show-dialog packet carries the dialog or, in the game, its registry ID, and the
+ * configuration one always the dialog.
  */
 public final class DialogPackets implements PacketTranslation<Packet> {
 	@Override
@@ -37,7 +37,7 @@ public final class DialogPackets implements PacketTranslation<Packet> {
 		return switch (packet) {
 			case ClientboundShowDialogGamePacket show -> shown(show.getDialog());
 			case ClientboundShowDialogConfigurationPacket show ->
-					new ClientboundShowDialog(null, NbtTranslator.compound(show.getDialog()), true);
+					new ClientboundShowDialog(null, NbtMapper.compound(show.getDialog()), true);
 			case ClientboundClearDialogPacket ignored -> new ClientboundClearDialog();
 			default -> null;
 		};
@@ -47,13 +47,13 @@ public final class DialogPackets implements PacketTranslation<Packet> {
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
 		if (!(packet instanceof ServerboundCustomClickAction click)) return null;
 
-		NbtMap payload = click.payload() == null ? null : NbtTranslator.map(click.payload());
-		return new ServerboundCustomClickActionPacket(Key.key(click.id()), payload);
+		NbtMap payload = click.payload() == null ? null : NbtMapper.map(click.payload());
+		return new ServerboundCustomClickActionPacket(Key.key(click.id().toString()), payload);
 	}
 
 	private static ClientboundShowDialog shown(Holder<NbtMap> dialog) {
 		if (dialog.isId()) return new ClientboundShowDialog(dialog.id(), null, false);
 
-		return new ClientboundShowDialog(null, NbtTranslator.compound(dialog.custom()), false);
+		return new ClientboundShowDialog(null, NbtMapper.compound(dialog.custom()), false);
 	}
 }

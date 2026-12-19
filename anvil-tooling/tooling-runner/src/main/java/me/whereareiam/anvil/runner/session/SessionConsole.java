@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -27,7 +28,7 @@ import java.util.stream.Stream;
 public final class SessionConsole {
 	private static final int PENDING_LOG_LIMIT = 4000;
 	private final @NotNull Supplier<String> sessionId;
-	private final Object monitor = new Object();
+	private final ReentrantLock monitor = new ReentrantLock();
 	private final Set<UUID> observedExecutions = new HashSet<>();
 	private final Map<String, ConsoleCursor> consoles = new LinkedHashMap<>();
 	private final List<LogEvent> pendingLogs = new ArrayList<>();
@@ -35,28 +36,35 @@ public final class SessionConsole {
 	private Map<String, PresentationMetadata> metadata = Map.of();
 
 	public void beginRun(@NotNull Map<String, PresentationMetadata> metadata) {
-		synchronized (monitor) {
+		monitor.lock();
+		try {
 			pendingLogs.addAll(drainLogs());
 			boundPendingLogs();
 			consoles.clear();
 			observedExecutions.clear();
 			retiredConsoles.clear();
 			this.metadata = Map.copyOf(metadata);
+		} finally {
+			monitor.unlock();
 		}
 	}
 
 	public void processCreated(@NotNull RunningProcess process) {
-		synchronized (monitor) {
+		monitor.lock();
+		try {
 			ConsoleCursor cursor = consoles.get(process.name());
 			UUID executionId = process.executionId();
 			if (!observedExecutions.add(executionId)) return;
 			if (cursor != null) retiredConsoles.add(cursor);
 			consoles.put(process.name(), new ConsoleCursor(sessionId.get(), process, executionId));
+		} finally {
+			monitor.unlock();
 		}
 	}
 
 	public @NotNull List<ProcessSnapshot> descriptors() {
-		synchronized (monitor) {
+		monitor.lock();
+		try {
 			return consoles.values().stream().map(cursor -> {
 				RunningProcess process = cursor.process;
 				return ProcessSnapshot.builder().name(process.name()).executionId(process.executionId())
@@ -66,19 +74,29 @@ public final class SessionConsole {
 						.port(process.address().getPort())
 						.workDirectory(process.files().location()).build();
 			}).toList();
+		} finally {
+			monitor.unlock();
 		}
 	}
 
 	public @NotNull List<String> tail(@NotNull String process, int maximumLines) {
-		synchronized (monitor) {
+		monitor.lock();
+		try {
 			ConsoleCursor cursor = consoles.get(process);
 			if (cursor == null) throw new NoSuchElementException("Unknown process: " + process);
 			return cursor.process.console().tail(maximumLines);
+		} finally {
+			monitor.unlock();
 		}
 	}
 
 	public @NotNull List<LogEvent> drain() {
-		synchronized (monitor) { return drainLogs(); }
+		monitor.lock();
+		try {
+			return drainLogs();
+		} finally {
+			monitor.unlock();
+		}
 	}
 
 	private @NotNull List<LogEvent> drainLogs() {

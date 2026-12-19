@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.world.exception.UnknownBlockNameException;
 import me.whereareiam.anvil.capability.world.model.block.Block;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -43,14 +44,13 @@ public final class BlockQuery implements Predicate<Block> {
 	}
 
 	/**
-	 * Matches a block by its name. A name without a namespace is in {@code minecraft}.
+	 * Matches a block by its key.
 	 *
-	 * @param name the block's name, such as {@code stone} or {@code minecraft:oak_stairs}
+	 * @param name the block's key, such as {@code Key.minecraft("oak_stairs")}
 	 * @return the query, which throws {@link UnknownBlockNameException} for a block known only by its state ID
 	 */
-	public static @NotNull BlockQuery named(@NotNull String name) {
-		String namespaced = name.indexOf(':') < 0 ? "minecraft:" + name : name;
-		return matching("named " + namespaced, block -> block.name().equals(namespaced));
+	public static @NotNull BlockQuery named(@NotNull Key name) {
+		return matching("named " + name, block -> block.name().equals(name));
 	}
 
 	/**

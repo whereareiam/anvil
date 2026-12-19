@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
+import com.github.steveice10.mc.protocol.codec.MinecraftCodec;
 import com.github.steveice10.mc.protocol.data.game.level.sound.BuiltinSound;
 import com.github.steveice10.mc.protocol.data.game.level.sound.CustomSound;
 import com.github.steveice10.mc.protocol.data.game.level.sound.SoundCategory;
@@ -13,6 +14,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
 import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -22,9 +24,12 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SoundPacketsTest {
-	private final SoundPackets packets = new SoundPackets();
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final SoundPackets packets = new SoundPackets(REGISTRIES);
 
 	@Test
 	void decodesABuiltInSoundAtAPositionByItsNamespacedKeyWithoutASeed() {
@@ -32,7 +37,7 @@ class SoundPacketsTest {
 				SoundCategory.PLAYER, 1.5D, 64D, -2D, 1F, 2F);
 
 		assertEquals(ClientboundSound.builder()
-				.sound("minecraft:entity.player.levelup")
+				.sound(Key.minecraft("entity.player.levelup"))
 				.source(SoundSource.PLAYERS)
 				.position(new Vec3d(1.5D, 64D, -2D))
 				.volume(1F)
@@ -49,13 +54,13 @@ class SoundPacketsTest {
 				SoundCategory.MASTER, 0D, 70D, 0D, 1F, 1F);
 
 		assertEquals(ClientboundSound.builder()
-				.sound("example:alert")
+				.sound(Key.of("example", "alert"))
 				.source(SoundSource.RECORDS)
 				.position(new Vec3d(0D, 70D, 0D))
 				.volume(0.5F)
 				.pitch(1F)
 				.build(), packets.decode(alert));
-		assertEquals("minecraft:ui.toast.in", assertInstanceOf(ClientboundSound.class,
+		assertEquals(Key.minecraft("ui.toast.in"), assertInstanceOf(ClientboundSound.class,
 				packets.decode(toast)).sound());
 	}
 
@@ -64,26 +69,27 @@ class SoundPacketsTest {
 		ClientboundCustomSoundPacket sound = new ClientboundCustomSoundPacket(BuiltinSound.BLOCK_NOTE_BLOCK_PLING,
 				SoundCategory.BLOCK, 0D, 0D, 0D, 1F, 1F);
 
-		assertEquals("minecraft:block.note_block.pling", assertInstanceOf(ClientboundSound.class,
+		assertEquals(Key.minecraft("block.note_block.pling"), assertInstanceOf(ClientboundSound.class,
 				packets.decode(sound)).sound());
 	}
 
 	@Test
-	void resolvesTheRegistryIdOfASoundFollowingAnEntityAndKeepsAnUnknownOneAsItsNumber() {
+	void namesTheSoundFollowingAnEntityByTheRegistryDataAndRefusesAnUnknownId() {
 		int pling = BuiltinSound.BLOCK_NOTE_BLOCK_PLING.ordinal();
 		ClientboundSoundEntityPacket known = new ClientboundSoundEntityPacket(pling, SoundCategory.BLOCK, 42, 1F, 1F);
 		ClientboundSoundEntityPacket unknown = new ClientboundSoundEntityPacket(BuiltinSound.VALUES.length,
 				SoundCategory.HOSTILE, 42, 1F, 1F);
 
 		assertEquals(ClientboundSoundEntity.builder()
-				.sound("minecraft:block.note_block.pling")
+				.sound(Key.minecraft("block.note_block.pling"))
 				.source(SoundSource.BLOCKS)
 				.entityId(new EntityId(42))
 				.volume(1F)
 				.pitch(1F)
 				.build(), packets.decode(known));
-		assertEquals(Integer.toString(BuiltinSound.VALUES.length),
-				assertInstanceOf(ClientboundSoundEntity.class, packets.decode(unknown)).sound());
+		IllegalStateException failure = assertThrows(IllegalStateException.class, () -> packets.decode(unknown));
+		assertEquals("Protocol 758 has no entry " + BuiltinSound.VALUES.length + " in minecraft:sound_event",
+				failure.getMessage());
 	}
 
 	@Test

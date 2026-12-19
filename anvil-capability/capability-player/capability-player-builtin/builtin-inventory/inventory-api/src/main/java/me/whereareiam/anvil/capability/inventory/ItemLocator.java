@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.inventory;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.inventory.model.InventoryItem;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,7 +18,7 @@ import java.util.function.Predicate;
  *
  * <p>Names and lore are compared by the plain text the player reads, through {@link Text#plain()}; a predicate on
  * {@link Text} can check their colors and styles as well. Like the player, a locator sees only an item's own name: an
- * item the client shows by the game's name of its type is found by {@link #type(String)}.</p>
+ * item the client shows by the game's name of its type is found by {@link #type(Key)}.</p>
  *
  * <p>A locator is strict: {@link #item()} and {@link #click(InventoryClick)} wait until exactly one item matches and
  * fail naming every match when several do. {@link #first()} and {@link #nth(int)} pick one of several in slot
@@ -25,7 +26,7 @@ import java.util.function.Predicate;
  *
  * <pre>{@code
  * ItemLocator buy = inventory.items()
- *         .type("minecraft:emerald")
+ *         .type(Key.minecraft("emerald"))
  *         .named("Buy")
  *         .loreContaining("64 coins");
  * buy.click(InventoryClick.LEFT);
@@ -33,13 +34,13 @@ import java.util.function.Predicate;
  */
 public interface ItemLocator {
 	/**
-	 * Narrows the locator to items of one type. Items carry their type when Anvil ships item data for the player's
+	 * Narrows the locator to items of one type. Items carry their type when Anvil ships registry data for the player's
 	 * protocol; where it ships none, every action of a locator with a type fails, saying so.
 	 *
 	 * @param identifier registry key of the item's type, such as {@code minecraft:emerald}
 	 * @return a locator that also requires the type
 	 */
-	@NotNull ItemLocator type(@NotNull String identifier);
+	@NotNull ItemLocator type(@NotNull Key identifier);
 
 	/**
 	 * Narrows the locator to items whose own name reads exactly as given.

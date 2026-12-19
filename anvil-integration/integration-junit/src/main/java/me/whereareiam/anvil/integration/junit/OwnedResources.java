@@ -23,11 +23,13 @@ final class OwnedResources implements ScenarioResources, AutoCloseable {
 	/**
 	 * Returns the one owned object of a type.
 	 *
+	 * @param type the type, which the object is an instance of
+	 * @param <T> the type
 	 * @return the object, or null when the scenario owns none of the type
 	 * @throws ExtensionConfigurationException when several owned objects are of the type
 	 */
-	synchronized @Nullable Object find(@NotNull Class<?> type) {
-		List<Object> matches = resources.stream().filter(type::isInstance).toList();
+	synchronized <T> @Nullable T find(@NotNull Class<T> type) {
+		List<T> matches = resources.stream().filter(type::isInstance).map(type::cast).toList();
 		if (matches.size() > 1)
 			throw new ExtensionConfigurationException("The scenario owns several resources of type " + type.getName()
 					+ "; request a more specific type");

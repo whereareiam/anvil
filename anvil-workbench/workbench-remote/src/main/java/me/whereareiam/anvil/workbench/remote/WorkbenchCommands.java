@@ -3,7 +3,10 @@ package me.whereareiam.anvil.workbench.remote;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.workbench.remote.pairing.Pairings;
+import me.whereareiam.anvil.workbench.remote.pairing.WorkbenchTargetMapper;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
+import me.whereareiam.anvil.workbench.remote.pairing.model.WorkbenchTarget;
+import me.whereareiam.anvil.workbench.remote.type.PairingCommand;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -24,13 +27,17 @@ public final class WorkbenchCommands {
 	 */
 	public static void main(String[] arguments) throws IOException {
 		Pairings pairings = Pairings.standard();
-		String command = arguments.length == 0 ? "list" : arguments[0];
-		switch (command) {
-			case "add" -> add(pairings, arguments);
-			case "list" -> list(pairings);
-			case "default" -> setDefault(pairings, arguments);
-			case "remove" -> remove(pairings, arguments);
-			default -> usage();
+		Optional<PairingCommand> command = arguments.length == 0 ? Optional.of(PairingCommand.LIST) : PairingCommand.of(arguments[0]);
+		if (command.isEmpty()) {
+			usage();
+			return;
+		}
+
+		switch (command.get()) {
+			case ADD -> add(pairings, arguments);
+			case LIST -> list(pairings);
+			case DEFAULT -> setDefault(pairings, arguments);
+			case REMOVE -> remove(pairings, arguments);
 		}
 	}
 
@@ -42,27 +49,34 @@ public final class WorkbenchCommands {
 		pairings.save(pairing);
 		System.out.println("Paired with workbench '" + pairing.name() + "' at " + pairing.address()
 				+ " (certificate " + pairing.fingerprint() + ")");
-		if (pairings.defaultName().isEmpty()) {
-			pairings.setDefault(pairing.name());
+		if (pairings.defaultTarget() instanceof WorkbenchTarget.Local) {
+			pairings.setDefault(new WorkbenchTarget.Paired(pairing.name()));
 			System.out.println("Runs now use it by default; 'default local' runs them on this machine again.");
 		}
 		System.out.println("Pairings are kept in " + pairings.directory());
 	}
 
 	private static void list(Pairings pairings) throws IOException {
-		Optional<String> preferred = pairings.defaultName();
-		System.out.println((preferred.isEmpty() ? "* " : "  ") + "local (this machine)");
+		WorkbenchTarget preferred = pairings.defaultTarget();
+		System.out.println(marker(preferred, new WorkbenchTarget.Local()) + "local (this machine)");
 		for (Pairing pairing : pairings.all())
-			System.out.println((preferred.filter(pairing.name()::equals).isPresent() ? "* " : "  ")
-					+ pairing.name() + "  " + pairing.address());
+			System.out.println(marker(preferred, new WorkbenchTarget.Paired(pairing.name())) + pairing.name() + "  " + pairing.address());
+	}
+
+	private static String marker(WorkbenchTarget preferred, WorkbenchTarget target) {
+		return preferred.equals(target) ? "* " : "  ";
 	}
 
 	private static void setDefault(Pairings pairings, String[] arguments) throws IOException {
 		if (arguments.length != 2) usage();
 
-		pairings.setDefault(arguments[1].equals("local") ? null : arguments[1]);
-		System.out.println("Runs now use " + (arguments[1].equals("local") ? "this machine" : "workbench '" + arguments[1] + "'")
-				+ " unless anvil.workbench names another.");
+		WorkbenchTarget target = WorkbenchTargetMapper.target(arguments[1]);
+		pairings.setDefault(target);
+		String where = switch (target) {
+			case WorkbenchTarget.Local local -> "this machine";
+			case WorkbenchTarget.Paired(String name) -> "workbench '" + name + "'";
+		};
+		System.out.println("Runs now use " + where + " unless anvil.workbench names another.");
 	}
 
 	private static void remove(Pairings pairings, String[] arguments) throws IOException {

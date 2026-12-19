@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.example.patience.scenario;
 
 import me.whereareiam.anvil.api.model.PresentationMetadata;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -50,7 +51,7 @@ public final class ProofOfPatienceScenarios {
 						.description("Installs Proof of Patience to exercise the /auth reconnect challenge: "
 								+ "the next two connections are rejected, and the third authenticates the player "
 								+ "with the configured UUID. The automated journey checks the kicks and identity change.")
-						.category("Proof of Patience")
+						.category(ScenarioCategory.of("Proof of Patience"))
 						.tag("authentication").tag("reconnect")
 						.build())
 				.entrypoint(authentication.name())

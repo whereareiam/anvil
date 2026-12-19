@@ -19,12 +19,14 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTransla
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.JavaClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.OverlayPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.PlayerPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SoundPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.TextTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.WorldPackets;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.packet.Packet;
+import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
 
 import java.util.List;
 
@@ -36,6 +38,7 @@ import java.util.List;
 public final class McProtocolClientAdapter extends JavaClient<Session> {
 	private static final TextTranslator TEXT = new TextTranslator();
 	private static final ItemTranslator ITEMS = new ComponentItemTranslator(TEXT);
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftCodec.CODEC.getProtocolVersion());
 
 	/**
 	 * Creates the client of the MCProtocolLib 1.21.1 release.
@@ -57,15 +60,15 @@ public final class McProtocolClientAdapter extends JavaClient<Session> {
 				new BorderPackets(),
 				new ChatPackets(TEXT),
 				new ChunkPackets(level, demand),
-				new CommandPackets(),
+				new CommandPackets(REGISTRIES),
 				new ConfigurationPackets(registries),
 				new ConnectionPackets(registries, level),
 				new CookiePackets(),
-				new EffectPackets(),
-				new EntityPackets(TEXT, ITEMS),
+				new EffectPackets(REGISTRIES),
+				new EntityPackets(TEXT, ITEMS, REGISTRIES),
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
-				new InventoryPackets(TEXT, ITEMS),
+				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
 				new SoundPackets(),

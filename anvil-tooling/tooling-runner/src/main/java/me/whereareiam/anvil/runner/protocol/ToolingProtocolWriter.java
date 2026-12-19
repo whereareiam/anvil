@@ -31,12 +31,12 @@ final class ToolingProtocolWriter {
 		write(new Queued(Kind.QUEUED, id));
 	}
 
-	void success(@NotNull String id, @NotNull Object result) {
-		write(new Response(Kind.RESPONSE, id, true, result, null));
+	<R> void success(@NotNull String id, @NotNull R result) {
+		write(new Response<>(Kind.RESPONSE, id, true, result, null));
 	}
 
 	void failure(@NotNull String id, @NotNull Throwable failure) {
-		write(new Response(Kind.RESPONSE, id, false, null, failure.toString()));
+		write(new Response<Void>(Kind.RESPONSE, id, false, null, failure.toString()));
 	}
 
 	void error(@NotNull Throwable failure) {
@@ -73,11 +73,11 @@ final class ToolingProtocolWriter {
 	private sealed interface Frame {}
 	private record Ready(Kind type, int protocolVersion) implements Frame {}
 	private record Queued(Kind type, String requestId) implements Frame {}
-	private record Response(
+	private record Response<R>(
 			@NotNull Kind type,
 			@NotNull String id,
 			boolean success,
-			@Nullable Object result,
+			@Nullable R result,
 			@Nullable String error
 	) implements Frame {}
 	private record Failure(Kind type, String error) implements Frame {}

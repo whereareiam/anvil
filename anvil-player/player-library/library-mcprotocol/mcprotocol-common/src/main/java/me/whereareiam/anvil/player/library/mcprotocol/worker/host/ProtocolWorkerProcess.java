@@ -10,11 +10,12 @@ import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.WorkerLaunch;
+import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.library.mcprotocol.model.AuthenticationSession;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerEvent;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerReady;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerResponse;
-import me.whereareiam.anvil.player.library.mcprotocol.type.WorkerControlOperation;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.channel.WorkerControlChannel;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.child.McProtocolWorkerMain;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import org.jetbrains.annotations.NotNull;
@@ -115,8 +116,10 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 		return request(operation, playerId, payload, REQUEST_TIMEOUT);
 	}
 
-	@NotNull JsonNode control(@NotNull WorkerControlOperation operation, @Nullable String playerId, @NotNull Object arguments) {
-		return request(operation.wireName(), playerId, codec.payload(arguments), REQUEST_TIMEOUT);
+	<Q, R> @Nullable R control(@NotNull OperationDescriptor<Q, R> operation, @Nullable String playerId, @Nullable Q arguments) {
+		JsonNode result = request(operation.id(), playerId, codec.controlRequest(operation, arguments), REQUEST_TIMEOUT);
+
+		return codec.openControlResponse(operation, result);
 	}
 
 	private JsonNode request(String operation, @Nullable String playerId, JsonNode arguments, Duration timeout) {
@@ -236,8 +239,8 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 		if (!process.isAlive()) return;
 
 		try {
-			request(WorkerControlOperation.SHUTDOWN.wireName(), null,
-					JsonNodeFactory.instance.objectNode(), SHUTDOWN_TIMEOUT);
+			request(WorkerControlChannel.SHUTDOWN.id(), null, codec.controlRequest(WorkerControlChannel.SHUTDOWN, null),
+					SHUTDOWN_TIMEOUT);
 		} catch (RuntimeException ignored) {
 			process.destroy();
 		}

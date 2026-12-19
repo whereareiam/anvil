@@ -10,7 +10,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Low-level host-side connection to one authenticated platform agent.
  *
- * <p>Callers supply request and response models; the connection owns their serialization.
+ * <p>Callers name an {@link AgentOperation}, which pairs its wire name with its request and response models; the
+ * connection owns their serialization.
  * Engine and platform integrations use the typed {@link AgentClient} facade.</p>
  */
 public interface AgentConnection extends AutoCloseable {
@@ -24,9 +25,9 @@ public interface AgentConnection extends AutoCloseable {
 	boolean available();
 
 	/**
-	 * Invokes a shared typed operation contract.
+	 * Sends one operation and decodes its response as the operation's response model.
 	 *
-	 * @param operation request and response descriptor
+	 * @param operation request and response descriptor, whose name the agent dispatches on
 	 * @param request request model, or {@code null} when the operation declares a {@link Void} request
 	 * @param <Q> request type
 	 * @param <R> response type
@@ -34,27 +35,7 @@ public interface AgentConnection extends AutoCloseable {
 	 * @throws AgentUnavailableException when no open connection is available before the request
 	 * @throws AgentException when communication or the remote operation fails
 	 */
-	default <Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q request) {
-		return request(operation.name(), request, operation.responseType());
-	}
-
-	/**
-	 * Sends one operation and decodes its response as the requested model.
-	 *
-	 * @param operation stable operation name
-	 * @param arguments request model supported by the selected transport, or {@code null} for a
-	 *                  registered operation with a {@link Void} request
-	 * @param responseType response model supported by the selected transport
-	 * @param <T> response type
-	 * @return decoded result, or {@code null} when the remote operation has no result
-	 * @throws AgentUnavailableException when no open connection is available before the request
-	 * @throws AgentException when communication or the remote operation fails
-	 */
-	<T> @Nullable T request(
-			@NotNull String operation,
-			@Nullable Object arguments,
-			@NotNull Class<T> responseType
-	);
+	<Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q request);
 
 	/**
 	 * Closes the connection.

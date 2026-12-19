@@ -6,6 +6,7 @@ import me.whereareiam.anvil.capability.movement.model.MovementInput;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerAbilities;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -86,7 +87,7 @@ class FlightTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void landsAndTellsTheServerItStoppedFlying(@NotNull String version) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		PlayerState state = client.state(GameMode.CREATIVE);
 		state.abilities(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F).build());
 		PlayerSimulation player = client.simulation(state, 8.5, 66.0, 8.5);
@@ -130,7 +131,7 @@ class FlightTest {
 	}
 
 	private static @NotNull TestClient floored() {
-		return new TestClient("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		return new TestClient("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 	}
 
 	private static @NotNull PlayerSimulation standing(@NotNull TestClient client, @NotNull PlayerState state) {

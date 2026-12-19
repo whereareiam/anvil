@@ -8,6 +8,7 @@ import me.whereareiam.anvil.workbench.protocol.WireErrors;
 import me.whereareiam.anvil.workbench.protocol.WireLines;
 import me.whereareiam.anvil.workbench.protocol.WireMapper;
 import me.whereareiam.anvil.workbench.protocol.WireProtocol;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Accepted;
 import me.whereareiam.anvil.workbench.protocol.model.connection.ConnectionAnswer;
@@ -135,7 +136,7 @@ public final class WorkbenchConnection implements AutoCloseable {
 	 * @param <R> type of its answer
 	 * @return its answer
 	 */
-	public <R> @NotNull R call(@NotNull WorkbenchRequest<R> request) {
+	public <R extends WorkbenchAnswer> @NotNull R call(@NotNull WorkbenchRequest<R> request) {
 		try {
 			return request(request);
 		} catch (IOException failure) {
@@ -151,7 +152,7 @@ public final class WorkbenchConnection implements AutoCloseable {
 	 * @return its answer
 	 * @throws IOException when the request failed with one, or the connection failed
 	 */
-	public <R> @NotNull R request(@NotNull WorkbenchRequest<R> request) throws IOException {
+	public <R extends WorkbenchAnswer> @NotNull R request(@NotNull WorkbenchRequest<R> request) throws IOException {
 		if (closed) throw new WorkbenchException("The connection to workbench '" + pairing.name() + "' is closed");
 
 		long id = ids.incrementAndGet();

@@ -87,6 +87,7 @@ import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation
 import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.TestClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
@@ -258,11 +259,11 @@ class McProtocolClientAdapterTest {
 		@Test
 		void decodesTheAttributesInTheNamesOfMinecraft1212WithTheirModifiers() {
 			assertEquals(new ClientboundUpdateAttributes(new EntityId(7), List.of(
-					new AttributeSnapshot("minecraft:movement_speed", 0.1, List.of(
+					new AttributeSnapshot(Key.minecraft("movement_speed"), 0.1, List.of(
 							new AttributeModifier(SPRINTING.toString(), 0.3, AttributeOperation.ADD_MULTIPLIED_TOTAL))),
-					new AttributeSnapshot("minecraft:jump_strength", 0.7, List.of()),
-					new AttributeSnapshot("minecraft:spawn_reinforcements", 0.05, List.of()),
-					new AttributeSnapshot("forge:entity_gravity", 0.08, List.of())
+					new AttributeSnapshot(Key.minecraft("jump_strength"), 0.7, List.of()),
+					new AttributeSnapshot(Key.minecraft("spawn_reinforcements"), 0.05, List.of()),
+					new AttributeSnapshot(Key.of("forge", "entity_gravity"), 0.08, List.of())
 			)), packets.decode(new ServerEntityPropertiesPacket(7, List.of(
 					new Attribute(AttributeType.GENERIC_MOVEMENT_SPEED, 0.1, List.of(
 							new com.github.steveice10.mc.protocol.data.game.entity.attribute.AttributeModifier(SPRINTING,

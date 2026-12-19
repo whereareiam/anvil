@@ -1,6 +1,11 @@
 package me.whereareiam.anvil.player.library.mcprotocol.adventure;
 
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.model.text.BlockNbt;
+import me.whereareiam.anvil.player.api.model.text.EntityNbt;
+import me.whereareiam.anvil.player.api.model.text.NbtSource;
 import me.whereareiam.anvil.player.api.model.text.ShadowColor;
+import me.whereareiam.anvil.player.api.model.text.StorageNbt;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import me.whereareiam.anvil.player.api.model.text.TextStyle;
@@ -24,7 +29,7 @@ import me.whereareiam.anvil.player.api.model.text.hover.ShowEntityHover;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowItemHover;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowTextHover;
 import me.whereareiam.anvil.player.api.model.text.hover.TextHover;
-import me.whereareiam.anvil.player.api.type.NbtSource;
+import me.whereareiam.anvil.player.library.mcprotocol.adventure.type.ClickActionName;
 import net.kyori.adventure.text.BlockNBTComponent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
@@ -164,11 +169,11 @@ public abstract class ComponentTranslator {
 		if (component instanceof ScoreComponent value) return new ScoreContent(value.name(), value.objective());
 
 		if (component instanceof BlockNBTComponent value)
-			return nbt(value.nbtPath(), value.interpret(), separator(value), NbtSource.BLOCK, value.pos().asString());
+			return nbt(value.nbtPath(), value.interpret(), separator(value), new BlockNbt(value.pos().asString()));
 		if (component instanceof EntityNBTComponent value)
-			return nbt(value.nbtPath(), value.interpret(), separator(value), NbtSource.ENTITY, value.selector());
+			return nbt(value.nbtPath(), value.interpret(), separator(value), new EntityNbt(value.selector()));
 		if (component instanceof StorageNBTComponent value)
-			return nbt(value.nbtPath(), value.interpret(), separator(value), NbtSource.STORAGE, value.storage().asString());
+			return nbt(value.nbtPath(), value.interpret(), separator(value), new StorageNbt(key(value.storage())));
 
 		TextContent added = content(component);
 		if (added == null) throw new IllegalArgumentException("Unknown text component " + component.getClass().getName());
@@ -180,10 +185,16 @@ public abstract class ComponentTranslator {
 			String path,
 			boolean interpret,
 			@Nullable Component separator,
-			NbtSource source,
-			String target
+			NbtSource source
 	) {
-		return new NbtContent(path, interpret, optional(separator), source, target);
+		return new NbtContent(path, interpret, optional(separator), source);
+	}
+
+	/**
+	 * Translates an Adventure key, which Adventure has already checked as the game does.
+	 */
+	private static Key key(net.kyori.adventure.key.Key key) {
+		return Key.of(key.namespace(), key.value());
 	}
 
 	private @Nullable Text optional(@Nullable Component component) {
@@ -194,7 +205,7 @@ public abstract class ComponentTranslator {
 		TextStyle.TextStyleBuilder sent = TextStyle.builder()
 				.color(style.color() == null ? null : new TextColor(style.color().value()))
 				.shadowColor(shadowColor(style))
-				.font(style.font() == null ? null : style.font().asString())
+				.font(style.font() == null ? null : key(style.font()))
 				.insertion(style.insertion())
 				.click(style.clickEvent() == null ? null : click(style.clickEvent()))
 				.hover(style.hoverEvent() == null ? null : hover(style.hoverEvent()));
@@ -218,25 +229,25 @@ public abstract class ComponentTranslator {
 	}
 
 	/**
-	 * Reads a click by the action's name, which Adventure keeps while its action type changes, and the value the
-	 * release reads; an action the protocol does not know leaves the text without a click.
+	 * Reads a click by the action's name ({@link ClickActionName}), which Adventure keeps while its action type changes,
+	 * and the value the release reads; an action the protocol does not know leaves the text without a click.
 	 */
 	private @Nullable TextClick click(ClickEvent click) {
-		String action = ClickEvent.Action.NAMES.key(click.action());
+		String name = ClickEvent.Action.NAMES.key(click.action());
+		ClickActionName action = name == null ? null : ClickActionName.named(name);
 		if (action == null) return null;
 
 		String value = clickValue(click);
 
 		return switch (action) {
-			case "open_url" -> new OpenUrlClick(value);
-			case "open_file" -> new OpenFileClick(value);
-			case "run_command" -> new RunCommandClick(value);
-			case "suggest_command" -> new SuggestCommandClick(value);
-			case "change_page" -> new ChangePageClick(Integer.parseInt(value));
-			case "copy_to_clipboard" -> new CopyToClipboardClick(value);
-			case "show_dialog" -> new ShowDialogClick();
-			case "custom" -> new CustomClick(value);
-			default -> null;
+			case OPEN_URL -> new OpenUrlClick(value);
+			case OPEN_FILE -> new OpenFileClick(value);
+			case RUN_COMMAND -> new RunCommandClick(value);
+			case SUGGEST_COMMAND -> new SuggestCommandClick(value);
+			case CHANGE_PAGE -> new ChangePageClick(Integer.parseInt(value));
+			case COPY_TO_CLIPBOARD -> new CopyToClipboardClick(value);
+			case SHOW_DIALOG -> new ShowDialogClick();
+			case CUSTOM -> new CustomClick(Key.parse(value));
 		};
 	}
 
@@ -244,11 +255,11 @@ public abstract class ComponentTranslator {
 		if (hover.action() == HoverEvent.Action.SHOW_TEXT) return new ShowTextHover(translate((Component) hover.value()));
 		if (hover.action() == HoverEvent.Action.SHOW_ITEM) {
 			HoverEvent.ShowItem item = (HoverEvent.ShowItem) hover.value();
-			return new ShowItemHover(item.item().asString(), item.count());
+			return new ShowItemHover(key(item.item()), item.count());
 		}
 		if (hover.action() == HoverEvent.Action.SHOW_ENTITY) {
 			HoverEvent.ShowEntity entity = (HoverEvent.ShowEntity) hover.value();
-			return new ShowEntityHover(entity.type().asString(), entity.id(), optional(entity.name()));
+			return new ShowEntityHover(key(entity.type()), entity.id(), optional(entity.name()));
 		}
 
 		return null;

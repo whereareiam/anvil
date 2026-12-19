@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.protocol.model.world;
 
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -7,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LevelTest {
-	private final Level overworld = new Level("minecraft:overworld", DimensionType.known("minecraft:overworld"));
+	private final Level overworld = new Level(Key.minecraft("overworld"), DimensionType.known(Key.minecraft("overworld")));
 
 	@Test
 	void spansTheHeightsOfItsDimensionType() {

@@ -17,37 +17,22 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
  * Commands of the MCProtocolLib releases from 1.18.2 until 1.19.4, whose nodes carry no permission flag. Each release's
- * {@code CommandPackets} reads a node's redirect and its suggestions, which MCProtocolLib 1.19 changed from a negative
- * index and a constant to an optional index and a key. A parser's ID is its vanilla registry key, which the library's
- * constant names: in the {@code brigadier} namespace for the Brigadier types and in the {@code minecraft} namespace for
- * the others.
+ * {@code CommandPackets} reads a node's redirect, its parser and its suggestions, which MCProtocolLib 1.19 changed from
+ * a negative index, a parser the wire names by its key and suggestions named by a constant to an optional index, a
+ * parser the wire numbers and suggestions named by their key.
  */
 public abstract class CommandTranslation implements PacketTranslation<Packet> {
-	/**
-	 * Namespace of the parsers Brigadier itself defines.
-	 */
-	private static final String BRIGADIER_NAMESPACE = "brigadier";
-	private static final Set<CommandParser> BRIGADIER = Set.of(
-			CommandParser.BOOL,
-			CommandParser.FLOAT,
-			CommandParser.DOUBLE,
-			CommandParser.INTEGER,
-			CommandParser.LONG,
-			CommandParser.STRING
-	);
-
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
 		return Set.of(ClientboundCommands.class);
@@ -79,12 +64,20 @@ public abstract class CommandTranslation implements PacketTranslation<Packet> {
 	);
 
 	/**
+	 * Reads the key of the parser of a node's argument.
+	 *
+	 * @param parser the library's parser, or {@code null} for a node without an argument
+	 * @return the parser's key, such as {@code brigadier:bool}, or {@code null} when the node has no argument
+	 */
+	protected abstract @Nullable Key parser(@Nullable CommandParser parser);
+
+	/**
 	 * Reads the key of the suggestions the server offers for a node's argument.
 	 *
 	 * @param node the library's node
 	 * @return the namespaced key, or {@code null} when the node asks for no suggestions
 	 */
-	protected abstract @Nullable String suggestions(
+	protected abstract @Nullable Key suggestions(
 			com.github.steveice10.mc.protocol.data.game.command.@NotNull CommandNode node
 	);
 
@@ -101,13 +94,6 @@ public abstract class CommandTranslation implements PacketTranslation<Packet> {
 		properties(builder, node.getProperties());
 
 		return builder.build();
-	}
-
-	private static @Nullable String parser(@Nullable CommandParser parser) {
-		if (parser == null) return null;
-
-		String namespace = BRIGADIER.contains(parser) ? BRIGADIER_NAMESPACE : Key.MINECRAFT_NAMESPACE;
-		return Key.key(namespace, parser.name().toLowerCase(Locale.ROOT)).asString();
 	}
 
 	private static void properties(CommandNode.CommandNodeBuilder builder, CommandProperties properties) {

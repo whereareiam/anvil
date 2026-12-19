@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5;
 
+import com.github.steveice10.mc.protocol.MinecraftConstants;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.EntityMetadata;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.MetadataType;
@@ -22,7 +23,6 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomName;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomNameVisible;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityDataValue;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
@@ -32,6 +32,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundSetEntityMotion;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundTeleportEntity;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
+import me.whereareiam.anvil.player.api.model.Key;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
@@ -46,37 +47,39 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class EntityPacketsTest {
 	private static final UUID STAND = new UUID(0, 7);
 
-	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftConstants.PROTOCOL_VERSION);
+
+	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void decodesEachSpawnPacketAsAnAddedEntityWithTheRegistryKey() {
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(7)).uniqueId(STAND)
-						.type(EntityTypeKey.minecraft("armor_stand")).position(new Vec3d(1.5, 64, -2.5)).yaw(90)
+						.type(Key.minecraft("armor_stand")).position(new Vec3d(1.5, 64, -2.5)).yaw(90)
 						.pitch(10).build(),
 				packets.decode(new ServerSpawnEntityPacket(7, STAND, EntityType.ARMOR_STAND, 1.5, 64, -2.5, 90, 10)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-						.type(EntityTypeKey.minecraft("zombie")).position(new Vec3d(0, 66, 0)).yaw(180).pitch(20)
+						.type(Key.minecraft("zombie")).position(new Vec3d(0, 66, 0)).yaw(180).pitch(20)
 						.build(),
 				packets.decode(new ServerSpawnLivingEntityPacket(8, new UUID(0, 8), EntityType.ZOMBIE, 0, 66, 0, 20,
 						180, 45, 0, 0, 0)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(9)).uniqueId(new UUID(0, 9))
-						.type(EntityTypeKey.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30)
+						.type(Key.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30)
 						.build(),
 				packets.decode(new ServerSpawnPlayerPacket(9, new UUID(0, 9), 2, 64, 2, 270, -30)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(10)).uniqueId(new UUID(0, 10))
-						.type(EntityTypeKey.minecraft("painting")).position(new Vec3d(4, 65, 4)).build(),
+						.type(Key.minecraft("painting")).position(new Vec3d(4, 65, 4)).build(),
 				packets.decode(new ServerSpawnPaintingPacket(10, new UUID(0, 10), PaintingType.KEBAB,
 						new Position(4, 65, 4), HangingDirection.NORTH)));
-		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(11)).type(EntityTypeKey.minecraft("experience_orb"))
+		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(11)).type(Key.minecraft("experience_orb"))
 						.position(new Vec3d(1, 2, 3)).build(),
 				packets.decode(new ServerSpawnExpOrbPacket(11, 1, 2, 3, 5)));
 	}
 
 	@Test
 	void namesTheTypesTheLibraryNamesAfterOlderNamesByTheirRegistryKeys() {
-		assertEquals(EntityTypeKey.minecraft("ender_pearl"), added(12, EntityType.THROWN_ENDERPEARL).type());
-		assertEquals(EntityTypeKey.minecraft("tnt"), added(13, EntityType.PRIMED_TNT).type());
-		assertEquals(EntityTypeKey.minecraft("chest_minecart"), added(14, EntityType.MINECART_CHEST).type());
+		assertEquals(Key.minecraft("ender_pearl"), added(12, EntityType.THROWN_ENDERPEARL).type());
+		assertEquals(Key.minecraft("tnt"), added(13, EntityType.PRIMED_TNT).type());
+		assertEquals(Key.minecraft("chest_minecart"), added(14, EntityType.MINECART_CHEST).type());
 	}
 
 	@Test

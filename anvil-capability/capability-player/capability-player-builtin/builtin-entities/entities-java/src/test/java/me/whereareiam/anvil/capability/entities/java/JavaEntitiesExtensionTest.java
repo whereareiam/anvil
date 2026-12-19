@@ -7,7 +7,6 @@ import me.whereareiam.anvil.capability.entities.model.SeenEntity;
 import me.whereareiam.anvil.capability.entities.type.EntityChangeKind;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomName;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
@@ -28,6 +27,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.move.Serverbound
 import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -69,7 +70,7 @@ class JavaEntitiesExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.entities", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -77,9 +78,9 @@ class JavaEntitiesExtensionTest {
 		extension.bind(player, operations);
 
 		player.connect();
-		player.deliver(spawn(7, "armor_stand", 0, 0, 0));
+		player.deliver(spawn(7, Key.minecraft("armor_stand"), 0, 0, 0));
 		player.rejoin();
-		player.deliver(spawn(7, "zombie", 0, 0, 0));
+		player.deliver(spawn(7, Key.minecraft("zombie"), 0, 0, 0));
 		player.deliver(respawn());
 
 		assertEquals(List.of(1, 1, 2, 2), changes().stream().map(change -> change.entity().connection()).toList());
@@ -93,9 +94,9 @@ class JavaEntitiesExtensionTest {
 		assertEquals(new KnownEntities(List.of()), operations.call(EntitiesChannel.KNOWN, null));
 
 		player.connect();
-		player.deliver(spawn(7, "zombie", 0, 0, 0));
+		player.deliver(spawn(7, Key.minecraft("zombie"), 0, 0, 0));
 		player.rejoin();
-		player.deliver(spawn(8, "zombie", 0, 0, 0));
+		player.deliver(spawn(8, Key.minecraft("zombie"), 0, 0, 0));
 		player.deliver(ClientboundMoveEntityPos.builder().entityId(new EntityId(8)).delta(new Vec3d(4, 0, 0)).build());
 
 		List<SeenEntity> known = operations.call(EntitiesChannel.KNOWN, null).entities();
@@ -111,19 +112,19 @@ class JavaEntitiesExtensionTest {
 		extension.bind(player, operations);
 		player.connect();
 
-		player.deliver(spawn(7, "armor_stand", 1.5, 64, -2.5));
+		player.deliver(spawn(7, Key.minecraft("armor_stand"), 1.5, 64, -2.5));
 		player.deliver(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-				.type(EntityTypeKey.minecraft("zombie")).position(new Vec3d(0, 66, 0)).yaw(180).pitch(20).build());
+				.type(Key.minecraft("zombie")).position(new Vec3d(0, 66, 0)).yaw(180).pitch(20).build());
 		player.deliver(ClientboundAddEntity.builder().entityId(new EntityId(9)).uniqueId(new UUID(0, 9))
-				.type(EntityTypeKey.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30).build());
+				.type(Key.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30).build());
 		player.deliver(ClientboundAddEntity.builder().entityId(new EntityId(10)).uniqueId(new UUID(0, 10))
-				.type(EntityTypeKey.minecraft("painting")).position(new Vec3d(4, 65, 4)).build());
-		player.deliver(ClientboundAddEntity.builder().entityId(new EntityId(11)).type(EntityTypeKey.minecraft("experience_orb"))
+				.type(Key.minecraft("painting")).position(new Vec3d(4, 65, 4)).build());
+		player.deliver(ClientboundAddEntity.builder().entityId(new EntityId(11)).type(Key.minecraft("experience_orb"))
 				.position(new Vec3d(1, 2, 3)).build());
 
 		List<SeenEntity> spawned = changes().stream().map(EntityChange::entity).toList();
-		assertEquals(List.of("minecraft:armor_stand", "minecraft:zombie", "minecraft:player", "minecraft:painting",
-				"minecraft:experience_orb"), spawned.stream().map(SeenEntity::type).toList());
+		assertEquals(List.of(Key.minecraft("armor_stand"), Key.minecraft("zombie"), Key.minecraft("player"),
+				Key.minecraft("painting"), Key.minecraft("experience_orb")), spawned.stream().map(SeenEntity::type).toList());
 		assertEquals(List.of(1.5, 64.0, -2.5), List.of(spawned.get(0).x(), spawned.get(0).y(), spawned.get(0).z()));
 		assertEquals(List.of(180f, 20f), List.of(spawned.get(1).yaw(), spawned.get(1).pitch()));
 		assertEquals(new UUID(0, 9), spawned.get(2).uniqueId());
@@ -137,7 +138,7 @@ class JavaEntitiesExtensionTest {
 		player.connect();
 
 		player.deliver(login(PLAYER));
-		player.deliver(spawn(7, "armor_stand", 0, 0, 0));
+		player.deliver(spawn(7, Key.minecraft("armor_stand"), 0, 0, 0));
 		player.deliver(new ClientboundSetEntityData(new EntityId(7), List.of(new CustomName("Alice: hello"))));
 		player.deliver(new ClientboundSetPassengers(new EntityId(PLAYER), List.of(new EntityId(7))));
 		player.deliver(new ClientboundRemoveEntities(List.of(new EntityId(7))));
@@ -152,7 +153,7 @@ class JavaEntitiesExtensionTest {
 	void movesAndTurnsEntitiesByEachPlacementPacket() {
 		extension.bind(player, operations);
 		player.connect();
-		player.deliver(spawn(7, "zombie", 1, 2, 3));
+		player.deliver(spawn(7, Key.minecraft("zombie"), 1, 2, 3));
 
 		player.deliver(ClientboundMoveEntityPosRot.builder().entityId(new EntityId(7)).delta(new Vec3d(1, 0, 0)).yaw(90).pitch(10)
 				.build());
@@ -172,7 +173,7 @@ class JavaEntitiesExtensionTest {
 	void measuresDistancesFromWhereTheServerPlacedThePlayerAndWhereItMovedItself() {
 		extension.bind(player, operations);
 		player.connect();
-		player.deliver(spawn(7, "zombie", 0, 64, 10));
+		player.deliver(spawn(7, Key.minecraft("zombie"), 0, 64, 10));
 
 		player.deliver(ClientboundPlayerPosition.builder().position(new Vec3d(0, 64, 4)).relatives(Set.of()).build());
 		assertEquals(6.0, distance());
@@ -189,9 +190,9 @@ class JavaEntitiesExtensionTest {
 		extension.bind(player, operations);
 		player.connect();
 
-		player.deliver(spawn(7, "zombie", 0, 0, 0));
+		player.deliver(spawn(7, Key.minecraft("zombie"), 0, 0, 0));
 		player.deliver(login(PLAYER));
-		player.deliver(spawn(8, "zombie", 0, 0, 0));
+		player.deliver(spawn(8, Key.minecraft("zombie"), 0, 0, 0));
 		player.deliver(new ClientboundStartConfiguration());
 
 		assertEquals(List.of(EntityChangeKind.APPEARED, EntityChangeKind.DISAPPEARED, EntityChangeKind.APPEARED,
@@ -214,13 +215,13 @@ class JavaEntitiesExtensionTest {
 	void stopsListeningAndEmitsNothingMoreWhenClosed() {
 		WorkerBinding binding = extension.bind(player, operations);
 		player.connect();
-		player.deliver(spawn(7, "zombie", 0, 0, 0));
+		player.deliver(spawn(7, Key.minecraft("zombie"), 0, 0, 0));
 
 		binding.close();
-		player.deliver(spawn(8, "zombie", 0, 0, 0));
+		player.deliver(spawn(8, Key.minecraft("zombie"), 0, 0, 0));
 		player.protocol().send(ServerboundMovePlayerPosRot.builder().position(new Vec3d(0, 64, 7)).build());
 		player.rejoin();
-		player.deliver(spawn(9, "zombie", 0, 0, 0));
+		player.deliver(spawn(9, Key.minecraft("zombie"), 0, 0, 0));
 
 		for (Class<? extends ClientboundPacket> type : LISTENED)
 			assertFalse(player.protocol().wants(type), type.getSimpleName());
@@ -242,11 +243,11 @@ class JavaEntitiesExtensionTest {
 		return player.emitted(EntitiesChannel.CHANGED);
 	}
 
-	private static ClientboundAddEntity spawn(int entityId, String type, double x, double y, double z) {
+	private static ClientboundAddEntity spawn(int entityId, Key type, double x, double y, double z) {
 		return ClientboundAddEntity.builder()
 				.entityId(new EntityId(entityId))
 				.uniqueId(new UUID(0, entityId))
-				.type(EntityTypeKey.minecraft(type))
+				.type(type)
 				.position(new Vec3d(x, y, z))
 				.build();
 	}
@@ -263,16 +264,16 @@ class JavaEntitiesExtensionTest {
 	private static ClientboundLogin login(int entityId) {
 		return ClientboundLogin.builder()
 				.entityId(new EntityId(entityId))
-				.level("minecraft:overworld")
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.known("minecraft:overworld"))
+				.level(Key.minecraft("overworld"))
+				.dimension(Key.minecraft("overworld"))
+				.dimensionType(DimensionType.known(Key.minecraft("overworld")))
 				.build();
 	}
 
 	private static ClientboundRespawn respawn() {
 		return ClientboundRespawn.builder()
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.known("minecraft:overworld"))
+				.dimension(Key.minecraft("overworld"))
+				.dimensionType(DimensionType.known(Key.minecraft("overworld")))
 				.build();
 	}
 }

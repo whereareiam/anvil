@@ -89,8 +89,8 @@ public final class Collisions {
 	private @NotNull BlockShape scaffolding(@NotNull BlockState state, int blockY, @NotNull EntityContext context) {
 		if (context.isAbove(blockY, 1.0) && !context.descending()) return reader.shape(state.collision());
 
-		boolean hanging = !"0".equals(state.property("distance").orElse("0"));
-		boolean bottom = "true".equals(state.property("bottom").orElse("false"));
+		boolean hanging = state.number("distance").orElse(0) != 0;
+		boolean bottom = state.flag("bottom");
 
 		return hanging && bottom && context.isAbove(blockY, 0.0) ? SCAFFOLDING_BOTTOM : EMPTY;
 	}

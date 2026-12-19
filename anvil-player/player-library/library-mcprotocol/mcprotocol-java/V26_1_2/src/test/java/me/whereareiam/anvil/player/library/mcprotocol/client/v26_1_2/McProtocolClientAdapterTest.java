@@ -5,7 +5,6 @@ import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
@@ -212,7 +211,8 @@ class McProtocolClientAdapterTest {
 			ClientboundRespawn respawn = assertInstanceOf(ClientboundRespawn.class, packets.decode(
 					new ClientboundRespawnPacket(new PlayerSpawnInfo(0, Key.key("minecraft:overworld"), 0,
 							GameMode.SURVIVAL, GameMode.SURVIVAL, false, false, null, 0, 63), false, false)));
-			assertEquals(DimensionType.withEffects("minecraft:overworld", "minecraft:overworld", -64, 32),
+			assertEquals(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"),
+					me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), -64, 32),
 					respawn.dimensionType());
 		}
 
@@ -241,7 +241,8 @@ class McProtocolClientAdapterTest {
 		@Test
 		void decodesASpawnAndTheDataOfADisplayAndAnItemFrameAsIn1_21_11() {
 			assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-							.type(EntityTypeKey.minecraft("text_display")).position(new Vec3d(0, 66, 0)).build(),
+							.type(me.whereareiam.anvil.player.api.model.Key.minecraft("text_display")).position(new Vec3d(0, 66,
+									0)).build(),
 					packets.decode(new ClientboundAddEntityPacket(8, new UUID(0, 8), EntityType.TEXT_DISPLAY, 0, 66, 0, 0,
 							0, 0)));
 			packets.decode(new ClientboundAddEntityPacket(9, new UUID(0, 9), EntityType.ITEM_FRAME, 0, 0, 0, 0, 0, 0));

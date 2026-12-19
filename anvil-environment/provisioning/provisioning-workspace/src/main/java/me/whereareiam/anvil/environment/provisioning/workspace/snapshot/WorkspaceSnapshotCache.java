@@ -3,6 +3,7 @@ package me.whereareiam.anvil.environment.provisioning.workspace.snapshot;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.model.process.MinecraftProcess;
 import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.snapshot.WorkspaceSnapshotStore;
 import org.jetbrains.annotations.NotNull;
 
@@ -125,7 +126,7 @@ public final class WorkspaceSnapshotCache {
 			return;
 		}
 
-		if (destination.startsWith(source))
+		if (PathConfinement.encloses(source, destination))
 			throw new ProvisioningException("Workspace snapshot cannot be copied inside its source: " + source);
 
 		Files.walkFileTree(source, new SimpleFileVisitor<>() {

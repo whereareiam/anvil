@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RetainedProcessesTest {
 	private final List<String> calls = new ArrayList<>();
-	private final RetainedProcesses<RecordingGroup> retained = new RetainedProcesses<>();
+	private final RetainedProcesses<String, RecordingGroup> retained = new RetainedProcesses<>();
 	private int started;
 
 	@Test

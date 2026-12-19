@@ -10,6 +10,7 @@ import me.whereareiam.anvil.capability.worlds.agent.model.AgentPlacement;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorld;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -153,11 +154,11 @@ final class NeoForgeWorlds implements ServerWorlds {
 		return dimension.identifier().toString();
 	}
 
-	private static @NotNull String kind(@NotNull Holder<DimensionType> type) {
-		if (type.is(BuiltinDimensionTypes.OVERWORLD) || type.is(BuiltinDimensionTypes.OVERWORLD_CAVES)) return "OVERWORLD";
-		if (type.is(BuiltinDimensionTypes.NETHER)) return "NETHER";
-		if (type.is(BuiltinDimensionTypes.END)) return "END";
+	private static @NotNull AgentWorldKind kind(@NotNull Holder<DimensionType> type) {
+		if (type.is(BuiltinDimensionTypes.OVERWORLD) || type.is(BuiltinDimensionTypes.OVERWORLD_CAVES)) return AgentWorldKind.OVERWORLD;
+		if (type.is(BuiltinDimensionTypes.NETHER)) return AgentWorldKind.NETHER;
+		if (type.is(BuiltinDimensionTypes.END)) return AgentWorldKind.END;
 
-		return "CUSTOM";
+		return AgentWorldKind.CUSTOM;
 	}
 }

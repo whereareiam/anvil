@@ -17,6 +17,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundClien
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerInput;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -40,7 +41,7 @@ public final class TestWorld {
 	/**
 	 * The key of the level and dimension the player joins.
 	 */
-	public static final String OVERWORLD = "minecraft:overworld";
+	public static final Key OVERWORLD = Key.minecraft("overworld");
 	private static final Map<String, Integer> PROTOCOLS = Map.of(
 			"1.16.5", 754, "1.17.1", 756, "1.18.2", 758, "1.19.4", 762, "1.20.6", 766,
 			"1.21.1", 767, "1.21.11", 774, "26.1.2", 775, "26.2", 776, "26.3", 777);
@@ -118,7 +119,7 @@ public final class TestWorld {
 	/**
 	 * Sets a block in the state whose properties have the given values.
 	 */
-	public @NotNull TestWorld set(int x, int y, int z, @NotNull String block, @NotNull Map<String, String> properties) {
+	public @NotNull TestWorld set(int x, int y, int z, @NotNull Key block, @NotNull Map<String, String> properties) {
 		BlockType type = registry.block(block).orElseThrow();
 		BlockState state = registry.states(type).stream()
 				.filter(candidate -> candidate.properties().entrySet().containsAll(properties.entrySet()))
@@ -127,7 +128,7 @@ public final class TestWorld {
 		return state(x, y, z, state.id());
 	}
 
-	public @NotNull TestWorld set(int x, int y, int z, @NotNull String block) {
+	public @NotNull TestWorld set(int x, int y, int z, @NotNull Key block) {
 		return state(x, y, z, registry.block(block).orElseThrow().defaultStateId());
 	}
 
@@ -136,7 +137,7 @@ public final class TestWorld {
 		return this;
 	}
 
-	public @NotNull TestWorld floor(int fromX, int toX, int y, int fromZ, int toZ, @NotNull String block) {
+	public @NotNull TestWorld floor(int fromX, int toX, int y, int fromZ, int toZ, @NotNull Key block) {
 		for (int x = fromX; x <= toX; x++)
 			for (int z = fromZ; z <= toZ; z++) set(x, y, z, block);
 		return this;

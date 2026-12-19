@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEv
 import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetDefaultSpawnPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
 import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.cloudburstmc.math.vector.Vector3i;
 import org.geysermc.mcprotocollib.network.packet.Packet;
@@ -68,7 +69,7 @@ public abstract class WorldTranslation implements PacketTranslation<Packet> {
 		GlobalPos point = spawn.getGlobalPos();
 		Vector3i position = point.getPosition();
 		return ClientboundSetDefaultSpawnPosition.builder()
-				.dimension(point.getDimension().asString())
+				.dimension(Key.parse(point.getDimension().asString()))
 				.position(BlockPosition.builder().x(position.getX()).y(position.getY()).z(position.getZ()).build())
 				.yaw(spawn.getYaw())
 				.pitch(spawn.getPitch())

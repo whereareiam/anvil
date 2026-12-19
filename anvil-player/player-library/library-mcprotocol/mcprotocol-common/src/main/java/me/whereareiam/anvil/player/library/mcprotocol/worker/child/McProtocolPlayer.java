@@ -43,14 +43,17 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * One worker player, which binds the worker's extensions as their {@code PlayerBindingContext}. Native sessions come
  * from the release's client segment and stay opaque here; this player owns their generations, the connection
  * events and the view rotation, and its Java Edition protocol, a {@link JavaPacketDispatcher} over the release's
  * client, follows the current session. Adapters come from the worker's verified segments.
+ *
+ * @param <S> the native session type of the release's client
  */
-final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoCloseable {
+final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseable {
 	private static final int VIEW_DISTANCE = 8;
 	/**
 	 * How long a closed connection waits for the reason of its closing. Client libraries handle packets on
@@ -66,29 +69,29 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 	private final String id;
 	private final @NotNull WorkerPlayerOptions options;
 	private final @NotNull MinecraftVersion clientVersion;
-	private final McProtocolClient<Object> client;
+	private final McProtocolClient<S> client;
 	private final WorkerSegments segments;
 	private final WorkerMessageWriter events;
-	private final WorkerExtensions capabilities;
+	private final WorkerExtensions<S> capabilities;
 	private final JavaPacketDispatcher protocol;
 	private final WorkerProtocols protocols;
 
 	private final @NotNull WorkerMessageCodec codec = new WorkerMessageCodec();
 	private final AtomicBoolean disconnectNotified = new AtomicBoolean();
 	private volatile boolean disconnecting;
-	private final NativeSessionBindings nativeBindings = new NativeSessionBindings();
+	private final NativeSessionBindings<S> nativeBindings = new NativeSessionBindings<>();
 
-	private WorkerExtensions.PlayerBindings bindings;
-	private volatile @Nullable Object session;
+	private WorkerExtensions<S>.PlayerBindings bindings;
+	private volatile @Nullable S session;
 	private volatile @NotNull ViewRotation rotation = new ViewRotation(0, 0);
 
 	McProtocolPlayer(
 			String id,
 			@NotNull WorkerPlayerOptions options,
-			McProtocolClient<Object> client,
+			McProtocolClient<S> client,
 			WorkerSegments segments,
 			WorkerMessageWriter events,
-			WorkerExtensions capabilities
+			WorkerExtensions<S> capabilities
 	) {
 		this.id = id;
 		this.options = options;
@@ -152,12 +155,12 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 
 	@Override
 	public synchronized void connect() {
-		Object current = session;
+		S current = session;
 		if (current != null && client.connected(current)) return;
 
 		disconnectNotified.set(false);
 		disconnecting = false;
-		Object created = client.open(login(), new Listener());
+		S created = client.open(login(), new Listener());
 		session = created;
 		nativeBindings.attach(created);
 		client.connect(created);
@@ -192,7 +195,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 
 	@Override
 	public synchronized void disconnect() {
-		Object current = session;
+		S current = session;
 		if (current != null && client.connected(current)) {
 			disconnecting = true;
 			client.disconnect(current, "Disconnected by Anvil");
@@ -207,8 +210,8 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 	}
 
 	@Override
-	public @NotNull Object nativeSession() {
-		Object current = session;
+	public @NotNull S nativeSession() {
+		S current = session;
 		if (current == null || !client.connected(current))
 			throw new IllegalStateException("Player '" + options.profile().name() + "' is not connected");
 
@@ -216,18 +219,23 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 	}
 
 	@Override
-	public boolean isCurrentNativeSession(@NotNull Object nativeSession) {
+	public boolean isCurrentNativeSession(@NotNull S nativeSession) {
 		return session == nativeSession;
 	}
 
 	@Override
-	public synchronized @NotNull Subscription bindNativeSession(@NotNull Function<Object, Subscription> listener) {
+	public synchronized @NotNull Subscription bindNativeSession(@NotNull Function<S, Subscription> listener) {
 		return nativeBindings.register(listener);
 	}
 
 	@Override
+	public synchronized @NotNull Subscription bindConnection(@NotNull Supplier<Subscription> listener) {
+		return nativeBindings.registerConnection(listener);
+	}
+
+	@Override
 	public <E> void emit(@NotNull EventDescriptor<E> event, @Nullable E payload) {
-		events.event(id, event.id(), codec.envelope(event.payloadType().cast(payload)));
+		events.event(id, event.id(), codec.event(event, payload));
 	}
 
 	@Override
@@ -283,28 +291,28 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 	 * Turns the client's callbacks for the current session generation into player events; callbacks of a
 	 * replaced session are ignored.
 	 */
-	private final class Listener implements ClientListener<Object> {
+	private final class Listener implements ClientListener<S> {
 		@Override
-		public void granted(@NotNull Object current, @NotNull ClientProfile granted) {
+		public void granted(@NotNull S current, @NotNull ClientProfile granted) {
 			if (current != session) return;
 			emit(PlayerConnectionEvent.GRANTED, new PlayerProfile(granted.name(), granted.uniqueId()));
 		}
 
 		@Override
-		public void loggedIn(@NotNull Object current, @NotNull ClientProfile granted) {
+		public void loggedIn(@NotNull S current, @NotNull ClientProfile granted) {
 			if (current != session) return;
 			PlayerProfile profile = new PlayerProfile(granted.name(), granted.uniqueId());
 			emit(PlayerConnectionEvent.CHANGED, new PlayerConnectionEvent(true, null, null, profile));
 		}
 
 		@Override
-		public void teleported(@NotNull Object current, float yaw, float pitch) {
+		public void teleported(@NotNull S current, float yaw, float pitch) {
 			if (current != session) return;
 			viewRotation(new ViewRotation(yaw, pitch));
 		}
 
 		@Override
-		public void disconnected(@NotNull Object current, @NotNull DisconnectCause cause, @NotNull String reason) {
+		public void disconnected(@NotNull S current, @NotNull DisconnectCause cause, @NotNull String reason) {
 			if (current != session) return;
 			if (disconnecting) {
 				report(current, DisconnectCause.CLIENT, reason);
@@ -320,7 +328,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 		}
 
 		@Override
-		public void received(@NotNull Object current, @NotNull ClientboundPacket packet) {
+		public void received(@NotNull S current, @NotNull ClientboundPacket packet) {
 			if (current != session) return;
 			protocol.deliver(packet);
 		}
@@ -332,7 +340,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 
 		@Override
 		public void received(
-				@NotNull Object current,
+				@NotNull S current,
 				@NotNull ConnectionState state,
 				int id,
 				byte @NotNull [] payload,
@@ -347,7 +355,7 @@ final class McProtocolPlayer implements PlayerBindingContext<Object>, AutoClosea
 			return protocol.wants(type);
 		}
 
-		private void report(Object current, DisconnectCause cause, String reason) {
+		private void report(S current, DisconnectCause cause, String reason) {
 			if (current != session) return;
 			if (!disconnectNotified.compareAndSet(false, true)) return;
 

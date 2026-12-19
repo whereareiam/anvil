@@ -100,9 +100,11 @@ final class ScenarioInvocation implements AutoCloseable {
 	/**
 	 * Returns the object of a type that the scenario owns.
 	 *
+	 * @param type the type, which the object is an instance of
+	 * @param <T> the type
 	 * @return the object, or null when the scenario owns none of the type
 	 */
-	@Nullable Object resource(@NotNull Class<?> type) {
+	<T> @Nullable T resource(@NotNull Class<T> type) {
 		return resources.find(type);
 	}
 

@@ -9,8 +9,9 @@ import me.whereareiam.anvil.capability.inventory.model.ItemDisplay;
 import me.whereareiam.anvil.capability.inventory.model.ItemType;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
-import me.whereareiam.anvil.edition.java.data.item.ItemRegistry;
-import me.whereareiam.anvil.edition.java.data.item.JavaItemData;
+import me.whereareiam.anvil.edition.java.data.registry.JavaRegistryData;
+import me.whereareiam.anvil.edition.java.data.registry.Registry;
+import me.whereareiam.anvil.edition.java.data.registry.type.VanillaRegistry;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.PlayerInventoryLayout;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
@@ -26,7 +27,9 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ServerboundSetCarriedItem;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -55,10 +58,10 @@ import java.util.TreeMap;
  * opens is the screen until the server closes it, whatever the ID of the closing packet, or opens another; the
  * contents of other containers and the cursor's slot are ignored. The player's own inventory is kept beside it: an
  * opened container shows the main inventory and the hotbar as its last slots, so a change of either shows in both. A
- * new screen is published once the server filled it, and each item carries its type's registry key from the item data
- * of the player's protocol, with its names and lore.</p>
+ * new screen is published once the server filled it, and each item carries its type's registry key from the registry
+ * data of the player's protocol, with its names and lore.</p>
  */
-public final class JavaInventoryExtension implements WorkerExtension<Object> {
+public final class JavaInventoryExtension implements WorkerExtension<NoNativeSession> {
 
 	@Override
 	public @NotNull String id() {
@@ -66,14 +69,17 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<Object> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
-		ObservedScreen screen = new ObservedScreen(new Items(JavaItemData.shipped().find(protocol.protocolNumber()).orElse(null)));
+		Registry items = JavaRegistryData.shipped().find(protocol.protocolNumber())
+				.flatMap(registries -> registries.find(VanillaRegistry.ITEM))
+				.orElse(null);
+		ObservedScreen screen = new ObservedScreen(new Items(items));
 		HeldSlot held = new HeldSlot(protocol);
 		operations.register(InventoryChannel.SELECT, selection -> {
 			held.select(selection.slot());
@@ -126,7 +132,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 		return PlayerInventoryLayout.hotbar(button) || button == PlayerInventoryLayout.OFF_HAND;
 	}
 
-	private static void publish(PlayerBindingContext<Object> player, @Nullable InventorySnapshot snapshot) {
+	private static void publish(PlayerBindingContext<NoNativeSession> player, @Nullable InventorySnapshot snapshot) {
 		if (snapshot != null) player.emit(InventoryChannel.CHANGED, snapshot);
 	}
 
@@ -136,7 +142,7 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 	 */
 	@RequiredArgsConstructor
 	private static final class Items {
-		private final @Nullable ItemRegistry registry;
+		private final @Nullable Registry registry;
 
 		private @Nullable InventoryItem item(int slot, @Nullable ItemStack stack) {
 			if (stack == null) return null;
@@ -219,10 +225,10 @@ public final class JavaInventoryExtension implements WorkerExtension<Object> {
 		private int containerState;
 		private int containerSlots;
 		private boolean containerFilled;
-		private @Nullable String menuType;
+		private @Nullable Key menuType;
 		private @Nullable Text title;
 
-		private synchronized void open(int containerId, @NotNull String menuType, @NotNull Text title) {
+		private synchronized void open(int containerId, @NotNull Key menuType, @NotNull Text title) {
 			this.screen++;
 			this.containerId = containerId;
 			this.containerState = 0;

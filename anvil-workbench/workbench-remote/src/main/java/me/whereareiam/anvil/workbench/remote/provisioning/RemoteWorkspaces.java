@@ -29,7 +29,7 @@ public final class RemoteWorkspaces implements WorkspaceProvisioner {
 
 	@Override
 	public @NotNull WorkspaceLayout layout(@NotNull Path root, @NotNull AnvilScenario scenario) {
-		return connection.call(new LayoutWorkspaces(root, scenario));
+		return connection.call(new LayoutWorkspaces(root, scenario)).layout();
 	}
 
 	/**

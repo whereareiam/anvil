@@ -19,19 +19,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * In-memory client whose sessions are plain objects; tests drive the listener callbacks a release would send. Like a
- * release without disguised chat or chat commands, it carries only system chat, player chat and chat messages. A
- * test's client segment provides a subclass of it compiled into the segment.
+ * In-memory client whose sessions are {@link Session} handles known by identity; tests drive the listener callbacks
+ * a release would send. Like a release without disguised chat or chat commands, it carries only system chat, player
+ * chat and chat messages. A test's client segment provides a subclass of it compiled into the segment.
  */
-public class RecordingClient implements McProtocolClient<Object> {
+public class RecordingClient implements McProtocolClient<RecordingClient.Session> {
 	private static final Set<Class<? extends JavaPacket>> SUPPORTED =
 			Set.of(ClientboundSystemChat.class, ClientboundPlayerChat.class, ServerboundChat.class);
 
 	private final List<ClientLogin> logins = new ArrayList<>();
-	private final Map<Object, ClientListener<? super Object>> listeners = new LinkedHashMap<>();
-	private final Set<Object> connected = new LinkedHashSet<>();
+	private final Map<Session, ClientListener<? super Session>> listeners = new LinkedHashMap<>();
+	private final Set<Session> connected = new LinkedHashSet<>();
 	private final List<String> disconnects = new ArrayList<>();
-	private final Map<Object, List<ServerboundPacket>> sent = new LinkedHashMap<>();
+	private final Map<Session, List<ServerboundPacket>> sent = new LinkedHashMap<>();
 
 	@Override
 	public int protocolNumber() {
@@ -39,36 +39,36 @@ public class RecordingClient implements McProtocolClient<Object> {
 	}
 
 	@Override
-	public @NotNull Class<Object> sessionType() {
-		return Object.class;
+	public @NotNull Class<Session> sessionType() {
+		return Session.class;
 	}
 
 	@Override
-	public synchronized @NotNull Object open(@NotNull ClientLogin login, @NotNull ClientListener<? super Object> listener) {
-		Object session = new Object();
+	public synchronized @NotNull Session open(@NotNull ClientLogin login, @NotNull ClientListener<? super Session> listener) {
+		Session session = new Session();
 		logins.add(login);
 		listeners.put(session, listener);
 		return session;
 	}
 
 	@Override
-	public synchronized void connect(@NotNull Object session) {
+	public synchronized void connect(@NotNull Session session) {
 		connected.add(session);
 	}
 
 	@Override
-	public synchronized boolean connected(@NotNull Object session) {
+	public synchronized boolean connected(@NotNull Session session) {
 		return connected.contains(session);
 	}
 
 	@Override
-	public synchronized void disconnect(@NotNull Object session, @NotNull String reason) {
+	public synchronized void disconnect(@NotNull Session session, @NotNull String reason) {
 		connected.remove(session);
 		disconnects.add(reason);
 	}
 
 	@Override
-	public synchronized void send(@NotNull Object session, @NotNull ServerboundPacket packet) {
+	public synchronized void send(@NotNull Session session, @NotNull ServerboundPacket packet) {
 		if (!supports(packet.getClass()))
 			throw new ProtocolUnavailableException("the recording client does not carry " + packet.getClass().getName());
 
@@ -84,11 +84,11 @@ public class RecordingClient implements McProtocolClient<Object> {
 		return List.copyOf(logins);
 	}
 
-	public synchronized @NotNull List<Object> sessions() {
+	public synchronized @NotNull List<Session> sessions() {
 		return List.copyOf(listeners.keySet());
 	}
 
-	public synchronized @NotNull ClientListener<? super Object> listener(@NotNull Object session) {
+	public synchronized @NotNull ClientListener<? super Session> listener(@NotNull Session session) {
 		return listeners.get(session);
 	}
 
@@ -96,7 +96,13 @@ public class RecordingClient implements McProtocolClient<Object> {
 		return List.copyOf(disconnects);
 	}
 
-	public synchronized @NotNull List<ServerboundPacket> sent(@NotNull Object session) {
+	public synchronized @NotNull List<ServerboundPacket> sent(@NotNull Session session) {
 		return List.copyOf(sent.getOrDefault(session, List.of()));
+	}
+
+	/**
+	 * One session the client opened, which tests tell apart by identity, as a release's sessions are.
+	 */
+	public static final class Session {
 	}
 }

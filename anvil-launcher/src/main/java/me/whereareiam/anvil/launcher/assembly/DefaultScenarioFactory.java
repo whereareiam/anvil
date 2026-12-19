@@ -16,6 +16,7 @@ import me.whereareiam.anvil.engine.scenario.RunningScenario;
 import me.whereareiam.anvil.launcher.adapter.process.ScenarioPlatforms;
 import me.whereareiam.anvil.platform.api.PlatformPlanner;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
+import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import me.whereareiam.anvil.player.DefaultPlayerService;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.workbench.api.Workbench;
@@ -24,6 +25,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.stream.Stream;
 
 /**
@@ -37,7 +40,7 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 	private final @NotNull PlatformPlanner platforms;
 	private final @NotNull ProcessLauncher execution;
 	private final @NotNull DefaultPlayerService players;
-	private final @NotNull RetainedProcesses<RetainedProcessSet> retained;
+	private final @NotNull RetainedProcesses<RetainedIdentity, RetainedProcessSet> retained;
 
 	/**
 	 * Makes the session servers on this machine's loopback that processes verify logins with, such as a test's
@@ -47,9 +50,7 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 		Stream.concat(scenario.servers().stream(), scenario.proxies().stream())
 				.map(MinecraftProcess::sessionServer)
 				.filter(server -> server != null && server.getHost() != null && server.getPort() > 0)
-				.filter(server -> server.getHost().equals("localhost")
-						|| server.getHost().startsWith("127.")
-						|| server.getHost().equals("[::1]"))
+				.filter(server -> loopback(server.getHost()))
 				.forEach(server -> {
 					try {
 						workbench.expose(server.getPort());
@@ -58,6 +59,17 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 								+ workbench.name() + "'", failure);
 					}
 				});
+	}
+
+	/**
+	 * Tells whether a session server's host is this machine's loopback; a host that does not resolve is not.
+	 */
+	private static boolean loopback(String host) {
+		try {
+			return InetAddress.getByName(host).isLoopbackAddress();
+		} catch (UnknownHostException unresolved) {
+			return false;
+		}
 	}
 
 	@Override

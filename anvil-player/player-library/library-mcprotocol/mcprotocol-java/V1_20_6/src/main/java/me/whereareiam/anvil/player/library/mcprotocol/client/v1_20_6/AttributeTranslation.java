@@ -60,7 +60,9 @@ public abstract class AttributeTranslation implements PacketTranslation<Packet> 
 	private AttributeSnapshot snapshot(Attribute attribute) {
 		List<me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier> modifiers =
 				attribute.getModifiers().stream().map(this::modifier).toList();
-		return new AttributeSnapshot(attributeKey(attribute.getType().getIdentifier()), attribute.getValue(), modifiers);
+		return new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.parse(attributeKey(attribute.getType().getIdentifier())),
+				attribute.getValue(),
+				modifiers);
 	}
 
 	private me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier modifier(

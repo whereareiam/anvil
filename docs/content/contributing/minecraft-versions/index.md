@@ -120,25 +120,44 @@ its `protocol.json` (the notice ships as `META-INF/LICENSE-minecraft-data-packet
 check does. A protocol minecraft-data has no `protocol.json` for keeps a row without pins; its frames have no name,
 and a tap refuses to select its packets by name. Add the new protocol to the protocols `JavaPacketDataTest` lists.
 
-## Add the item data
+## Add the registry data
 
-Inventory items carry their type's registry key from `data-item`, which generates, from the same
-minecraft-data release, each protocol's item registry by item ID: its `items.json` (the notice ships as
-`META-INF/LICENSE-minecraft-data-items.txt`). Its
-`anvil-edition/edition-java/java-data/data-item/item-data.toml` has the layout of `block-data.toml`,
-with one `items` file per row. For a new protocol, add a row and pin it:
+Packets number the entries of several registries, and the player names each by its key from `data-registry`: entity
+types, mob effects, menus, command argument types, items and sound events, such as `minecraft:emerald` for the ID an
+inventory packet carries. Unlike the block data and the packet names, this data comes from the game itself: the
+vanilla server's data reports (`reports/registries.json`) number every entry. Its
+`anvil-edition/edition-java/java-data/data-registry/registry-data.toml` has one row per protocol, naming the
+Minecraft version whose server reports the protocol's registries, the Java that server runs on and the SHA-1 of its
+JAR in Mojang's version manifest:
 
-```shell
-./gradlew :anvil-edition:edition-java:java-data:data-item:pinItemData
+```toml
+[[release]]
+protocol = 777
+minecraft = "26.3"
+java = 25
+server = ""
 ```
 
-`checkItemDataReleases`, part of `check`, requires a row for the protocol of every release. A protocol minecraft-data
-has no `items.json` for keeps a row without pins; its items carry no type, and an inventory locator with a type
-refuses to act. Add the new protocol to the protocols `JavaItemDataTest` lists.
+For a new protocol, add a row with an empty `server` and pin it:
 
-All three data modules apply the `module-minecraft-data` convention of `build-logic`'s `minecraftdata` group, which owns
-reading minecraft-data, the pins files, the pin and check tasks and the generators' arguments for every kind of data
-a module generates.
+```shell
+./gradlew :anvil-edition:edition-java:java-data:data-registry:pinRegistryData
+```
+
+The task downloads the server JAR of every row, never a client, checks it against Mojang's SHA-1, runs its data
+generator with `--reports` on a toolchain of the row's Java, writes the numbers of each registry the module carries
+below `src/main/resources` and deletes the servers and reports again. A pinned SHA-1 that Mojang's manifest no longer
+names fails the task instead of being replaced. Only the generated numbers are committed, never Mojang's JARs,
+mappings or code; the module's `META-INF/NOTICE-registry-data.txt` says where they come from. An ordinary build,
+`--offline` included, only reads the committed data and never downloads or runs a server.
+
+`checkRegistryDataReleases`, part of `check`, requires a pinned row and a data file for the protocol of every
+release, and no row or data file for a protocol no release speaks. Add the new protocol to the protocols
+`JavaRegistryDataTest` lists.
+
+The block data and the packet names apply the `module-minecraft-data` convention of `build-logic`'s `minecraftdata`
+group, which owns reading minecraft-data, the pins files, the pin and check tasks and the generators' arguments for
+every kind of data a module generates; the registry data applies `module-registry-data` of the `registrydata` group.
 
 ## Let linkage decide about segments
 

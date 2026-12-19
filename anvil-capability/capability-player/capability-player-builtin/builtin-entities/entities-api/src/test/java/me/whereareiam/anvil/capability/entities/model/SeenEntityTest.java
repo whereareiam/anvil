@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.capability.entities.model;
 
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,7 +16,7 @@ class SeenEntityTest {
 			.connection(1)
 			.id(7)
 			.uniqueId(new UUID(0, 7))
-			.type("minecraft:armor_stand")
+			.type(Key.minecraft("armor_stand"))
 			.passengerIds(List.of())
 			.build();
 

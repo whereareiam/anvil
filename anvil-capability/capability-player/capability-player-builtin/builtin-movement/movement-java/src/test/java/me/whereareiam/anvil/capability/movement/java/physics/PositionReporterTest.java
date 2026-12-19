@@ -15,6 +15,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.move.Serverbound
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerRot;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerStatusOnly;
 import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -68,7 +69,7 @@ class PositionReporterTest {
 	@Test
 	void sendsTheGroundStateAloneWhenOnlyItChanged() {
 		Fixture fixture = new Fixture("1.20.6", false);
-		fixture.client.floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		fixture.client.floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		fixture.reporter.sent(START);
 
 		fixture.player.tick(MovementInput.NONE);
@@ -81,7 +82,7 @@ class PositionReporterTest {
 	@Test
 	void tellsSprintingAndSneakingThroughCommandsWhereTheReleaseCarriesNoHeldKeys() {
 		Fixture fixture = new Fixture("1.20.6", false);
-		fixture.client.floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		fixture.client.floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		fixture.settle();
 
 		fixture.player.tick(MovementInput.builder().forward(true).sprint(true).build());
@@ -95,7 +96,7 @@ class PositionReporterTest {
 	@Test
 	void tellsTheHeldKeysWhereTheReleaseCarriesThemAndSneakingOnlyThroughThem() {
 		Fixture fixture = new Fixture("1.21.11", true);
-		fixture.client.floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		fixture.client.floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		fixture.settle();
 
 		fixture.player.tick(MovementInput.builder().sneak(true).build());
@@ -112,8 +113,8 @@ class PositionReporterTest {
 	void reportsHorizontalCollisionOnlyFrom1_21_2(@NotNull String version) {
 		boolean modern = version.equals("1.21.11");
 		Fixture fixture = new Fixture(version, modern);
-		fixture.client.floor(0, 15, 64, 0, 15, "minecraft:stone").floor(0, 15, 65, 10, 15, "minecraft:stone")
-				.floor(0, 15, 66, 10, 15, "minecraft:stone").send();
+		fixture.client.floor(0, 15, 64, 0, 15, Key.minecraft("stone")).floor(0, 15, 65, 10, 15, Key.minecraft("stone"))
+				.floor(0, 15, 66, 10, 15, Key.minecraft("stone")).send();
 		fixture.player.place(new Vector(8.5, 65.0, 9.5), Vector.ZERO, 0.0F, 0.0F);
 		boolean reported = false;
 		for (int tick = 0; tick < 15; tick++) {
@@ -146,7 +147,7 @@ class PositionReporterTest {
 		private Fixture(@NotNull String version, boolean inputPackets) {
 			this.client = new TestClient(version).join().load(0, 0);
 			PlayerState state = new PlayerState(client.version);
-			state.login(ClientboundLogin.builder().entityId(TestClient.ENTITY_ID).dimension("minecraft:overworld")
+			state.login(ClientboundLogin.builder().entityId(TestClient.ENTITY_ID).dimension(Key.minecraft("overworld"))
 					.dimensionType(client.dimension).build());
 			this.player = client.simulation(state, 8.5, 65.0, 8.5);
 			this.reporter = new PositionReporter(new MovementRules(client.version), state, inputPackets);

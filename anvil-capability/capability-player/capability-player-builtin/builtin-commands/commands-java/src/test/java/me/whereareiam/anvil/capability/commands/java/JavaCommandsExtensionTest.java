@@ -3,12 +3,15 @@ package me.whereareiam.anvil.capability.commands.java;
 import me.whereareiam.anvil.capability.commands.channel.CommandsChannel;
 import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.model.CommandTreeNode;
+import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
 import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -40,7 +43,7 @@ class JavaCommandsExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.commands", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -77,16 +80,16 @@ class JavaCommandsExtensionTest {
 						.name("amount")
 						.redirect(0)
 						.executable(true)
-						.parser("brigadier:integer")
+						.parser(Key.of("brigadier", "integer"))
 						.min(1D)
 						.max(64D)
-						.suggestions("minecraft:ask_server")
+						.suggestions(Key.minecraft("ask_server"))
 						.build(),
 				CommandNode.builder()
 						.type(me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType.ARGUMENT)
 						.name("text")
 						.executable(true)
-						.parser("brigadier:string")
+						.parser(Key.of("brigadier", "string"))
 						.stringMode(StringArgumentMode.GREEDY_PHRASE)
 						.build()
 		), 0));
@@ -98,9 +101,10 @@ class JavaCommandsExtensionTest {
 				.restricted(true)
 				.build(), tree.nodes().get(1));
 		assertEquals(CommandTreeNode.builder().type(CommandNodeType.ARGUMENT).name("amount").redirect(0).executable(true)
-				.parser("brigadier:integer").min(1D).max(64D).build(), tree.nodes().get(2));
+				.parser(ArgumentParser.INTEGER).parserKey(Key.of("brigadier", "integer")).min(1D).max(64D).build(),
+				tree.nodes().get(2));
 		assertEquals(CommandTreeNode.builder().type(CommandNodeType.ARGUMENT).name("text").executable(true)
-				.parser("brigadier:string")
+				.parser(ArgumentParser.STRING).parserKey(Key.of("brigadier", "string"))
 				.stringMode(me.whereareiam.anvil.capability.commands.type.StringArgumentMode.GREEDY_PHRASE).build(),
 						tree.nodes().get(3));
 		assertEquals(tree.nodes().get(1), tree.literal("give").orElseThrow());

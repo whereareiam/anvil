@@ -1,31 +1,42 @@
 package me.whereareiam.anvil.tooling.api.type;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
+
 /**
  * Lifecycle of a foreground environment; RUNNING does not imply a JUnit test has passed.
  */
+@Getter
+@RequiredArgsConstructor
 public enum SessionState {
 	/**
 	 * No environment has been selected.
 	 */
-	IDLE,
+	IDLE("idle"),
 	/**
 	 * Preparing or starting the whole environment or a selected component.
 	 */
-	STARTING,
+	STARTING("starting"),
 	/**
 	 * An environment is available for interaction; individual components can still be stopped.
 	 */
-	RUNNING,
+	RUNNING("running"),
 	/**
 	 * Releasing the environment and its owned resources.
 	 */
-	STOPPING,
+	STOPPING("stopping"),
 	/**
 	 * Environment execution and cleanup finished without a retained failure.
 	 */
-	STOPPED,
+	STOPPED("stopped"),
 	/**
 	 * A lifecycle failure occurred; cleanup may still be required and diagnostics remain available.
 	 */
-	FAILED
+	FAILED("failed");
+
+	/**
+	 * The word tooling clients and the terminal show for the constant.
+	 */
+	private final @NotNull String word;
 }

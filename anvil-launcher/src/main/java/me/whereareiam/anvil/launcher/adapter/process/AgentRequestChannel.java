@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.launcher.adapter.process;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import me.whereareiam.anvil.capability.api.exception.ChannelUnavailableException;
@@ -23,10 +24,18 @@ public final class AgentRequestChannel implements RequestChannel {
 			throw new IllegalArgumentException("Missing request for capability operation '" + operation.id() + "'");
 
 		try {
-			return connection.request(operation.id(), checked, operation.responseType());
+			return connection.request(agentOperation(operation), checked);
 		} catch (AgentUnavailableException unavailable) {
 			throw new ChannelUnavailableException("Capability operation '" + operation.id() + "' is unavailable: "
 					+ unavailable.getMessage(), unavailable);
 		}
+	}
+
+	private static <Q, R> AgentOperation<Q, R> agentOperation(ChannelOperation<Q, R> operation) {
+		return AgentOperation.<Q, R>builder()
+				.name(operation.id())
+				.requestType(operation.requestType())
+				.responseType(operation.responseType())
+				.build();
 	}
 }

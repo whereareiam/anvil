@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ConnectionTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
@@ -23,7 +24,7 @@ public final class ConnectionPackets extends ConnectionTranslation {
 	}
 
 	@Override
-	protected boolean fastLava(@NotNull String key, @NotNull NbtCompound description) {
+	protected boolean fastLava(@NotNull Key key, @NotNull NbtCompound description) {
 		return fastLavaAttribute(key, description);
 	}
 }

@@ -8,6 +8,7 @@ import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.worker.WorkerExtensions;
 import org.jetbrains.annotations.NotNull;
 
@@ -47,7 +48,7 @@ public final class JavaFixtureLibraryProvider implements ProtocolLibraryProvider
 	@Override
 	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
 		List<ProtocolRelease> releases = releases(context);
-		WorkerExtensions extensions = WorkerExtensions.discover(ID, Object.class, Set.of());
+		WorkerExtensions<NoNativeSession> extensions = WorkerExtensions.discover(ID, NoNativeSession.class, Set.of());
 		return new ProtocolLibrary() {
 			@Override
 			public @NotNull String id() {

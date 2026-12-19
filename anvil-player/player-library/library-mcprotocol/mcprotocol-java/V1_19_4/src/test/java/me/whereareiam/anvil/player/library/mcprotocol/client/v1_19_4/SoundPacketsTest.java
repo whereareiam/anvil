@@ -11,6 +11,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
 import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -27,7 +28,7 @@ class SoundPacketsTest {
 				SoundCategory.PLAYER, 1.5D, 64D, -2D, 1F, 2F, 7L);
 
 		assertEquals(ClientboundSound.builder()
-				.sound("minecraft:entity.player.levelup")
+				.sound(Key.minecraft("entity.player.levelup"))
 				.source(SoundSource.PLAYERS)
 				.position(new Vec3d(1.5D, 64D, -2D))
 				.volume(1F)
@@ -43,7 +44,7 @@ class SoundPacketsTest {
 				0L);
 
 		assertEquals(ClientboundSound.builder()
-				.sound("example:alert")
+				.sound(Key.of("example", "alert"))
 				.source(SoundSource.RECORDS)
 				.position(new Vec3d(0D, 70D, 0D))
 				.volume(0.5F)
@@ -57,7 +58,7 @@ class SoundPacketsTest {
 				SoundCategory.MASTER, 42, 1F, 0.5F, 3L);
 
 		assertEquals(ClientboundSoundEntity.builder()
-				.sound("minecraft:entity.player.levelup")
+				.sound(Key.minecraft("entity.player.levelup"))
 				.source(SoundSource.MASTER)
 				.entityId(new EntityId(42))
 				.volume(1F)

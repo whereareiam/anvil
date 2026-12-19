@@ -3,8 +3,10 @@ package me.whereareiam.anvil.capability.commands.model;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
 import me.whereareiam.anvil.capability.commands.type.StringArgumentMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,10 +44,14 @@ public class CommandTreeNode {
 	 */
 	boolean restricted;
 	/**
-	 * Parser ID of an argument, such as {@code brigadier:string} or {@code minecraft:message}, or {@code null} for
-	 * other nodes.
+	 * Parser of an argument, such as {@link ArgumentParser#STRING}, or {@code null} for other nodes.
 	 */
-	@Nullable String parser;
+	@Nullable ArgumentParser parser;
+	/**
+	 * Key of an argument's parser as the server declared it, such as {@code brigadier:string}, which tells an
+	 * {@link ArgumentParser#OTHER} parser apart, or {@code null} for other nodes.
+	 */
+	@Nullable Key parserKey;
 	/**
 	 * Mode of a {@code brigadier:string} argument, or {@code null} for other nodes.
 	 */

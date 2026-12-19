@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol.model.workbench;
 
 import lombok.Value;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -10,7 +11,7 @@ import java.util.List;
  * The workbench's answer to a greeting: its name, its roots, and the execution providers it offers.
  */
 @Value
-public class Greeting {
+public class Greeting implements WorkbenchAnswer {
 	/**
 	 * Name of the workbench.
 	 */

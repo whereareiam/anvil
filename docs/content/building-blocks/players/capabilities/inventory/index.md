@@ -22,6 +22,7 @@ import me.whereareiam.anvil.capability.inventory.InventoryWatch;
 import me.whereareiam.anvil.capability.inventory.Screen;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.messages.Messages;
+import me.whereareiam.anvil.player.api.model.Key;
 ```
 
 Then start a watch before the command that opens the menu, and follow it screen by screen:
@@ -33,7 +34,7 @@ InventoryWatch watch = inventory.watch();
 
 messages.command("shop");
 Screen shop = watch.screen("Shop");
-shop.items().type("minecraft:emerald").named("Buy").loreContaining("64 coins").click(InventoryClick.LEFT);
+shop.items().type(Key.minecraft("emerald")).named("Buy").loreContaining("64 coins").click(InventoryClick.LEFT);
 
 Screen confirm = watch.screen("Confirm purchase");
 confirm.items().named("Yes").click(InventoryClick.LEFT);
@@ -56,7 +57,7 @@ found. Each condition returns a new locator:
 
 | Condition | Matches an item |
 | --- | --- |
-| `type("minecraft:emerald")` | of that type, by its registry key |
+| `type(Key.minecraft("emerald"))` | of that type, by its registry key |
 | `named("Buy")` | whose own name reads exactly `Buy` |
 | `nameContaining("Buy")` | whose own name contains `Buy` |
 | `named("green", name -> ...)` | whose own name, as the server sent it, satisfies the condition |
@@ -95,7 +96,7 @@ shown.
 | `Player did not find exactly one item named 'Buy' ...` | Read `inventory.snapshot().items()` to see the names and lore the client received. Formatting codes and spaces count. |
 | `Player found 2 items ... in the slots 11, 15` | Add a condition, or pick one with `first()` or `nth(index)`. |
 | `... the screen is no longer open` | The server opened another screen or closed the menu before the action. Wait for the new screen through the watch. |
-| `Cannot find an item of type ...: the player's items have no type` | Anvil ships no item data for the player's protocol. Locate the item by name, lore or `matching(...)`. |
+| `Cannot find an item of type ...: the player's items have no type` | Anvil ships no registry data for the player's protocol. Locate the item by name, lore or `matching(...)`. |
 | `Player did not see a screen titled 'Shop'` | Check that the watch started before the action, and compare the title with `inventory.snapshot().title()`. |
 
 ## Wait for screens
@@ -121,7 +122,8 @@ An `InventorySnapshot` carries:
 - `containerId()`: `0` for the player's own inventory, else the open container's ID.
 - `screen()`: the screen's number. Each container the server opens, and each return to the player's inventory, is
   a new screen; later changes of one screen keep its number.
-- `title()` and `menuType()`: the container's title and menu type, `null` for the player's inventory.
+- `title()` and `menuType()`: the container's title and the `Key` of its menu type, such as
+  `minecraft:generic_9x3`, `null` for the player's inventory.
 - `stateId()`: the state ID the next click carries.
 - `items()`: one `InventoryItem` per filled slot:
   - `slot()` and `amount()`;
@@ -154,7 +156,7 @@ acting. Crafting automation is outside this capability's scope.
 Inventory works on every Minecraft version the MCProtocol library supports, with these differences:
 
 - Items have item names from Minecraft 1.20.5 on. Before, an item's own name is always its custom name.
-- Item types come from the item data Anvil ships for each protocol, generated from PrismarineJS minecraft-data.
-  minecraft-data has none for Minecraft 26.2 and 26.3 yet, so their items carry no type and a locator with
-  `type(...)` fails there, saying so.
+- Item types come from the registry data Anvil ships for every protocol it supports, generated from the vanilla
+  server's own data reports. Only a player of a protocol without that data, such as one supplied through additional
+  release data, has items without a type, and a locator with `type(...)` fails there, saying so.
 - MCProtocolLib cannot send the off-hand swap for Minecraft 1.16.5 and 1.17.1.

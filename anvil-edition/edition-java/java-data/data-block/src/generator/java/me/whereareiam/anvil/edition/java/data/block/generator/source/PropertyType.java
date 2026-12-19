@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.edition.java.data.block.generator.source;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import me.whereareiam.anvil.edition.java.data.block.type.BlockPropertyType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,7 +16,7 @@ public enum PropertyType {
 	 * A boolean property, whose values minecraft-data leaves out: vanilla's order is {@code true, false}.
 	 */
 	@JsonProperty("bool")
-	BOOL {
+	BOOL(BlockPropertyType.BOOL) {
 		@Override
 		public @NotNull List<String> values(@NotNull MinecraftDataProperty property, @Nullable Integer start) {
 			return List.of("true", "false");
@@ -26,7 +27,7 @@ public enum PropertyType {
 	 * them, which must start there, else counted from it.
 	 */
 	@JsonProperty("int")
-	INT {
+	INT(BlockPropertyType.INT) {
 		@Override
 		public @NotNull List<String> values(@NotNull MinecraftDataProperty property, @Nullable Integer start) {
 			int lowest = start == null ? 0 : start;
@@ -47,7 +48,7 @@ public enum PropertyType {
 	 * is checked as an integer property.
 	 */
 	@JsonProperty("enum")
-	ENUM {
+	ENUM(BlockPropertyType.ENUM) {
 		@Override
 		public @NotNull List<String> values(@NotNull MinecraftDataProperty property, @Nullable Integer start) {
 			List<String> listed = property.values();
@@ -57,6 +58,23 @@ public enum PropertyType {
 			return List.copyOf(listed);
 		}
 	};
+
+	private final BlockPropertyType blockType;
+
+	PropertyType(BlockPropertyType blockType) {
+		this.blockType = blockType;
+	}
+
+	/**
+	 * Returns the kind of the property's values as the shipped data reads them: an enumerated property that
+	 * block-facts.toml gives a start is an integer property.
+	 *
+	 * @param start the lowest value block-facts.toml gives an integer property, or {@code null}
+	 * @return the kind of the values
+	 */
+	public @NotNull BlockPropertyType blockType(@Nullable Integer start) {
+		return start == null ? blockType : BlockPropertyType.INT;
+	}
 
 	/**
 	 * Returns a property's values in vanilla's order.

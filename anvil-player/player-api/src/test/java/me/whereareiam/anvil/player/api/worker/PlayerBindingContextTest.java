@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.api.worker;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import org.jetbrains.annotations.NotNull;
@@ -11,48 +12,47 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class PlayerBindingContextTest {
 	@Test
-	void followsEachConnectionThroughTheNativeSessionsWithoutHandingThemOut() {
-		RecordingContext player = new RecordingContext();
+	void aContextWithoutNativeSessionsRefusesThemAndStillFollowsConnections() {
+		SessionlessContext player = new SessionlessContext();
 		List<String> events = new ArrayList<>();
 
-		Subscription connections = player.bindConnection(() -> {
+		player.bindConnection(() -> {
 			events.add("opened");
 			return () -> events.add("ended");
 		});
-		player.connection("first").close();
-		player.connection("second");
-		connections.close();
+		player.connect();
 
-		assertEquals(List.of("opened", "ended", "opened"), events);
-		assertEquals(List.of("first", "second"), player.sessions);
-		assertFalse(player.bound);
+		var refused = assertThrows(UnsupportedOperationException.class, player::nativeSession);
+		assertEquals(PlayerBindingContext.NO_NATIVE_SESSION, refused.getMessage());
+		assertThrows(UnsupportedOperationException.class, () -> player.bindNativeSession(session -> () -> { }));
+		assertEquals(List.of("opened"), events);
+	}
+
+	@Test
+	void aContextOutsideALibraryWorkerSpeaksNoProtocolAndProvidesNoAdapter() {
+		SessionlessContext player = new SessionlessContext();
+
+		assertThrows(ProtocolUnavailableException.class, () -> player.protocol(Runnable.class));
+		assertThrows(ProtocolUnavailableException.class, () -> player.adapter(Runnable.class));
 	}
 
 	/**
-	 * A context whose native sessions are names; it binds one listener and hands it each new session.
+	 * A context without native sessions, which keeps every default and runs its one connection listener on connect.
 	 */
-	private static final class RecordingContext implements PlayerBindingContext<String> {
-		private final List<String> sessions = new ArrayList<>();
-		private Function<String, Subscription> listener;
-		private boolean bound;
-
-		private Subscription connection(String session) {
-			sessions.add(session);
-			return listener.apply(session);
-		}
+	private static final class SessionlessContext implements PlayerBindingContext<NoNativeSession> {
+		private Supplier<Subscription> listener = () -> () -> { };
 
 		@Override
-		public @NotNull Subscription bindNativeSession(@NotNull Function<String, Subscription> listener) {
+		public @NotNull Subscription bindConnection(@NotNull Supplier<Subscription> listener) {
 			this.listener = listener;
-			bound = true;
-			return () -> bound = false;
+			return () -> { };
 		}
 
 		@Override
@@ -72,6 +72,7 @@ class PlayerBindingContextTest {
 
 		@Override
 		public void connect() {
+			listener.get();
 		}
 
 		@Override
@@ -80,16 +81,6 @@ class PlayerBindingContextTest {
 
 		@Override
 		public void rejoin() {
-		}
-
-		@Override
-		public @NotNull String nativeSession() {
-			return sessions.getLast();
-		}
-
-		@Override
-		public boolean isCurrentNativeSession(@NotNull String nativeSession) {
-			return nativeSession.equals(nativeSession());
 		}
 
 		@Override

@@ -3,19 +3,16 @@ package me.whereareiam.anvil.platform.planning.topology;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.NetworkPolicy;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
 import me.whereareiam.anvil.api.model.process.MinecraftProcess;
 import me.whereareiam.anvil.api.model.process.MinecraftProxy;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
 import me.whereareiam.anvil.api.type.ProcessLifetime;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
+import me.whereareiam.anvil.platform.planning.topology.model.RetainedProcessIdentity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -85,16 +82,15 @@ public final class LifetimeSplit {
 	 *
 	 * @return value that is equal for declarations of the same running processes
 	 */
-	public @NotNull Object identity() {
+	public @NotNull RetainedIdentity identity() {
 		AnvilScenario declaration = retained.scenario();
-		List<Identity.Process> processes = retained.processes().values().stream().map(Identity.Process::of).toList();
 
-		return new Identity(
-				declaration.executionProviderId(),
-				declaration.networkPolicy(),
-				declaration.processTimeouts(),
-				processes
-		);
+		return RetainedIdentity.builder()
+				.executionProviderId(declaration.executionProviderId())
+				.networkPolicy(declaration.networkPolicy())
+				.processTimeouts(declaration.processTimeouts())
+				.processes(retained.processes().values().stream().map(LifetimeSplit::identity).toList())
+				.build();
 	}
 
 	/**
@@ -125,26 +121,15 @@ public final class LifetimeSplit {
 		return process.lifetime() == ProcessLifetime.ENGINE;
 	}
 
-	private record Identity(
-			@Nullable String executionProviderId,
-			@NotNull NetworkPolicy networkPolicy,
-			@NotNull ProcessTimeouts processTimeouts,
-			@NotNull List<Process> processes
-	) {
-		private record Process(
-				@NotNull MinecraftProcess declaration,
-				@NotNull WorkspacePlan workspace,
-				@NotNull JavaSelection javaSelection,
-				@NotNull ForwardingMode forwarding,
-				boolean proxyOnlineMode,
-				@NotNull List<String> jvmArguments,
-				@NotNull List<String> programArguments
-		) {
-			static Process of(ProcessPlan process) {
-				return new Process(process.declaration(), process.workspace(), process.javaSelection(),
-						process.forwarding().mode(), process.forwarding().proxyOnlineMode(),
-						process.jvmArguments(), process.programArguments());
-			}
-		}
+	private static RetainedProcessIdentity identity(ProcessPlan process) {
+		return RetainedProcessIdentity.builder()
+				.declaration(process.declaration())
+				.workspace(process.workspace())
+				.javaSelection(process.javaSelection())
+				.forwarding(process.forwarding().mode())
+				.proxyOnlineMode(process.forwarding().proxyOnlineMode())
+				.jvmArguments(process.jvmArguments())
+				.programArguments(process.programArguments())
+				.build();
 	}
 }

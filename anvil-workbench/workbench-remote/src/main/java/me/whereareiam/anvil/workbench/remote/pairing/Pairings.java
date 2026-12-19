@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.protocol.WireMapper;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
+import me.whereareiam.anvil.workbench.remote.pairing.model.WorkbenchTarget;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -80,13 +81,14 @@ public final class Pairings {
 	}
 
 	/**
-	 * Returns the workbench an engine uses when nothing names one.
+	 * Returns where an engine's scenarios run when nothing names a workbench.
 	 *
-	 * @return default workbench name, if one is set
+	 * @return the default workbench, or the engine's own machine when none is set
 	 * @throws IOException when the pairings cannot be read
 	 */
-	public synchronized @NotNull Optional<String> defaultName() throws IOException {
-		return Optional.ofNullable(read().defaultName());
+	public synchronized @NotNull WorkbenchTarget defaultTarget() throws IOException {
+		String name = read().defaultName();
+		return name == null ? new WorkbenchTarget.Local() : new WorkbenchTarget.Paired(name);
 	}
 
 	/**
@@ -119,16 +121,22 @@ public final class Pairings {
 	}
 
 	/**
-	 * Sets the default workbench, or clears it with null.
+	 * Sets where an engine's scenarios run when nothing names a workbench.
 	 *
-	 * @param name workbench name, or null for the local workbench
+	 * @param target a paired workbench, or the engine's own machine
 	 * @throws IOException when the pairings cannot be written
 	 * @throws IllegalArgumentException when no workbench of that name is paired
 	 */
-	public synchronized void setDefault(@Nullable String name) throws IOException {
+	public synchronized void setDefault(@NotNull WorkbenchTarget target) throws IOException {
 		Stored stored = read();
-		if (name != null && !stored.workbenches().containsKey(name))
-			throw new IllegalArgumentException("No workbench named '" + name + "' is paired");
+		String name = switch (target) {
+			case WorkbenchTarget.Local local -> null;
+			case WorkbenchTarget.Paired(String paired) -> {
+				if (!stored.workbenches().containsKey(paired))
+					throw new IllegalArgumentException("No workbench named '" + paired + "' is paired");
+				yield paired;
+			}
+		};
 		write(new Stored(name, stored.workbenches()));
 	}
 

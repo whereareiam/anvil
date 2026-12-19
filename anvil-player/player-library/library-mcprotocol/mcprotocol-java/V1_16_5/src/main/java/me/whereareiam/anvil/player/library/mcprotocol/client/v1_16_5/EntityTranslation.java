@@ -79,6 +79,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 
 	private final @NotNull ComponentTranslator text;
 	private final @NotNull ItemTranslator items;
+	private final @NotNull RegistryTranslator registries;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -183,7 +184,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		return ClientboundAddEntity.builder()
 				.entityId(new EntityId(entityId))
 				.uniqueId(uniqueId)
-				.type(ValueTranslator.entityType(type))
+				.type(registries.entityType(type))
 				.position(position)
 				.yaw(yaw)
 				.pitch(pitch)
@@ -195,7 +196,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		List<EntityDataValue> values = new ArrayList<>();
 		for (EntityMetadata entry : metadata) {
 			EntityDataField field = layout.field(type, entry.getId());
-			EntityDataValue value = field == null ? null : value(field, entry.getValue());
+			EntityDataValue value = field == null ? null : value(field, entry);
 			if (value != null) values.add(value);
 		}
 
@@ -214,22 +215,29 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 	 * release sends, is left out. These releases decode an absent custom name as {@code null} rather than as an empty
 	 * optional, and have no displays, so no index carries a display's text.
 	 */
-	private @Nullable EntityDataValue value(EntityDataField field, @Nullable Object value) {
+	private @Nullable EntityDataValue value(EntityDataField field, EntityMetadata entry) {
 		return switch (field) {
-			case SHARED_FLAGS -> value instanceof Byte flags ? SharedFlags.of(flags) : null;
-			case CUSTOM_NAME -> customName(value);
-			case CUSTOM_NAME_VISIBLE -> value instanceof Boolean visible ? new CustomNameVisible(visible) : null;
-			case SHOWN_ITEM -> value == null || value instanceof ItemStack
-					? new ShownItem(items.item((ItemStack) value))
-					: null;
+			case SHARED_FLAGS -> entry.getValue() instanceof Byte flags ? SharedFlags.of(flags) : null;
+			case CUSTOM_NAME -> customName(entry);
+			case CUSTOM_NAME_VISIBLE -> entry.getValue() instanceof Boolean visible ? new CustomNameVisible(visible) : null;
+			case SHOWN_ITEM -> shownItem(entry);
 			case DISPLAY_TEXT -> null;
 		};
 	}
 
-	private @Nullable CustomName customName(@Nullable Object name) {
-		if (name == null) return new CustomName(null);
-		if (!(name instanceof Component component)) return null;
+	private @Nullable CustomName customName(EntityMetadata entry) {
+		return switch (entry.getValue()) {
+			case null -> new CustomName(null);
+			case Component component -> new CustomName(text.translate(component).plain());
+			default -> null;
+		};
+	}
 
-		return new CustomName(text.translate(component).plain());
+	private @Nullable ShownItem shownItem(EntityMetadata entry) {
+		return switch (entry.getValue()) {
+			case null -> new ShownItem(items.item(null));
+			case ItemStack stack -> new ShownItem(items.item(stack));
+			default -> null;
+		};
 	}
 }

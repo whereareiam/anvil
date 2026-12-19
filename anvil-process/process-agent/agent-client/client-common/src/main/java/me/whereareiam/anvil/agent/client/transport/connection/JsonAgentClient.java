@@ -2,6 +2,7 @@ package me.whereareiam.anvil.agent.client.transport.connection;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import org.jetbrains.annotations.NotNull;
@@ -20,8 +21,8 @@ final class JsonAgentClient implements AgentClient {
 	}
 
 	@Override
-	public <T> @Nullable T request(@NotNull String operation, @Nullable Object arguments, @NotNull Class<T> responseType) {
-		return connection.request(operation, arguments, responseType);
+	public <Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q request) {
+		return connection.request(operation, request);
 	}
 
 	@Override

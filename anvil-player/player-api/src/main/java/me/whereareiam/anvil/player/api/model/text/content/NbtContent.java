@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.api.model.text.content;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.text.NbtSource;
 import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.type.NbtSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,11 +24,7 @@ public class NbtContent implements TextContent {
 	 */
 	@Nullable Text separator;
 	/**
-	 * Where the NBT comes from.
+	 * What holds the NBT: a block, the entities a selector finds, or a command storage.
 	 */
 	@NotNull NbtSource source;
-	/**
-	 * What holds the NBT: a block position such as {@code ~ ~1 ~}, an entity selector, or a storage key.
-	 */
-	@NotNull String target;
 }

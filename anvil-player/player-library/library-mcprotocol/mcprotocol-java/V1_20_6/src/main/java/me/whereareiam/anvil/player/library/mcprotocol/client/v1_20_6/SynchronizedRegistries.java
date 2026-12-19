@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
 import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,7 +26,7 @@ import java.util.Map;
  * }</pre>
  */
 public final class SynchronizedRegistries {
-	private final Map<String, List<RegistryEntry>> registries = new HashMap<>();
+	private final Map<Key, List<RegistryEntry>> registries = new HashMap<>();
 
 	/**
 	 * Records the entries of one registry, in registry order.
@@ -39,12 +40,12 @@ public final class SynchronizedRegistries {
 	/**
 	 * Looks up the entry a packet refers to by its registry ID.
 	 *
-	 * @param registry the registry's key with its namespace, such as {@code minecraft:dimension_type}
+	 * @param registry the registry's key, such as {@code minecraft:dimension_type}
 	 * @param id the entry's index in the registry's order
 	 * @return the entry, or {@code null} when the configuration did not synchronize the registry or listed fewer
 	 * entries
 	 */
-	public @Nullable RegistryEntry entry(@NotNull String registry, int id) {
+	public @Nullable RegistryEntry entry(@NotNull Key registry, int id) {
 		List<RegistryEntry> entries = registries.getOrDefault(registry, List.of());
 		return id < 0 || id >= entries.size() ? null : entries.get(id);
 	}

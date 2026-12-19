@@ -21,6 +21,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundS
 import me.whereareiam.anvil.edition.java.protocol.type.chat.FilterMaskType;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import me.whereareiam.anvil.player.api.model.text.TextStyle;
@@ -293,9 +294,9 @@ class JavaMessagesExtensionTest {
 	private static ClientboundLogin login(int entityId) {
 		return ClientboundLogin.builder()
 				.entityId(new EntityId(entityId))
-				.level("minecraft:overworld")
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.known("minecraft:overworld"))
+				.level(Key.minecraft("overworld"))
+				.dimension(Key.minecraft("overworld"))
+				.dimensionType(DimensionType.known(Key.minecraft("overworld")))
 				.build();
 	}
 }

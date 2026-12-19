@@ -16,6 +16,7 @@ import me.whereareiam.anvil.launcher.adapter.provisioning.ArtifactPlatformSource
 import me.whereareiam.anvil.launcher.adapter.provisioning.ClasspathPlatformAgentSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ProvisionedPlatformJavaSource;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
+import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import me.whereareiam.anvil.player.DefaultPlayerService;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
 import me.whereareiam.anvil.workbench.api.Workbench;
@@ -34,7 +35,7 @@ import java.util.Map;
 public final class LauncherAssembly implements AutoCloseable {
 	private final @NotNull Workbench workbench;
 	private final @NotNull DefaultPlayerService players;
-	private final @NotNull RetainedProcesses<RetainedProcessSet> retained = new RetainedProcesses<>();
+	private final @NotNull RetainedProcesses<RetainedIdentity, RetainedProcessSet> retained = new RetainedProcesses<>();
 
 	/**
 	 * Shared factory used to prepare contexts while this assembly remains open.

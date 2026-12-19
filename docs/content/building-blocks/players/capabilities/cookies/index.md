@@ -23,6 +23,7 @@ and asks for it again. It uses `SimulatedPlayer alice` and these imports:
 import me.whereareiam.anvil.capability.cookies.CookieWatch;
 import me.whereareiam.anvil.capability.cookies.Cookies;
 import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
+import me.whereareiam.anvil.player.api.model.Key;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 ```
@@ -32,8 +33,9 @@ Wait until Alice holds the cookie, then for the request, and read what she answe
 ```java
 Cookies cookies = alice.capability(Cookies.class);
 CookieWatch asked = cookies.watch();
-byte[] ticket = cookies.stored("example:ticket", Duration.ofSeconds(10));
-CookieRequest request = asked.requested("example:ticket", Duration.ofSeconds(10));
+Key key = Key.of("example", "ticket");
+byte[] ticket = cookies.stored(key, Duration.ofSeconds(10));
+CookieRequest request = asked.requested(key, Duration.ofSeconds(10));
 String answered = new String(request.answer(), StandardCharsets.UTF_8);
 ```
 
@@ -49,9 +51,10 @@ and returns normally once the duration has passed without a request; it does not
 
 ## Keys
 
-A key is a resource location, such as `example:ticket`. A key without a namespace means the
-`minecraft` namespace, as in the game: `ticket` and `minecraft:ticket` name the same cookie. Keys in
-`stored()` and in requests always carry their namespace.
+A key is a resource location, a `Key` such as `Key.of("example", "ticket")`. `Key.parse(text)` reads a key
+without a namespace in the `minecraft` namespace, as the game does: `ticket` and `minecraft:ticket` name the same
+cookie. A key holds only the characters the game allows, so text that is no resource location fails with
+`IllegalArgumentException` when it becomes a key.
 
 ## Give and take away cookies
 
@@ -59,12 +62,11 @@ A key is a resource location, such as `example:ticket`. A key without a namespac
 away, so the next request for it is answered with none:
 
 ```java
-cookies.store("example:ticket", "day-pass".getBytes(StandardCharsets.UTF_8));
-cookies.remove("example:ticket");
+cookies.store(key, "day-pass".getBytes(StandardCharsets.UTF_8));
+cookies.remove(key);
 ```
 
-A payload holds at most 5120 bytes, as in the game; a larger one, or a key that is not a resource
-location, fails with `IllegalArgumentException`.
+A payload holds at most 5120 bytes, as in the game; a larger one fails with `IllegalArgumentException`.
 
 ## Cookies and connections
 

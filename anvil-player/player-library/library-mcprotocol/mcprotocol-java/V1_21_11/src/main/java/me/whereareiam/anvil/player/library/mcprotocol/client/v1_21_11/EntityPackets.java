@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import org.cloudburstmc.math.vector.Vector3d;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundEntityPositionSyncPacket;
 import org.jetbrains.annotations.NotNull;
@@ -16,8 +17,12 @@ public final class EntityPackets extends SyncedEntityTranslation {
 	 * @param text translates the release's text components
 	 * @param items translates the release's item stacks
 	 */
-	public EntityPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(text, items);
+	public EntityPackets(
+			@NotNull ComponentTranslator text,
+			@NotNull ItemTranslator items,
+			@NotNull RegistryTranslator registries
+	) {
+		super(text, items, registries);
 	}
 
 	@Override

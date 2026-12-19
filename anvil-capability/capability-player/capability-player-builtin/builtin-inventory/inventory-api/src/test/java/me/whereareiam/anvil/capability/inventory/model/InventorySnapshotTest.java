@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.capability.inventory.model;
 
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class InventorySnapshotTest {
 	private static final InventoryItem EMERALD = InventoryItem.builder()
 			.slot(4)
-			.type(new ItemType("minecraft:emerald", 802))
+			.type(new ItemType(Key.minecraft("emerald"), 802))
 			.amount(3)
 			.build();
 
@@ -21,7 +22,7 @@ class InventorySnapshotTest {
 		InventorySnapshot chest = InventorySnapshot.builder()
 				.containerId(2)
 				.screen(1)
-				.menuType("minecraft:generic_9x3")
+				.menuType(Key.minecraft("generic_9x3"))
 				.build();
 
 		assertTrue(own.playerInventory());

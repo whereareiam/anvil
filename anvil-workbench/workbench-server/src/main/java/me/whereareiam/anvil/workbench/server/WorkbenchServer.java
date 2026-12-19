@@ -26,7 +26,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -191,34 +190,28 @@ public final class WorkbenchServer implements AutoCloseable {
 		}
 	}
 
+	/**
+	 * Relays the standard streams of a JVM the workbench launched, or the console of a process execution.
+	 */
 	private void stdio(Socket socket, String token, String handle) throws IOException {
-		Object value = lookup(token, handle);
-		accept(socket);
-		InputStream fromEngine = socket.getInputStream();
-		OutputStream toEngine = socket.getOutputStream();
-		if (value instanceof Process process) {
-			StreamPipes.copy("anvil-stdout", process.getInputStream(), toEngine, socket);
-			StreamPipes.copy("anvil-stdin", fromEngine, process.getOutputStream(), process.getOutputStream());
+		if (handles.holds(token, handle, HandleKind.LAUNCHED)) {
+			Process process = handles.get(token, handle, HandleKind.LAUNCHED);
+			accept(socket);
+			StreamPipes.copy("anvil-stdout", process.getInputStream(), socket.getOutputStream(), socket);
+			StreamPipes.copy("anvil-stdin", socket.getInputStream(), process.getOutputStream(), process.getOutputStream());
 			return;
 		}
 
-		ProcessExecution execution = (ProcessExecution) value;
-		StreamPipes.copy("anvil-output", execution.output(), toEngine, socket);
-		StreamPipes.copy("anvil-input", fromEngine, execution.input(), execution.input());
+		ProcessExecution execution = handles.get(token, handle, HandleKind.EXECUTION);
+		accept(socket);
+		StreamPipes.copy("anvil-output", execution.output(), socket.getOutputStream(), socket);
+		StreamPipes.copy("anvil-input", socket.getInputStream(), execution.input(), execution.input());
 	}
 
 	private void stderr(Socket socket, String token, String handle) throws IOException {
-		Process process = handles.get(token, handle, Process.class);
+		Process process = handles.get(token, handle, HandleKind.LAUNCHED);
 		accept(socket);
 		StreamPipes.copy("anvil-stderr", process.getErrorStream(), socket.getOutputStream(), socket);
-	}
-
-	private Object lookup(String token, String handle) {
-		try {
-			return handles.get(token, handle, Process.class);
-		} catch (IllegalArgumentException notAProcess) {
-			return handles.get(token, handle, ProcessExecution.class);
-		}
 	}
 
 	private void upload(Socket socket, Upload upload) throws IOException {

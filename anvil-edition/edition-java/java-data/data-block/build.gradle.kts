@@ -5,10 +5,15 @@ plugins {
 	id("module-minecraft-data")
 }
 
+architecture {
+	dependsOnApis = setOf(projects.anvilPlayer.playerApi.path)
+}
+
 description = "Block data of every Minecraft: Java Edition release Anvil supports, looked up by global block state ID"
 
 dependencies {
 	api(projects.anvilApi)
+	api(projects.anvilPlayer.playerApi)
 }
 
 // block-data.toml pins the PrismarineJS minecraft-data files of each protocol and block-facts.toml holds what that

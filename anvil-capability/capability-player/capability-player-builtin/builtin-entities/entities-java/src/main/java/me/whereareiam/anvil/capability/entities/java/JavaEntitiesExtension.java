@@ -24,6 +24,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlaye
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -50,20 +51,20 @@ import java.util.function.Consumer;
  * <p>Releases from Minecraft 1.21.2 on also correct positions through a sync packet, which the extension follows
  * where the player's release carries it.</p>
  */
-public final class JavaEntitiesExtension implements WorkerExtension<Object> {
+public final class JavaEntitiesExtension implements WorkerExtension<NoNativeSession> {
 	@Override
 	public @NotNull String id() {
 		return EntitiesChannel.ID;
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
 	public @NotNull WorkerBinding bind(
-			@NotNull PlayerBindingContext<Object> player,
+			@NotNull PlayerBindingContext<NoNativeSession> player,
 			@NotNull OperationRegistry operations
 	) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
@@ -78,7 +79,7 @@ public final class JavaEntitiesExtension implements WorkerExtension<Object> {
 	 */
 	@RequiredArgsConstructor
 	private static final class Binding {
-		private final PlayerBindingContext<Object> player;
+		private final PlayerBindingContext<NoNativeSession> player;
 		private final JavaProtocol protocol;
 		private final AtomicInteger connections = new AtomicInteger();
 		private final AtomicReference<EntityTracker> current = new AtomicReference<>();
@@ -95,7 +96,7 @@ public final class JavaEntitiesExtension implements WorkerExtension<Object> {
 			facts(ClientboundRespawn.class, (tracker, respawn) -> tracker.clear());
 			optionalFacts(ClientboundStartConfiguration.class, (tracker, configuration) -> tracker.clear());
 			facts(ClientboundAddEntity.class, (tracker, add) -> tracker.spawn(add.entityId().value(),
-					add.uniqueId(), add.type().toString(), add.position(), add.yaw(), add.pitch()));
+					add.uniqueId(), add.type(), add.position(), add.yaw(), add.pitch()));
 
 			moves();
 			facts(ClientboundSetEntityData.class, (tracker, data) ->

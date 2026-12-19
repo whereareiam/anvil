@@ -3,6 +3,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class SynchronizedRegistriesTest {
-	private static final String CLOCKS = "minecraft:world_clock";
+	private static final Key CLOCKS = Key.minecraft("world_clock");
 
 	private final SynchronizedRegistries registries = new SynchronizedRegistries();
 
@@ -39,6 +40,6 @@ class SynchronizedRegistriesTest {
 	}
 
 	private static RegistryEntry clock(String key) {
-		return new RegistryEntry(key, NbtCompound.EMPTY);
+		return new RegistryEntry(Key.parse(key), NbtCompound.EMPTY);
 	}
 }

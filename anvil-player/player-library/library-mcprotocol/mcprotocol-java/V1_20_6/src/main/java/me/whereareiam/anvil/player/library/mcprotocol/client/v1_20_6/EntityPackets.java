@@ -37,8 +37,12 @@ public final class EntityPackets extends EntityTranslation {
 	/**
 	 * Creates the translation.
 	 */
-	public EntityPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(EntityDataTable.LAYOUT, text, items);
+	public EntityPackets(
+			@NotNull ComponentTranslator text,
+			@NotNull ItemTranslator items,
+			@NotNull RegistryTranslator registries
+	) {
+		super(EntityDataTable.LAYOUT, text, items, registries);
 	}
 
 	@Override

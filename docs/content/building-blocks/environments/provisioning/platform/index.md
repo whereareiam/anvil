@@ -19,7 +19,8 @@ Import `me.whereareiam.anvil.api.model.process.Distribution` in the scenario def
 The platform pages provide actual pinned remote selections for [servers](../../platforms/servers/index.md) and
 [proxies](../../platforms/proxies/index.md).
 
-`latest` is allowed only for manual scenarios by providers that support it. Spigot requires its
+`Distribution.latest(version)`, the newest build a provider publishes, is allowed only for manual
+scenarios by providers that support it. Spigot requires its
 checksum pin even in manual mode. A version number alone does not identify a repeatable Spigot download.
 
 ## Supply an executable from your build

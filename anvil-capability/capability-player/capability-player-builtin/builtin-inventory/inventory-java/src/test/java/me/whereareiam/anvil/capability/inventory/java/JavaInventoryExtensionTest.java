@@ -10,7 +10,8 @@ import me.whereareiam.anvil.capability.inventory.model.ItemType;
 import me.whereareiam.anvil.capability.inventory.model.SlotSelection;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
-import me.whereareiam.anvil.edition.java.data.item.JavaItemData;
+import me.whereareiam.anvil.edition.java.data.registry.JavaRegistryData;
+import me.whereareiam.anvil.edition.java.data.registry.type.VanillaRegistry;
 import me.whereareiam.anvil.edition.java.protocol.PlayerInventoryLayout;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
@@ -29,7 +30,9 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Server
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -51,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JavaInventoryExtensionTest {
 	private static final InventoryItem DIAMONDS = item(4, 3);
-	private static final DimensionType OVERWORLD = DimensionType.known("minecraft:overworld");
+	private static final DimensionType OVERWORLD = DimensionType.known(Key.minecraft("overworld"));
 	private static final List<Class<? extends ClientboundPacket>> LISTENED = List.of(ClientboundLogin.class,
 			ClientboundRespawn.class, ClientboundSetHeldSlot.class, ClientboundOpenScreen.class,
 			ClientboundContainerClose.class, ClientboundContainerSetContent.class, ClientboundContainerSetSlot.class,
@@ -75,7 +78,7 @@ class JavaInventoryExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.inventory", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -117,7 +120,7 @@ class JavaInventoryExtensionTest {
 		connect();
 		operations.call(InventoryChannel.SELECT, new SlotSelection(4));
 
-		player.deliver(ClientboundRespawn.builder().dimension("minecraft:overworld").dimensionType(OVERWORLD).build());
+		player.deliver(ClientboundRespawn.builder().dimension(Key.minecraft("overworld")).dimensionType(OVERWORLD).build());
 		player.deliver(new ClientboundSetHeldSlot(4));
 		player.deliver(login(1));
 		player.deliver(new ClientboundSetHeldSlot(0));
@@ -129,7 +132,7 @@ class JavaInventoryExtensionTest {
 	@Test
 	void clicksTheObservedContainerWithItsState() {
 		connect();
-		player.deliver(new ClientboundOpenScreen(1, "minecraft:generic_9x1", Text.literal("Chest")));
+		player.deliver(new ClientboundOpenScreen(1, Key.minecraft("generic_9x1"), Text.literal("Chest")));
 		player.deliver(content(1, 7, stack(3)));
 
 		operations.call(InventoryChannel.CLICK, new InventoryAction(4, InventoryClick.LEFT, 0));
@@ -205,7 +208,7 @@ class JavaInventoryExtensionTest {
 		connect();
 		InventoryItem stone = item(0, 64);
 
-		player.deliver(new ClientboundOpenScreen(2, "minecraft:generic_9x1", Text.literal("Chest")));
+		player.deliver(new ClientboundOpenScreen(2, Key.minecraft("generic_9x1"), Text.literal("Chest")));
 		assertEquals(List.of(), snapshots());
 		player.deliver(content(2, 3, stack(64), null, null, null, stack(3)));
 		player.deliver(new ClientboundContainerSetSlot(2, 4, 0, null));
@@ -221,7 +224,7 @@ class JavaInventoryExtensionTest {
 	@Test
 	void ignoresTheContentsOfContainersThatAreNotOpenAndTheCursor() {
 		connect();
-		player.deliver(new ClientboundOpenScreen(2, "minecraft:generic_9x1", Text.literal("Chest")));
+		player.deliver(new ClientboundOpenScreen(2, Key.minecraft("generic_9x1"), Text.literal("Chest")));
 		player.deliver(content(2, 3, null, null, null, null, stack(3)));
 
 		player.deliver(content(5, 9, stack(1)));
@@ -238,7 +241,7 @@ class JavaInventoryExtensionTest {
 		connect();
 		player.deliver(content(0, 1));
 		player.deliver(new ClientboundSetPlayerInventory(9, stack(2)));
-		player.deliver(new ClientboundOpenScreen(2, "minecraft:generic_9x1", Text.literal("Chest")));
+		player.deliver(new ClientboundOpenScreen(2, Key.minecraft("generic_9x1"), Text.literal("Chest")));
 		player.deliver(chestContent(3));
 
 		player.deliver(new ClientboundSetPlayerInventory(0, stack(1)));
@@ -258,7 +261,7 @@ class JavaInventoryExtensionTest {
 	void returnsToThePlayersInventoryWithWhatChangedBelowTheClosedContainer() {
 		connect();
 		player.deliver(content(0, 1, null, null, null, null, null, null, null, null, null, stack(2)));
-		player.deliver(new ClientboundOpenScreen(2, "minecraft:generic_9x1", Text.literal("Chest")));
+		player.deliver(new ClientboundOpenScreen(2, Key.minecraft("generic_9x1"), Text.literal("Chest")));
 		player.deliver(chestContent(3, 9, stack(5)));
 
 		player.deliver(new ClientboundContainerClose(7));
@@ -273,9 +276,11 @@ class JavaInventoryExtensionTest {
 	}
 
 	@Test
-	void keysEachItemByTheItemDataOfThePlayersProtocolAndNamesItAsTheClientDoes() {
+	void keysEachItemByTheRegistryDataOfThePlayersProtocolAndNamesItAsTheClientDoes() {
 		connect();
-		int emerald = JavaItemData.shipped().require(TestJavaPlayer.PROTOCOL).id("minecraft:emerald").orElseThrow();
+		int emerald = JavaRegistryData.shipped().require(TestJavaPlayer.PROTOCOL).registry(VanillaRegistry.ITEM)
+				.id(Key.minecraft("emerald"))
+				.orElseThrow();
 		ItemStack named = ItemStack.builder()
 				.id(emerald)
 				.count(1)
@@ -289,7 +294,7 @@ class JavaInventoryExtensionTest {
 
 		assertEquals(InventoryItem.builder()
 				.slot(9)
-				.type(new ItemType("minecraft:emerald", emerald))
+				.type(new ItemType(Key.minecraft("emerald"), emerald))
 				.amount(1)
 				.display(ItemDisplay.builder()
 						.name(Text.literal("Buy"))
@@ -306,8 +311,8 @@ class JavaInventoryExtensionTest {
 	}
 
 	@Test
-	void leavesTheTypeOutForAProtocolWithoutItemData() {
-		TestJavaPlayer unknown = new TestJavaPlayer("Alice", MinecraftVersion.parse("26.2"), 776, type -> true);
+	void leavesTheTypeOutForAProtocolWithoutRegistryData() {
+		TestJavaPlayer unknown = new TestJavaPlayer("Alice", MinecraftVersion.parse("1.12.2"), 340, type -> true);
 		extension.bind(unknown, operations);
 		unknown.connect();
 
@@ -338,7 +343,7 @@ class JavaInventoryExtensionTest {
 		player.connect();
 
 		binding.close();
-		player.deliver(new ClientboundOpenScreen(5, "minecraft:generic_9x1", Text.literal("Chest")));
+		player.deliver(new ClientboundOpenScreen(5, Key.minecraft("generic_9x1"), Text.literal("Chest")));
 
 		for (Class<? extends ClientboundPacket> type : LISTENED)
 			assertFalse(player.protocol().wants(type), type.getSimpleName());
@@ -388,8 +393,8 @@ class JavaInventoryExtensionTest {
 	private static InventoryItem item(int slot, int amount) {
 		return InventoryItem.builder()
 				.slot(slot)
-				.type(new ItemType(JavaItemData.shipped().require(TestJavaPlayer.PROTOCOL).key(100 + amount).orElseThrow(),
-						100 + amount))
+				.type(new ItemType(JavaRegistryData.shipped().require(TestJavaPlayer.PROTOCOL).registry(VanillaRegistry.ITEM)
+						.key(100 + amount).orElseThrow(), 100 + amount))
 				.amount(amount)
 				.build();
 	}
@@ -403,7 +408,7 @@ class JavaInventoryExtensionTest {
 				.containerId(2)
 				.stateId(stateId)
 				.screen(screen)
-				.menuType("minecraft:generic_9x1")
+				.menuType(Key.minecraft("generic_9x1"))
 				.title(Text.literal("Chest"))
 				.items(List.of(items))
 				.build();
@@ -445,8 +450,8 @@ class JavaInventoryExtensionTest {
 	private static ClientboundLogin login(int entityId) {
 		return ClientboundLogin.builder()
 				.entityId(new EntityId(entityId))
-				.level("minecraft:overworld")
-				.dimension("minecraft:overworld")
+				.level(Key.minecraft("overworld"))
+				.dimension(Key.minecraft("overworld"))
 				.dimensionType(OVERWORLD)
 				.build();
 	}

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.util.List;
 
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.tooling.api.ToolingJson;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
@@ -108,7 +109,7 @@ class ToolingPayloadMappingTest {
 						.name("registration")
 						.displayName("Player registration")
 						.description("Registers a player behind the proxy")
-						.category("Authentication")
+						.category(ScenarioCategory.of("Authentication"))
 						.tag("smoke")
 						.entrypoint("proxy")
 						.process(backend)

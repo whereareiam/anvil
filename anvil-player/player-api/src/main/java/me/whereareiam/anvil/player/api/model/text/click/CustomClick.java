@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.api.model.text.click;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,5 +13,5 @@ public class CustomClick implements TextClick {
 	/**
 	 * The action's identifier, such as {@code arbor:vote}.
 	 */
-	@NotNull String id;
+	@NotNull Key id;
 }

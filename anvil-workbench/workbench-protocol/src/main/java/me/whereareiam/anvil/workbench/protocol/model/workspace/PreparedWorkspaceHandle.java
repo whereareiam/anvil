@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol.model.workspace;
 
 import lombok.Value;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -9,7 +10,7 @@ import java.nio.file.Path;
  * A workspace the workbench prepared.
  */
 @Value
-public class PreparedWorkspaceHandle {
+public class PreparedWorkspaceHandle implements WorkbenchAnswer {
 	/**
 	 * Handle the engine finishes it by.
 	 */

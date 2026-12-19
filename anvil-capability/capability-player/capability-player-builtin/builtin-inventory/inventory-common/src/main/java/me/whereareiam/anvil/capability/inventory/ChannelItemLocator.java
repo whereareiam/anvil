@@ -7,6 +7,7 @@ import me.whereareiam.anvil.capability.inventory.model.InventoryItem;
 import me.whereareiam.anvil.capability.inventory.model.InventorySnapshot;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -54,12 +55,12 @@ final class ChannelItemLocator implements ItemLocator {
 	}
 
 	@Override
-	public @NotNull ItemLocator type(@NotNull String identifier) {
+	public @NotNull ItemLocator type(@NotNull Key identifier) {
 		return with("of type " + identifier, item -> {
-			String key = item.type().identifier();
+			Key key = item.type().identifier();
 			if (key == null)
 				throw new IllegalStateException("Cannot find an item of type " + identifier + ": the player's items have no "
-						+ "type, because Anvil ships no item data for its protocol");
+						+ "type, because Anvil ships no registry data for its protocol");
 
 			return identifier.equals(key);
 		});

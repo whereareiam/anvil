@@ -34,6 +34,15 @@ class MinecraftVersionTest {
 	}
 
 	@Test
+	void readsEachComponentWithZeroPastTheLast() {
+		MinecraftVersion version = MinecraftVersion.parse("1.21");
+
+		assertEquals(1, version.component(0));
+		assertEquals(21, version.component(1));
+		assertEquals(0, version.component(2));
+	}
+
+	@Test
 	void rejectsNonReleaseVersions() {
 		for (String text : List.of("1", "latest", "26.1-pre1", "1.21.11-rc1", "25w14a", "1.2.3.4", ""))
 			assertThrows(IllegalArgumentException.class, () -> MinecraftVersion.parse(text), text);

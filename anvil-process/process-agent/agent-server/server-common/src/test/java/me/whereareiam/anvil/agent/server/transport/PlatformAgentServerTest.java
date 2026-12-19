@@ -9,6 +9,7 @@ import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandReques
 import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
 import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
+import me.whereareiam.anvil.agent.api.type.AgentRole;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import me.whereareiam.anvil.agent.client.transport.connection.JsonLineAgentConnectionProvider;
@@ -22,7 +23,6 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,9 +39,9 @@ class PlatformAgentServerTest {
 		try (PlatformAgentServer server = new PlatformAgentServer(port, "token", new TestPlatformAgent(), ignored -> {});
 		     AgentClient client = new JsonLineAgentConnectionProvider().connect(port, "token", Duration.ofSeconds(2))) {
 			assertTrue(client.available());
-			AgentPingResponse ping = client.request(AgentOperations.PING, Map.of());
+			AgentPingResponse ping = client.request(AgentOperations.PING, null);
 			assertEquals("test", ping.platform());
-			assertEquals("proxy", ping.role());
+			assertEquals(AgentRole.PROXY, ping.role());
 			assertTrue(client.request(AgentOperations.COMMAND, AgentCommandRequest.builder().command("accepted").build()).accepted());
 			assertFalse(client.request(AgentOperations.COMMAND, AgentCommandRequest.builder().command("rejected").build()).accepted());
 
@@ -60,7 +60,7 @@ class PlatformAgentServerTest {
 			assertEquals(1, later.events().size());
 			client.close();
 			assertFalse(client.available());
-			assertThrows(AgentUnavailableException.class, () -> client.request(AgentOperations.PING, Map.of()));
+			assertThrows(AgentUnavailableException.class, () -> client.request(AgentOperations.PING, null));
 		}
 	}
 
@@ -86,7 +86,7 @@ class PlatformAgentServerTest {
 		JsonLineAgentConnectionProvider provider = new JsonLineAgentConnectionProvider();
 		try (PlatformAgentServer running = new PlatformAgentServer(port, "correct", new TestPlatformAgent(), ignored -> {});
 		     AgentClient client = provider.connect(port, "correct", Duration.ofSeconds(2))) {
-			assertEquals("test", client.request(AgentOperations.PING, Map.of()).platform());
+			assertEquals("test", client.request(AgentOperations.PING, null).platform());
 		}
 
 		int deniedPort = freePort();

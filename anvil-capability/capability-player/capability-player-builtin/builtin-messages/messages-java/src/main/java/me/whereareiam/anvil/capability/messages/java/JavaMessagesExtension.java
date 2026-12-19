@@ -18,6 +18,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundS
 import me.whereareiam.anvil.edition.java.protocol.type.chat.FilterMaskType;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -49,19 +50,19 @@ import java.util.concurrent.atomic.AtomicReference;
  * without disguised chat or deletions simply never delivers one, and a protocol without logins keeps one signature
  * cache for each connection and, having no login to wait for, shows every message.</p>
  */
-public final class JavaMessagesExtension implements WorkerExtension<Object> {
+public final class JavaMessagesExtension implements WorkerExtension<NoNativeSession> {
 	@Override
 	public @NotNull String id() {
 		return MessagesChannel.ID;
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<Object> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		operations.register(MessagesChannel.CHAT, request -> {
 			protocol.send(new ServerboundChat(request.text()));
@@ -123,7 +124,7 @@ public final class JavaMessagesExtension implements WorkerExtension<Object> {
 	 * @return the identity the shown message got, or null when the chat dropped it
 	 */
 	private static @Nullable Long show(
-			PlayerBindingContext<Object> player,
+			PlayerBindingContext<NoNativeSession> player,
 			ConnectionChat connection,
 			AtomicLong ids,
 			Text text
@@ -139,7 +140,7 @@ public final class JavaMessagesExtension implements WorkerExtension<Object> {
 		return id;
 	}
 
-	private static void dropped(PlayerBindingContext<Object> player, String text, ChatDropReason reason) {
+	private static void dropped(PlayerBindingContext<NoNativeSession> player, String text, ChatDropReason reason) {
 		player.emit(MessagesChannel.CHAT_DROPPED, new DroppedChat(text, reason));
 	}
 

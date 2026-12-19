@@ -4,7 +4,7 @@ import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.account.AccountPool;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
-import me.whereareiam.anvil.engine.config.EngineProperties;
+import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -48,7 +48,7 @@ public final class AnvilExtension implements BeforeEachCallback, ParameterResolv
 	 */
 	private static ScenarioEngine engine(ExtensionContext context) {
 		return context.getRoot().getStore(NAMESPACE).computeIfAbsent(ENGINE_KEY,
-				key -> AnvilLauncher.create(EngineProperties.fromSystemProperties()), ScenarioEngine.class);
+				key -> AnvilLauncher.create(EnginePropertiesMapper.fromSystemProperties()), ScenarioEngine.class);
 	}
 
 	@Override

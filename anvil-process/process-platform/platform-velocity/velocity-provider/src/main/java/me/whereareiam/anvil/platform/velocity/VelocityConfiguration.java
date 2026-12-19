@@ -11,7 +11,6 @@ import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 
 import java.io.IOException;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -46,7 +45,7 @@ final class VelocityConfiguration {
 
 		config.put("online-mode", proxy.onlineMode());
 		config.put("force-key-authentication", proxy.onlineMode());
-		config.put("player-info-forwarding-mode", forwarding.mode().name().toLowerCase(Locale.ROOT));
+		config.put("player-info-forwarding-mode", VelocityForwardingMapper.playerInfoForwardingMode(forwarding.mode()));
 		config.put("forwarding-secret-file", "forwarding.secret");
 		config.put("announce-forge", false);
 

@@ -2,9 +2,11 @@ package me.whereareiam.anvil.capability.commands.parse;
 
 import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.model.CommandTreeNode;
+import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
 import me.whereareiam.anvil.capability.commands.type.StringArgumentMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -108,6 +110,7 @@ class CommandVerifierTest {
 	}
 
 	private static CommandTreeNode.CommandTreeNodeBuilder argument(String name, String parser) {
-		return CommandTreeNode.builder().type(CommandNodeType.ARGUMENT).name(name).parser(parser);
+		Key key = Key.parse(parser);
+		return CommandTreeNode.builder().type(CommandNodeType.ARGUMENT).name(name).parser(ArgumentParser.of(key)).parserKey(key);
 	}
 }

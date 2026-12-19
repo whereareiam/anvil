@@ -28,9 +28,11 @@ import me.whereareiam.anvil.capability.world.channel.BlockReading;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;
 import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
 import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.api.model.text.ShadowColor;
+import me.whereareiam.anvil.player.api.model.text.StorageNbt;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import me.whereareiam.anvil.player.api.model.text.TextStyle;
@@ -56,7 +58,6 @@ import me.whereareiam.anvil.player.api.model.text.hover.ShowEntityHover;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowItemHover;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowTextHover;
 import me.whereareiam.anvil.player.api.model.text.hover.TextHover;
-import me.whereareiam.anvil.player.api.type.NbtSource;
 import me.whereareiam.anvil.player.api.type.TextDecoration;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerClient;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerConnection;
@@ -68,6 +69,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerReady;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerRequest;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerResponse;
 import me.whereareiam.anvil.player.library.mcprotocol.type.WorkerControlOperation;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.channel.WorkerControlChannel;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -116,7 +118,7 @@ class WorkerMessageCodecTest {
 				.client(WorkerClient.of(PlayerClient.vanilla()))
 				.connection(WorkerConnection.builder().host("localhost").port(25565).build())
 				.build();
-		var reading = new BlockReading(new BlockPosition(1, 64, -3), 1, new BlockIdentity("minecraft:air", Map.of(), true), 767);
+		var reading = new BlockReading(new BlockPosition(1, 64, -3), 1, new BlockIdentity(Key.minecraft("air"), Map.of(), true), 767);
 
 		assertEquals("ANVIL:{\"event\":\"ready\",\"release\":\"1.21.11\",\"protocol\":774,\"segments\":{\"mcprotocol-java\":\"1.21.11\"},"
 				+ "\"capabilities\":[\"example.capability\"],\"unavailable\":{\"example.missing\":\"missing\"}}",
@@ -126,7 +128,7 @@ class WorkerMessageCodecTest {
 				+ "\"credentials\":null,\"minecraftVersion\":\"1.21\",\"language\":\"en_us\",\"client\":{\"loader\":\"VANILLA\","
 				+ "\"channels\":[]},\"connection\":{\"host\":\"localhost\","
 				+ "\"port\":25565,\"virtualHost\":null,\"sourceAddress\":null}}",
-				codec.payload(options).toString());
+				codec.controlRequest(WorkerControlChannel.CREATE_PLAYER, options).toString());
 		assertEquals("{\"value\":{\"position\":{\"x\":1,\"y\":64,\"z\":-3},\"state\":1,\"identity\":{\"name\":\"minecraft:air\","
 				+ "\"properties\":{},\"air\":true},\"protocol\":767}}",
 				codec.envelope(reading).toString());
@@ -144,9 +146,9 @@ class WorkerMessageCodecTest {
 						.virtualHost("lobby.example.test").sourceAddress("127.0.0.2").build())
 				.build();
 		var request = WorkerRequest.builder().id(1).operation(WorkerControlOperation.CREATE_PLAYER.wireName())
-				.player("player").arguments(codec.payload(options)).build();
+				.player("player").arguments(codec.controlRequest(WorkerControlChannel.CREATE_PLAYER, options)).build();
 		var decoded = codec.decodeRequest(codec.encodeRequest(request));
-		assertEquals(options, codec.decodePayload(decoded.arguments(), WorkerPlayerOptions.class));
+		assertEquals(options, codec.openControlRequest(WorkerControlChannel.CREATE_PLAYER, decoded.arguments()));
 		assertFalse(options.toString().contains("private-token"));
 		assertFalse(request.toString().contains("private-token"));
 	}
@@ -188,12 +190,12 @@ class WorkerMessageCodecTest {
 				.containerId(2)
 				.stateId(5)
 				.screen(3)
-				.menuType("minecraft:generic_9x3")
+				.menuType(Key.minecraft("generic_9x3"))
 				.title(Text.literal("Shop"))
 				.item(InventoryItem.builder().slot(0).type(new ItemType(null, 1)).amount(2).build())
 				.item(InventoryItem.builder()
 						.slot(11)
-						.type(new ItemType("minecraft:emerald", 800))
+						.type(new ItemType(Key.minecraft("emerald"), 800))
 						.amount(1)
 						.display(ItemDisplay.builder()
 								.name(Text.literal("Buy"))
@@ -211,7 +213,7 @@ class WorkerMessageCodecTest {
 						.shadowColor(new ShadowColor(0x80000000))
 						.decoration(TextDecoration.BOLD, true)
 						.decoration(TextDecoration.ITALIC, false)
-						.font("minecraft:uniform")
+						.font(Key.minecraft("uniform"))
 						.insertion("Arbor")
 						.click(new RunCommandClick("/arbor help"))
 						.hover(new ShowTextHover(Text.literal("Open the help")))
@@ -219,14 +221,15 @@ class WorkerMessageCodecTest {
 				.child(text(
 						new KeybindContent("key.jump"),
 						new OpenUrlClick("https://example.test"),
-						new ShowItemHover("minecraft:diamond", 2)
+						new ShowItemHover(Key.minecraft("diamond"), 2)
 				))
 				.child(text(new SelectorContent("@p", Text.literal(", ")), new SuggestCommandClick("/vote "),
-						new ShowEntityHover("minecraft:zombie", UUID.randomUUID(), null)))
+						new ShowEntityHover(Key.minecraft("zombie"), UUID.randomUUID(), null)))
 				.child(text(new ScoreContent("Alice", "kills"), new ChangePageClick(2), null))
-				.child(text(new NbtContent("Items", true, null, NbtSource.STORAGE, "arbor:state"), new CopyToClipboardClick("x"), null))
-				.child(text(new SpriteContent("minecraft:blocks", "minecraft:block/stone"), new ShowDialogClick(), null))
-				.child(text(new PlayerHeadContent("Alice", UUID.randomUUID(), null, true), new CustomClick("arbor:vote"), null))
+				.child(text(new NbtContent("Items", true, null, new StorageNbt(Key.of("arbor", "state"))), new CopyToClipboardClick("x"),
+						null))
+				.child(text(new SpriteContent(Key.minecraft("blocks"), Key.minecraft("block/stone")), new ShowDialogClick(), null))
+				.child(text(new PlayerHeadContent("Alice", UUID.randomUUID(), null, true), new CustomClick(Key.of("arbor", "vote")), null))
 				.child(text(new LiteralContent("!"), new OpenFileClick("screenshot.png"), null))
 				.build()));
 	}
@@ -300,7 +303,7 @@ class WorkerMessageCodecTest {
 	@Test
 	void anAbsentAnswerCrossesAsAValueThatSaysSo() {
 		BlockPosition known = new BlockPosition(3, -64, 7);
-		BlockReading stone = new BlockReading(known, 1, new BlockIdentity("minecraft:stone", Map.of(), false), 767);
+		BlockReading stone = new BlockReading(known, 1, new BlockIdentity(Key.minecraft("stone"), Map.of(), false), 767);
 		var handler = codec.handler(WorldChannel.BLOCK, position -> new BlockLookup(position.equals(known) ? stone : null));
 
 		assertEquals(new BlockLookup(stone), codec.open(handler.apply(codec.envelope(known)), BlockLookup.class));

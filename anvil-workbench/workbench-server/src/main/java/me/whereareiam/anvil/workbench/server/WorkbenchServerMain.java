@@ -3,12 +3,16 @@ package me.whereareiam.anvil.workbench.server;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.workbench.remote.WorkbenchCommands;
+import me.whereareiam.anvil.workbench.remote.type.PairingCommand;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
+import me.whereareiam.anvil.workbench.server.type.ServerCommand;
+import me.whereareiam.anvil.workbench.server.type.ServerOption;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Entry point of the workbench JAR and image. On the workbench's machine it serves engines ({@code run}, the
@@ -32,16 +36,28 @@ public final class WorkbenchServerMain {
 	 * @throws IOException when the workbench cannot start
 	 */
 	public static void main(String[] arguments) throws IOException {
-		String command = arguments.length == 0 ? "run" : arguments[0];
-		List<String> rest = arguments.length == 0 ? List.of() : Arrays.asList(arguments).subList(1, arguments.length);
+		if (arguments.length == 0) {
+			run(settings(List.of()));
+			return;
+		}
+
+		Optional<ServerCommand> command = ServerCommand.of(arguments[0]);
+		if (command.isPresent()) {
+			serve(command.get(), Arrays.asList(arguments).subList(1, arguments.length));
+			return;
+		}
+		if (PairingCommand.of(arguments[0]).isEmpty()) {
+			System.err.println("Usage: run | pair [--data DIR] | add NAME HOST:PORT CODE | list | default NAME | remove NAME");
+			System.exit(2);
+		}
+
+		WorkbenchCommands.main(arguments);
+	}
+
+	private static void serve(ServerCommand command, List<String> arguments) throws IOException {
 		switch (command) {
-			case "run" -> run(settings(rest));
-			case "pair" -> pair(settings(rest));
-			case "add", "list", "default", "remove" -> WorkbenchCommands.main(arguments);
-			default -> {
-				System.err.println("Usage: run | pair [--data DIR] | add NAME HOST:PORT CODE | list | default NAME | remove NAME");
-				System.exit(2);
-			}
+			case RUN -> run(settings(arguments));
+			case PAIR -> pair(settings(arguments));
 		}
 	}
 
@@ -80,9 +96,14 @@ public final class WorkbenchServerMain {
 		String data = System.getenv(DATA_ENVIRONMENT);
 		Integer port = null;
 		for (int index = 0; index < arguments.size(); index++) {
-			String argument = arguments.get(index);
-			if (argument.equals("--data") && index + 1 < arguments.size()) data = arguments.get(++index);
-			else if (argument.equals("--port") && index + 1 < arguments.size()) port = Integer.parseInt(arguments.get(++index));
+			Optional<ServerOption> option = ServerOption.of(arguments.get(index));
+			if (option.isEmpty() || index + 1 >= arguments.size()) continue;
+
+			String value = arguments.get(++index);
+			switch (option.get()) {
+				case DATA -> data = value;
+				case PORT -> port = Integer.parseInt(value);
+			}
 		}
 
 		Path directory = data == null ? Path.of(System.getProperty("user.home"), ".anvil-workbench") : Path.of(data);

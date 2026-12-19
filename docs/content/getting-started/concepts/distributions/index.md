@@ -56,7 +56,8 @@ changing the value to match the actual JAR. Anvil needs that version to validate
 a filename alone does not establish compatibility. A plugin JAR being tested belongs in the
 [workspace](../workspaces/index.md), not in the server's executable distribution.
 
-Automated scenarios require a fixed build or supported content pin. Providers that support `latest`
+Automated scenarios require a fixed build or supported content pin. Providers that support
+`Distribution.latest(version)`
 allow it only for manual scenarios; Spigot still requires its checksum. The detailed
 [distribution guide](../../../building-blocks/environments/provisioning/platform/index.md) covers supplied
 artifacts, and the [compatibility guide](../../../building-blocks/environments/platforms/versions/index.md)

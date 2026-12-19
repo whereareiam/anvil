@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.world.model.block;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -15,9 +16,9 @@ import java.util.Optional;
 @Value
 public class BlockIdentity {
 	/**
-	 * The block's name with its namespace, such as {@code minecraft:stone}.
+	 * The block's key, such as {@code minecraft:stone}.
 	 */
-	@NotNull String name;
+	@NotNull Key name;
 	/**
 	 * Each property of the block, by name, with its value in this state; empty for a block without properties.
 	 */
@@ -35,7 +36,7 @@ public class BlockIdentity {
 	 *                   order; the identity keeps a copy in that order
 	 * @param air        whether the state is one of air's
 	 */
-	public BlockIdentity(@NotNull String name, @NotNull Map<String, String> properties, boolean air) {
+	public BlockIdentity(@NotNull Key name, @NotNull Map<String, String> properties, boolean air) {
 		this.name = name;
 		this.properties = Collections.unmodifiableMap(new LinkedHashMap<>(properties));
 		this.air = air;

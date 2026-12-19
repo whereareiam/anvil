@@ -7,6 +7,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.Client
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundUpdateAttributesPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.ClientboundUpdateMobEffectPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
@@ -17,12 +18,12 @@ import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.Clientboun
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateMobEffect;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -33,13 +34,16 @@ import java.util.Set;
  * prefix that Minecraft 1.21.2 dropped, and the library namespaces each name; the translation reports a
  * {@code minecraft} attribute without its prefix, as {@code minecraft:movement_speed}, and an attribute of another
  * namespace as the server named it. A modifier is identified by its UUID, which the translation reports in its text
- * form. The releases number their effects, which the library reads into its {@link Effect} enum, whose constants carry
- * the names of the game's registry; the translation reports each in the {@code minecraft} namespace.</p>
+ * form. The releases number their effects, which the library reads into its {@link Effect} enum; the registry data of
+ * the release's protocol names them ({@link RegistryTranslator}).</p>
  */
+@RequiredArgsConstructor
 public final class EntityStatePackets implements PacketTranslation<Packet> {
 	private static final String MINECRAFT = "minecraft";
 	private static final char NAMESPACE_SEPARATOR = ':';
 	private static final List<String> RELEASE_PREFIXES = List.of("generic.", "player.", "zombie.", "horse.");
+
+	private final @NotNull RegistryTranslator registries;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -55,12 +59,13 @@ public final class EntityStatePackets implements PacketTranslation<Packet> {
 							attributes.getAttributes().stream().map(EntityStatePackets::snapshot).toList());
 			case ClientboundUpdateMobEffectPacket effect -> ClientboundUpdateMobEffect.builder()
 					.entityId(new EntityId(effect.getEntityId()))
-					.effect(effect(effect.getEffect()))
+					.effect(registries.effect(effect.getEffect()))
 					.amplifier(effect.getAmplifier())
 					.duration(effect.getDuration())
 					.build();
 			case ClientboundRemoveMobEffectPacket effect ->
-					new ClientboundRemoveMobEffect(new EntityId(effect.getEntityId()), effect(effect.getEffect()));
+					new ClientboundRemoveMobEffect(new EntityId(effect.getEntityId()),
+							registries.effect(effect.getEffect()));
 			default -> null;
 		};
 	}
@@ -76,7 +81,8 @@ public final class EntityStatePackets implements PacketTranslation<Packet> {
 						operation(modifier.getOperation())))
 				.toList();
 
-		return new AttributeSnapshot(attribute(attribute.getType().getIdentifier()), attribute.getValue(), modifiers);
+		return new AttributeSnapshot(Key.parse(attribute(attribute.getType().getIdentifier())), attribute.getValue(),
+				modifiers);
 	}
 
 	/**
@@ -99,12 +105,5 @@ public final class EntityStatePackets implements PacketTranslation<Packet> {
 			case ADD_MULTIPLIED -> AttributeOperation.ADD_MULTIPLIED_BASE;
 			case MULTIPLY -> AttributeOperation.ADD_MULTIPLIED_TOTAL;
 		};
-	}
-
-	/**
-	 * Names an effect by its key in the game's registry, which the library's constant spells in capitals.
-	 */
-	private static String effect(Effect effect) {
-		return MINECRAFT + NAMESPACE_SEPARATOR + effect.name().toLowerCase(Locale.ROOT);
 	}
 }

@@ -4,6 +4,9 @@ import com.github.steveice10.mc.protocol.data.game.entity.Effect;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.ServerEntityEffectPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.ServerEntityRemoveEffectPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.edition.java.data.registry.type.VanillaRegistry;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -18,10 +21,13 @@ import java.util.Set;
 
 /**
  * The effects of entities in the MCProtocolLib releases from 1.16.5 until 1.17.1, which number their effects and read
- * each number into the library's effect, whose names changed between the releases, so each release's
- * {@code EffectPackets} names an effect by its key.
+ * each number into the library's effect. The libraries map an effect back to its number differently, so each release's
+ * {@code EffectPackets} gives an effect's number, which the registry data of the release's protocol names.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class EffectTranslation implements PacketTranslation<Packet> {
+	private final @NotNull RegistryTranslator registries;
+
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
 		return Set.of(ClientboundUpdateMobEffect.class, ClientboundRemoveMobEffect.class);
@@ -32,12 +38,13 @@ public abstract class EffectTranslation implements PacketTranslation<Packet> {
 		return switch (packet) {
 			case ServerEntityEffectPacket update -> ClientboundUpdateMobEffect.builder()
 					.entityId(new EntityId(update.getEntityId()))
-					.effect(key(update.getEffect()))
+					.effect(registries.key(VanillaRegistry.MOB_EFFECT, id(update.getEffect())))
 					.amplifier(update.getAmplifier())
 					.duration(update.getDuration())
 					.build();
 			case ServerEntityRemoveEffectPacket removal ->
-					new ClientboundRemoveMobEffect(new EntityId(removal.getEntityId()), key(removal.getEffect()));
+					new ClientboundRemoveMobEffect(new EntityId(removal.getEntityId()),
+							registries.key(VanillaRegistry.MOB_EFFECT, id(removal.getEffect())));
 			default -> null;
 		};
 	}
@@ -48,10 +55,10 @@ public abstract class EffectTranslation implements PacketTranslation<Packet> {
 	}
 
 	/**
-	 * Names an effect of the release by its key.
+	 * Returns the number the packet carried for an effect of the release.
 	 *
 	 * @param effect the library's effect
-	 * @return the effect's key with its namespace, such as {@code minecraft:speed}
+	 * @return the effect's numeric ID in the protocol's mob effect registry
 	 */
-	protected abstract @NotNull String key(@NotNull Effect effect);
+	protected abstract int id(@NotNull Effect effect);
 }

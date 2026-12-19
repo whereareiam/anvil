@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.edition.java.physics.living.attribute;
 
 import lombok.Getter;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -71,7 +72,7 @@ public final class AttributeSupplier {
 	 * @param key the attribute's key, such as {@code minecraft:gravity}
 	 * @return the attribute, or empty for one this kind of entity does not have
 	 */
-	public @NotNull Optional<Attribute> byKey(@NotNull String key) {
+	public @NotNull Optional<Attribute> byKey(@NotNull Key key) {
 		return bases.keySet().stream().filter(attribute -> attribute.key().equals(key)).findFirst();
 	}
 }

@@ -14,6 +14,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import org.junit.jupiter.api.Test;
 
@@ -41,10 +42,10 @@ class ConnectionPacketsTest {
 	void decodesTheJoinedLevelWithTheEffectsTheLoginsRegistryGivesItsType() {
 		assertEquals(ClientboundLogin.builder()
 				.entityId(new EntityId(42))
-				.level("minecraft:overworld")
-				.level("example:arena")
-				.dimension("example:arena")
-				.dimensionType(DimensionType.withEffects("example:void", "minecraft:the_end", 0, 256))
+				.level(Key.minecraft("overworld"))
+				.level(Key.of("example", "arena"))
+				.dimension(Key.of("example", "arena"))
+				.dimensionType(DimensionType.withEffects(Key.of("example", "void"), Key.minecraft("the_end"), 0, 256))
 				.debug(true)
 				.build(), packets.decode(login("example:void")));
 	}
@@ -54,8 +55,8 @@ class ConnectionPacketsTest {
 		packets.decode(login("minecraft:overworld"));
 
 		assertEquals(ClientboundRespawn.builder()
-				.dimension("minecraft:the_end")
-				.dimensionType(DimensionType.withEffects("example:void", "minecraft:the_end", 0, 256))
+				.dimension(Key.minecraft("the_end"))
+				.dimensionType(DimensionType.withEffects(Key.of("example", "void"), Key.minecraft("the_end"), 0, 256))
 				.flat(true)
 				.build(), packets.decode(new ClientboundRespawnPacket("example:void", "minecraft:the_end", 0,
 				GameMode.SURVIVAL, GameMode.SURVIVAL, false, true, false, false, null)));

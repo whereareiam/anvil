@@ -6,7 +6,6 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomName;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomNameVisible;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
@@ -58,21 +57,25 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class EntityPacketsTest {
 	private static final UUID STAND = new UUID(0, 7);
 
-	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ComponentItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final EntityPackets packets =
+			new EntityPackets(new TextTranslator(), new ComponentItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void decodesSpawnsWithTheNamespacedTypeAndOrbsWithoutUniqueIdOrDirection() {
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(7)).uniqueId(STAND)
-				.type(EntityTypeKey.minecraft("armor_stand"))
+				.type(me.whereareiam.anvil.player.api.model.Key.minecraft("armor_stand"))
 						.position(new Vec3d(1.5, 64, -2.5)).yaw(90).pitch(10).build(),
 				packets.decode(new ClientboundAddEntityPacket(7, STAND, EntityType.ARMOR_STAND, 1.5, 64, -2.5, 90, 10,
 						45)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-						.type(EntityTypeKey.minecraft("text_display")).position(new Vec3d(0, 66, 0)).build(),
+						.type(me.whereareiam.anvil.player.api.model.Key.minecraft("text_display")).position(new Vec3d(0, 66, 0)).build(),
 				packets.decode(new ClientboundAddEntityPacket(8, new UUID(0, 8), EntityType.TEXT_DISPLAY, 0, 66, 0, 0,
 						0, 0)));
-		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(9)).type(EntityTypeKey.minecraft("experience_orb"))
-						.position(new Vec3d(1, 2, 3)).build(),
+		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(9))
+				.type(me.whereareiam.anvil.player.api.model.Key.minecraft("experience_orb"))
+				.position(new Vec3d(1, 2, 3)).build(),
 				packets.decode(new ClientboundAddExperienceOrbPacket(9, 1, 2, 3, 5)));
 	}
 

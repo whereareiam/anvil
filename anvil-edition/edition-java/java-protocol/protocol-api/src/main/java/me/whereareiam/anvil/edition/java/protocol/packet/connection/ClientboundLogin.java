@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class ClientboundLogin implements ClientboundPacket {
 	/**
 	 * The keys of every level the server has, with their namespaces, in the server's order.
 	 */
-	@NotNull @Singular List<String> levels;
+	@NotNull @Singular List<Key> levels;
 	/**
 	 * Whether the server is in hardcore mode, where a player who dies cannot respawn.
 	 */
@@ -37,7 +38,7 @@ public class ClientboundLogin implements ClientboundPacket {
 	 * The key of the level the player joins, with its namespace, such as {@code minecraft:overworld}: the dimension
 	 * as the server names it, which on a server with several worlds of one dimension type tells them apart.
 	 */
-	@NotNull String dimension;
+	@NotNull Key dimension;
 	/**
 	 * The type of the dimension the player joins.
 	 */

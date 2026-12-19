@@ -2,7 +2,6 @@ package me.whereareiam.anvil.workbench.protocol.model.workspace;
 
 import lombok.Value;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceLayout;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -11,7 +10,7 @@ import java.nio.file.Path;
  * Lays out a scenario run below a root.
  */
 @Value
-public class LayoutWorkspaces implements WorkspaceProvisioningRequest<WorkspaceLayout> {
+public class LayoutWorkspaces implements WorkspaceProvisioningRequest<LaidOutWorkspaces> {
 	/**
 	 * Work root on the workbench.
 	 */
@@ -23,7 +22,7 @@ public class LayoutWorkspaces implements WorkspaceProvisioningRequest<WorkspaceL
 	@NotNull AnvilScenario scenario;
 
 	@Override
-	public @NotNull Class<WorkspaceLayout> responseType() {
-		return WorkspaceLayout.class;
+	public @NotNull Class<LaidOutWorkspaces> responseType() {
+		return LaidOutWorkspaces.class;
 	}
 }

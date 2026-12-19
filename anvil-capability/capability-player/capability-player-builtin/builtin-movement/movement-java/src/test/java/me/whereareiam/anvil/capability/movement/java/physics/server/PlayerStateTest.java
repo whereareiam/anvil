@@ -13,6 +13,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlaye
 import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
 import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerStateTest {
-	private static final String OVERWORLD = "minecraft:overworld";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
 
 	private final PlayerState state = new PlayerState(MinecraftVersion.parse("1.21.11"));
 
@@ -72,7 +73,7 @@ class PlayerStateTest {
 	@Test
 	void forgetsTheEffectsOfTheOldPlayerWhenItRespawns() {
 		login(GameMode.SURVIVAL);
-		state.effect(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect("minecraft:levitation").amplifier(0)
+		state.effect(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect(Key.minecraft("levitation")).amplifier(0)
 				.duration(100).build());
 		assertTrue(state.effects().has(MobEffect.LEVITATION));
 

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.api.model.text;
 
 import lombok.Builder;
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.click.TextClick;
 import me.whereareiam.anvil.player.api.model.text.hover.TextHover;
 import me.whereareiam.anvil.player.api.type.TextDecoration;
@@ -56,7 +57,7 @@ public class SpanStyle {
 	/**
 	 * The resource key of the text's font, such as {@code minecraft:uniform}, or {@code null} for the default font.
 	 */
-	@Nullable String font;
+	@Nullable Key font;
 	/**
 	 * Text a shift-click inserts into the chat input, or {@code null} when a shift-click inserts nothing.
 	 */

@@ -29,8 +29,8 @@ public interface Sounds extends PlayerCapability {
 	 * <pre>{@code
 	 * SoundWatch sounds = alice.capability(Sounds.class).watch();
 	 * messages.command("example announce");
-	 * sounds.heard("block.note_block.pling");
-	 * sounds.neverHeard("entity.villager.no", Duration.ofSeconds(2));
+	 * sounds.heard(Key.minecraft("block.note_block.pling"));
+	 * sounds.neverHeard(Key.minecraft("entity.villager.no"), Duration.ofSeconds(2));
 	 * }</pre>
 	 *
 	 * @return a watch that starts after the last sound heard so far

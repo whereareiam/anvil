@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.agent.client;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +24,10 @@ class ScenarioAgentDirectoryTest {
 		assertSame(proxy, directory.require("proxy"));
 		assertEquals(Map.of("server", server), snapshot);
 		assertThrows(UnsupportedOperationException.class, () -> snapshot.put("other", server));
-		assertThrows(AgentException.class, () -> server.request("before-start", null, Boolean.class));
+		assertThrows(AgentException.class, () -> server.request(operation("before-start"), null));
+	}
+
+	private static AgentOperation<Void, Boolean> operation(String name) {
+		return AgentOperation.<Void, Boolean>builder().name(name).requestType(Void.class).responseType(Boolean.class).build();
 	}
 }

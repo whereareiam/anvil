@@ -12,6 +12,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
@@ -33,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * packet data for the player's protocol, so a misspelt name is refused rather than never matched.
  */
 final class PacketTaps {
-	private final PlayerBindingContext<Object> player;
+	private final PlayerBindingContext<NoNativeSession> player;
 	private final JavaProtocol protocol;
 	private final @Nullable PacketRegistry names;
 	private final Map<Integer, Tap> taps = new ConcurrentHashMap<>();
@@ -42,7 +43,7 @@ final class PacketTaps {
 	 */
 	private @Nullable Subscription frames;
 
-	PacketTaps(@NotNull PlayerBindingContext<Object> player, @NotNull JavaProtocol protocol) {
+	PacketTaps(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull JavaProtocol protocol) {
 		this.player = player;
 		this.protocol = protocol;
 		this.names = JavaPacketData.shipped().find(protocol.protocolNumber()).orElse(null);
@@ -134,26 +135,17 @@ final class PacketTaps {
 	}
 
 	/**
-	 * Reads the selection a request names, checking each kind and name.
+	 * Reads the selection a request names, checking each name.
 	 */
 	private PacketSelection selection(TapRequest request) {
 		if (request.every()) return PacketSelection.every();
 
 		List<PacketSelection> parts = new ArrayList<>();
-		if (!request.kinds().isEmpty()) parts.add(PacketSelection.of(kinds(request.kinds())));
+		if (!request.types().isEmpty()) parts.add(PacketSelection.of(request.types()));
 		if (!request.names().isEmpty()) parts.add(PacketSelection.named(names(request.names())));
 		if (parts.isEmpty()) throw new IllegalArgumentException("Tap " + request.id() + " takes no packet");
 
 		return parts.stream().reduce(PacketSelection::and).orElseThrow();
-	}
-
-	private static List<Class<? extends ClientboundPacket>> kinds(Set<String> kinds) {
-		List<Class<? extends ClientboundPacket>> types = new ArrayList<>();
-		for (String kind : kinds)
-			types.add(ClientboundPackets.find(kind).orElseThrow(() -> new IllegalArgumentException(
-					"The Java protocol has no packet of kind " + kind)));
-
-		return types;
 	}
 
 	/**

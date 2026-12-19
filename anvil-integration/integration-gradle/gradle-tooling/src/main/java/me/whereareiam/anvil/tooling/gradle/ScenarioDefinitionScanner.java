@@ -34,6 +34,7 @@ public final class ScenarioDefinitionScanner {
 	private static final int ACC_INTERFACE = 0x0200;
 	private static final int ACC_ABSTRACT = 0x0400;
 	private static final int ACC_SYNTHETIC = 0x1000;
+	private static final int ACC_MODULE = 0x8000;
 	private static final String DEFINITION_INTERFACE = "me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition";
 
 	/**
@@ -112,12 +113,12 @@ public final class ScenarioDefinitionScanner {
 
 			input.readUnsignedShort();
 			input.readUnsignedShort();
-			Object[] pool = readConstantPool(input);
+			ConstantPool pool = readConstantPool(input);
 
 			int access = input.readUnsignedShort();
 			String name = className(pool, input.readUnsignedShort());
 			String superclass = className(pool, input.readUnsignedShort());
-			if (name == null || name.equals("module-info") || name.endsWith("/package-info")) return null;
+			if (name == null || (access & ACC_MODULE) != 0 || name.endsWith("/package-info")) return null;
 
 			List<String> supertypes = new ArrayList<>();
 			if (superclass != null) supertypes.add(binaryName(superclass));
@@ -132,17 +133,18 @@ public final class ScenarioDefinitionScanner {
 		}
 	}
 
-	private static @NotNull Object[] readConstantPool(@NotNull DataInputStream input) throws IOException {
-		Object[] pool = new Object[input.readUnsignedShort()];
-		for (int index = 1; index < pool.length; index++) {
+	private static @NotNull ConstantPool readConstantPool(@NotNull DataInputStream input) throws IOException {
+		int count = input.readUnsignedShort();
+		ConstantPool pool = new ConstantPool(new String[count], new int[count]);
+		for (int index = 1; index < count; index++) {
 			switch (input.readUnsignedByte()) {
-				case 1 -> pool[index] = input.readUTF();
+				case 1 -> pool.texts()[index] = input.readUTF();
 				case 3, 4 -> input.skipBytes(4);
 				case 5, 6 -> {
 					input.skipBytes(8);
 					index++;
 				}
-				case 7, 8, 16, 19, 20 -> pool[index] = input.readUnsignedShort();
+				case 7, 8, 16, 19, 20 -> pool.references()[index] = input.readUnsignedShort();
 				case 9, 10, 11, 12, 17, 18 -> input.skipBytes(4);
 				case 15 -> input.skipBytes(3);
 				default -> throw new IOException("Unknown class-file constant-pool tag");
@@ -152,11 +154,13 @@ public final class ScenarioDefinitionScanner {
 		return pool;
 	}
 
-	private static @Nullable String className(@NotNull Object[] pool, int index) {
-		if (index <= 0 || index >= pool.length || !(pool[index] instanceof Integer nameIndex)) return null;
-		if (nameIndex <= 0 || nameIndex >= pool.length || !(pool[nameIndex] instanceof String name)) return null;
+	private static @Nullable String className(@NotNull ConstantPool pool, int index) {
+		if (index <= 0 || index >= pool.texts().length) return null;
 
-		return name;
+		int nameIndex = pool.references()[index];
+		if (nameIndex <= 0 || nameIndex >= pool.texts().length) return null;
+
+		return pool.texts()[nameIndex];
 	}
 
 	private static @NotNull String binaryName(@NotNull String internalName) {
@@ -178,6 +182,12 @@ public final class ScenarioDefinitionScanner {
 
 		return false;
 	}
+
+	/**
+	 * The constants of a class file the scanner reads, by their index: the text of each UTF-8 constant, and the index
+	 * each class, string, method type, module or package constant refers to, {@code 0} for every other constant.
+	 */
+	private record ConstantPool(String[] texts, int[] references) { }
 
 	/**
 	 * One scanned class: its name, access flags, and direct superclass and interfaces.

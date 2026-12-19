@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol.model.message;
 
 import lombok.Value;
+import me.whereareiam.anvil.workbench.protocol.model.WireLine;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 import org.jetbrains.annotations.NotNull;
 
@@ -8,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
  * One request on an engine's control connection.
  */
 @Value
-public class Request {
+public class Request implements WireLine {
 	/**
 	 * Number the answer carries.
 	 */

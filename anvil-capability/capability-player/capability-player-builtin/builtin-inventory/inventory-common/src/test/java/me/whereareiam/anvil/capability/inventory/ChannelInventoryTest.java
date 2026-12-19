@@ -8,6 +8,7 @@ import me.whereareiam.anvil.capability.inventory.model.ItemType;
 import me.whereareiam.anvil.capability.inventory.model.SlotSelection;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -24,7 +25,7 @@ class ChannelInventoryTest {
 	private static final InventorySnapshot CHEST = InventorySnapshot.builder()
 			.containerId(2)
 			.stateId(5)
-			.item(InventoryItem.builder().slot(4).type(new ItemType("minecraft:diamond", 800)).amount(3).build())
+			.item(InventoryItem.builder().slot(4).type(new ItemType(Key.minecraft("diamond"), 800)).amount(3).build())
 			.build();
 
 	@Test

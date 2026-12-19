@@ -3,6 +3,7 @@ package me.whereareiam.anvil.agent.api.model.transport;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.agent.api.type.AgentRole;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -21,7 +22,7 @@ public class AgentPingResponse {
 	 */
 	@NotNull String version;
 	/**
-	 * Lower-case platform role identifier.
+	 * Kind of process the agent runs in, written as its lower-case word.
 	 */
-	@NotNull String role;
+	@NotNull AgentRole role;
 }

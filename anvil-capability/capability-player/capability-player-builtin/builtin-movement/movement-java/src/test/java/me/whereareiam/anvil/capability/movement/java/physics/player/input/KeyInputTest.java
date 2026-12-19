@@ -7,6 +7,7 @@ import me.whereareiam.anvil.capability.movement.model.MovementInput;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateMobEffect;
 import me.whereareiam.anvil.edition.java.protocol.packet.health.ClientboundSetHealth;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,7 +54,7 @@ class KeyInputTest {
 		PlayerSimulation sighted = standing(new TestClient(version), GameMode.SURVIVAL);
 		TestClient blinded = new TestClient(version);
 		PlayerState blind = state(blinded);
-		blind.effect(ClientboundUpdateMobEffect.builder().entityId(TestClient.ENTITY_ID).effect("minecraft:blindness")
+		blind.effect(ClientboundUpdateMobEffect.builder().entityId(TestClient.ENTITY_ID).effect(Key.minecraft("blindness"))
 				.amplifier(0).duration(200).build());
 		TestClient starved = new TestClient(version);
 		PlayerState hungry = state(starved);
@@ -85,12 +86,12 @@ class KeyInputTest {
 	}
 
 	private static @NotNull PlayerSimulation standing(@NotNull TestClient client, @NotNull GameMode mode) {
-		return settle(client.join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send()
+		return settle(client.join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send()
 				.simulation(client.state(mode), 8.5, 65.0, 8.5));
 	}
 
 	private static @NotNull PlayerState state(@NotNull TestClient client) {
-		client.join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		client.join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		return client.state(GameMode.SURVIVAL);
 	}
 

@@ -18,6 +18,7 @@ import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.EntityTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ValueTranslator;
 import org.cloudburstmc.math.vector.Vector3d;
 import org.geysermc.mcprotocollib.network.packet.Packet;
@@ -50,8 +51,12 @@ public abstract class SyncedEntityTranslation extends EntityTranslation {
 	 * @param text translates the release's text components
 	 * @param items translates the release's item stacks
 	 */
-	protected SyncedEntityTranslation(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(EntityDataTable.LAYOUT, text, items);
+	protected SyncedEntityTranslation(
+			@NotNull ComponentTranslator text,
+			@NotNull ItemTranslator items,
+			@NotNull RegistryTranslator registries
+	) {
+		super(EntityDataTable.LAYOUT, text, items, registries);
 	}
 
 	@Override

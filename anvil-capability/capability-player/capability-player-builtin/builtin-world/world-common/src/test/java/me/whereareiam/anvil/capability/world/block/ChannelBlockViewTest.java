@@ -12,6 +12,7 @@ import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
 import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
 import me.whereareiam.anvil.capability.world.model.level.ChunkPosition;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -27,10 +28,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChannelBlockViewTest {
-	private static final String OVERWORLD = "minecraft:overworld";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
 	private static final BlockPosition DOOR = new BlockPosition(12, 64, -3);
-	private static final BlockIdentity CLOSED = new BlockIdentity("minecraft:oak_door", Map.of("open", "false"), false);
-	private static final BlockIdentity OPEN = new BlockIdentity("minecraft:oak_door", Map.of("open", "true"), false);
+	private static final BlockIdentity CLOSED = new BlockIdentity(Key.minecraft("oak_door"), Map.of("open", "false"), false);
+	private static final BlockIdentity OPEN = new BlockIdentity(Key.minecraft("oak_door"), Map.of("open", "true"), false);
 
 	private final TestProtocolChannel channel = new TestProtocolChannel(Set.of(WorldChannel.ID));
 	private final List<AreaWatch> opened = new ArrayList<>();
@@ -55,7 +56,7 @@ class ChannelBlockViewTest {
 		Block door = blocks.block(DOOR).orElseThrow();
 
 		assertEquals(new Block(DOOR, 1234, CLOSED, 774), door);
-		assertEquals("minecraft:oak_door", door.name());
+		assertEquals(Key.minecraft("oak_door"), door.name());
 		assertEquals(Optional.empty(), blocks.block(new BlockPosition(1000, 64, 1000)));
 	}
 
@@ -74,7 +75,7 @@ class ChannelBlockViewTest {
 	void returnsABlockThatAlreadyMatchesAndClosesItsWatch() {
 		channel.answer(WorldChannel.BLOCK, position -> new BlockLookup(reading(1234, CLOSED)));
 
-		Block door = blocks.until(DOOR, BlockQuery.named("oak_door"));
+		Block door = blocks.until(DOOR, BlockQuery.named(Key.minecraft("oak_door")));
 
 		assertEquals(1234, door.state());
 		assertEquals(List.of(new AreaWatch(1, BlockArea.of(DOOR))), opened);

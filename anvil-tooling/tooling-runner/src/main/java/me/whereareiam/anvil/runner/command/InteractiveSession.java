@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -169,7 +168,7 @@ public final class InteractiveSession {
 		if (snapshot.sessionId() == null) throw new IllegalStateException("No environment is running");
 		terminal.showActionResult(session.invoke(ActionRequest.builder().sessionId(snapshot.sessionId())
 				.actionId(command.arguments().getFirst()).arguments(arguments)
-				.target(ActionTarget.builder().type(ActionTargetType.valueOf(command.arguments().get(1).toUpperCase(Locale.ROOT)))
+				.target(ActionTarget.builder().type(ActionTargetType.of(command.arguments().get(1)))
 						.name(command.arguments().get(2)).build()).build()));
 	}
 

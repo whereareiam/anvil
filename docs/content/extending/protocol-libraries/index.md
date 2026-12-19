@@ -133,18 +133,19 @@ Two kits hold the runtime, so a library supplies only its connection and its pac
 
 | Artifact | Use |
 | --- | --- |
-| `player-worker` | `WorkerExtensions` discovers the extensions on the class path, keeps those that target your library or every library and accept your native session type, binds them to each player, buffers operations while binding, and reports each unavailable one with its reason. `NativeSessionBindings` runs `bindNativeSession(...)`, and the `bindConnection(...)` built on it, across your sessions. `WorkerProtocols` lists the protocols a player speaks. |
+| `player-worker` | `WorkerExtensions` discovers the extensions on the class path, keeps those that target your library or every library and either need no native session (`NoNativeSession`) or accept your native session type, binds them to each player, buffers operations while binding, and reports each unavailable one with its reason. `ConnectionBindings` runs `bindConnection(...)` across your player's connections; when your players have native sessions, `NativeSessionBindings` runs both `bindNativeSession(...)` and `bindConnection(...)` across your sessions. `WorkerProtocols` lists the protocols a player speaks. |
 | `edition-java-protocol-worker` | `JavaPacketDispatcher` is the player's `JavaProtocol` over the `JavaConnection` you implement: give it the number of the protocol your release speaks, send a packet in your release's form, and say which packets your release carries. Hand every packet your player receives, already translated, to `deliver(...)`, and call `disconnected()` when its connection closes; the dispatcher keeps the player's `JavaWorld` from them. Before you decode a packet that is costly to decode, such as a chunk column, ask `wants(type)` and skip it while nothing wants it; a frame listener alone does not want the packets `ClientboundPackets.isCostly` names, so their frames carry no value unless something wants their class. When your connection sees the wire, answer `handsOverFrames()` with `true` and, while `wantsFrames()`, hand every packet over as its frame instead: `deliver(state, id, payload, translated)` with the connection's state, the packet's ID, its bytes after the ID, decrypted and decompressed, and its translation or `null`, in the order the packets arrive; the dispatcher names the frame and the [Packets](../../building-blocks/players/capabilities/packets/index.md) capability reads it. A library that never sees the wire answers `false`, and its players have no Packets capability. |
 
-A worker player implements `PlayerBindingContext<Object>` with them:
+A worker player implements `PlayerBindingContext<S>` with them, where `S` is your library's native session class, or
+`NoNativeSession` when your players have none:
 
 ```java
 JavaPacketDispatcher java = new JavaPacketDispatcher("example", release.protocolNumber(), connection);
 WorkerProtocols protocols = WorkerProtocols.builder("example")
 		.speak(JavaProtocol.class, java, java::scoped)
 		.build();
-WorkerExtensions extensions = WorkerExtensions.discover("example", Object.class, Set.of());
-WorkerExtensions.PlayerBindings bindings = extensions.bind(player, protocols);
+WorkerExtensions<ExampleSession> extensions = WorkerExtensions.discover("example", ExampleSession.class, Set.of());
+WorkerExtensions<ExampleSession>.PlayerBindings bindings = extensions.bind(player, protocols);
 ...
 ClientboundPacket translated = java.wants(type(packet)) ? translate(packet) : null;
 if (java.wantsFrames()) java.deliver(state, packetId, payload, translated); // every packet, while frames are wanted
@@ -152,8 +153,12 @@ else if (translated != null) java.deliver(translated);
 java.disconnected(); // when the player's connection closes
 ```
 
-The player's `protocol(Class)` returns `protocols.protocol(type)`, and `bindNativeSession(...)` registers with its
-`NativeSessionBindings`, which it attaches to each session it opens and ends when that session's connection ends.
+The player's `protocol(Class)` returns `protocols.protocol(type)`. With native sessions, `bindNativeSession(...)`
+registers with its `NativeSessionBindings` and `bindConnection(...)` with their `registerConnection(...)`; the player
+attaches each session it opens and ends it when that session's connection ends. Without them, the player keeps the
+native-session defaults of `PlayerBindingContext`, which refuse, implements `bindConnection(...)` with
+`ConnectionBindings`, and starts and ends a connection there instead. Extensions that need no native session bind
+either way; one that names a session class is unavailable on a library without sessions.
 A host request names an operation: `bindings.operation(id)` returns it with its `OperationDescriptor`, whose request
 and response types your transport decodes and encodes.
 

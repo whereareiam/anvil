@@ -16,10 +16,12 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,9 +60,9 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 			types = types(login.getDimensionCodec());
 			return ClientboundLogin.builder()
 					.entityId(new EntityId(login.getEntityId()))
-					.levels(List.of(login.getWorldNames()))
+					.levels(Arrays.stream(login.getWorldNames()).map(Key::parse).toList())
 					.hardcore(login.isHardcore())
-					.dimension(login.getWorldName())
+					.dimension(Key.parse(login.getWorldName()))
 					.dimensionType(type(login.getDimension()))
 					.debug(login.isDebug())
 					.flat(login.isFlat())
@@ -70,7 +72,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 		}
 		if (packet instanceof ServerRespawnPacket respawn)
 			return ClientboundRespawn.builder()
-					.dimension(respawn.getWorldName())
+					.dimension(Key.parse(respawn.getWorldName()))
 					.dimensionType(type(respawn.getDimension()))
 					.debug(respawn.isDebug())
 					.flat(respawn.isFlat())
@@ -101,7 +103,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 		String effects = described == null ? DEFAULT_EFFECTS : described.getValue();
 		for (Map.Entry<String, CompoundTag> type : types.entrySet())
 			if (type.getValue().getValue().equals(description.getValue()))
-				return DimensionType.withEffects(type.getKey(), effects, minY(description), height(description))
+				return DimensionType.withEffects(Key.parse(type.getKey()), Key.parse(effects), minY(description), height(description))
 						.toBuilder()
 						.fastLava(ultrawarm(description))
 						.build();

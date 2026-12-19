@@ -9,9 +9,11 @@ import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionSha
 import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement;
 import me.whereareiam.anvil.edition.java.data.block.model.movement.StuckSpeed;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
+import me.whereareiam.anvil.edition.java.data.block.type.BlockPropertyType;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import me.whereareiam.anvil.edition.java.data.block.type.MovementBehaviour;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -70,13 +72,13 @@ class BlockDataCodecTest {
 
 	private static BlockRegistry registry() {
 		BlockType air = BlockType.builder()
-				.id(0).name("minecraft:air").minStateId(0).maxStateId(0).defaultStateId(0)
+				.id(0).name(Key.minecraft("air")).minStateId(0).maxStateId(0).defaultStateId(0)
 				.kind(BlockKind.AIR).collision(CollisionKind.FIXED)
 				.movement(BlockMovement.builder().friction(0.6F).speedFactor(1.0F).jumpFactor(1.0F).build())
 				.build();
 		BlockType slab = BlockType.builder()
-				.id(1).name("minecraft:honey_slab").minStateId(1).maxStateId(2).defaultStateId(2)
-				.property(new BlockProperty("waterlogged", List.of("true", "false")))
+				.id(1).name(Key.minecraft("honey_slab")).minStateId(1).maxStateId(2).defaultStateId(2)
+				.property(new BlockProperty("waterlogged", BlockPropertyType.BOOL, List.of("true", "false")))
 				.kind(BlockKind.OTHER).collision(CollisionKind.DYNAMIC)
 				.movement(BlockMovement.builder()
 						.friction(0.98F).speedFactor(0.4F).jumpFactor(0.5F).bounceFactor(0.66F)

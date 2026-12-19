@@ -8,6 +8,7 @@ import me.whereareiam.anvil.capability.world.block.BlockView;
 import me.whereareiam.anvil.capability.world.model.block.Block;
 import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
 import me.whereareiam.anvil.capability.world.model.level.ChunkPosition;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.testkit.tests.server.fixture.FixtureServer;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +42,7 @@ class WorldReleaseTest {
 			server.console("setblock " + at + " minecraft:gold_block");
 			server.console("tp " + player.name() + " " + FAR.x() + " " + (FAR.y() + 1) + " " + FAR.z());
 
-			Block gold = blocks.until(FAR, BlockQuery.named("gold_block"), TIMEOUT);
+			Block gold = blocks.until(FAR, BlockQuery.named(Key.minecraft("gold_block")), TIMEOUT);
 
 			assertEquals(FAR, gold.position());
 		} finally {

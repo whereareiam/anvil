@@ -100,26 +100,26 @@ public abstract class WorldTranslation implements PacketTranslation<Packet> {
 	}
 
 	/**
-	 * Returns the number the game sent for an event's value. The game modes and demo messages are named, not
-	 * switched over, because the releases differ in them: 1.18.2 has an unknown game mode and 1.19.4 a screenshot
-	 * message.
+	 * Returns the number the game sent for an event's value. The releases differ in their game modes and demo
+	 * messages: 1.18.2 has an unknown game mode and 1.19.4 a screenshot message, so the switches name the constants
+	 * both have and leave the others to their default.
 	 */
 	private static float value(@Nullable GameEventValue value) {
 		return switch (value) {
-			case GameMode mode -> switch (mode.name()) {
-				case "SURVIVAL" -> 0F;
-				case "CREATIVE" -> 1F;
-				case "ADVENTURE" -> 2F;
-				case "SPECTATOR" -> 3F;
+			case GameMode mode -> switch (mode) {
+				case SURVIVAL -> 0F;
+				case CREATIVE -> 1F;
+				case ADVENTURE -> 2F;
+				case SPECTATOR -> 3F;
 				default -> -1F;
 			};
 			case RespawnScreenValue respawn -> respawn == RespawnScreenValue.IMMEDIATE_RESPAWN ? 1F : 0F;
 			case EnterCreditsValue credits -> credits == EnterCreditsValue.FIRST_TIME ? 1F : 0F;
-			case DemoMessageValue demo -> switch (demo.name()) {
-				case "WELCOME" -> 0F;
-				case "MOVEMENT_CONTROLS" -> 101F;
-				case "JUMP_CONTROL" -> 102F;
-				case "INVENTORY_CONTROL" -> 103F;
+			case DemoMessageValue demo -> switch (demo) {
+				case WELCOME -> 0F;
+				case MOVEMENT_CONTROLS -> 101F;
+				case JUMP_CONTROL -> 102F;
+				case INVENTORY_CONTROL -> 103F;
 				default -> 104F;
 			};
 			case RainStrengthValue rain -> rain.getStrength();

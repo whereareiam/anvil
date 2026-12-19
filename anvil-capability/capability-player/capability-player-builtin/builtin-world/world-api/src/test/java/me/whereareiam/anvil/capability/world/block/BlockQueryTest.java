@@ -4,6 +4,7 @@ import me.whereareiam.anvil.capability.world.exception.UnknownBlockNameException
 import me.whereareiam.anvil.capability.world.model.block.Block;
 import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
 import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -17,19 +18,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BlockQueryTest {
 	private static final BlockPosition POSITION = new BlockPosition(1, 64, -3);
-	private static final Block OPEN_DOOR = block(5000, new BlockIdentity("minecraft:oak_door",
+	private static final Block OPEN_DOOR = block(5000, new BlockIdentity(Key.minecraft("oak_door"),
 			Map.of("half", "lower", "open", "true"), false));
-	private static final Block CLOSED_DOOR = block(5001, new BlockIdentity("minecraft:oak_door",
+	private static final Block CLOSED_DOOR = block(5001, new BlockIdentity(Key.minecraft("oak_door"),
 			Map.of("half", "lower", "open", "false"), false));
-	private static final Block CAVE_AIR = block(12000, new BlockIdentity("minecraft:cave_air", Map.of(), true));
+	private static final Block CAVE_AIR = block(12000, new BlockIdentity(Key.minecraft("cave_air"), Map.of(), true));
 	private static final Block MODDED = block(30000, null);
 
 	@Test
 	void matchesANameWithoutNamespaceInMinecrafts() {
-		assertTrue(BlockQuery.named("oak_door").test(OPEN_DOOR));
-		assertTrue(BlockQuery.named("minecraft:oak_door").test(OPEN_DOOR));
-		assertFalse(BlockQuery.named("example:oak_door").test(OPEN_DOOR));
-		assertEquals("named minecraft:oak_door", BlockQuery.named("oak_door").toString());
+		assertTrue(BlockQuery.named(Key.minecraft("oak_door")).test(OPEN_DOOR));
+		assertTrue(BlockQuery.named(Key.minecraft("oak_door")).test(OPEN_DOOR));
+		assertFalse(BlockQuery.named(Key.of("example", "oak_door")).test(OPEN_DOOR));
+		assertEquals("named minecraft:oak_door", BlockQuery.named(Key.minecraft("oak_door")).toString());
 	}
 
 	@Test
@@ -45,7 +46,7 @@ class BlockQueryTest {
 
 	@Test
 	void combinesQueriesAndDescribesWhatTheyExpect() {
-		BlockQuery open = BlockQuery.named("oak_door").and(BlockQuery.withProperty("half", "lower"))
+		BlockQuery open = BlockQuery.named(Key.minecraft("oak_door")).and(BlockQuery.withProperty("half", "lower"))
 				.and(BlockQuery.withProperty("open", "true"));
 		BlockQuery either = BlockQuery.air().or(BlockQuery.state(5000));
 		BlockQuery solid = BlockQuery.air().negate();
@@ -65,7 +66,7 @@ class BlockQueryTest {
 	@Test
 	void refusesToNameABlockKnownOnlyByItsState() {
 		UnknownBlockNameException failure = assertThrows(UnknownBlockNameException.class,
-				() -> BlockQuery.named("stone").test(MODDED));
+				() -> BlockQuery.named(Key.minecraft("stone")).test(MODDED));
 
 		assertSame(MODDED, failure.block());
 		assertThrows(UnknownBlockNameException.class, () -> BlockQuery.withProperty("open", "true").test(MODDED));

@@ -1,13 +1,14 @@
 package me.whereareiam.anvil.workbench.protocol.model.file;
 
 import lombok.Value;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * The content of a text file.
  */
 @Value
-public class FileContent {
+public class FileContent implements WorkbenchAnswer {
 	/**
 	 * The file's text.
 	 */

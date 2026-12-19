@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -25,7 +26,7 @@ import java.util.Optional;
  * <pre>{@code
  * Dialogs dialogs = alice.capability(Dialogs.class);
  * dialogs.shown("Log in");
- * dialogs.press("Log in", Map.of("password", "Secret123!"));
+ * dialogs.press("Log in", Map.of("password", DialogInputValue.text("Secret123!")));
  * dialogs.closed(Duration.ofSeconds(5));
  * }</pre>
  */
@@ -85,7 +86,7 @@ public interface Dialogs extends PlayerCapability {
 	 *
 	 * <pre>{@code
 	 * DialogWatch shown = dialogs.watch();
-	 * dialogs.press("Log in", Map.of("password", "wrong"));
+	 * dialogs.press("Log in", Map.of("password", DialogInputValue.text("wrong")));
 	 * Dialog again = shown.shown(dialog -> dialog.body().contains("Invalid password."), timeout);
 	 * }</pre>
 	 *
@@ -134,14 +135,13 @@ public interface Dialogs extends PlayerCapability {
 	 * <p>Afterwards the dialog stays open, closes or gives way to the waiting screen, as its after-action says.</p>
 	 *
 	 * @param button the button's label, matched exactly
-	 * @param inputs values by input key, written as {@link me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput#initial()}
-	 *               writes them; inputs left out keep their initial value
+	 * @param inputs values by input key, each of the kind its input holds; inputs left out keep their initial value
 	 * @throws IllegalStateException when no dialog is open or it has no such button, or when the server replaced or
 	 *                               cleared the dialog of a pressed custom action before its click was sent
 	 * @throws IllegalArgumentException when an input does not exist or does not accept its value, a template names an
 	 *                                  input the dialog does not have, or the button opens a dialog Anvil does not know
 	 */
-	void press(@NotNull String button, @NotNull Map<String, String> inputs);
+	void press(@NotNull String button, @NotNull Map<String, DialogInputValue> inputs);
 
 	/**
 	 * Presses Escape. On a dialog the client presses the dialog's exit button, if it has one, with every input at its

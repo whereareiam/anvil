@@ -13,6 +13,7 @@ import me.whereareiam.anvil.edition.java.data.block.model.BlockType;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -85,7 +86,7 @@ public final class RegistryAssembly {
 		BlockFact fact = facts.of(name);
 		BlockType block = BlockType.builder()
 				.id(source.id())
-				.name(name)
+				.name(Key.parse(name))
 				.minStateId(source.minStateId())
 				.maxStateId(source.maxStateId())
 				.defaultStateId(source.defaultState())
@@ -109,7 +110,7 @@ public final class RegistryAssembly {
 			if (values.size() != source.valueCount())
 				throw fail(name, "gives " + source.name() + " " + source.valueCount() + " values, but lists "
 						+ values.size());
-			properties.add(new BlockProperty(source.name(), values));
+			properties.add(new BlockProperty(source.name(), source.type().blockType(start), values));
 		}
 		fact.propertyStarts().keySet().stream()
 				.filter(property -> sources.stream().noneMatch(source -> source.name().equals(property)))
@@ -134,7 +135,7 @@ public final class RegistryAssembly {
 				.mapToLong(property -> property.values().size())
 				.reduce(1, (product, count) -> product * count);
 		if (combinations != block.stateCount())
-			throw fail(block.name(), "has " + block.stateCount() + " states, but its properties combine to " + combinations);
+			throw fail(block.name().toString(), "has " + block.stateCount() + " states, but its properties combine to " + combinations);
 
 		List<Integer> indices = shapeIndices(block, sourceName);
 		for (int offset = 0; offset < block.stateCount(); offset++) {
@@ -148,7 +149,7 @@ public final class RegistryAssembly {
 
 	private List<Integer> shapeIndices(BlockType block, String sourceName) {
 		ShapeIndices listed = shapeIndices.get(sourceName);
-		if (listed == null) throw fail(block.name(), "has no collision shape");
+		if (listed == null) throw fail(block.name().toString(), "has no collision shape");
 
 		try {
 			List<Integer> indices = listed.forStates(block.stateCount());
@@ -157,7 +158,7 @@ public final class RegistryAssembly {
 			});
 			return indices;
 		} catch (IllegalStateException failure) {
-			throw fail(block.name(), failure.getMessage());
+			throw fail(block.name().toString(), failure.getMessage());
 		}
 	}
 

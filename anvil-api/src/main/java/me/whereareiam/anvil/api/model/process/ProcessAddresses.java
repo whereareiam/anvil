@@ -43,7 +43,8 @@ public final class ProcessAddresses {
 	public static final @NotNull ProcessAddresses NONE = new ProcessAddresses(Map.of(), Map.of());
 
 	private static final Pattern PLACEHOLDER = Pattern.compile(
-			"\\$\\{anvil\\.process\\.([A-Za-z0-9_-]+)\\.(host|port|port\\.(\\d+)|listener\\.([a-z0-9-]+))}");
+			"\\$\\{anvil\\.process\\.(?<process>[A-Za-z0-9_-]+)\\."
+					+ "(?:(?<host>host)|port(?:\\.(?<containerPort>\\d+))?|listener\\.(?<listener>[a-z0-9-]+))}");
 
 	private final Map<String, InetSocketAddress> games;
 	private final Map<String, Map<String, InetSocketAddress>> listeners;
@@ -99,18 +100,19 @@ public final class ProcessAddresses {
 
 		Matcher matcher = PLACEHOLDER.matcher(text);
 		StringBuilder resolved = new StringBuilder();
-		while (matcher.find()) {
-			String process = matcher.group(1);
-			String value;
-			if (matcher.group(2).equals("host")) value = game(process).getHostString();
-			else if (matcher.group(2).equals("port")) value = Integer.toString(game(process).getPort());
-			else if (matcher.group(3) != null) value = Integer.toString(listener(process, matcher.group(3)).getPort());
-			else value = Integer.toString(listener(process, matcher.group(4)).getPort());
-			matcher.appendReplacement(resolved, Matcher.quoteReplacement(value));
-		}
+		while (matcher.find())
+			matcher.appendReplacement(resolved, Matcher.quoteReplacement(value(Placeholder.of(matcher))));
 		matcher.appendTail(resolved);
 
 		return resolved.toString();
+	}
+
+	private String value(Placeholder placeholder) {
+		return switch (placeholder) {
+			case Host host -> game(host.process()).getHostString();
+			case GamePort port -> Integer.toString(game(port.process()).getPort());
+			case ListenerPort port -> Integer.toString(listener(port.process(), port.listener()).getPort());
+		};
 	}
 
 	private InetSocketAddress game(String process) {
@@ -118,5 +120,28 @@ public final class ProcessAddresses {
 		if (address == null) throw new IllegalArgumentException("No process '" + process + "' of the same lifetime runs in the scenario");
 
 		return address;
+	}
+
+	/**
+	 * One placeholder of a text, read once from its match.
+	 */
+	private sealed interface Placeholder {
+		static Placeholder of(Matcher matcher) {
+			String process = matcher.group("process");
+			if (matcher.group("host") != null) return new Host(process);
+			if (matcher.group("listener") != null) return new ListenerPort(process, matcher.group("listener"));
+			if (matcher.group("containerPort") != null) return new ListenerPort(process, matcher.group("containerPort"));
+
+			return new GamePort(process);
+		}
+	}
+
+	private record Host(String process) implements Placeholder {
+	}
+
+	private record GamePort(String process) implements Placeholder {
+	}
+
+	private record ListenerPort(String process, String listener) implements Placeholder {
 	}
 }

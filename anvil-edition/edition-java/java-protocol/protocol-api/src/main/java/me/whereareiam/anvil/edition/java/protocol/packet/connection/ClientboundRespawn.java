@@ -6,6 +6,7 @@ import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -20,7 +21,7 @@ public class ClientboundRespawn implements ClientboundPacket {
 	 * The key of the level the player is in after the respawn, with its namespace, such as {@code minecraft:the_nether};
 	 * the same key as before when the player respawns in the level it was in.
 	 */
-	@NotNull String dimension;
+	@NotNull Key dimension;
 	/**
 	 * The type of the dimension the player is in after the respawn.
 	 */

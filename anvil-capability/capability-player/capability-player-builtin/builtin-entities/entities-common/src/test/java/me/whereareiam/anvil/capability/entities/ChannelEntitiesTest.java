@@ -7,6 +7,7 @@ import me.whereareiam.anvil.capability.entities.model.KnownEntities;
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
 import me.whereareiam.anvil.capability.entities.type.EntityChangeKind;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -170,7 +171,7 @@ class ChannelEntitiesTest {
 				.connection(connection)
 				.id(id)
 				.uniqueId(new UUID(0, id))
-				.type("minecraft:armor_stand")
+				.type(Key.minecraft("armor_stand"))
 				.customName(customName)
 				.passengerIds(List.of())
 				.build();

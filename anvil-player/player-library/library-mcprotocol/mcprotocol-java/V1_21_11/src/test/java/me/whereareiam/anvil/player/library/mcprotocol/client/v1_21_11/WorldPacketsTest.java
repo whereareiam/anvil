@@ -49,7 +49,7 @@ class WorldPacketsTest {
 	@Test
 	void reportsTheSpawnPointInItsLevelWithTheView() {
 		assertEquals(ClientboundSetDefaultSpawnPosition.builder()
-				.dimension("minecraft:the_nether")
+				.dimension(me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"))
 				.position(BlockPosition.builder().x(1).y(64).z(-3).build())
 				.yaw(90)
 				.pitch(-15)

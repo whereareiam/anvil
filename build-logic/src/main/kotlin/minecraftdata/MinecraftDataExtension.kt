@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.buildlogic.minecraftdata
 
+import me.whereareiam.anvil.buildlogic.edition.dataGeneratorSourceSet
+import me.whereareiam.anvil.buildlogic.library.LibraryProtocols
 import me.whereareiam.anvil.buildlogic.minecraftdata.pin.MinecraftDataPins
 import me.whereareiam.anvil.buildlogic.minecraftdata.pin.MinecraftDataPinsFile
 import me.whereareiam.anvil.buildlogic.minecraftdata.pin.PinMinecraftData
-import me.whereareiam.anvil.buildlogic.module.catalog
-import me.whereareiam.anvil.buildlogic.module.library
 import org.gradle.api.Project
 import org.gradle.api.file.RegularFile
 import org.gradle.api.tasks.JavaExec
@@ -62,19 +62,8 @@ abstract class MinecraftDataExtension @Inject constructor(private val project: P
 			}
 		}
 
-		// The generator is Java beside the data's own model, so the shipped data and the codec that writes and reads
-		// it exist once. It compiles against the main classes and writes the main resources; tests use it too.
-		val sourceSets = extensions.getByType<SourceSetContainer>()
-		val main = sourceSets.getByName("main")
-		val generatorSet = sourceSets.create("generator") {
-			compileClasspath += files(main.java.classesDirectory)
-			runtimeClasspath += files(main.java.classesDirectory)
-		}
-		configurations.getByName("generatorImplementation")
-			.extendsFrom(configurations.getByName("api"), configurations.getByName("implementation"))
-		configurations.getByName("generatorCompileOnly").extendsFrom(configurations.getByName("compileOnly"))
-		dependencies.add("generatorImplementation", catalog.library("jackson-databind"))
-		dependencies.add("generatorImplementation", catalog.library("jackson-toml"))
+		val main = extensions.getByType<SourceSetContainer>().getByName("main")
+		val generatorSet = dataGeneratorSourceSet()
 
 		val arguments = objects.newInstance<MinecraftDataGeneratorArguments>().apply {
 			this.kind.set(kind)
@@ -92,17 +81,12 @@ abstract class MinecraftDataExtension @Inject constructor(private val project: P
 		}
 		main.resources.srcDir(generate.map { arguments.destination.get() })
 
-		val test = sourceSets.getByName("test")
-		test.compileClasspath += generatorSet.output
-		test.runtimeClasspath += generatorSet.output
-		configurations.getByName("testImplementation").extendsFrom(configurations.getByName("generatorImplementation"))
-
 		val check = tasks.register<CheckMinecraftDataReleases>("check${kind.stem}Releases") {
 			description = "Checks that ${kind.pinsFile} lists the protocol of every protocol library release."
 			group = LifecycleBasePlugin.VERIFICATION_GROUP
 			this.kind.set(kind)
 			pins.set(pinsFile)
-			libraryReleases.from(layout.settingsDirectory.file(LIBRARY_RELEASES))
+			libraryReleases.from(LibraryProtocols.releaseFiles(this@with))
 			marker.set(layout.buildDirectory.file("checks/${kind.pinsFile.removeSuffix(".toml")}-releases"))
 		}
 		tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME) { dependsOn(check) }
@@ -117,6 +101,5 @@ abstract class MinecraftDataExtension @Inject constructor(private val project: P
 
 	private companion object {
 		const val GROUP = "minecraft data"
-		const val LIBRARY_RELEASES = "anvil-player/player-library/library-mcprotocol/mcprotocol-releases.toml"
 	}
 }

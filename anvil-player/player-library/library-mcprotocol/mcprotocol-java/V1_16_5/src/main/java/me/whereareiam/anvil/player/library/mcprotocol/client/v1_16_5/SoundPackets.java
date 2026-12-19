@@ -1,7 +1,5 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5;
 
-import com.github.steveice10.mc.protocol.data.MagicValues;
-import com.github.steveice10.mc.protocol.data.UnmappedValueException;
 import com.github.steveice10.mc.protocol.data.game.world.sound.BuiltinSound;
 import com.github.steveice10.mc.protocol.data.game.world.sound.CustomSound;
 import com.github.steveice10.mc.protocol.data.game.world.sound.Sound;
@@ -10,6 +8,8 @@ import com.github.steveice10.mc.protocol.packet.ingame.server.ServerEntitySoundE
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerPlayBuiltinSoundPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerPlaySoundPacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.edition.java.data.registry.type.VanillaRegistry;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
@@ -28,10 +28,12 @@ import java.util.Set;
 /**
  * Sounds of the MCProtocolLib releases from 1.16.5 until 1.17.1, which have three sound packets: a built-in sound at a
  * position, a named sound at a position, both reported as a sound at a position, and a built-in sound following an
- * entity by registry ID, which the translation resolves through the library's own mapping. None of them carries a
- * seed.
+ * entity by registry ID, which the registry data of the release's protocol names. None of them carries a seed.
  */
+@RequiredArgsConstructor
 public final class SoundPackets implements PacketTranslation<Packet> {
+	private final @NotNull RegistryTranslator registries;
+
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
 		return Set.of(ClientboundSound.class, ClientboundSoundEntity.class);
@@ -41,7 +43,7 @@ public final class SoundPackets implements PacketTranslation<Packet> {
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ServerPlayBuiltinSoundPacket sound)
 			return ClientboundSound.builder()
-					.sound(key(sound.getSound().getName()))
+					.sound(me.whereareiam.anvil.player.api.model.Key.parse(key(sound.getSound().getName())))
 					.source(source(sound.getCategory()))
 					.position(new Vec3d(sound.getX(), sound.getY(), sound.getZ()))
 					.volume(sound.getVolume())
@@ -49,7 +51,7 @@ public final class SoundPackets implements PacketTranslation<Packet> {
 					.build();
 		if (packet instanceof ServerPlaySoundPacket sound)
 			return ClientboundSound.builder()
-					.sound(key(name(sound.getSound())))
+					.sound(me.whereareiam.anvil.player.api.model.Key.parse(key(name(sound.getSound()))))
 					.source(source(sound.getCategory()))
 					.position(new Vec3d(sound.getX(), sound.getY(), sound.getZ()))
 					.volume(sound.getVolume())
@@ -58,7 +60,7 @@ public final class SoundPackets implements PacketTranslation<Packet> {
 		if (!(packet instanceof ServerEntitySoundEffectPacket sound)) return null;
 
 		return ClientboundSoundEntity.builder()
-				.sound(builtinKey(sound.getSoundId()))
+				.sound(registries.key(VanillaRegistry.SOUND_EVENT, sound.getSoundId()))
 				.source(source(sound.getSoundCategory()))
 				.entityId(new EntityId(sound.getEntityId()))
 				.volume(sound.getVolume())
@@ -69,18 +71,6 @@ public final class SoundPackets implements PacketTranslation<Packet> {
 	@Override
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
 		return null;
-	}
-
-	/**
-	 * Resolves a registry ID through the library's mapping of built-in sounds, keeping an ID it does not map as its
-	 * number.
-	 */
-	private static String builtinKey(int id) {
-		try {
-			return key(MagicValues.<BuiltinSound>key(BuiltinSound.class, id).getName());
-		} catch (UnmappedValueException unmapped) {
-			return Integer.toString(id);
-		}
 	}
 
 	/**

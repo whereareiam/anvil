@@ -24,6 +24,7 @@ import me.whereareiam.anvil.capability.entities.Entities;
 import me.whereareiam.anvil.capability.entities.EntityQuery;
 import me.whereareiam.anvil.capability.entities.EntityWatch;
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
+import me.whereareiam.anvil.player.api.model.Key;
 import java.time.Duration;
 ```
 
@@ -63,7 +64,7 @@ timeout)` reads every entity Alice knows as it is now, on each check, and return
 satisfies the condition, at once if one already does:
 
 ```java
-SeenEntity villager = entities.present(EntityQuery.ofType("villager").and(EntityQuery.nearPlayer(3)),
+SeenEntity villager = entities.present(EntityQuery.ofType(Key.minecraft("villager")).and(EntityQuery.nearPlayer(3)),
 		Duration.ofSeconds(20));
 ```
 
@@ -78,7 +79,7 @@ of or riding the player`:
 | Query | Matches an entity |
 | --- | --- |
 | `labelled(text)` | whose custom name or text-display text contains the text |
-| `ofType(type)` | of a type, such as `armor_stand` or `minecraft:text_display` |
+| `ofType(type)` | of a type, a `Key` such as `Key.minecraft("text_display")` |
 | `nearPlayer(distance)` | at most that many blocks from Alice |
 | `ridingPlayer()` | riding Alice, directly or on top of another entity that does |
 | `aroundPlayer(distance)` | near Alice or riding her |
@@ -87,7 +88,7 @@ of or riding the player`:
 Combine them with `and`, `or` and `negate`, also with a plain predicate:
 
 ```java
-SeenEntity stand = bubbles.appeared(EntityQuery.ofType("armor_stand").and(SeenEntity::isInvisible),
+SeenEntity stand = bubbles.appeared(EntityQuery.ofType(Key.minecraft("armor_stand")).and(SeenEntity::isInvisible),
 		Duration.ofSeconds(5));
 ```
 
@@ -99,7 +100,7 @@ position stays where it spawned while it rides along.
 `SeenEntity` holds what the client knows about the entity:
 
 - `id()`, the entity ID the server gave it, which [Interaction](../interaction/index.md) uses to interact
-  with it, `uniqueId()` and `type()`, such as `minecraft:armor_stand`;
+  with it, `uniqueId()` and `type()`, its `Key`, such as `minecraft:armor_stand`;
 - `x()`, `y()` and `z()`, where the server last placed it, and `yaw()` and `pitch()`,
   which way it faces;
 - `customName()`, `customNameVisible()` and `text()`, a text display's text, each flattened to

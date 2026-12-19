@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.inventory.model;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,10 +35,10 @@ public class InventorySnapshot {
 	 */
 	int screen;
 	/**
-	 * Vanilla ID of the container's menu type, such as {@code minecraft:generic_9x3}, or {@code null} for the player's
+	 * Key of the container's menu type, such as {@code minecraft:generic_9x3}, or {@code null} for the player's
 	 * own inventory.
 	 */
-	@Nullable String menuType;
+	@Nullable Key menuType;
 	/**
 	 * The container's title as the server sent it, or {@code null} for the player's own inventory.
 	 */

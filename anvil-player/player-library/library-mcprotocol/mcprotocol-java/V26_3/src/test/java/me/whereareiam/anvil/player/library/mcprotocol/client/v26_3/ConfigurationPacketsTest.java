@@ -30,9 +30,11 @@ class ConfigurationPacketsTest {
 						.build())
 		));
 
-		assertEquals(new ClientboundRegistryData("minecraft:dialog", List.of(
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry("minecraft:server_links", null),
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry("example:rules", NbtCompound.builder()
+		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dialog"), List.of(
+				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+						me.whereareiam.anvil.player.api.model.Key.minecraft("server_links"), null),
+				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+						me.whereareiam.anvil.player.api.model.Key.of("example", "rules"), NbtCompound.builder()
 						.put("type", new NbtString("minecraft:notice"))
 						.put("title", new NbtString("Rules"))
 						.build())
@@ -45,8 +47,9 @@ class ConfigurationPacketsTest {
 				new RegistryEntry(Key.key("example:name"), "Alice")
 		));
 
-		assertEquals(new ClientboundRegistryData("example:names", List.of(
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry("example:name", null)
+		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.of("example", "names"), List.of(
+				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+						me.whereareiam.anvil.player.api.model.Key.of("example", "name"), null)
 		)), packets.decode(registry));
 	}
 

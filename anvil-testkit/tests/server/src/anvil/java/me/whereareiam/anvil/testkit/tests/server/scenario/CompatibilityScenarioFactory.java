@@ -2,6 +2,7 @@ package me.whereareiam.anvil.testkit.tests.server.scenario;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.api.model.PresentationMetadata;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSelection;
 import me.whereareiam.anvil.api.model.process.Distribution;
@@ -169,7 +170,7 @@ public final class CompatibilityScenarioFactory {
 						.displayName("Direct login · NeoForge " + version)
 						.description("Single NeoForge server without fixture plugins for checking native login, server-side "
 								+ "player observation and console commands through the NeoForge agent.")
-						.category("Native compatibility").tag("login").build())
+						.category(ScenarioCategory.of("Native compatibility")).tag("login").build())
 				.entrypoint(server.name())
 				.server(server)
 				.build();
@@ -184,7 +185,7 @@ public final class CompatibilityScenarioFactory {
 						.description("Single-server fixture for checking native login, plugin commands, server-side player observation "
 								+ "and agent extension calls. Restart tests reuse it to verify reconnection with the same player "
 								+ "identity, address and workspace.")
-						.category("Native compatibility").tag("login").tag("restart").build())
+						.category(ScenarioCategory.of("Native compatibility")).tag("login").tag("restart").build())
 				.entrypoint(server.name())
 				.server(server)
 				.build();
@@ -209,7 +210,7 @@ public final class CompatibilityScenarioFactory {
 								+ ", move from Lobby to Game, and verify that plugin commands reach the new backend. "
 								+ "Restart tests reuse this environment to check reconnection, preserved player identity "
 								+ "and agent extension calls after restarting the proxy or Lobby.")
-						.category("Native compatibility").tag("routing").tag("restart").build())
+						.category(ScenarioCategory.of("Native compatibility")).tag("routing").tag("restart").build())
 				.entrypoint(proxy.name())
 				.server(lobby)
 				.server(game)

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.world.model.environment;
 
 import lombok.Builder;
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -15,7 +16,7 @@ public class SpawnPoint {
 	 * The key of the spawn point's level, such as {@code minecraft:overworld}. Releases before Minecraft 1.21.9 do not
 	 * send it, and the client takes the level it was in when the server told it.
 	 */
-	@NotNull String dimension;
+	@NotNull Key dimension;
 	/**
 	 * The east-west coordinate of the spawn point's block.
 	 */

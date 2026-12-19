@@ -23,11 +23,13 @@ pluginManagement {
 
 plugins {
     id("org.jetbrains.intellij.platform.settings") version "2.20.1"
+    // Provisions the Java toolchains of tasks that run another Java, such as pinRegistryData's vanilla servers.
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     // Includes every directory with a build script, except separate builds such as the examples and the fixtures
     // build, and the directories projectDiscovery excludes below.
     id("me.whereareiam.toolkit.project-discovery") version "dev-d3eaa4a"
     // Adds the repositories from which the NeoForge agent's build resolves Minecraft and NeoForge.
-    id("net.neoforged.moddev.repositories") version "2.0.150"
+    id("net.neoforged.moddev.repositories") version "2.0.148"
     // Owns the protocol library repositories below and checks the conventions of library projects.
     id("build-libraries")
     // Checks that every project shipping a platform agent's version data applies the platform provider convention.

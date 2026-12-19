@@ -115,7 +115,20 @@ public class MinecraftVersion implements Comparable<MinecraftVersion> {
 		return text.toString();
 	}
 
-	private int component(int index) {
+	/**
+	 * Returns one numeric component of this version, counted from zero; a component the version leaves out is
+	 * zero, so {@code 1.21} has the components {@code 1}, {@code 21} and {@code 0}.
+	 *
+	 * <pre>{@code
+	 * MinecraftVersion version = MinecraftVersion.parse("1.21.11");
+	 * int major = version.component(0); // 1
+	 * int minor = version.component(1); // 21
+	 * }</pre>
+	 *
+	 * @param index the component's position, from zero
+	 * @return the component, or zero past the version's last significant component
+	 */
+	public int component(int index) {
 		return index < components.size() ? components.get(index) : 0;
 	}
 }

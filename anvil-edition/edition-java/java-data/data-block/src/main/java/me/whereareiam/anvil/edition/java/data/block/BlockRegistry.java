@@ -4,6 +4,7 @@ import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockDataSource;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -44,7 +45,7 @@ public final class BlockRegistry {
 	 */
 	@Getter
 	private final @NotNull List<BlockType> blocks;
-	private final @NotNull Map<String, BlockType> blocksByName;
+	private final @NotNull Map<Key, BlockType> blocksByName;
 	private final @NotNull BlockState @NotNull [] states;
 
 	BlockRegistry(
@@ -134,12 +135,12 @@ public final class BlockRegistry {
 	}
 
 	/**
-	 * Looks a block up by its namespaced name.
+	 * Looks a block up by its key.
 	 *
-	 * @param name namespaced name, such as {@code minecraft:stone}
-	 * @return the block, or empty when the protocol has no block of that name
+	 * @param name the block's key, such as {@code minecraft:stone}
+	 * @return the block, or empty when the protocol has no block of that key
 	 */
-	public @NotNull Optional<BlockType> block(@NotNull String name) {
+	public @NotNull Optional<BlockType> block(@NotNull Key name) {
 		return Optional.ofNullable(blocksByName.get(name));
 	}
 }

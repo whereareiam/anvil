@@ -14,6 +14,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +52,7 @@ public final class AttributePackets implements PacketTranslation<Packet> {
 	}
 
 	private static AttributeSnapshot snapshot(Attribute attribute) {
-		return new AttributeSnapshot(key(attribute.getType()), attribute.getValue(), attribute.getModifiers().stream()
+		return new AttributeSnapshot(Key.parse(key(attribute.getType())), attribute.getValue(), attribute.getModifiers().stream()
 				.map(modifier -> new AttributeModifier(modifier.getUuid().toString(), modifier.getAmount(),
 						operation(modifier.getOperation())))
 				.toList());

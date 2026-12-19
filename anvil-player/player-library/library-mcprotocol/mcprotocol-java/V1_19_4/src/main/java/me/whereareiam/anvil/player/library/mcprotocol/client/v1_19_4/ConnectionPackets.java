@@ -17,12 +17,14 @@ import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.ValueTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +56,10 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 			types = types(login.getRegistry());
 			return entered(ClientboundLogin.builder()
 					.entityId(new EntityId(login.getEntityId()))
-					.levels(List.of(login.getWorldNames()))
+					.levels(Arrays.stream(login.getWorldNames()).map(Key::parse).toList())
 					.hardcore(login.isHardcore())
 					.gameMode(ValueTranslator.gameMode(login.getGameMode()))
-					.dimension(login.getWorldName())
+					.dimension(Key.parse(login.getWorldName()))
 					.dimensionType(type(login.getDimension()))
 					.debug(login.isDebug())
 					.flat(login.isFlat())
@@ -66,7 +68,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 		}
 		if (packet instanceof ClientboundRespawnPacket respawn)
 			return entered(ClientboundRespawn.builder()
-					.dimension(respawn.getWorldName())
+					.dimension(Key.parse(respawn.getWorldName()))
 					.dimensionType(type(respawn.getDimension()))
 					.gameMode(ValueTranslator.gameMode(respawn.getGamemode()))
 					.debug(respawn.isDebug())
@@ -123,7 +125,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 	private static @NotNull DimensionType described(@NotNull String key, @NotNull CompoundTag description) {
 		StringTag described = description.get("effects");
 		String effects = described == null ? DEFAULT_EFFECTS : described.getValue();
-		return DimensionType.withEffects(key, effects, height(key, description, "min_y"),
+		return DimensionType.withEffects(Key.parse(key), Key.parse(effects), height(key, description, "min_y"),
 						height(key, description, "height"))
 				.toBuilder()
 				.fastLava(ultrawarm(key, description))

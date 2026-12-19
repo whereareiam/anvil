@@ -102,7 +102,7 @@ and completes its `start()` before handing it to the caller.
 
 ## Configure other entry points
 
-`EngineProperties.fromSystemProperties()` or `EngineProperties.from(properties)` decodes the
+`EnginePropertiesMapper.fromSystemProperties()` or `EnginePropertiesMapper.from(properties)` decodes the
 [JVM property contract](../../building-blocks/environments/configuration/engine/index.md) into `EngineOptions`.
 Passing explicit options to the launcher uses those options directly.
 

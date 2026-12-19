@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.world.channel;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public class WatchedChanges {
 	/**
 	 * The key of the level the blocks are in.
 	 */
-	@NotNull String level;
+	@NotNull Key level;
 	/**
 	 * The blocks in their new states.
 	 */

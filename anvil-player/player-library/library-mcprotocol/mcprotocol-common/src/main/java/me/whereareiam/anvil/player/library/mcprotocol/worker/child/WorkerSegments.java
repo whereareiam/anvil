@@ -48,7 +48,7 @@ final class WorkerSegments {
 	private final @NotNull ClassLoader loader;
 	private final @NotNull MinecraftVersion version;
 	private final Map<String, Segment> segments = new LinkedHashMap<>();
-	private final Map<Class<?>, Object> adapters = new ConcurrentHashMap<>();
+	private final Map<Class<?>, Attempt<?>> adapters = new ConcurrentHashMap<>();
 
 	/**
 	 * Reads and verifies every MCProtocolLib segment visible to a class loader.
@@ -95,10 +95,10 @@ final class WorkerSegments {
 	 * does not link, more than one implementation is declared, or the adapter cannot be created
 	 */
 	<P> @NotNull P adapter(@NotNull Class<P> port) {
-		Object adapter = adapters.computeIfAbsent(port, this::create);
-		if (adapter instanceof Unavailable unavailable) throw new ProtocolUnavailableException(unavailable.reason());
-
-		return port.cast(adapter);
+		return switch (adapters.computeIfAbsent(port, this::attempt)) {
+			case Created<?> created -> port.cast(created.adapter());
+			case Unavailable<?> unavailable -> throw new ProtocolUnavailableException(unavailable.reason());
+		};
 	}
 
 	/**
@@ -127,35 +127,46 @@ final class WorkerSegments {
 		return Map.copyOf(versions);
 	}
 
-	private <P> Object create(Class<P> port) {
+	/**
+	 * Creates the adapter of a port once, remembering why it is unavailable so every player gets the same reason.
+	 */
+	private <P> Attempt<P> attempt(Class<P> port) {
+		try {
+			return new Created<>(create(port));
+		} catch (ProtocolUnavailableException unavailable) {
+			return new Unavailable<>(unavailable.getMessage());
+		}
+	}
+
+	private <P> P create(Class<P> port) {
 		List<Provided<P>> provided = new ArrayList<>();
 		try {
 			ServiceLoader.load(port, loader).stream().forEach(provider -> provided.add(new Provided<>(root(provider.type()), provider)));
 		} catch (ServiceConfigurationError | LinkageError failure) {
-			return new Unavailable("could not load the adapters for " + port.getName() + ": " + failure.getClass().getSimpleName()
-					+ ": " + failure.getMessage());
+			throw new ProtocolUnavailableException("could not load the adapters for " + port.getName() + ": "
+					+ failure.getClass().getSimpleName() + ": " + failure.getMessage());
 		}
 
 		if (provided.isEmpty())
-			return new Unavailable("no " + McProtocolClient.LIBRARY_ID + " segment selected for Minecraft " + version
-					+ " provides an adapter for " + port.getName());
+			throw new ProtocolUnavailableException("no " + McProtocolClient.LIBRARY_ID + " segment selected for Minecraft "
+					+ version + " provides an adapter for " + port.getName());
 		if (provided.size() > 1)
-			return new Unavailable("more than one adapter for " + port.getName() + " is on the worker class path: "
-					+ provided.stream().map(this::describe).toList());
+			throw new ProtocolUnavailableException("more than one adapter for " + port.getName()
+					+ " is on the worker class path: " + provided.stream().map(this::describe).toList());
 
 		Provided<P> adapter = provided.getFirst();
 		Segment segment = segments.get(adapter.root());
 		if (segment == null)
-			return new Unavailable("the adapter " + adapter.name() + " for " + port.getName() + " is declared outside a segment, by "
-					+ adapter.origin());
-		if (segment.linkageFailure() != null) return new Unavailable(unlinked(segment));
+			throw new ProtocolUnavailableException("the adapter " + adapter.name() + " for " + port.getName()
+					+ " is declared outside a segment, by " + adapter.origin());
+		if (segment.linkageFailure() != null) throw new ProtocolUnavailableException(unlinked(segment));
 
 		try {
 			return adapter.provider().get();
 		} catch (ServiceConfigurationError | LinkageError | RuntimeException failure) {
 			Throwable cause = failure instanceof ServiceConfigurationError && failure.getCause() != null ? failure.getCause() : failure;
-			return new Unavailable("could not create the adapter " + adapter.name() + " of " + describe(segment) + ": "
-					+ cause.getClass().getSimpleName() + ": " + cause.getMessage());
+			throw new ProtocolUnavailableException("could not create the adapter " + adapter.name() + " of "
+					+ describe(segment) + ": " + cause.getClass().getSimpleName() + ": " + cause.getMessage());
 		}
 	}
 
@@ -238,8 +249,20 @@ final class WorkerSegments {
 	}
 
 	/**
-	 * Why a port has no adapter; remembered so every player gets the same reason.
+	 * The outcome of creating a port's adapter, remembered for every later request.
 	 */
-	private record Unavailable(String reason) {
+	private sealed interface Attempt<P> permits Created, Unavailable {
+	}
+
+	/**
+	 * A port's adapter, shared by every player.
+	 */
+	private record Created<P>(P adapter) implements Attempt<P> {
+	}
+
+	/**
+	 * Why a port has no adapter.
+	 */
+	private record Unavailable<P>(String reason) implements Attempt<P> {
 	}
 }

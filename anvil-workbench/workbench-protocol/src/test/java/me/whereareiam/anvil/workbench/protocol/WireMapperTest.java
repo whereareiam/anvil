@@ -22,6 +22,7 @@ import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.protocol.model.Done;
+import me.whereareiam.anvil.workbench.protocol.model.WireLine;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 import me.whereareiam.anvil.workbench.protocol.model.connection.ConnectionHeader;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Upload;
@@ -33,6 +34,7 @@ import me.whereareiam.anvil.workbench.protocol.model.message.Response;
 import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
 import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.ReadFacts;
+import me.whereareiam.anvil.workbench.protocol.model.workbench.ReportedFacts;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -114,6 +116,8 @@ class WireMapperTest {
 
 		assertEquals(request, mapper.readValue(mapper.writeValueAsString(request), ProcessRequest.class));
 		assertEquals(facts, mapper.readValue(mapper.writeValueAsString(facts), WorkbenchFacts.class));
+		assertEquals(mapper.writeValueAsString(facts), mapper.writeValueAsString(new ReportedFacts(facts)));
+		assertEquals(new ReportedFacts(facts), mapper.treeToValue(mapper.valueToTree(facts), ReportedFacts.class));
 		assertEquals(address, mapper.readValue(mapper.writeValueAsString(address), InetSocketAddress.class));
 		assertEquals(alias.toString(), mapper.readValue(mapper.writeValueAsString(alias), InetSocketAddress.class).toString());
 	}
@@ -148,7 +152,7 @@ class WireMapperTest {
 			assertEquals(upload, roundTrip(upload, ConnectionHeader.class));
 		}
 
-		private <T> T roundTrip(Object message, Class<T> type) throws Exception {
+		private <T extends WireLine> T roundTrip(T message, Class<T> type) throws Exception {
 			ByteArrayOutputStream line = new ByteArrayOutputStream();
 			WireLines.write(mapper, line, message);
 			return WireLines.read(mapper, new ByteArrayInputStream(line.toByteArray()), type);

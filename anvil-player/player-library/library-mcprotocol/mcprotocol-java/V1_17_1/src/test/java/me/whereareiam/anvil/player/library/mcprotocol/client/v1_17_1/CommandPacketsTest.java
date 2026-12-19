@@ -6,6 +6,7 @@ import com.github.steveice10.mc.protocol.data.game.command.CommandType;
 import com.github.steveice10.mc.protocol.data.game.command.properties.LongProperties;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerDeclareCommandsPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +25,7 @@ class CommandPacketsTest {
 
 		ClientboundCommands tree = assertInstanceOf(ClientboundCommands.class, packets.decode(declared));
 
-		assertEquals("brigadier:long", tree.nodes().get(1).parser());
+		assertEquals(Key.of("brigadier", "long"), tree.nodes().get(1).parser());
 		assertEquals(0D, tree.nodes().get(1).min());
 		assertEquals(100D, tree.nodes().get(1).max());
 	}

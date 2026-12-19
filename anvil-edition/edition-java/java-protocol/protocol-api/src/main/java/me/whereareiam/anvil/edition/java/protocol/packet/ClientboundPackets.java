@@ -65,7 +65,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -84,7 +83,7 @@ import java.util.Set;
  *
  * <pre>{@code
  * String kind = ClientboundPackets.kind(ClientboundBlockUpdate.class); // "ClientboundBlockUpdate"
- * Class<? extends ClientboundPacket> type = ClientboundPackets.find(kind).orElseThrow();
+ * boolean costly = ClientboundPackets.isCostly(ClientboundLevelChunkWithLight.class); // true
  * }</pre>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -157,16 +156,6 @@ public final class ClientboundPackets {
 	 */
 	public static @NotNull Map<String, Class<? extends ClientboundPacket>> kinds() {
 		return KINDS;
-	}
-
-	/**
-	 * Finds the packet class of a kind.
-	 *
-	 * @param kind a packet class's simple name, such as {@code ClientboundBlockUpdate}
-	 * @return the class, or empty when no packet value has that kind
-	 */
-	public static @NotNull Optional<Class<? extends ClientboundPacket>> find(@NotNull String kind) {
-		return Optional.ofNullable(KINDS.get(kind));
 	}
 
 	/**

@@ -21,11 +21,13 @@ import java.util.function.Supplier;
  * at a time. Scenarios that ask for the same identity take turns on a group; scenarios that run at once
  * each get a group of their own.
  *
+ * @param <K> identity of a group: a value that is equal for declarations of the same running processes, which the
+ *            planner that divides a scenario by lifetime supplies
  * @param <G> group type of the owner, which may carry what a scenario needs beside the processes
  */
-public final class RetainedProcesses<G extends ProcessGroup> implements AutoCloseable {
-	private final Map<Object, Deque<G>> idle = new HashMap<>();
-	private final Map<G, Object> lent = new IdentityHashMap<>();
+public final class RetainedProcesses<K, G extends ProcessGroup> implements AutoCloseable {
+	private final Map<K, Deque<G>> idle = new HashMap<>();
+	private final Map<G, K> lent = new IdentityHashMap<>();
 	private boolean closed;
 
 	/**
@@ -37,7 +39,7 @@ public final class RetainedProcesses<G extends ProcessGroup> implements AutoClos
 	 * @return group lent to the caller until it is {@link #release released}
 	 * @throws IllegalStateException when the engine is closed
 	 */
-	public @NotNull G lease(@NotNull Object identity, @NotNull Supplier<G> start) {
+	public @NotNull G lease(@NotNull K identity, @NotNull Supplier<G> start) {
 		G group = idle(identity);
 		// Started outside the monitor, so scenarios that run at once start their groups together.
 		if (group == null) group = start.get();
@@ -64,7 +66,7 @@ public final class RetainedProcesses<G extends ProcessGroup> implements AutoClos
 	public void release(@NotNull G group, boolean successful) {
 		boolean reusable = successful && ready(group);
 		synchronized (this) {
-			Object identity = lent.remove(group);
+			K identity = lent.remove(group);
 			if (identity == null) return;
 
 			if (reusable && !closed) {
@@ -99,7 +101,7 @@ public final class RetainedProcesses<G extends ProcessGroup> implements AutoClos
 	/**
 	 * Takes an idle group whose processes are all ready, stopping any that died while idle.
 	 */
-	private @Nullable G idle(Object identity) {
+	private @Nullable G idle(K identity) {
 		while (true) {
 			G group;
 			synchronized (this) {

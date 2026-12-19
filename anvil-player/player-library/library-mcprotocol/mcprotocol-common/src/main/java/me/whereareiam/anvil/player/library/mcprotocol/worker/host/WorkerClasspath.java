@@ -14,6 +14,8 @@ import java.io.UncheckedIOException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.FileSystemNotFoundException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -165,13 +167,23 @@ final class WorkerClasspath {
 		}
 	}
 
+	/**
+	 * Returns the local file a class loader's URL names: a path of the default file system. A URL whose scheme no file
+	 * system provider serves, or one of another file system, such as an entry inside a JAR, names no local file.
+	 */
 	private static Path path(URL url) {
-		if (!url.getProtocol().equals("file")) throw new IllegalArgumentException("Worker classpath requires local file URLs: " + url);
+		Path path;
 		try {
-			return Path.of(url.toURI()).toAbsolutePath();
+			path = Path.of(url.toURI());
+		} catch (FileSystemNotFoundException notLocal) {
+			throw new IllegalArgumentException("Worker classpath requires local file URLs: " + url, notLocal);
 		} catch (URISyntaxException | IllegalArgumentException exception) {
 			throw new IllegalArgumentException("Invalid worker classpath URL: " + url, exception);
 		}
+		if (path.getFileSystem() != FileSystems.getDefault())
+			throw new IllegalArgumentException("Worker classpath requires local file URLs: " + url);
+
+		return path.toAbsolutePath();
 	}
 
 	/**

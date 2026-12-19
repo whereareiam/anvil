@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.ShadowColor;
 import me.whereareiam.anvil.player.api.model.text.content.PlayerHeadContent;
 import me.whereareiam.anvil.player.api.model.text.content.SpriteContent;
@@ -65,7 +66,8 @@ public final class TextTranslator extends ComponentTranslator {
 	protected @Nullable TextContent content(@NotNull Component component) {
 		if (!(component instanceof ObjectComponent object)) return null;
 		if (object.contents() instanceof SpriteObjectContents sprite)
-			return new SpriteContent(sprite.atlas().asString(), sprite.sprite().asString());
+			return new SpriteContent(Key.parse(sprite.atlas().asString()),
+					Key.parse(sprite.sprite().asString()));
 		if (!(object.contents() instanceof PlayerHeadObjectContents head)) return null;
 
 		return new PlayerHeadContent(head.name(), head.id(), head.texture() == null ? null : head.texture().asString(), head.hat());

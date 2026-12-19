@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
+import com.github.steveice10.mc.protocol.codec.MinecraftCodec;
 import com.github.steveice10.packetlib.event.session.DisconnectedEvent;
 import com.github.steveice10.packetlib.packet.Packet;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
@@ -16,6 +17,7 @@ import java.util.Objects;
 public final class McProtocolClientAdapter extends JavaClient {
 	private static final TextTranslator TEXT = new TextTranslator();
 	private static final ItemTranslator ITEMS = new ItemTranslator(TEXT);
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
 
 	/**
 	 * Creates the client of the MCProtocolLib 1.18.2 release.
@@ -48,14 +50,14 @@ public final class McProtocolClientAdapter extends JavaClient {
 				new ChunkPackets(level, demand),
 				new CommandPackets(),
 				new ConnectionPackets(level),
-				new EntityPackets(TEXT, ITEMS),
-				new EntityStatePackets(),
+				new EntityPackets(TEXT, ITEMS, REGISTRIES),
+				new EntityStatePackets(REGISTRIES),
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
-				new InventoryPackets(TEXT, ITEMS),
+				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
-				new SoundPackets(),
+				new SoundPackets(REGISTRIES),
 				new WorldPackets()
 		));
 	}

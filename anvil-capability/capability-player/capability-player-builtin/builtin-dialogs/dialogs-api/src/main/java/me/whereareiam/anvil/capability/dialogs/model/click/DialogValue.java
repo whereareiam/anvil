@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.dialogs.model.click;
 
 import lombok.Value;
-import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -11,12 +11,8 @@ import org.jetbrains.annotations.NotNull;
 public class DialogValue {
 	@NotNull String key;
 	/**
-	 * Type of the input, which decides the NBT type of the value: a string for text and options, a byte for a
-	 * checkbox and a float for a slider.
+	 * The value, whose kind decides its NBT type: a string for text and options, a byte for a checkbox and a float for a
+	 * slider.
 	 */
-	@NotNull DialogInputType type;
-	/**
-	 * The value as {@link me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput#initial()} writes it.
-	 */
-	@NotNull String value;
+	@NotNull DialogInputValue value;
 }

@@ -3,6 +3,7 @@ package me.whereareiam.anvil.edition.java.physics.living.effect;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -19,25 +20,25 @@ public enum MobEffect {
 	/**
 	 * Raises the jump power by {@code 0.1F} per level ({@code LivingEntity.getJumpBoostPower}).
 	 */
-	JUMP_BOOST("minecraft:jump_boost"),
+	JUMP_BOOST(Key.minecraft("jump_boost")),
 	/**
 	 * Lifts the entity towards {@code 0.05} blocks a tick per level instead of gravity ({@code travelInAir}).
 	 */
-	LEVITATION("minecraft:levitation"),
+	LEVITATION(Key.minecraft("levitation")),
 	/**
 	 * Limits gravity to {@code 0.01} while the entity falls ({@code getEffectiveGravity}).
 	 */
-	SLOW_FALLING("minecraft:slow_falling"),
+	SLOW_FALLING(Key.minecraft("slow_falling")),
 	/**
 	 * Lets the entity keep {@code 0.96} of its speed in water ({@code travelInWater}).
 	 */
-	DOLPHINS_GRACE("minecraft:dolphins_grace"),
+	DOLPHINS_GRACE(Key.minecraft("dolphins_grace")),
 	/**
 	 * Keeps a player from starting to sprint and stops its sprint ({@code isMobilityRestricted}).
 	 */
-	BLINDNESS("minecraft:blindness");
+	BLINDNESS(Key.minecraft("blindness"));
 
-	private final @NotNull String key;
+	private final @NotNull Key key;
 
 	/**
 	 * Looks an effect up by the key the protocol reports.
@@ -45,7 +46,7 @@ public enum MobEffect {
 	 * @param key the effect's key, such as {@code minecraft:levitation}
 	 * @return the effect, or empty for one the physics does not read
 	 */
-	public static @NotNull Optional<MobEffect> byKey(@NotNull String key) {
+	public static @NotNull Optional<MobEffect> byKey(@NotNull Key key) {
 		return Arrays.stream(values()).filter(effect -> effect.key.equals(key)).findFirst();
 	}
 }

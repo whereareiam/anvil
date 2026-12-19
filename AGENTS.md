@@ -30,6 +30,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-environment`                                                   | Organizational grouping for independent cache, provisioning, and execution families: the building blocks a workbench is assembled from, which a runner may add to or replace                                                                                                 |
 | `anvil-environment/cache/cache-api`                                   | Independently consumable cache entry and staged-publication contracts; no anvil-api dependency                                                                                      |
 | `anvil-environment/cache`                                             | Filesystem cache locations, cross-process entry coordination, and staged publication                                                                                                |
+| `anvil-environment/environment-paths`                                 | `PathConfinement`, the one check whether a path stays inside a root (`confines`, `below`, `encloses`), which every environment module that resolves a given path below a directory of its own uses through `architecture.sharedApis`; no Anvil project dependency |
 | `anvil-environment/provisioning/provisioning-artifact/artifact-api`   | Independently consumable artifact resolution, acquisition, and storage contracts; no anvil-api or cache-api dependency                                                              |
 | `anvil-environment/provisioning/provisioning-artifact`                | Bounded HTTP acquisition, metadata refresh, and artifact checksum verification                                                                                                      |
 | `anvil-environment/provisioning/provisioning-java/java-api`           | Java installation, validation, package acquisition, and installation-storage contracts                                                                                              |
@@ -70,12 +71,12 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-edition/edition-java/java-protocol/protocol-json` | `JavaProtocolJson`, the one JSON form of the Java protocol's values, which the MCProtocolLib worker codec and packet recordings share: packets by their `ClientboundPackets` kind, sealed models by their kinds, entity IDs as `{"entity": n}` and chunk sections by their encoding |
 | `anvil-edition/edition-java/java-data/data-block` | Block data of every supported protocol by global block state ID (`JavaBlockData`, `BlockRegistry`), keyed by protocol number because every Minecraft version of a protocol shares one registry; generated at build time from the PrismarineJS minecraft-data files `block-data.toml` pins per protocol (`pinBlockData`, which finds a protocol's versions in minecraft-data's own `protocolVersions.json`), which Gradle resolves through the settings' `minecraft-data` repository, and the hand-maintained vanilla facts of `block-facts.toml`: a block's kind, collision kind and movement. Its Java `generator` source set (`BlockDataGenerator`, run by `generateBlockData` with the files Gradle resolved) binds both inputs to typed classes and writes the data through the package-private `BlockDataCodec`, which `JavaBlockData` reads it with, so the enums and the format exist once; `checkBlockDataReleases` requires a row for the protocol of every protocol library release, and a protocol minecraft-data lacks is reported missing, never served another protocol's data |
 | `anvil-edition/edition-java/java-data/data-packet` | Packet names of every supported protocol (`JavaPacketData`, `PacketRegistry`): minecraft-data's name of each packet a server sends, by connection state and packet ID, generated like the block data from the `protocol.json` that `packet-data.toml` pins per protocol (`pinPacketData`, `checkPacketDataReleases`); the names are minecraft-data's, such as `map_chunk`, never Mojang's |
-| `anvil-edition/edition-java/java-data/data-item` | Item registry keys of every supported protocol (`JavaItemData`, `ItemRegistry`): the key of each item, such as `minecraft:emerald`, by the numeric ID inventory packets carry, generated like the block data from the `items.json` that `item-data.toml` pins per protocol (`pinItemData`, `checkItemDataReleases`); minecraft-data's files before 1.19.4 leave out air, which the generator puts at ID 0 |
+| `anvil-edition/edition-java/java-data/data-registry` | Registry keys of every supported protocol (`JavaRegistryData`, `ProtocolRegistries`, `Registry`) by `VanillaRegistry` and numeric ID, for the registries packets number: entity types, mob effects, menus, command argument types, items and sound events, such as `minecraft:emerald` for the ID an inventory packet carries. The data comes from the vanilla server's own data reports: `registry-data.toml` pins each protocol's server JAR by Mojang's SHA-1 and the Java it runs on, `pinRegistryData` (the `module-registry-data` convention) downloads only those server JARs, runs their `--reports` on toolchains and writes the data through the package-private `RegistryDataCodec` its generator shares, and `checkRegistryDataReleases`, part of `check`, requires a pinned row and a data file for the protocol of every protocol library release; the ordinary build never downloads or runs a server, and nothing of Mojang's but the generated numbers is committed. Segments name every numbered registry entry through it, never from a library constant's name |
 | `anvil-edition/edition-java/java-physics/physics-geometry` | The vanilla client's geometry, which Java Edition physics computes with: `Vector`, `Box`, `Axis`, `Coordinates` and its `Trigonometry` tables, bit for bit; no Anvil dependency |
 | `anvil-edition/edition-java/java-physics/physics-entity` | Java Edition physics kit: vanilla's `Entity` and `LivingEntity` movement over the world a player's client knows, bit for bit as the client of each version computes it (`EntityBehaviour` ranges, `EntityRules`) over `physics-geometry`: the blocks' collisions and fluids (`world`: `BlockReader`, `Collisions`, `Fluids`), the entity (`entity`: `EntityBody`, `EntityMove`, `FluidState`, `BlockEffects`) and the living entity (`living`: `LivingBody`, `LivingSimulation`, `Travel`, `Jumping`, `Climbing`, attributes and effects). It knows nothing of players: the bodies' non-final methods and `LivingSimulation`'s `serverAiStep`, `travel` and `aiStep` are vanilla's override points, which a worker extension implements for its kind of entity as Movement's player layer does for `Player` and `LocalPlayer`; its test fixtures hold `TestWorld`, a test player's world built block by block |
 | `anvil-player/player-api`                                         | Protocol library providers and releases, player creation/composition, the typed player channel and worker extension contracts, the styled text a player sees (`model.text`), pinned runtime resolution, and optional authentication                       |
 | `anvil-player/player-common`                                         | Player registration, version selection, authentication compatibility, composition, observations, and resolving a remote's address as the vanilla client does |
-| `anvil-player/player-worker`                                         | Worker runtime kit every library embeds to run worker extensions: `WorkerExtensions`, `NativeSessionBindings`, `WorkerProtocols` and `WorkerOperation`, and in its test fixtures the `TestWorkerPlayer` and `TestOperations` that extension tests bind to |
+| `anvil-player/player-worker`                                         | Worker runtime kit every library embeds to run worker extensions: `WorkerExtensions`, `ConnectionBindings`, `NativeSessionBindings`, `WorkerProtocols` and `WorkerOperation`, and in its test fixtures the `TestWorkerPlayer` and `TestOperations` that extension tests bind to |
 | `anvil-player/player-library/library-mcprotocol`                                  | Wiring bundle publishing the MCProtocolLib library: shaded `mcprotocol-common`, the client port and the client segments; owns `mcprotocol-releases.toml` and `pinLibraryReleases`  |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-api`                   | Release-neutral MCProtocolLib client port that client segments implement for the worker shell, the payload values a client writes and reads (`ProtocolWriter`, `ProtocolReader`, `ClientBrand`), in `client.neoforge` the `NeoForgeHandshake` a NeoForge client answers NeoForge's configuration with, and, in `client.translation`, what their translations share: `PacketTranslation`, `PacketTable`, `EntityDataLayout`, the `PacketDemand` a session's listener answers and the `ConnectionLevel` a connection's translations share, and in its test fixtures the `TestClientListener` segment tests report to |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-adventure`             | `ComponentTranslator`, which translates Adventure components to the protocol's `Text` through Adventure API stable since 4.0, for the segments of releases whose components are Adventure's; each chain extends it once as its `TextTranslator` with the accessors its releases' Adventure keeps differently, a later segment whose Adventure moved further replaces that subclass, and Adventure comes from the release's closure |
@@ -110,7 +111,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-testkit/fixtures`                                              | Independent consumer build for process, server-plugin, and extension fixture JARs                                                                                                   |
 | `anvil-testkit/support`                                               | Host-side fixture artifact access and scoped extension loading                                                                                                                      |
 | `examples/proof-of-patience`                                          | Standalone consumer example, not a home for framework system assertions                                                                                                             |
-| `build-logic`                                                         | Shared conventions grouped by `module/`, `packaging/`, `adapter/`, `library/`, `platform/`, `capability/`, `edition/` (`Editions`, which names the editions and their protocol APIs, and the `module-edition` convention, which gives an edition member its family and its artifact ID), `integration/`, `fixture/`, `matrix/` (the live matrix and the tasks that write what it verifies into version and release data), `minecraftdata/` (the `module-minecraft-data` convention that makes a module generate one `MinecraftDataKind`, such as the block data or the packet names, from the minecraft-data files its pins file pins: reading minecraft-data, the pins files, their pin task and protocol check, and the generator's arguments), and `download/` (checksums and the HTTP reader the pin tasks share) |
+| `build-logic`                                                         | Shared conventions grouped by `module/`, `packaging/`, `adapter/`, `library/`, `platform/`, `capability/`, `edition/` (`Editions`, which names the editions and their protocol APIs, and the `module-edition` convention, which gives an edition member its family and its artifact ID), `integration/`, `fixture/`, `matrix/` (the live matrix and the tasks that write what it verifies into version and release data), `minecraftdata/` (the `module-minecraft-data` convention that makes a module generate one `MinecraftDataKind`, such as the block data or the packet names, from the minecraft-data files its pins file pins: reading minecraft-data, the pins files, their pin task and protocol check, and the generator's arguments), `registrydata/` (the `module-registry-data` convention: `registry-data.toml`, Mojang's version manifest, the pin task that runs each pinned server's data reports on a toolchain and the protocol check), and `download/` (checksums and the HTTP reader the pin tasks share) |
 | `build-logic/settings`                                                | Lean settings conventions loaded by every project's parent classloader: library registry, library repositories, and library and platform layout checks                             |
 | `docs/content`                                                        | Task-oriented Scriptorium guides for using, extending, and contributing to Anvil                                                                                                    |
 | `scriptorium.project.json`                                            | Scriptorium project metadata and version policy                                                                                                                                     |
@@ -205,12 +206,15 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   MCProtocolLib sessions translate and deliver from the netty pipeline through `mcprotocol-netty`'s `ReceivedFrames`,
   never from session listeners, which releases call on other threads or out of order. Packet values name their kind
   through `ClientboundPackets` wherever they are written down, in `protocol-json`'s one JSON form; an entity's
-  protocol ID is an `EntityId`, never an `int`, so whatever reads packets can tell entities from other numbers.
+  protocol ID is an `EntityId`, never an `int`, so whatever reads packets can tell entities from other numbers, and
+  every registry key the protocol, its text and the player capabilities hold (an entity type, a level, a sound, an
+  item, a block, a cookie) is `player-api`'s `Key` (`player.api.model`), never a string, which the JSON form writes
+  as `namespace:path`.
   Release-specific packet code lives only in the library's client segments: one `PacketTranslation` per area, listed
   by the segment's adapter in `mcprotocol-api`'s `PacketTable`, which alone refuses to send a packet the release
   cannot carry, with Adventure components translated by the segment's one `TextTranslator`, which extends
   `mcprotocol-adventure`'s `ComponentTranslator` and which the segment's adapter hands to every translation that reads
-  text, and NBT translated by the segment's one `NbtTranslator`. Each session decodes through a table of its own, so
+  text, and NBT mapped by the segment's one `NbtMapper`. Each session decodes through a table of its own, so
   the entity translation can remember the types of the session's entities: entity data is decoded by entity type from
   the release's `EntityDataLayout`, never by guessing from value types. The table is created for the session's
   listener, which is its `PacketDemand`: a translation of costly packets, such as `ChunkPackets`, decodes only what
@@ -226,11 +230,15 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   never touch native sessions or library packets: they follow connections through
   `PlayerBindingContext.bindConnection` and close their listeners together through `Subscription.all`.
   The worker contracts belong to the player family: `player-api`'s `WorkerExtension`, `PlayerBindingContext`,
-  `OperationRegistry` and `WorkerBinding` under `player.api.worker`, and the typed `ProtocolChannel` with
+  `OperationRegistry`, `WorkerBinding` and `NoNativeSession` under `player.api.worker`, and the typed `ProtocolChannel` with
   `OperationDescriptor`/`EventDescriptor` that both ends of a player's channel share. Capabilities implement and
   call them directly; nothing mirrors them on the capability side or bridges them in the launcher. Every library's
-  worker runs extensions through the kits: `WorkerExtensions` discovers them, enforces the registration phase,
-  namespaced uniqueness, unavailability and cleanup, and `JavaPacketDispatcher` is the player's `JavaProtocol`. A
+  worker runs extensions through the kits: `WorkerExtensions` discovers them, installs one whose session type is
+  `NoNativeSession` for every library, binding it through a view of the player that hands out no session, and one
+  naming a session class only where the library's session type is assignable to it and never where players have no
+  native sessions, enforces the registration phase, namespaced uniqueness, unavailability and cleanup;
+  `ConnectionBindings` follows a player's connections and `NativeSessionBindings` its sessions, and
+  `JavaPacketDispatcher` is the player's `JavaProtocol`. A
   library supplies its `JavaConnection`, its packet translation and its transport; MCProtocolLib's owns the typed
   encoding on both ends of its worker process (`WorkerMessageCodec`). The in-process fixture `test-java-library`
   runs the built-in capabilities on the kits alone.
@@ -243,8 +251,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   convention and only wires its members into `builtin-<feature>`: `<feature>-api` (artifact `builtin-<feature>-api`)
   holds the API and, for capabilities with a worker side, the `.channel.<Feature>Channel` both sides share;
   `<feature>-common` (embedded, unpublished) holds the host provider; `<feature>-<edition>` (artifact
-  `builtin-<feature>-<edition>`, such as `-java`) holds the edition's `WorkerExtension<Object>`, which keeps the
-  empty default `libraryId()` and whose `nativeSessionType()` is `Object.class`. The editions are the `edition-<edition>` folders below
+  `builtin-<feature>-<edition>`, such as `-java`) holds the edition's `WorkerExtension<NoNativeSession>`, which keeps
+  the empty default `libraryId()` and whose `nativeSessionType()` is `NoNativeSession.class` (`player.api.worker`), the
+  type nothing creates that says it needs no native session. The editions are the `edition-<edition>` folders below
   `anvil-edition`. The root is a wiring bundle: consumers compile against its shaded JAR, and its
   sources and Javadoc JARs carry the embedded common code. The convention derives every artifact ID from the folder
   names and fails a build file that sets its own, and `gradle-capabilities` tests that each family has a plugin
@@ -275,7 +284,10 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   provider of the same capability, such as a library's own Session. Host providers do not check installation
   themselves.
 - `PlayerBindingContext` supplies an existing player's lifecycle, client version, edition protocol, native session
-  generations and release adapters to a binding; it is not another player entity, and the library's worker player implements it. `PlayerConnectionEvent`
+  generations and release adapters to a binding; it is not another player entity, and the library's worker player implements it.
+  Every context implements `bindConnection`; a `PlayerBindingContext<NoNativeSession>`, the view of an extension that
+  needs no session or a player of a library without them, keeps the native-session defaults, which refuse with
+  `UnsupportedOperationException`, and nothing invents a session value for it. `PlayerConnectionEvent`
   and `ViewRotation` live under `player.api.model.player`, `OperationDescriptor<Q, R>` and `EventDescriptor<E>`
   under `player.api.model.channel`. View rotation holds yaw/pitch; a descriptor pairs an ID with its payload
   classes.
@@ -368,8 +380,13 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - Every request of the workbench protocol is a `WorkbenchRequest<R>` model under `protocol.model.<subject>` naming
   its answer type; each subject is a sealed interface listed in `WireMapper`, and the server dispatches each with an
   exhaustive switch (`EngineOperations`, `ProvisioningOperations`, `ExecutionOperations`), never on strings.
-  Connection headers, answers and server messages are sealed the same way, and a failure crosses as a `WireFailure`
-  kind with structured members, never as a class name. Files the workbench keeps (pairings, server identity) are
+  Every answer is a protocol value implementing `WorkbenchAnswer`, which `WorkbenchRequest<R extends WorkbenchAnswer>`
+  requires; a request answered with another family's value answers with a protocol value carrying it, such as
+  `ReportedFacts` (`WorkbenchFacts`) and `LaidOutWorkspaces` (`WorkspaceLayout`), which cross the wire as that value
+  alone. Every line a connection carries implements `WireLine`: the sealed `ConnectionHeader`, `ConnectionAnswer` and
+  `ServerMessage`, and the engine's `Request`. `WorkbenchAnswer` and `WireLine` are plain interfaces, not sealed,
+  because their members span the subjects' packages in modules without a module descriptor; each subject below them
+  is sealed. A failure crosses as a `WireFailure` kind with structured members, never as a class name. Files the workbench keeps (pairings, server identity) are
   typed models, never maps.
 - `anvil.debug` names processes whose JVMs accept a debugger: platform planning (`ProcessDebugging`) gives each a
   `debug` listener and a JDWP agent bound to it, so the port is reserved, published and mirrored like any listener's,
@@ -608,9 +625,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   Add the version to the `mcprotocol-releases.toml` release that speaks its protocol, or a `[[release]]` row
   for a new protocol (version, module, protocol, Minecraft versions, Java, features), and
   pin its closure with `pinLibraryReleases`. A new protocol gets a `block-data.toml` row in `data-block`,
-  pinned with `pinBlockData`, a `packet-data.toml` row in `data-packet`, pinned with `pinPacketData`, and an
-  `item-data.toml` row in `data-item`, pinned with `pinItemData`; a
-  version of a protocol that has them needs none. Check `block-facts.toml` for the
+  pinned with `pinBlockData`, a `packet-data.toml` row in `data-packet`, pinned with `pinPacketData`, and a
+  `registry-data.toml` row in `data-registry` naming its first Minecraft version and Java, pinned with
+  `pinRegistryData`; a version of a protocol that has them needs none. Check `block-facts.toml` for the
   release's new blocks. Add a segment only to a side whose newest segment fails
   `checkSegmentLinkage` against the new closure, named after the new release key; a segment folder must name
   a release key, so raising a key renames that segment. A new segment extends the side's newest one

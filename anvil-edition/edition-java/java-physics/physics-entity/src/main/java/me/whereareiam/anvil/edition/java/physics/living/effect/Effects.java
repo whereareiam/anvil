@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.living.effect;
 
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumMap;
@@ -43,7 +44,7 @@ public final class Effects {
 	 * @param key the effect's key
 	 * @param amplifier its amplifier
 	 */
-	public void add(@NotNull String key, int amplifier) {
+	public void add(@NotNull Key key, int amplifier) {
 		MobEffect.byKey(key).ifPresent(effect -> amplifiers.put(effect, amplifier));
 	}
 
@@ -52,7 +53,7 @@ public final class Effects {
 	 *
 	 * @param key the effect's key
 	 */
-	public void remove(@NotNull String key) {
+	public void remove(@NotNull Key key) {
 		MobEffect.byKey(key).ifPresent(amplifiers::remove);
 	}
 

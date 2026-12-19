@@ -3,6 +3,7 @@ package me.whereareiam.anvil.workbench.protocol;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import me.whereareiam.anvil.workbench.protocol.model.WireLine;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,17 +22,17 @@ public final class WireLines {
 	private static final int MAXIMUM_LINE = 64 * 1024 * 1024;
 
 	/**
-	 * Writes one message as a line and flushes it.
+	 * Writes one line and flushes it.
 	 *
 	 * @param mapper mapper of the connection
 	 * @param output connection's output
-	 * @param message message to write
+	 * @param line line to write
 	 * @throws IOException when the connection fails
 	 */
-	public static void write(@NotNull ObjectMapper mapper, @NotNull OutputStream output, @NotNull Object message) throws IOException {
-		byte[] line = mapper.writeValueAsBytes(message);
+	public static void write(@NotNull ObjectMapper mapper, @NotNull OutputStream output, @NotNull WireLine line) throws IOException {
+		byte[] bytes = mapper.writeValueAsBytes(line);
 		synchronized (output) {
-			output.write(line);
+			output.write(bytes);
 			output.write('\n');
 			output.flush();
 		}
@@ -42,12 +43,12 @@ public final class WireLines {
 	 *
 	 * @param mapper mapper of the connection
 	 * @param input connection's input
-	 * @param type type of the message
-	 * @param <T> type of the message
+	 * @param type type of the line, one of the wire's line roots
+	 * @param <T> type of the line
 	 * @return the message, or null when the connection ended before a line began
 	 * @throws IOException when the connection fails, ends inside a line, or carries no such message
 	 */
-	public static <T> @Nullable T read(
+	public static <T extends WireLine> @Nullable T read(
 			@NotNull ObjectMapper mapper,
 			@NotNull InputStream input,
 			@NotNull Class<T> type

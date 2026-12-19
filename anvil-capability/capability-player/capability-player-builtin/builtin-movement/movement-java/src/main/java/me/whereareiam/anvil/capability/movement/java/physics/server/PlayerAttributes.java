@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.Attribute;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeSupplier;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.LivingAttributes;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -17,12 +18,12 @@ public final class PlayerAttributes {
 	 * {@code sneaking_speed}: the factor of the input while the player crouches, {@code 0.3}.
 	 */
 	public static final @NotNull Attribute SNEAKING_SPEED =
-			Attribute.of("minecraft:sneaking_speed", "1.21", 0.3, 0.0, 1.0);
+			Attribute.of(Key.minecraft("sneaking_speed"), "1.21", 0.3, 0.0, 1.0);
 	/**
 	 * {@code submerged_mining_speed}: how fast the player mines under water, which movement does not read.
 	 */
 	public static final @NotNull Attribute SUBMERGED_MINING_SPEED =
-			Attribute.of("minecraft:submerged_mining_speed", "1.21", 0.2, 0.0, 20.0);
+			Attribute.of(Key.minecraft("submerged_mining_speed"), "1.21", 0.2, 0.0, 20.0);
 
 	/**
 	 * Returns the attributes a new player has and their bases.

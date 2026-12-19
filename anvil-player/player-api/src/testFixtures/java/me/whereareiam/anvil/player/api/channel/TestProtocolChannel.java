@@ -29,7 +29,7 @@ import java.util.function.Function;
  * World world = new WorldProvider().create(context(channel));
  *
  * channel.meanwhile(() -> channel.publish(WorldChannel.DIMENSION, change));
- * world.dimensions().entered("minecraft:the_nether");
+ * world.dimensions().entered(Key.minecraft("the_nether"));
  * }</pre>
  */
 public final class TestProtocolChannel implements ProtocolChannel {
@@ -143,7 +143,7 @@ public final class TestProtocolChannel implements ProtocolChannel {
 		Function<Object, Object> handler = answers.get(operation.id());
 		if (handler == null) throw new IllegalStateException("The test's worker does not answer " + operation.id());
 
-		return operation.response(handler.apply(request));
+		return operation.response(operation.responseType().cast(handler.apply(request)));
 	}
 
 	@Override

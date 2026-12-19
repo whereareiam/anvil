@@ -16,7 +16,7 @@ import java.util.Set;
  * <pre>{@code
  * PresentationMetadata.builder()
  *     .displayName("Player Registration")
- *     .category("Authentication")
+ *     .category(ScenarioCategory.of("Authentication"))
  *     .tag("proxy")
  *     .build();
  * }</pre>
@@ -37,7 +37,7 @@ public class PresentationMetadata {
 	/**
 	 * Optional presentation group, independent of scenario execution groups.
 	 */
-	@Nullable String category;
+	@Nullable ScenarioCategory category;
 
 	/**
 	 * Immutable labels for filtering; empty when no tags are supplied.

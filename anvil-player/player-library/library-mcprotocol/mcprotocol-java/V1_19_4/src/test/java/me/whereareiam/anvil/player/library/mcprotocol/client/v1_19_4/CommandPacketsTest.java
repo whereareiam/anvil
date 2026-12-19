@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_19_4;
 
+import com.github.steveice10.mc.protocol.codec.MinecraftCodec;
 import com.github.steveice10.mc.protocol.data.game.command.CommandParser;
 import com.github.steveice10.mc.protocol.data.game.command.CommandType;
 import com.github.steveice10.mc.protocol.data.game.command.properties.CommandProperties;
@@ -10,6 +11,8 @@ import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.RegistryTranslator;
 import org.junit.jupiter.api.Test;
 
 import java.util.OptionalInt;
@@ -19,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class CommandPacketsTest {
-	private final CommandPackets packets = new CommandPackets();
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final CommandPackets packets = new CommandPackets(REGISTRIES);
 
 	@Test
 	void decodesTheCommandTreeWithOptionalRedirectsAndSuggestionKeys() {
@@ -43,13 +48,13 @@ class CommandPacketsTest {
 				.name("amount")
 				.redirect(0)
 				.executable(true)
-				.parser("brigadier:integer")
+				.parser(Key.of("brigadier", "integer"))
 				.min(1D)
 				.max(64D)
-				.suggestions("minecraft:ask_server")
+				.suggestions(Key.minecraft("ask_server"))
 				.build(), tree.nodes().get(2));
 		assertEquals(StringArgumentMode.GREEDY_PHRASE, tree.nodes().get(3).stringMode());
-		assertEquals("minecraft:summonable_entities", tree.nodes().get(3).suggestions());
+		assertEquals(Key.minecraft("summonable_entities"), tree.nodes().get(3).suggestions());
 	}
 
 	@Test

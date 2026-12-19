@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.anvil.agent.api.AgentJson;
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import org.jetbrains.annotations.NotNull;
@@ -52,18 +53,14 @@ final class JsonLineAgentConnection implements AgentConnection {
 	}
 
 	@Override
-	public synchronized <T> @Nullable T request(
-			@NotNull String operation,
-			@Nullable Object arguments,
-			@NotNull Class<T> responseType
-	) {
+	public synchronized <Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q arguments) {
 		if (!available()) throw new AgentUnavailableException("Platform agent connection is closed");
 
 		ObjectNode request = mapper.createObjectNode();
 		long id = ids.incrementAndGet();
 		request.put("id", id);
 		request.put("token", token);
-		request.put("operation", operation);
+		request.put("operation", operation.name());
 		request.set("arguments", mapper.valueToTree(arguments));
 
 		try {
@@ -80,20 +77,20 @@ final class JsonLineAgentConnection implements AgentConnection {
 			JsonNode response = mapper.readTree(line);
 			if (response == null || !response.path("id").isIntegralNumber() || response.path("id").asLong() != id) {
 				close();
-				throw new AgentException("Mismatched response for agent operation '" + operation + "'");
+				throw new AgentException("Mismatched response for agent operation '" + operation.name() + "'");
 			}
 
 			if (!response.path("success").asBoolean())
-				throw new AgentException("Agent operation '" + operation + "' failed: "
+				throw new AgentException("Agent operation '" + operation.name() + "' failed: "
 						+ response.path("error").asText());
 
 			JsonNode result = response.path("result");
 			if (result.isNull() || result.isMissingNode()) return null;
 
-			return mapper.treeToValue(result, responseType);
+			return mapper.treeToValue(result, operation.responseType());
 		} catch (IOException exception) {
 			close();
-			throw new AgentException("Agent operation '" + operation + "' failed", exception);
+			throw new AgentException("Agent operation '" + operation.name() + "' failed", exception);
 		}
 	}
 

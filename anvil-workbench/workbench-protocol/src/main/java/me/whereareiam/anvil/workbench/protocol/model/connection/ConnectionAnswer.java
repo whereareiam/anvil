@@ -2,6 +2,7 @@ package me.whereareiam.anvil.workbench.protocol.model.connection;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import me.whereareiam.anvil.workbench.protocol.model.WireLine;
 
 /**
  * The workbench's answer to a connection's header.
@@ -13,5 +14,5 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 		@JsonSubTypes.Type(Paired.class),
 		@JsonSubTypes.Type(Uploaded.class)
 })
-public sealed interface ConnectionAnswer permits Accepted, Refused, Paired, Uploaded {
+public sealed interface ConnectionAnswer extends WireLine permits Accepted, Refused, Paired, Uploaded {
 }

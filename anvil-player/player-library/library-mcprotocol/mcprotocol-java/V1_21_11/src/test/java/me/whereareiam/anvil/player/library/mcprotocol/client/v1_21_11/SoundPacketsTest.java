@@ -6,6 +6,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
 import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.geysermc.mcprotocollib.protocol.data.game.level.sound.BuiltinSound;
 import org.geysermc.mcprotocollib.protocol.data.game.level.sound.CustomSound;
 import org.geysermc.mcprotocollib.protocol.data.game.level.sound.SoundCategory;
@@ -31,7 +32,7 @@ class SoundPacketsTest {
 				SoundCategory.PLAYER, 1.5D, 64D, -2D, 1F, 2F, 7L);
 
 		assertEquals(ClientboundSound.builder()
-				.sound("minecraft:entity.player.levelup")
+				.sound(Key.minecraft("entity.player.levelup"))
 				.source(SoundSource.PLAYERS)
 				.position(new Vec3d(1.5D, 64D, -2D))
 				.volume(1F)
@@ -46,7 +47,7 @@ class SoundPacketsTest {
 		ClientboundSoundPacket sound = new ClientboundSoundPacket(alert, SoundCategory.RECORD, 0D, 70D, 0D, 0.5F, 1F, 0L);
 
 		assertEquals(ClientboundSound.builder()
-				.sound("example:alert")
+				.sound(Key.of("example", "alert"))
 				.source(SoundSource.RECORDS)
 				.position(new Vec3d(0D, 70D, 0D))
 				.volume(0.5F)
@@ -60,7 +61,7 @@ class SoundPacketsTest {
 		ClientboundSoundEntityPacket sound = new ClientboundSoundEntityPacket(toast, SoundCategory.MASTER, 42, 1F, 0.5F, 3L);
 
 		assertEquals(ClientboundSoundEntity.builder()
-				.sound("minecraft:ui.toast.in")
+				.sound(Key.minecraft("ui.toast.in"))
 				.source(SoundSource.MASTER)
 				.entityId(new EntityId(42))
 				.volume(1F)

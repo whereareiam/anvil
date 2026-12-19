@@ -26,6 +26,8 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.java.JavaSource;
 import me.whereareiam.anvil.api.model.process.MinecraftProcess;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.ScenarioHook;
+import me.whereareiam.anvil.api.type.BuildSelector;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
 import me.whereareiam.anvil.workbench.protocol.model.artifact.ArtifactRequest;
 import me.whereareiam.anvil.workbench.protocol.model.execution.ExecutionRequest;
@@ -75,6 +77,7 @@ public final class WireMapper {
 				.polymorphicTypeValidator(BasicPolymorphicTypeValidator.builder().allowIfSubType(ANVIL_PACKAGES).build())
 				.addMixIn(MinecraftProcess.class, Typed.class)
 				.addMixIn(JavaSource.class, Typed.class)
+				.addMixIn(BuildSelector.class, Typed.class)
 				.addMixIn(ProcessLaunch.class, Typed.class)
 				.addMixIn(AnvilScenario.class, ScenarioWithoutHook.class)
 				.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -116,7 +119,7 @@ public final class WireMapper {
 
 	private abstract static class ScenarioWithoutHook {
 		@JsonIgnore
-		Object setupHook;
+		ScenarioHook setupHook;
 	}
 
 	/**

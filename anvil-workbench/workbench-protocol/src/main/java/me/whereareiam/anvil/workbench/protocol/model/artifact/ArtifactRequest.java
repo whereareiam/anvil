@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.workbench.protocol.model.artifact;
 
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 
 /**
@@ -7,6 +8,6 @@ import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
  *
  * @param <R> type of the workbench's answer
  */
-public sealed interface ArtifactRequest<R> extends WorkbenchRequest<R>
+public sealed interface ArtifactRequest<R extends WorkbenchAnswer> extends WorkbenchRequest<R>
 		permits ObtainArtifact, ReadArtifact {
 }

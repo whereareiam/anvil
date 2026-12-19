@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.tooling.launcher;
 
-import me.whereareiam.anvil.engine.config.EngineProperties;
+import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.runner.AnvilRunner;
 import org.jetbrains.annotations.NotNull;
@@ -20,7 +20,7 @@ public final class AnvilCli {
 	 * @throws Exception when configuration, definition loading, or scenario execution fails
 	 */
 	public static void main(@NotNull String[] arguments) throws Exception {
-		var options = EngineProperties.fromSystemProperties();
+		var options = EnginePropertiesMapper.fromSystemProperties();
 
 		new AnvilRunner(
 				new InputStreamReader(System.in, StandardCharsets.UTF_8),

@@ -86,6 +86,7 @@ uses packets); it does not compile against a client library, because it runs on 
 package com.example.roundtrip.java;
 
 import com.example.roundtrip.RoundTripOperations;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -95,20 +96,20 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Registers a diagnostic operation for each MCProtocol player.
  */
-public final class RoundTripExtension implements WorkerExtension<Object> {
+public final class RoundTripExtension implements WorkerExtension<NoNativeSession> {
 	@Override
 	public @NotNull String id() {
 		return "com.example.roundtrip";
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
 	public @NotNull WorkerBinding bind(
-			@NotNull PlayerBindingContext<Object> player,
+			@NotNull PlayerBindingContext<NoNativeSession> player,
 			@NotNull OperationRegistry operations
 	) {
 		operations.register(RoundTripOperations.ROUNDTRIP, request -> request.getMessage());
@@ -119,8 +120,10 @@ public final class RoundTripExtension implements WorkerExtension<Object> {
 
 `libraryId()` names the library whose workers install the extension. Its default is empty, which installs the
 extension in every library's worker, as an extension that speaks only the Java Edition protocol wants; override it
-when the extension needs a library's own adapters. A worker also requires `nativeSessionType()` to accept its own
-session type; `Object.class` accepts every release.
+when the extension needs a library's own adapters. `nativeSessionType()` says which native session the binding
+uses: `NoNativeSession.class` means none, so every worker installs the extension, whatever its library's sessions,
+and the binding's `PlayerBindingContext<NoNativeSession>` hands out no session. Any other class must be a supertype
+of the worker's own session type, and a library whose players have no native sessions installs no such extension.
 
 `PlayerBindingContext` supplies the existing player's protocol, connection lifecycle, and event emission to this
 binding. Keep the binding's state in the object returned from `bind`.
@@ -264,7 +267,9 @@ port. The extension obtains the selected segment's implementation, the adapter, 
 TeleportPackets<?> packets = player.adapter(TeleportPackets.class);
 ```
 
-Cast `player.nativeSession()` with `packets.sessionType()` before each call. Call `adapter` while binding, never in
+Because each release has its own session class, this extension declares `Object.class` as its `nativeSessionType()`,
+the one supertype of every release's sessions, and casts `player.nativeSession()` with `packets.sessionType()`
+before each call. Call `adapter` while binding, never in
 the extension's constructor, and never call `ServiceLoader` yourself. When no segment serves the release, the
 segment does not link, or more than one adapter is declared, `adapter` throws `ProtocolUnavailableException`.
 
@@ -297,7 +302,7 @@ your wiring artifact on the Anvil runtime class path.
 ## Declare support and verify it
 
 The worker installs an extension whose `libraryId()` names its library, or is empty, and whose
-`nativeSessionType()` accepts the worker's session type; other extensions are absent from
+`nativeSessionType()` is `NoNativeSession.class` or accepts the worker's session type; other extensions are absent from
 `installedCapabilities()`. Native extensions load in the selected worker JVM. MCProtocol starts that
 worker with the Java executable of the Anvil JVM on the selected release's pinned runtime closure,
 followed by the host class path with one segment per side.

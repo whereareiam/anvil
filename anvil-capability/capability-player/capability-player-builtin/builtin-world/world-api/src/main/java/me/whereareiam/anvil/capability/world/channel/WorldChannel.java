@@ -7,6 +7,7 @@ import me.whereareiam.anvil.capability.world.model.environment.WorldState;
 import me.whereareiam.anvil.capability.world.model.level.ChunkPosition;
 import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
 import me.whereareiam.anvil.capability.world.model.level.ServerLevels;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 
@@ -37,7 +38,7 @@ public final class WorldChannel {
 	 * The player's current connection ended while it was in a level, with the key of that level. The connection is on
 	 * no server afterwards.
 	 */
-	public static final EventDescriptor<String> LEFT = new EventDescriptor<>("world.left", String.class);
+	public static final EventDescriptor<Key> LEFT = new EventDescriptor<>("world.left", Key.class);
 	/**
 	 * What the player's current connection was told about the world around its level changed, with the whole state
 	 * afterwards.

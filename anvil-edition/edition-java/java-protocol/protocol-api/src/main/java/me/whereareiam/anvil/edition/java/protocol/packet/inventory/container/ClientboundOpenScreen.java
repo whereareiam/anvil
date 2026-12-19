@@ -3,6 +3,7 @@ package me.whereareiam.anvil.edition.java.protocol.packet.inventory.container;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,9 +18,9 @@ public class ClientboundOpenScreen implements ClientboundPacket {
 	 */
 	int containerId;
 	/**
-	 * Vanilla ID of the container's menu type, such as {@code minecraft:generic_9x3}.
+	 * Key of the container's menu type, such as {@code minecraft:generic_9x3}.
 	 */
-	@NotNull String menuType;
+	@NotNull Key menuType;
 	/**
 	 * The container's title, as the text the server sent.
 	 */

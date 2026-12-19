@@ -2,6 +2,7 @@ package me.whereareiam.anvil.launcher.adapter.process;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
@@ -57,8 +58,7 @@ final class AgentProcessPlatform implements ProcessPlatform {
 
 	@Override
 	public boolean execute(@NotNull String command) {
-		AgentCommandResponse response = request(AgentOperations.COMMAND.name(), AgentCommandRequest.builder().command(command).build(),
-				AgentCommandResponse.class);
+		AgentCommandResponse response = request(AgentOperations.COMMAND, AgentCommandRequest.builder().command(command).build());
 		if (response == null) throw new IllegalStateException("Agent of '" + process + "' answered no command result");
 
 		return response.accepted();
@@ -146,21 +146,17 @@ final class AgentProcessPlatform implements ProcessPlatform {
 	 */
 	private @Nullable AgentPlayerEventsResponse fetch(long after) {
 		try {
-			return request(
-					AgentOperations.PLAYER_EVENTS.name(),
-					AgentPlayerEventsRequest.builder().after(after).build(),
-					AgentPlayerEventsResponse.class
-			);
+			return request(AgentOperations.PLAYER_EVENTS, AgentPlayerEventsRequest.builder().after(after).build());
 		} catch (ChannelUnavailableException unavailable) {
 			return null;
 		}
 	}
 
-	private <T> @Nullable T request(String operation, Object arguments, Class<T> responseType) {
+	private <Q, R> @Nullable R request(AgentOperation<Q, R> operation, Q arguments) {
 		AgentConnection agent = connection.get().orElseThrow(() -> new ChannelUnavailableException(
 				"Process '" + process + "' has no agent", new IllegalStateException("No agent registered for '" + process + "'")));
 		try {
-			return agent.request(operation, arguments, responseType);
+			return agent.request(operation, arguments);
 		} catch (AgentUnavailableException unavailable) {
 			throw new ChannelUnavailableException("The agent of process '" + process + "' is unavailable: "
 					+ unavailable.getMessage(), unavailable);

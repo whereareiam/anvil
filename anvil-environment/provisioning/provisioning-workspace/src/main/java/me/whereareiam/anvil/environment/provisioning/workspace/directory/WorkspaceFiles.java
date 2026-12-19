@@ -2,6 +2,7 @@ package me.whereareiam.anvil.environment.provisioning.workspace.directory;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -27,13 +28,12 @@ public final class WorkspaceFiles {
 		if (relative == null || relative.isAbsolute())
 			throw new ScenarioValidationException(label + " must be relative to the process workspace: " + relative);
 
-		for (Path part : relative)
-			if (part.toString().equals(".."))
-				throw new ScenarioValidationException(label + " must not traverse outside the process workspace: " + relative);
-
 		Path normalizedWorkspace = workspace.toAbsolutePath().normalize();
+		if (!PathConfinement.confines(normalizedWorkspace, relative))
+			throw new ScenarioValidationException(label + " must not traverse outside the process workspace: " + relative);
+
 		Path normalized = normalizedWorkspace.resolve(relative).normalize();
-		if (!normalized.startsWith(normalizedWorkspace) || normalized.equals(normalizedWorkspace))
+		if (!PathConfinement.below(normalizedWorkspace, normalized))
 			throw new ScenarioValidationException(label + " must point below the process workspace: " + relative);
 		Path current = normalizedWorkspace;
 		for (Path part : relative) {
@@ -101,7 +101,7 @@ public final class WorkspaceFiles {
 					if (Files.isSymbolicLink(path))
 						throw new ScenarioValidationException("Workspace asset tree contains a symbolic link: " + path);
 					Path destination = target.resolve(normalizedSource.relativize(path).toString()).normalize();
-					if (!destination.startsWith(target))
+					if (!PathConfinement.encloses(target, destination))
 						throw new ScenarioValidationException("Workspace asset escapes its target directory: " + source);
 					if (Files.isDirectory(path)) {
 						Files.createDirectories(destination);
@@ -160,7 +160,7 @@ public final class WorkspaceFiles {
 	public @NotNull Path resolveDirectory(@NotNull Path root, @NotNull Path directory) {
 		Path normalizedRoot = root.toAbsolutePath().normalize();
 		Path normalizedDirectory = directory.toAbsolutePath().normalize();
-		if (normalizedDirectory.equals(normalizedRoot) || !normalizedDirectory.startsWith(normalizedRoot))
+		if (!PathConfinement.below(normalizedRoot, normalizedDirectory))
 			throw new ScenarioValidationException("Workspace directory is outside the configured root: " + directory);
 
 		Path current = normalizedRoot;

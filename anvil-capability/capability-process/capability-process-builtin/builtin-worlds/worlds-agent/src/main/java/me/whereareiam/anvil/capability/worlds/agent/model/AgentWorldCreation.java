@@ -3,6 +3,8 @@ package me.whereareiam.anvil.capability.worlds.agent.model;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,15 +20,15 @@ public class AgentWorldCreation {
 	 */
 	@NotNull String key;
 	/**
-	 * The name of the world's kind: {@code OVERWORLD}, {@code NETHER} or {@code END}.
+	 * The world's kind, never {@link AgentWorldKind#CUSTOM}.
 	 */
-	@NotNull String kind;
+	@NotNull AgentWorldKind kind;
 	/**
 	 * The seed of the world's terrain, or {@code null} for one the server picks.
 	 */
 	@Nullable Long seed;
 	/**
-	 * The name of the world's generator: {@code DEFAULT}, {@code FLAT} or {@code EMPTY}.
+	 * How the world's terrain is generated.
 	 */
-	@NotNull String generator;
+	@NotNull AgentWorldGenerator generator;
 }

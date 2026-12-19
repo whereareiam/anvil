@@ -7,6 +7,7 @@ import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeSupplier;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class TravelTest {
 	@Test
 	void walksAtItsSpeedScaledByTheFrictionOfTheBlockBelow() {
 		TestWorld world = new TestWorld("1.21.11").join().load(0, 0).load(0, 1).load(0, 2)
-				.floor(0, 15, 64, 0, 47, "minecraft:ice").send();
+				.floor(0, 15, 64, 0, 47, Key.minecraft("ice")).send();
 		LivingSimulation entity = TestEntity.living(world, 8.5, 65.0, 2.5);
 		TestEntity.settle(entity);
 		entity.body().zza(1.0F);
@@ -67,7 +68,7 @@ class TravelTest {
 	@Test
 	void risesWithLevitationAndStopsCountingItsFall() {
 		Effects effects = new Effects();
-		effects.add("minecraft:levitation", 0);
+		effects.add(Key.minecraft("levitation"), 0);
 		LivingSimulation entity = inTheAir(effects, null);
 
 		entity.tick();
@@ -82,7 +83,7 @@ class TravelTest {
 	@Test
 	void fallsSlowlyWithSlowFalling() {
 		Effects effects = new Effects();
-		effects.add("minecraft:slow_falling", 0);
+		effects.add(Key.minecraft("slow_falling"), 0);
 		LivingSimulation entity = inTheAir(effects, null);
 
 		entity.tick();
@@ -93,7 +94,7 @@ class TravelTest {
 
 	@Test
 	void fallsWithTheGravityAttribute() {
-		LivingSimulation entity = inTheAir(new Effects(), new AttributeSnapshot("minecraft:gravity", 0.04, List.of()));
+		LivingSimulation entity = inTheAir(new Effects(), new AttributeSnapshot(Key.minecraft("gravity"), 0.04, List.of()));
 
 		entity.tick();
 

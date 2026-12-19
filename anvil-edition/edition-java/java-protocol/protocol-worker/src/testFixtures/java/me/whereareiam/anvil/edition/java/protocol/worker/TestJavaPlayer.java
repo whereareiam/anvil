@@ -25,14 +25,14 @@ import java.util.function.Predicate;
  * packets the test names, every packet unless it names some, and the dispatcher refuses the others as a library's
  * does.
  *
- * <p>Packets travel only on an open session: delivering or sending one while the player is disconnected fails, as no
- * library's connection carries it. Disconnecting tells the dispatcher, so the player's world forgets its level.</p>
+ * <p>Packets travel only on an open connection: delivering or sending one while the player is disconnected fails, as
+ * no library's connection carries it. Disconnecting tells the dispatcher, so the player's world forgets its level.</p>
  *
  * <pre>{@code
  * TestJavaPlayer player = new TestJavaPlayer("Alice");
  * extension.bind(player, new TestOperations());
  * player.connect();
- * player.deliver(ClientboundSound.builder().sound("minecraft:ui.toast.in").source(SoundSource.MASTER).build());
+ * player.deliver(ClientboundSound.builder().sound(Key.minecraft("ui.toast.in")).source(SoundSource.MASTER).build());
  * List<ServerboundChat> chat = player.sent(ServerboundChat.class);
  * }</pre>
  */
@@ -106,7 +106,7 @@ public final class TestJavaPlayer extends TestWorkerPlayer {
 	 * @throws IllegalStateException when the player is not connected
 	 */
 	public void deliver(@NotNull ClientboundPacket packet) {
-		nativeSession();
+		requireConnected();
 		protocol.deliver(packet);
 	}
 
@@ -128,7 +128,7 @@ public final class TestJavaPlayer extends TestWorkerPlayer {
 			byte @NotNull [] payload,
 			@Nullable ClientboundPacket packet
 	) {
-		nativeSession();
+		requireConnected();
 		ClientboundPacket value = packet == null || ClientboundPackets.isCostly(packet.getClass())
 				&& !protocol.wants(packet.getClass()) ? null : packet;
 		if (protocol.wantsFrames()) protocol.deliver(state, id, payload, value);
@@ -166,7 +166,7 @@ public final class TestJavaPlayer extends TestWorkerPlayer {
 	}
 
 	/**
-	 * Records the packets the player sends on its open session, as far as its release carries them.
+	 * Records the packets the player sends on its open connection, as far as its release carries them.
 	 */
 	private final class TestConnection implements JavaConnection {
 		@Override
@@ -175,7 +175,7 @@ public final class TestJavaPlayer extends TestWorkerPlayer {
 				throw new ProtocolUnavailableException("the loaded " + LIBRARY_ID + " release cannot send "
 						+ packet.getClass().getName());
 
-			nativeSession();
+			requireConnected();
 			sent.add(packet);
 		}
 

@@ -2,11 +2,27 @@ package me.whereareiam.anvil.capability.dialogs.screen;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import me.whereareiam.anvil.capability.dialogs.model.action.ChangePageAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.CopyToClipboardAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.CustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicCustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicRunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.OpenUrlAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.RunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowRegistryDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.SuggestCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.UnknownAction;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogValue;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogOption;
+import me.whereareiam.anvil.capability.dialogs.model.input.ChoiceValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.NumberValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.TextValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.ToggleValue;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,39 +51,35 @@ public final class DialogPress {
 	 * @return the click to send, or {@code null} when the action sends nothing to the server, which includes opening
 	 * another dialog
 	 * @throws IllegalArgumentException when a value does not fit its input, a key names no input, a template names an
-	 *                                  input the dialog does not have, the action's type is unknown, or a custom action
-	 *                                  has no handle
+	 *                                  input the dialog does not have, or the action's type is unknown
 	 */
 	public static @Nullable DialogClick click(
 			@Nullable DialogAction action,
 			@NotNull List<DialogInput> inputs,
-			@NotNull Map<String, String> values
+			@NotNull Map<String, DialogInputValue> values
 	) {
 		Map<String, Filled> filled = fill(inputs, values);
 		if (action == null) return null;
 
-		return switch (action.type()) {
-			case RUN_COMMAND -> DialogClick.command(withoutSlash(action.value()));
-			case DYNAMIC_RUN_COMMAND -> DialogClick.command(withoutSlash(substitute(action.value(), filled)));
-			case CUSTOM -> DialogClick.custom(handle(action), List.of());
-			case DYNAMIC_CUSTOM -> DialogClick.custom(handle(action), filled.values().stream()
+		return switch (action) {
+			case RunCommandAction run -> DialogClick.command(withoutSlash(run.command()));
+			case DynamicRunCommandAction run -> DialogClick.command(withoutSlash(substitute(run.template(), filled)));
+			case CustomAction custom -> DialogClick.custom(custom.handle(), List.of());
+			case DynamicCustomAction custom -> DialogClick.custom(custom.handle(), filled.values().stream()
 					.map(Filled::value)
 					.toList());
-			case SUGGEST_COMMAND, OPEN_URL, COPY_TO_CLIPBOARD, CHANGE_PAGE, SHOW_DIALOG -> null;
-			case OTHER -> throw new IllegalArgumentException("The button runs the action " + action.value()
-					+ ", which Anvil does not know");
+			case SuggestCommandAction ignored -> null;
+			case OpenUrlAction ignored -> null;
+			case CopyToClipboardAction ignored -> null;
+			case ChangePageAction ignored -> null;
+			case ShowDialogAction ignored -> null;
+			case ShowRegistryDialogAction ignored -> null;
+			case UnknownAction unknown -> throw new IllegalArgumentException("The button runs the action "
+					+ unknown.type() + ", which Anvil does not know");
 		};
 	}
 
-	private static long handle(DialogAction action) {
-		if (action.handle() == null)
-			throw new IllegalArgumentException("The custom action " + action.value()
-					+ " has no handle; only actions of a dialog the server showed can be pressed");
-
-		return action.handle();
-	}
-
-	private static Map<String, Filled> fill(List<DialogInput> inputs, Map<String, String> values) {
+	private static Map<String, Filled> fill(List<DialogInput> inputs, Map<String, DialogInputValue> values) {
 		Map<String, DialogInput> byKey = new LinkedHashMap<>();
 		for (DialogInput input : inputs) byKey.put(input.key(), input);
 		for (String key : values.keySet())
@@ -82,48 +94,44 @@ public final class DialogPress {
 				continue;
 			}
 
-			String value = values.getOrDefault(input.key(), input.initial());
+			DialogInputValue value = values.containsKey(input.key()) ? values.get(input.key()) : input.initial();
+			if (value == null) throw new IllegalArgumentException("Input " + input.key() + " has no initial value and was given none");
+
 			filled.put(input.key(), new Filled(input, check(input, value)));
 		}
 
 		return filled;
 	}
 
-	private static DialogValue check(DialogInput input, String value) {
-		switch (input.type()) {
-			case TEXT -> {
-				if (input.maxLength() != null && value.length() > input.maxLength())
+	private static DialogValue check(DialogInput input, DialogInputValue value) {
+		if (!input.type().holds(value))
+			throw new IllegalArgumentException("Input " + input.key() + " of type " + input.type() + " does not hold "
+					+ value);
+
+		switch (value) {
+			case TextValue text -> {
+				if (input.maxLength() != null && text.text().length() > input.maxLength())
 					throw new IllegalArgumentException("Input " + input.key() + " accepts at most " + input.maxLength()
 							+ " characters");
 			}
-			case BOOLEAN -> {
-				if (!value.equals("true") && !value.equals("false"))
-					throw new IllegalArgumentException("Input " + input.key() + " accepts true or false, not " + value);
+			case ChoiceValue choice -> {
+				if (input.options().stream().map(DialogOption::id).noneMatch(choice.option()::equals))
+					throw new IllegalArgumentException("Input " + input.key() + " has no option " + choice.option());
 			}
-			case SINGLE_OPTION -> {
-				if (input.options().stream().map(DialogOption::id).noneMatch(value::equals))
-					throw new IllegalArgumentException("Input " + input.key() + " has no option " + value);
+			case NumberValue number -> checkNumber(input, number.number());
+			case ToggleValue ignored -> {
 			}
-			case NUMBER_RANGE -> checkNumber(input, value);
-			case OTHER -> throw new IllegalStateException("Inputs of unknown types are not filled");
 		}
 
-		return new DialogValue(input.key(), input.type(), value);
+		return new DialogValue(input.key(), value);
 	}
 
-	private static void checkNumber(DialogInput input, String value) {
-		float number;
-		try {
-			number = Float.parseFloat(value);
-		} catch (NumberFormatException failure) {
-			throw new IllegalArgumentException("Input " + input.key() + " accepts a number, not " + value);
-		}
-
+	private static void checkNumber(DialogInput input, float number) {
 		float start = input.start() == null ? Float.NEGATIVE_INFINITY : input.start();
 		float end = input.end() == null ? Float.POSITIVE_INFINITY : input.end();
 		if (number < Math.min(start, end) || number > Math.max(start, end))
 			throw new IllegalArgumentException("Input " + input.key() + " accepts numbers from " + start + " to " + end
-					+ ", not " + value);
+					+ ", not " + number);
 	}
 
 	private static String substitute(String template, Map<String, Filled> filled) {
@@ -147,12 +155,13 @@ public final class DialogPress {
 
 	private record Filled(DialogInput input, DialogValue value) {
 		String substitution() {
-			return switch (input.type()) {
-				case BOOLEAN -> Boolean.parseBoolean(value.value())
-						? orDefault(input.onTrue(), "true")
-						: orDefault(input.onFalse(), "false");
-				case NUMBER_RANGE -> number(Float.parseFloat(value.value()));
-				default -> value.value();
+			return switch (value.value()) {
+				case ToggleValue toggle -> toggle.checked()
+						? orDefault(input.onTrue(), Boolean.toString(true))
+						: orDefault(input.onFalse(), Boolean.toString(false));
+				case NumberValue number -> number(number.number());
+				case TextValue text -> text.text();
+				case ChoiceValue choice -> choice.option();
 			};
 		}
 

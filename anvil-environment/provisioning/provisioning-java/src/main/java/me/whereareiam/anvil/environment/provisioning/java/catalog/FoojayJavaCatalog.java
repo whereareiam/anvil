@@ -43,9 +43,9 @@ public final class FoojayJavaCatalog {
 		String query = "https://api.foojay.io/disco/v3.0/packages?package_type=jdk&latest=available"
 				+ "&version=" + URLEncoder.encode(selectedVersion, StandardCharsets.UTF_8)
 				+ "&distro=" + URLEncoder.encode(distro, StandardCharsets.UTF_8)
-				+ "&operating_system=" + platform.os() + "&architecture=" + platform.architecture()
-				+ "&archive_type=" + platform.archiveType()
-				+ (platform.libc() == null ? "" : "&libc_type=" + platform.libc())
+				+ "&operating_system=" + platform.os().word() + "&architecture=" + platform.architecture().word()
+				+ "&archive_type=" + platform.archiveType().word()
+				+ (platform.libc() == null ? "" : "&libc_type=" + platform.libc().word())
 				+ "&directly_downloadable=true";
 
 		JsonNode result;
@@ -53,7 +53,7 @@ public final class FoojayJavaCatalog {
 			result = tree(packages.catalog(URI.create(query), this::listsPackages)).path("result");
 		} catch (ProvisioningException missing) {
 			throw new ProvisioningException("Found no Java package for " + distro + " " + selectedVersion + " on Foojay"
-					+ (distribution.equals("temurin") ? "" : "; distribution temurin publishes every LTS release"), missing);
+					+ alternative(provider), missing);
 		}
 
 		String id = result.get(0).path("id").asText();
@@ -61,6 +61,21 @@ public final class FoojayJavaCatalog {
 				.path("result").path(0);
 
 		return archive(packageInfo.path("direct_download_uri").asText(), packageInfo.path("checksum").asText());
+	}
+
+	/**
+	 * Names a distribution that publishes every LTS release, when the one that found nothing does not.
+	 */
+	private String alternative(JavaDistributionDescriptor provider) {
+		if (provider.publishesEveryLts()) return "";
+
+		return distributions.values().stream()
+				.filter(JavaDistributionDescriptor::publishesEveryLts)
+				.map(JavaDistributionDescriptor::id)
+				.sorted()
+				.findFirst()
+				.map(id -> "; distribution " + id + " publishes every LTS release")
+				.orElse("");
 	}
 
 	private Package archive(String url, String checksum) {

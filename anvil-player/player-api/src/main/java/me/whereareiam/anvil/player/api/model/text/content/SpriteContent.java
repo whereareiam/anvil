@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.api.model.text.content;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -11,9 +12,9 @@ public class SpriteContent implements TextContent {
 	/**
 	 * The atlas the sprite is in, such as {@code minecraft:blocks}.
 	 */
-	@NotNull String atlas;
+	@NotNull Key atlas;
 	/**
 	 * The sprite, such as {@code minecraft:block/stone}.
 	 */
-	@NotNull String sprite;
+	@NotNull Key sprite;
 }

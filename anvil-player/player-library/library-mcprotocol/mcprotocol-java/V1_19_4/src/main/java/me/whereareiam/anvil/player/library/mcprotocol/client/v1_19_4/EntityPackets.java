@@ -10,6 +10,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.EntityTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.RegistryTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,8 +25,12 @@ public final class EntityPackets extends EntityTranslation {
 	/**
 	 * Creates the translation of the release's entities.
 	 */
-	public EntityPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(EntityDataTable.LAYOUT, text, items);
+	public EntityPackets(
+			@NotNull ComponentTranslator text,
+			@NotNull ItemTranslator items,
+			@NotNull RegistryTranslator registries
+	) {
+		super(EntityDataTable.LAYOUT, text, items, registries);
 	}
 
 	@Override

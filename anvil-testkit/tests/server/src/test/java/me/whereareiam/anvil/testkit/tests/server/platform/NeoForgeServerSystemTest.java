@@ -27,6 +27,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPositio
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundForgetLevelChunk;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.SpanStyle;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
@@ -88,12 +89,12 @@ class NeoForgeServerSystemTest {
 			List<String> keys = worlds.worlds().stream().map(ServerWorld::key).toList();
 			assertEquals("minecraft:overworld", keys.getFirst());
 			assertEquals(Set.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"), Set.copyOf(keys));
-			assertEquals(Optional.of("minecraft:overworld"), world.dimension());
+			assertEquals(Optional.of(Key.minecraft("overworld")), world.dimension());
 			WorldChangeWatch changes = worlds.watch();
 			DimensionWatch dimensions = world.dimensions();
 			worlds.send(alice, WorldLocation.builder().world("minecraft:the_nether").x(0.5).y(140).z(0.5).build());
 			changes.changed(alice, "minecraft:the_nether", Duration.ofSeconds(10));
-			dimensions.entered("minecraft:the_nether", Duration.ofSeconds(10));
+			dimensions.entered(Key.minecraft("the_nether"), Duration.ofSeconds(10));
 			assertEquals("minecraft:the_nether", worlds.location(alice).orElseThrow().world());
 			assertThrows(UnsupportedOperationException.class,
 					() -> worlds.create(WorldCreation.builder().key("anvil_neoforge").build()));
@@ -101,7 +102,7 @@ class NeoForgeServerSystemTest {
 			assertThrows(UnsupportedOperationException.class, () -> worlds.unload("the_end"));
 			assertThrows(UnsupportedOperationException.class, () -> worlds.delete("the_end"));
 			worlds.send(alice, "minecraft:overworld");
-			dimensions.entered("minecraft:overworld", Duration.ofSeconds(10));
+			dimensions.entered(Key.minecraft("overworld"), Duration.ofSeconds(10));
 
 			verifyTeleportMovesTheChunks(alice, dispatch);
 			verifyTicks(context.processes().server("server").capability(Ticks.class));

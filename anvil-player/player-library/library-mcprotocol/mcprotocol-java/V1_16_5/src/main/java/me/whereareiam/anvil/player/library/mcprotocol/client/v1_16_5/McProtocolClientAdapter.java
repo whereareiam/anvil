@@ -9,11 +9,12 @@ import java.util.List;
 
 /**
  * The client segment's adapter for the MCProtocolLib 1.16.5 release: the {@link JavaClient} with the release's answers
- * and packet table.
+ * and packet table, whose translations name registry entries through the registry data of the release's protocol.
  */
 public final class McProtocolClientAdapter extends JavaClient {
 	private static final TextTranslator TEXT = new TextTranslator();
 	private static final ItemTranslator ITEMS = new ItemTranslator(TEXT);
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftConstants.PROTOCOL_VERSION);
 
 	/**
 	 * Creates the client of the MCProtocolLib 1.16.5 release.
@@ -45,14 +46,14 @@ public final class McProtocolClientAdapter extends JavaClient {
 				new ChunkPackets(demand),
 				new CommandPackets(),
 				new ConnectionPackets(),
-				new EffectPackets(),
-				new EntityPackets(TEXT, ITEMS),
+				new EffectPackets(REGISTRIES),
+				new EntityPackets(TEXT, ITEMS, REGISTRIES),
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
-				new InventoryPackets(TEXT, ITEMS),
+				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
-				new SoundPackets(),
+				new SoundPackets(REGISTRIES),
 				new WorldPackets()
 		));
 	}

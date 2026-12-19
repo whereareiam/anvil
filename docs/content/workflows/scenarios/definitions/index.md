@@ -8,6 +8,7 @@ used by the Anvil Gradle plugin, usually `src/anvil/java`:
 
 ```java
 import me.whereareiam.anvil.api.model.PresentationMetadata;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -27,7 +28,7 @@ public final class LocalPaperScenario implements AnvilScenarioDefinition {
 				.metadata(PresentationMetadata.builder()
 						.displayName("Local Paper")
 						.description("A direct Paper environment for interactive checks.")
-						.category("Development")
+						.category(ScenarioCategory.of("Development"))
 						.tag("paper")
 						.build())
 				.entrypoint(server.name())

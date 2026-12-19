@@ -13,6 +13,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -100,7 +101,7 @@ final class EntityTracker {
 	 *
 	 * @param entityId the entity's ID
 	 * @param uniqueId the entity's unique ID, or {@code null} for a packet that has none
-	 * @param type the entity's type with its namespace
+	 * @param type the entity's type
 	 * @param position where the entity appears
 	 * @param yaw the horizontal direction in degrees
 	 * @param pitch the vertical direction in degrees
@@ -109,7 +110,7 @@ final class EntityTracker {
 	synchronized @NotNull List<EntityChange> spawn(
 			int entityId,
 			@Nullable UUID uniqueId,
-			@NotNull String type,
+			@NotNull Key type,
 			@NotNull Vec3d position,
 			float yaw,
 			float pitch

@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,13 +13,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * A worker player for the tests of worker extensions, which the test drives as a library's worker drives its players:
- * {@link #connect()} opens a new session and runs every connection binding for it, {@link #disconnect()} ends the
- * session and closes them, through the same {@link NativeSessionBindings} every library uses. It speaks no edition
- * protocol, so an extension that needs one refuses it; an edition's kit offers a player that speaks its protocol.
+ * {@link #connect()} opens a new connection and runs every connection binding for it, {@link #disconnect()} ends the
+ * connection and closes them, through the same {@link ConnectionBindings} every library uses. It has no native
+ * sessions, as an extension that needs none expects, and speaks no edition protocol, so an extension that needs one
+ * refuses it; an edition's kit offers a player that speaks its protocol.
  *
  * <p>The player keeps what extensions emit, by event, and the view rotation they set. It starts disconnected, as a
  * worker's player does when its extensions bind.</p>
@@ -30,7 +32,7 @@ import java.util.function.Function;
  * List<HeldCookies> held = player.emitted(CookiesChannel.HELD);
  * }</pre>
  */
-public class TestWorkerPlayer implements PlayerBindingContext<Object> {
+public class TestWorkerPlayer implements PlayerBindingContext<NoNativeSession> {
 	/**
 	 * The library the test players belong to, which their protocols name when they refuse something.
 	 */
@@ -43,10 +45,10 @@ public class TestWorkerPlayer implements PlayerBindingContext<Object> {
 	private final String name;
 	private final UUID uniqueId;
 	private final MinecraftVersion clientVersion;
-	private final NativeSessionBindings sessions = new NativeSessionBindings();
+	private final ConnectionBindings connections = new ConnectionBindings();
 	private final WorkerProtocols noProtocols = WorkerProtocols.builder(LIBRARY_ID).build();
 	private final List<Emitted> emitted = new CopyOnWriteArrayList<>();
-	private volatile @Nullable Object session;
+	private volatile boolean connected;
 	private volatile @NotNull ViewRotation rotation = new ViewRotation(0, 0);
 
 	/**
@@ -88,27 +90,25 @@ public class TestWorkerPlayer implements PlayerBindingContext<Object> {
 	}
 
 	/**
-	 * Opens a new session, unless one is open, and runs every connection binding for it.
+	 * Opens a new connection, unless one is open, and runs every connection binding for it.
 	 */
 	@Override
 	public synchronized void connect() {
-		if (session != null) return;
+		if (connected) return;
 
-		Object opened = new Object();
-		session = opened;
-		sessions.attach(opened);
+		connected = true;
+		connections.start();
 	}
 
 	/**
-	 * Ends the open session, if any, and closes the bindings of its connection.
+	 * Ends the open connection, if any, and closes its bindings.
 	 */
 	@Override
 	public synchronized void disconnect() {
-		Object current = session;
-		if (current == null) return;
+		if (!connected) return;
 
-		session = null;
-		sessions.end(current);
+		connected = false;
+		connections.end();
 		disconnected();
 	}
 
@@ -119,30 +119,26 @@ public class TestWorkerPlayer implements PlayerBindingContext<Object> {
 	}
 
 	/**
-	 * Tells whether a session is open.
+	 * Tells whether a connection is open.
 	 *
 	 * @return whether the player is connected
 	 */
 	public boolean connected() {
-		return session != null;
+		return connected;
+	}
+
+	/**
+	 * Refuses what only an open connection carries, as a library's player does while disconnected.
+	 *
+	 * @throws IllegalStateException when the player is not connected
+	 */
+	protected void requireConnected() {
+		if (!connected) throw new IllegalStateException("Player '" + name + "' is not connected");
 	}
 
 	@Override
-	public @NotNull Object nativeSession() {
-		Object current = session;
-		if (current == null) throw new IllegalStateException("Player '" + name + "' is not connected");
-
-		return current;
-	}
-
-	@Override
-	public boolean isCurrentNativeSession(@NotNull Object nativeSession) {
-		return session == nativeSession;
-	}
-
-	@Override
-	public @NotNull Subscription bindNativeSession(@NotNull Function<Object, Subscription> listener) {
-		return sessions.register(listener);
+	public @NotNull Subscription bindConnection(@NotNull Supplier<Subscription> listener) {
+		return connections.register(listener);
 	}
 
 	@Override
@@ -198,7 +194,7 @@ public class TestWorkerPlayer implements PlayerBindingContext<Object> {
 	}
 
 	/**
-	 * Runs once the player's session ended, after the bindings of its connection closed, as a library tells its
+	 * Runs once the player's connection ended, after the bindings of its connection closed, as a library tells its
 	 * protocol that the connection closed.
 	 */
 	protected void disconnected() {

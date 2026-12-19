@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundClea
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetSubtitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitlesAnimation;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +31,7 @@ final class ClientTitles {
 	private static final long TICK_NANOS = 50_000_000L;
 
 	@NotNull
-	private final PlayerBindingContext<Object> player;
+	private final PlayerBindingContext<NoNativeSession> player;
 	@NotNull
 	private final LongSupplier nanoClock;
 	private @Nullable String title;

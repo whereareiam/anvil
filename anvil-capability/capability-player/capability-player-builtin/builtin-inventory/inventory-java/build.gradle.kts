@@ -7,7 +7,7 @@ description = "Java Edition side of the built-in inventory capability: its worke
 
 dependencies {
 	implementation(projects.anvilCapability.capabilityPlayer.capabilityPlayerBuiltin.builtinInventory.inventoryApi)
-	implementation(projects.anvilEdition.editionJava.javaData.dataItem)
+	implementation(projects.anvilEdition.editionJava.javaData.dataRegistry)
 	implementation(projects.anvilEdition.editionJava.javaProtocol.protocolApi)
 	implementation(projects.anvilPlayer.playerApi)
 

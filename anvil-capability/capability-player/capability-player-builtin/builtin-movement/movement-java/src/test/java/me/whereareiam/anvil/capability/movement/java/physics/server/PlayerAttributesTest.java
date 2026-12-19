@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.LivingAttributes;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,7 @@ class PlayerAttributesTest {
 	void takesThePlayersOwnAttributesWhereTheClientsVersionHasThem() {
 		AttributeMap older = player("1.19.4");
 		AttributeMap current = player("1.21.11");
-		List<AttributeSnapshot> sneaking = List.of(new AttributeSnapshot("minecraft:sneaking_speed", 1.0, List.of()));
+		List<AttributeSnapshot> sneaking = List.of(new AttributeSnapshot(Key.minecraft("sneaking_speed"), 1.0, List.of()));
 
 		older.update(sneaking);
 		current.update(sneaking);

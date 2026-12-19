@@ -5,6 +5,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketD
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.packet.Packet;
+import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.util.List;
 public final class McProtocolClientAdapter extends JavaClient<Session> {
 	private static final TextTranslator TEXT = new TextTranslator();
 	private static final ItemTranslator ITEMS = new ComponentItemTranslator(TEXT);
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftCodec.CODEC.getProtocolVersion());
 
 	/**
 	 * Creates the client of the MCProtocolLib 1.20.6 release.
@@ -37,15 +39,15 @@ public final class McProtocolClientAdapter extends JavaClient<Session> {
 				new BorderPackets(),
 				new ChatPackets(TEXT),
 				new ChunkPackets(level, demand),
-				new CommandPackets(),
+				new CommandPackets(REGISTRIES),
 				new ConfigurationPackets(registries),
 				new ConnectionPackets(registries, level),
 				new CookiePackets(),
-				new EffectPackets(),
-				new EntityPackets(TEXT, ITEMS),
+				new EffectPackets(REGISTRIES),
+				new EntityPackets(TEXT, ITEMS, REGISTRIES),
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
-				new InventoryPackets(TEXT, ITEMS),
+				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
 				new SoundPackets(),

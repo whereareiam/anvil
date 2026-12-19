@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.capability.session;
 
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -12,7 +13,7 @@ import java.util.Optional;
  * Installs the session lifecycle operations into the native worker of any protocol library. The operations
  * only drive the player's own lifecycle controls, so the binding never touches the native session.
  */
-public final class SessionBinding implements WorkerExtension<Object> {
+public final class SessionBinding implements WorkerExtension<NoNativeSession> {
 	@Override
 	public @NotNull String id() {
 		return SessionProvider.ID;
@@ -24,12 +25,12 @@ public final class SessionBinding implements WorkerExtension<Object> {
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<Object> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
 		operations.register(SessionOperations.CONNECT, ignored -> {
 			player.connect();
 			return null;

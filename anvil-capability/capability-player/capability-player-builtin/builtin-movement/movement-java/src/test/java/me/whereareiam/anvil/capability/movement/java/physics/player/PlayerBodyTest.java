@@ -13,6 +13,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEv
 import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
 import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,8 +34,8 @@ class PlayerBodyTest {
 
 	@Test
 	void passesThroughBlocksAsASpectator() {
-		TestClient client = new TestClient("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone");
-		for (int y = 65; y < 68; y++) client.floor(0, 15, y, 10, 10, "minecraft:stone");
+		TestClient client = new TestClient("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"));
+		for (int y = 65; y < 68; y++) client.floor(0, 15, y, 10, 10, Key.minecraft("stone"));
 		PlayerState state = client.send().state(GameMode.SURVIVAL);
 		state.gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 3.0F));
 		PlayerSimulation player = client.simulation(state, 8.5, 65.0, 8.5);
@@ -63,7 +64,7 @@ class PlayerBodyTest {
 		TestClient client = new TestClient("1.21.11").join().load(0, 0).send();
 		PlayerState state = client.state(GameMode.SURVIVAL);
 		state.effect(ClientboundUpdateMobEffect.builder().entityId(new EntityId(TestClient.ENTITY_ID.value() + 1))
-				.effect("minecraft:slow_falling").amplifier(0).duration(200).build());
+				.effect(Key.minecraft("slow_falling")).amplifier(0).duration(200).build());
 		PlayerSimulation player = client.simulation(state, 8.5, 100.0, 8.5);
 
 		player.tick(MovementInput.NONE);
@@ -82,10 +83,10 @@ class PlayerBodyTest {
 	}
 
 	private static double firstStep(@NotNull String version, @NotNull List<AttributeModifier> modifiers) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		PlayerState state = client.state(GameMode.SURVIVAL);
 		state.attributes(new ClientboundUpdateAttributes(TestClient.ENTITY_ID,
-				List.of(new AttributeSnapshot("minecraft:movement_speed", 0.1F, modifiers))));
+				List.of(new AttributeSnapshot(Key.minecraft("movement_speed"), 0.1F, modifiers))));
 		PlayerSimulation player = client.simulation(state, 8.5, 65.0, 2.5);
 		PlayerSimulationTest.settle(player);
 

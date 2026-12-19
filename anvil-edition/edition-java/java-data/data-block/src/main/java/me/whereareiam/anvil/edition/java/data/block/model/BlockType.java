@@ -6,12 +6,14 @@ import lombok.Value;
 import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * One block of a protocol's registry, such as {@code minecraft:stone}, with what vanilla's movement code needs from it.
@@ -36,9 +38,9 @@ public class BlockType {
 	 */
 	int id;
 	/**
-	 * The namespaced name, such as {@code minecraft:oak_stairs}.
+	 * The block's key, such as {@code minecraft:oak_stairs}.
 	 */
-	@NotNull String name;
+	@NotNull Key name;
 	/**
 	 * The global ID of the block's first state.
 	 */
@@ -95,6 +97,16 @@ public class BlockType {
 			named.put(properties.get(index).name(), values[index]);
 
 		return Collections.unmodifiableMap(named);
+	}
+
+	/**
+	 * Finds one of the block's state properties.
+	 *
+	 * @param name the property's name, such as {@code waterlogged}
+	 * @return the property, or empty when the block has none of that name
+	 */
+	public @NotNull Optional<BlockProperty> property(@NotNull String name) {
+		return properties.stream().filter(property -> property.name().equals(name)).findFirst();
 	}
 
 	/**

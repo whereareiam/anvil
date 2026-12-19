@@ -21,10 +21,10 @@ public final class AgentOperations {
 	/**
 	 * Reports platform identity during connection readiness checks. The request is an empty object.
 	 */
-	public static final @NotNull AgentOperation<Object, AgentPingResponse> PING =
-			AgentOperation.<Object, AgentPingResponse>builder()
+	public static final @NotNull AgentOperation<Void, AgentPingResponse> PING =
+			AgentOperation.<Void, AgentPingResponse>builder()
 					.name("ping")
-					.requestType(Object.class)
+					.requestType(Void.class)
 					.responseType(AgentPingResponse.class)
 					.build();
 

@@ -9,6 +9,7 @@ import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -27,28 +28,35 @@ import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * The worker extensions one library's worker runs, and each player's bindings of them. A library creates it once
  * per worker and binds every player it creates; it then reports {@link #capabilities()} and {@link #unavailable()} to
  * the host, which composes only the capabilities installed.
  *
- * <p>An extension is installed when it targets this library, or every library, and accepts the worker's native
- * session type. Each extension binds a player through its own scope: its operations are buffered and its listeners
- * tracked until its binding returns. An extension whose session type is missing from the loaded release, whose
- * binding fails to link, whose protocol or adapter the player lacks, or whose own service lookup fails leaves
+ * <p>An extension is installed when it targets this library, or every library, and its native session type fits
+ * the worker's: an extension whose type is {@link NoNativeSession} needs no session and is installed by every worker,
+ * binding through a view of the player that hands out none; any other type must be assignable from the worker's
+ * session type, and a worker whose players have no native sessions, whose type is {@code NoNativeSession}, installs
+ * no such extension. Each extension binds a player through its own scope: its operations are buffered and its
+ * listeners tracked until its binding returns. An extension whose session type is missing from the loaded release,
+ * whose binding fails to link, whose protocol or adapter the player lacks, or whose own service lookup fails leaves
  * nothing behind and is reported unavailable with the reason, for this and every later player, without failing the
  * player.</p>
  *
  * <pre>{@code
- * WorkerExtensions extensions = WorkerExtensions.discover(LIBRARY_ID, client.sessionType(), Set.of("create"));
- * WorkerExtensions.PlayerBindings bindings = extensions.bind(player, protocols);
+ * WorkerExtensions<Session> extensions = WorkerExtensions.discover(LIBRARY_ID, client.sessionType(), Set.of("create"));
+ * WorkerExtensions<Session>.PlayerBindings bindings = extensions.bind(player, protocols);
  * }</pre>
+ *
+ * @param <S> the native session type of the worker's players, or {@link NoNativeSession} when they have none
  */
-public final class WorkerExtensions {
+public final class WorkerExtensions<S> {
 	private final String libraryId;
+	private final Class<S> nativeSessionType;
 	private final Set<String> reservedOperations;
-	private final Map<String, WorkerExtension<Object>> extensions = new LinkedHashMap<>();
+	private final Map<String, Installed<S>> extensions = new LinkedHashMap<>();
 	private final Map<String, String> unavailable = new LinkedHashMap<>();
 
 	/**
@@ -57,14 +65,15 @@ public final class WorkerExtensions {
 	 * A failure to read the provider configuration itself ends the discovery with the same diagnostic.
 	 *
 	 * @param libraryId the library whose worker runs the extensions
-	 * @param nativeSessionType class of the worker's native sessions
+	 * @param nativeSessionType class of the worker's native sessions, or {@code NoNativeSession.class}
 	 * @param reservedOperations operation IDs the library's own transport uses, which no extension may register
+	 * @param <S> the native session type of the worker's players
 	 * @return the extensions selected for this worker
 	 * @throws IllegalStateException when two selected extensions share a capability ID
 	 */
-	public static @NotNull WorkerExtensions discover(
+	public static <S> @NotNull WorkerExtensions<S> discover(
 			@NotNull String libraryId,
-			@NotNull Class<?> nativeSessionType,
+			@NotNull Class<S> nativeSessionType,
 			@NotNull Set<String> reservedOperations
 	) {
 		List<WorkerExtension<?>> discovered = new ArrayList<>();
@@ -79,7 +88,7 @@ public final class WorkerExtensions {
 			}
 		}
 
-		return new WorkerExtensions(libraryId, nativeSessionType, reservedOperations, discovered);
+		return new WorkerExtensions<>(libraryId, nativeSessionType, reservedOperations, discovered);
 	}
 
 	private static boolean hasNext(Iterator<?> providers) {
@@ -100,18 +109,19 @@ public final class WorkerExtensions {
 	 * Selects extensions from explicit candidates.
 	 *
 	 * @param libraryId the library whose worker runs the extensions
-	 * @param nativeSessionType class of the worker's native sessions
+	 * @param nativeSessionType class of the worker's native sessions, or {@code NoNativeSession.class}
 	 * @param reservedOperations operation IDs the library's own transport uses, which no extension may register
 	 * @param candidates extensions of any library
 	 * @throws IllegalStateException when two candidates of this worker share a capability ID
 	 */
 	public WorkerExtensions(
 			@NotNull String libraryId,
-			@NotNull Class<?> nativeSessionType,
+			@NotNull Class<S> nativeSessionType,
 			@NotNull Set<String> reservedOperations,
 			@NotNull Collection<? extends WorkerExtension<?>> candidates
 	) {
 		this.libraryId = libraryId;
+		this.nativeSessionType = nativeSessionType;
 		this.reservedOperations = Set.copyOf(reservedOperations);
 		for (WorkerExtension<?> candidate : candidates) {
 			boolean otherLibrary = candidate.libraryId().filter(library -> !library.equals(libraryId)).isPresent();
@@ -119,23 +129,48 @@ public final class WorkerExtensions {
 			if (extensions.containsKey(candidate.id()) || unavailable.containsKey(candidate.id()))
 				throw new IllegalStateException("Duplicate worker capability: " + candidate.id());
 
-			Class<?> required;
-			try {
-				required = candidate.nativeSessionType();
-			} catch (LinkageError failure) {
-				unavailable.put(candidate.id(), reason(failure));
-				continue;
-			}
-			if (!required.isAssignableFrom(nativeSessionType)) {
-				unavailable.put(candidate.id(), "requires native session " + required.getName() + ", but the "
-						+ libraryId + " worker provides " + nativeSessionType.getName());
-				continue;
-			}
-
-			@SuppressWarnings("unchecked")
-			WorkerExtension<Object> extension = (WorkerExtension<Object>) candidate;
-			extensions.put(extension.id(), extension);
+			select(candidate);
 		}
+	}
+
+	/**
+	 * Installs a candidate of this worker's library by its native session type, or records why it is unavailable.
+	 * The service loader hands out extensions of an unknown session type; the type the candidate declares, checked
+	 * here, is the one its binding receives.
+	 */
+	@SuppressWarnings("unchecked")
+	private void select(WorkerExtension<?> candidate) {
+		Class<?> required;
+		try {
+			required = candidate.nativeSessionType();
+		} catch (LinkageError failure) {
+			unavailable.put(candidate.id(), reason(failure));
+			return;
+		}
+
+		if (required == NoNativeSession.class) {
+			extensions.put(candidate.id(), new Sessionless<>((WorkerExtension<NoNativeSession>) candidate));
+			return;
+		}
+
+		String refusal = refusal(required);
+		if (refusal != null) {
+			unavailable.put(candidate.id(), refusal);
+			return;
+		}
+
+		extensions.put(candidate.id(), new Native<>((WorkerExtension<S>) candidate));
+	}
+
+	private @Nullable String refusal(Class<?> required) {
+		if (nativeSessionType == NoNativeSession.class)
+			return "requires native session " + required.getName() + ", but the " + libraryId
+					+ " worker's players have no native sessions";
+		if (!required.isAssignableFrom(nativeSessionType))
+			return "requires native session " + required.getName() + ", but the " + libraryId + " worker provides "
+					+ nativeSessionType.getName();
+
+		return null;
 	}
 
 	/**
@@ -147,17 +182,18 @@ public final class WorkerExtensions {
 	 * @return the player's bindings and operations
 	 */
 	public synchronized @NotNull PlayerBindings bind(
-			@NotNull PlayerBindingContext<Object> player,
+			@NotNull PlayerBindingContext<S> player,
 			@NotNull WorkerProtocols protocols
 	) {
 		var bindings = new PlayerBindings();
 		try {
-			for (WorkerExtension<Object> extension : List.copyOf(extensions.values())) {
-				String failure = bindings.bind(extension, player, protocols);
+			for (Installed<S> installed : List.copyOf(extensions.values())) {
+				String failure = bindings.bind(installed, player, protocols);
 				if (failure == null) continue;
 
-				extensions.remove(extension.id());
-				unavailable.put(extension.id(), failure);
+				String id = installed.extension().id();
+				extensions.remove(id);
+				unavailable.put(id, failure);
 			}
 
 			bindings.installing = false;
@@ -223,16 +259,23 @@ public final class WorkerExtensions {
 		private boolean installing = true;
 
 		/**
+		 * Binds one installed extension through the view of the player its session type asks for.
+		 *
+		 * @return the linkage, service configuration or protocol failure reason, or null when the extension was bound
+		 */
+		private @Nullable String bind(Installed<S> installed, PlayerBindingContext<S> player, WorkerProtocols protocols) {
+			return switch (installed) {
+				case Sessionless<S>(var extension) -> bind(extension, new ExtensionScope<>(player, protocols));
+				case Native<S>(var extension) -> bind(extension, new NativeScope(player, protocols));
+			};
+		}
+
+		/**
 		 * Binds one extension through its own scope, keeping its operations only when the binding returns.
 		 *
 		 * @return the linkage, service configuration or protocol failure reason, or null when the extension was bound
 		 */
-		private @Nullable String bind(
-				WorkerExtension<Object> extension,
-				PlayerBindingContext<Object> player,
-				WorkerProtocols protocols
-		) {
-			ExtensionScope scope = new ExtensionScope(player, protocols);
+		private <T> @Nullable String bind(WorkerExtension<T> extension, ExtensionScope<T> scope) {
 			WorkerBinding binding;
 			try {
 				binding = extension.bind(scope, scope);
@@ -290,11 +333,12 @@ public final class WorkerExtensions {
 
 		/**
 		 * One extension's view of the player while it binds: operations are buffered and listener registrations
-		 * tracked, so a binding that fails can be released completely.
+		 * tracked, so a binding that fails can be released completely. This view hands out no native session, as an
+		 * extension that needs none receives it; {@link NativeScope} hands out the player's.
 		 */
 		@RequiredArgsConstructor
-		private final class ExtensionScope implements PlayerBindingContext<Object>, OperationRegistry {
-			private final PlayerBindingContext<Object> player;
+		private class ExtensionScope<T> implements PlayerBindingContext<T>, OperationRegistry {
+			protected final PlayerBindingContext<S> player;
 			private final WorkerProtocols protocols;
 			private final Map<String, WorkerOperation<?, ?>> pending = new LinkedHashMap<>();
 			private final List<Subscription> subscriptions = new ArrayList<>();
@@ -325,7 +369,7 @@ public final class WorkerExtensions {
 				subscriptions.clear();
 			}
 
-			private void track(Subscription subscription) {
+			protected void track(Subscription subscription) {
 				if (open) subscriptions.add(subscription);
 			}
 
@@ -360,18 +404,8 @@ public final class WorkerExtensions {
 			}
 
 			@Override
-			public @NotNull Object nativeSession() {
-				return player.nativeSession();
-			}
-
-			@Override
-			public boolean isCurrentNativeSession(@NotNull Object nativeSession) {
-				return player.isCurrentNativeSession(nativeSession);
-			}
-
-			@Override
-			public @NotNull Subscription bindNativeSession(@NotNull Function<Object, Subscription> listener) {
-				Subscription subscription = player.bindNativeSession(listener);
+			public @NotNull Subscription bindConnection(@NotNull Supplier<Subscription> listener) {
+				Subscription subscription = player.bindConnection(listener);
 				track(subscription);
 
 				return subscription;
@@ -402,5 +436,52 @@ public final class WorkerExtensions {
 				return player.adapter(port);
 			}
 		}
+
+		/**
+		 * The view of the player for an extension of the worker's native session type, which hands out the player's
+		 * sessions.
+		 */
+		private final class NativeScope extends ExtensionScope<S> {
+			private NativeScope(PlayerBindingContext<S> player, WorkerProtocols protocols) {
+				super(player, protocols);
+			}
+
+			@Override
+			public @NotNull S nativeSession() {
+				return player.nativeSession();
+			}
+
+			@Override
+			public boolean isCurrentNativeSession(@NotNull S nativeSession) {
+				return player.isCurrentNativeSession(nativeSession);
+			}
+
+			@Override
+			public @NotNull Subscription bindNativeSession(@NotNull Function<S, Subscription> listener) {
+				Subscription subscription = player.bindNativeSession(listener);
+				track(subscription);
+
+				return subscription;
+			}
+		}
+	}
+
+	/**
+	 * An installed extension, by what its binding receives of the player's native sessions.
+	 */
+	private sealed interface Installed<S> {
+		@NotNull WorkerExtension<?> extension();
+	}
+
+	/**
+	 * An extension that needs no native session.
+	 */
+	private record Sessionless<S>(@NotNull WorkerExtension<NoNativeSession> extension) implements Installed<S> {
+	}
+
+	/**
+	 * An extension of the worker's native session type, or a supertype of it.
+	 */
+	private record Native<S>(@NotNull WorkerExtension<S> extension) implements Installed<S> {
 	}
 }

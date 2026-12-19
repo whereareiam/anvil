@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.agent.client;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import org.junit.jupiter.api.Test;
@@ -22,36 +23,35 @@ class ProcessAgentClientTest {
 		List<String> calls = new ArrayList<>();
 		ProcessAgentClient borrowed = new ProcessAgentClient();
 		borrowed.attach(agent("old", calls));
-		borrowed.request("before", null, Boolean.class);
+		borrowed.request(operation("before"), null);
 		borrowed.close();
-		assertThrows(AgentException.class, () -> borrowed.request("during", null, Boolean.class));
+		assertThrows(AgentException.class, () -> borrowed.request(operation("during"), null));
 		borrowed.attach(agent("new", calls));
-		borrowed.request("after", null, Boolean.class);
+		borrowed.request(operation("after"), null);
 		borrowed.close();
 		borrowed.close();
 
 		assertEquals(List.of("old:before", "old:close", "new:after", "new:close"), calls);
-		assertThrows(AgentException.class, () -> borrowed.request("closed", null, Boolean.class));
+		assertThrows(AgentException.class, () -> borrowed.request(operation("closed"), null));
 	}
 
 	@Test
 	void reportsUnavailableConnectionsAcrossRestarts() {
 		ProcessAgentClient client = new ProcessAgentClient();
 		assertFalse(client.available());
-		assertThrows(AgentUnavailableException.class, () -> client.request("probe", null, Boolean.class));
+		assertThrows(AgentUnavailableException.class, () -> client.request(operation("probe"), null));
 
 		List<String> calls = new ArrayList<>();
 		client.attach(agent("first", calls));
 		assertTrue(client.available());
-		assertTrue(client.request("probe", null, Boolean.class));
+		assertTrue(client.request(operation("probe"), null));
 		client.close();
 		assertFalse(client.available());
-		assertThrows(AgentUnavailableException.class, () -> client.request("probe", null, String.class));
-		assertThrows(AgentUnavailableException.class, () -> client.request("probe", null, Boolean.class));
+		assertThrows(AgentUnavailableException.class, () -> client.request(operation("probe"), null));
 
 		client.attach(agent("second", calls));
 		assertTrue(client.available());
-		assertTrue(client.request("probe", null, Boolean.class));
+		assertTrue(client.request(operation("probe"), null));
 		client.close();
 		assertFalse(client.available());
 		assertEquals(List.of("first:probe", "first:close", "second:probe", "second:close"), calls);
@@ -72,7 +72,7 @@ class ProcessAgentClientTest {
 			var failure = assertThrows(IllegalStateException.class, () -> borrowed.attach(rejected));
 			assertEquals("Close the current agent connection before attaching another", failure.getMessage());
 			assertArrayEquals(new Throwable[]{cleanup}, failure.getSuppressed());
-			borrowed.request("still-connected", null, Boolean.class);
+			borrowed.request(operation("still-connected"), null);
 		}
 
 		assertEquals(List.of("active:still-connected", "active:close"), calls);
@@ -82,8 +82,13 @@ class ProcessAgentClientTest {
 		return (AgentClient) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{AgentClient.class},
 				(proxy, method, arguments) -> {
 					if (method.getName().equals("available")) return true;
-					calls.add(generation + ":" + (arguments == null ? method.getName() : arguments[0]));
+					calls.add(generation + ":" + (arguments != null && arguments[0] instanceof AgentOperation<?, ?> operation
+							? operation.name() : method.getName()));
 					return method.getName().equals("request") ? true : null;
 				});
+	}
+
+	private static AgentOperation<Void, Boolean> operation(String name) {
+		return AgentOperation.<Void, Boolean>builder().name(name).requestType(Void.class).responseType(Boolean.class).build();
 	}
 }

@@ -7,6 +7,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.cloudburstmc.nbt.NbtMap;
 import org.geysermc.mcprotocollib.network.packet.Packet;
@@ -20,7 +21,7 @@ import java.util.Set;
 
 /**
  * Configuration of the MCProtocolLib releases from 1.20.5 on: the registry data of every synchronized registry, with
- * each entry's data translated by {@link NbtTranslator}, which the translation also records in the connection's
+ * each entry's data mapped by {@link NbtMapper}, which the translation also records in the connection's
  * {@link SynchronizedRegistries} for the packets that name an entry by ID. Each release's {@code ConfigurationPackets}
  * reads an entry's data, whose type Minecraft 26.3 widened to any tag.
  */
@@ -40,9 +41,10 @@ public abstract class ConfigurationTranslation implements PacketTranslation<Pack
 		List<me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry> entries = registry.getEntries()
 				.stream()
 				.map(entry -> new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
-						entry.getId().asString(), data(entry)))
+						Key.parse(entry.getId().asString()), data(entry)))
 				.toList();
-		ClientboundRegistryData decoded = new ClientboundRegistryData(registry.getRegistry().asString(), entries);
+		ClientboundRegistryData decoded = new ClientboundRegistryData(Key.parse(registry.getRegistry().asString()),
+				entries);
 		registries.record(decoded);
 
 		return decoded;
@@ -68,6 +70,6 @@ public abstract class ConfigurationTranslation implements PacketTranslation<Pack
 	 * @return the protocol's compound
 	 */
 	protected static @NotNull NbtCompound compound(@NotNull NbtMap compound) {
-		return NbtTranslator.compound(compound);
+		return NbtMapper.compound(compound);
 	}
 }

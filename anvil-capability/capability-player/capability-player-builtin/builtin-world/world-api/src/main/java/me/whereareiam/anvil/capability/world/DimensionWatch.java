@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.world;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -14,14 +15,13 @@ import java.util.function.Predicate;
  * change the previous one found, so a dimension entered again is matched once per wait and never by a change from
  * before the watch.
  *
- * <p>A dimension is named by its level's key. A key without a namespace, such as {@code the_nether}, is in the
- * {@code minecraft} namespace, as in the game's commands.</p>
+ * <p>A dimension is named by its level's key, such as {@code minecraft:the_nether}.</p>
  *
  * <pre>{@code
  * DimensionWatch dimensions = world.dimensions();
  * messages.command("warp arena");
- * dimensions.entered("minecraft:arena");
- * dimensions.neverEntered("minecraft:overworld", Duration.ofSeconds(2));
+ * dimensions.entered(Key.of("example", "arena"));
+ * dimensions.neverEntered(Key.minecraft("overworld"), Duration.ofSeconds(2));
  * }</pre>
  */
 public interface DimensionWatch {
@@ -31,7 +31,7 @@ public interface DimensionWatch {
 	 * @param dimension key of the dimension's level
 	 * @return the change into it
 	 */
-	default @NotNull DimensionChange entered(@NotNull String dimension) {
+	default @NotNull DimensionChange entered(@NotNull Key dimension) {
 		return entered(dimension, SimulatedPlayer.DEFAULT_TIMEOUT);
 	}
 
@@ -44,7 +44,7 @@ public interface DimensionWatch {
 	 * @return the change into it
 	 * @throws IllegalStateException when the player does not enter the dimension in time
 	 */
-	default @NotNull DimensionChange entered(@NotNull String dimension, @NotNull Duration timeout) {
+	default @NotNull DimensionChange entered(@NotNull Key dimension, @NotNull Duration timeout) {
 		return changed(entering(dimension), timeout);
 	}
 
@@ -65,7 +65,7 @@ public interface DimensionWatch {
 	 * @param duration how long the player may not enter it
 	 * @throws IllegalStateException as soon as the player has entered it since the previous wait
 	 */
-	default void neverEntered(@NotNull String dimension, @NotNull Duration duration) {
+	default void neverEntered(@NotNull Key dimension, @NotNull Duration duration) {
 		neverChanged(entering(dimension), duration);
 	}
 
@@ -99,11 +99,10 @@ public interface DimensionWatch {
 	/**
 	 * Matches a change into a dimension from another one or from no level.
 	 *
-	 * @param dimension key of the dimension's level, with or without its namespace
+	 * @param dimension key of the dimension's level
 	 * @return condition on a change
 	 */
-	static @NotNull Predicate<DimensionChange> entering(@NotNull String dimension) {
-		String key = dimension.indexOf(':') < 0 ? "minecraft:" + dimension : dimension;
-		return change -> change.to().equals(key) && !key.equals(change.from());
+	static @NotNull Predicate<DimensionChange> entering(@NotNull Key dimension) {
+		return change -> change.to().equals(dimension) && !dimension.equals(change.from());
 	}
 }

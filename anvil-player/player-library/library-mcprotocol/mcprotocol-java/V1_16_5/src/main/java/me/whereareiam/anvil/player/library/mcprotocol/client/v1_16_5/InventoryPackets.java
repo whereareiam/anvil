@@ -35,8 +35,8 @@ final class InventoryPackets extends InventoryTranslation {
 
 	private final AtomicInteger actions = new AtomicInteger();
 
-	InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(text, items);
+	InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items, @NotNull RegistryTranslator registries) {
+		super(text, items, registries);
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.gradle.artifact;
 
+import me.whereareiam.anvil.integration.gradle.artifact.type.ArtifactNotation;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Configuration;
 import org.gradle.api.file.FileCollection;
@@ -27,22 +28,22 @@ class ArtifactRegistryTest {
 		Project project = project();
 		ArtifactRegistry registry = new ArtifactRegistry(project);
 		List<String> heard = new ArrayList<>();
-		registry.register("plugin", "plugin.jar");
+		registry.register("plugin", files(project, "plugin.jar"));
 
 		registry.onRegistered((name, files) -> heard.add(name));
-		registry.register("extension", "extension.jar");
+		registry.register("extension", files(project, "extension.jar"));
 
 		assertEquals(List.of("plugin", "extension"), heard);
 	}
 
 	@Test
-	void readsAPathAsTheFileItNames() {
+	void takesFilesAsTheyAre() {
 		Project project = project();
 		ArtifactRegistry registry = new ArtifactRegistry(project);
 		List<FileCollection> registered = new ArrayList<>();
 		registry.onRegistered((name, files) -> registered.add(files));
 
-		registry.register("plugin", "libs/plugin.jar");
+		registry.register("plugin", files(project, "libs/plugin.jar"));
 
 		assertEquals(Set.of(new File(project.getProjectDir(), "libs/plugin.jar")), registered.getFirst().getFiles());
 	}
@@ -55,8 +56,8 @@ class ArtifactRegistryTest {
 		List<FileCollection> registered = new ArrayList<>();
 		registry.onRegistered((name, files) -> registered.add(files));
 
-		registry.register("producer", producer);
-		registry.register("library", "com.example:library:1.0");
+		registry.register("producer", ArtifactNotation.project(producer));
+		registry.register("library", ArtifactNotation.coordinate("com.example:library:1.0"));
 
 		for (FileCollection files : registered)
 			assertFalse(assertInstanceOf(Configuration.class, files).isTransitive());
@@ -64,12 +65,24 @@ class ArtifactRegistryTest {
 
 	@Test
 	void refusesNamesOutsideItsAlphabetAndDuplicates() {
-		ArtifactRegistry registry = new ArtifactRegistry(project());
-		registry.register("my-plugin_1.0", "plugin.jar");
+		Project project = project();
+		ArtifactRegistry registry = new ArtifactRegistry(project);
+		ArtifactNotation plugin = files(project, "plugin.jar");
+		registry.register("my-plugin_1.0", plugin);
 
-		assertThrows(IllegalArgumentException.class, () -> registry.register("my plugin", "plugin.jar"));
-		assertThrows(IllegalArgumentException.class, () -> registry.register("plugin/jar", "plugin.jar"));
-		assertThrows(IllegalArgumentException.class, () -> registry.register("my-plugin_1.0", "other.jar"));
+		assertThrows(IllegalArgumentException.class, () -> registry.register("my plugin", plugin));
+		assertThrows(IllegalArgumentException.class, () -> registry.register("plugin/jar", plugin));
+		assertThrows(IllegalArgumentException.class, () -> registry.register("my-plugin_1.0", files(project, "other.jar")));
+	}
+
+	@Test
+	void refusesACoordinateWithoutGroupNameAndVersion() {
+		assertThrows(IllegalArgumentException.class, () -> ArtifactNotation.coordinate("plugin.jar"));
+		assertThrows(IllegalArgumentException.class, () -> ArtifactNotation.coordinate("com.example:library"));
+	}
+
+	private static ArtifactNotation files(Project project, String path) {
+		return ArtifactNotation.files(project.files(path));
 	}
 
 	private Project project() {

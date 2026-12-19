@@ -10,7 +10,6 @@ import com.github.steveice10.mc.protocol.data.game.window.ShiftClickItemParam;
 import com.github.steveice10.mc.protocol.data.game.window.SpreadItemParam;
 import com.github.steveice10.mc.protocol.data.game.window.WindowAction;
 import com.github.steveice10.mc.protocol.data.game.window.WindowActionParam;
-import com.github.steveice10.mc.protocol.data.game.window.WindowType;
 import com.github.steveice10.mc.protocol.packet.ingame.client.player.ClientPlayerChangeHeldItemPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.player.ServerPlayerChangeHeldItemPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.window.ServerCloseWindowPacket;
@@ -33,11 +32,9 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Server
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -47,8 +44,7 @@ import java.util.Set;
  * release's {@code InventoryPackets} reads the content and slot packets and builds the click packet, which gained the
  * container's state ID in Minecraft 1.17.
  *
- * <p>The library names menu types as the game's registry does, so their keys are the lowercase constant names in the
- * {@code minecraft} namespace; only the cartography table's menu has a shorter constant.</p>
+ * <p>Menu types are named by the registry data of the release's protocol ({@link RegistryTranslator}).</p>
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class InventoryTranslation implements PacketTranslation<Packet> {
@@ -61,7 +57,6 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	 * the middle one.
 	 */
 	private static final int DRAG_BUTTONS = 4;
-	private static final String CARTOGRAPHY_TABLE = "cartography_table";
 	private static final DropItemParam[] DROPS = {DropItemParam.DROP_FROM_SELECTED, DropItemParam.DROP_SELECTED_STACK};
 
 	/**
@@ -72,6 +67,10 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	 * Translates the release's item stacks.
 	 */
 	protected final @NotNull ItemTranslator items;
+	/**
+	 * Names the release's menu types.
+	 */
+	protected final @NotNull RegistryTranslator registries;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -90,7 +89,7 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ServerOpenWindowPacket open)
-			return new ClientboundOpenScreen(open.getWindowId(), menuType(open.getType()),
+			return new ClientboundOpenScreen(open.getWindowId(), registries.menu(open.getType()),
 					text.translate(DefaultComponentSerializer.get().deserialize(open.getName())));
 		if (packet instanceof ServerCloseWindowPacket close) return new ClientboundContainerClose(close.getWindowId());
 		if (packet instanceof ServerPlayerChangeHeldItemPacket held) return new ClientboundSetHeldSlot(held.getSlot());
@@ -128,11 +127,6 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 			@NotNull WindowAction action,
 			@NotNull WindowActionParam param
 	);
-
-	private static String menuType(WindowType type) {
-		String path = type == WindowType.CARTOGRAPHY ? CARTOGRAPHY_TABLE : type.name().toLowerCase(Locale.ROOT);
-		return Key.key(Key.MINECRAFT_NAMESPACE, path).asString();
-	}
 
 	private static WindowAction action(ServerboundContainerClick click) {
 		return switch (click.clickType()) {

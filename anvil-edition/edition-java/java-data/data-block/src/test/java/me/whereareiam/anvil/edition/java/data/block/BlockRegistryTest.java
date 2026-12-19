@@ -9,6 +9,7 @@ import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import me.whereareiam.anvil.edition.java.data.block.type.MovementBehaviour;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -66,7 +67,7 @@ class BlockRegistryTest {
 		assertTrue(registry.state(0).collision().isEmpty());
 		assertTrue(registry.isAir(state(registry, "minecraft:cave_air").id()));
 		BlockState stone = registry.state(1);
-		assertEquals("minecraft:stone", stone.block().name());
+		assertEquals(Key.minecraft("stone"), stone.block().name());
 		assertTrue(stone.collision().isFullBlock());
 		assertFalse(stone.isAir());
 		assertEquals(BlockKind.OTHER, stone.block().kind());
@@ -158,7 +159,7 @@ class BlockRegistryTest {
 		assertEquals(BlockKind.ICE, block(registry, "minecraft:frosted_ice").kind());
 		assertEquals(BlockKind.OTHER, block(registry, "minecraft:packed_ice").kind());
 		assertEquals(BlockKind.MOVING_PISTON, block(registry, "minecraft:moving_piston").kind());
-		registry.block("minecraft:powder_snow")
+		registry.block(Key.minecraft("powder_snow"))
 				.ifPresent(powderSnow -> assertEquals(BlockKind.POWDER_SNOW, powderSnow.kind()));
 		assertEquals(CollisionKind.DYNAMIC, block(registry, "minecraft:scaffolding").collision());
 		assertEquals(CollisionKind.OFFSET, block(registry, "minecraft:bamboo").collision());
@@ -199,7 +200,7 @@ class BlockRegistryTest {
 
 		assertThrows(IllegalArgumentException.class, () -> registry.state(-1));
 		assertThrows(IllegalArgumentException.class, () -> registry.state(registry.stateCount()));
-		assertTrue(registry.block("minecraft:no_such_block").isEmpty());
+		assertTrue(registry.block(Key.minecraft("no_such_block")).isEmpty());
 	}
 
 	@ParameterizedTest
@@ -226,7 +227,7 @@ class BlockRegistryTest {
 	}
 
 	private static @NotNull BlockType block(@NotNull BlockRegistry registry, @NotNull String name) {
-		return registry.block(name).orElseThrow(() -> new AssertionError(name + " is missing"));
+		return registry.block(Key.parse(name)).orElseThrow(() -> new AssertionError(name + " is missing"));
 	}
 
 	private static @NotNull BlockState state(@NotNull BlockRegistry registry, @NotNull String name) {

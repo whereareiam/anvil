@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.model.CommandTreeNode;
+import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
 import org.jetbrains.annotations.NotNull;
@@ -24,8 +25,6 @@ import java.util.List;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CommandVerifier {
-	private static final String SIGNED_ARGUMENT = "minecraft:message";
-
 	/**
 	 * Checks a command.
 	 *
@@ -86,7 +85,7 @@ public final class CommandVerifier {
 					continue;
 				}
 
-				potentials.add(parseAfter(child, end, signed || SIGNED_ARGUMENT.equals(child.parser())));
+				potentials.add(parseAfter(child, end, signed || child.parser() == ArgumentParser.MESSAGE));
 			}
 
 			if (potentials.isEmpty()) return new Parse(cursor, input.length(), failed || cursor < input.length(), last, signed);

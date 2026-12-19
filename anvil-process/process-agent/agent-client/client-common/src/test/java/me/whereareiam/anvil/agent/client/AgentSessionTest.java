@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.agent.client;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import org.junit.jupiter.api.Test;
@@ -42,16 +43,16 @@ class AgentSessionTest {
 			assertEquals("127.0.0.1", environment.get("ANVIL_AGENT_BIND"));
 			assertThrows(UnsupportedOperationException.class, () -> environment.put("new", "value"));
 			assertTrue(tokens.isEmpty());
-			assertThrows(AgentException.class, () -> client.request("before-start", null, Boolean.class));
+			assertThrows(AgentException.class, () -> client.request(operation("before-start"), null));
 
 			session.connect();
 			session.connect();
 			assertEquals(List.of(token), tokens);
-			assertTrue(client.request("ready", null, Boolean.class));
+			assertTrue(client.request(operation("ready"), null));
 		}
 
 		assertEquals(List.of("first:ready", "first:close"), calls);
-		assertThrows(AgentException.class, () -> client.request("after-cleanup", null, Boolean.class));
+		assertThrows(AgentException.class, () -> client.request(operation("after-cleanup"), null));
 	}
 
 	@Test
@@ -88,7 +89,7 @@ class AgentSessionTest {
 			client.close();
 			second.connect();
 			first.close();
-			assertTrue(client.request("current", null, Boolean.class));
+			assertTrue(client.request(operation("current"), null));
 		}
 
 		assertEquals(List.of("first:close", "second:current", "second:close"), calls);
@@ -113,7 +114,7 @@ class AgentSessionTest {
 			var failure = assertThrows(IllegalStateException.class, second::connect);
 			assertArrayEquals(new Throwable[]{cleanupFailure}, failure.getSuppressed());
 			second.close();
-			assertTrue(client.request("still-connected", null, Boolean.class));
+			assertTrue(client.request(operation("still-connected"), null));
 		}
 
 		assertEquals(1, rejectedCloses.get());
@@ -128,7 +129,7 @@ class AgentSessionTest {
 			throw connectionFailure;
 		})) {
 			assertSame(connectionFailure, assertThrows(AgentException.class, session::connect));
-			assertThrows(AgentException.class, () -> client.request("unavailable", null, Boolean.class));
+			assertThrows(AgentException.class, () -> client.request(operation("unavailable"), null));
 		}
 	}
 
@@ -151,7 +152,7 @@ class AgentSessionTest {
 			assertSame(cleanupFailure, assertThrows(AgentException.class, first::close));
 			first.close();
 			second.connect();
-			assertTrue(client.request("current", null, Boolean.class));
+			assertTrue(client.request(operation("current"), null));
 		}
 
 		assertEquals(1, failedCloses.get());
@@ -166,8 +167,13 @@ class AgentSessionTest {
 		return (AgentClient) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{AgentClient.class},
 				(proxy, method, arguments) -> {
 					if (method.getName().equals("available")) return true;
-					calls.add(generation + ":" + (arguments == null ? method.getName() : arguments[0]));
+					calls.add(generation + ":" + (arguments != null && arguments[0] instanceof AgentOperation<?, ?> operation
+							? operation.name() : method.getName()));
 					return method.getName().equals("request") ? true : null;
 				});
+	}
+
+	private static AgentOperation<Void, Boolean> operation(String name) {
+		return AgentOperation.<Void, Boolean>builder().name(name).requestType(Void.class).responseType(Boolean.class).build();
 	}
 }

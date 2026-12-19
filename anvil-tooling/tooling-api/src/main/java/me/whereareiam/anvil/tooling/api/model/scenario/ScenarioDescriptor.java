@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,7 +43,7 @@ public class ScenarioDescriptor {
 	/**
 	 * Optional presentation category; it does not merge independent environments.
 	 */
-	@Nullable String category;
+	@Nullable ScenarioCategory category;
 
 	/**
 	 * Immutable optional labels for filtering and presentation.

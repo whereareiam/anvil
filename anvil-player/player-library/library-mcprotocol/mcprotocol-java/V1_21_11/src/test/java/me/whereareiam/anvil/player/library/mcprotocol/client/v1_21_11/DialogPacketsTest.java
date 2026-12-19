@@ -78,7 +78,8 @@ class DialogPacketsTest {
 				.put("amount", new NbtFloat(2.5F))
 				.build();
 
-		ServerboundCustomClickActionPacket click = encode(new ServerboundCustomClickAction("example:submit", payload));
+		ServerboundCustomClickActionPacket click = encode(
+				new ServerboundCustomClickAction(me.whereareiam.anvil.player.api.model.Key.of("example", "submit"), payload));
 
 		assertEquals(Key.key("example:submit"), click.getId());
 		assertEquals(NbtMap.builder()
@@ -90,7 +91,8 @@ class DialogPacketsTest {
 
 	@Test
 	void encodesACustomClickWithoutAPayload() {
-		ServerboundCustomClickActionPacket click = encode(new ServerboundCustomClickAction("example:ping", null));
+		ServerboundCustomClickActionPacket click = encode(
+				new ServerboundCustomClickAction(me.whereareiam.anvil.player.api.model.Key.of("example", "ping"), null));
 
 		assertEquals(Key.key("example:ping"), click.getId());
 		assertNull(click.getPayload());

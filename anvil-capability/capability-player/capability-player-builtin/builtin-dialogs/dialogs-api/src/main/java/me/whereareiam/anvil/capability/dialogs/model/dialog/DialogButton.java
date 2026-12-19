@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.dialogs.model.dialog;
 
 import lombok.Value;
+import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

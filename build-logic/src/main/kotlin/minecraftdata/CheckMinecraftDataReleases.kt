@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.buildlogic.minecraftdata
 
-import me.whereareiam.anvil.buildlogic.library.LibraryReleaseReader
+import me.whereareiam.anvil.buildlogic.library.LibraryProtocols
 import me.whereareiam.anvil.buildlogic.minecraftdata.pin.MinecraftDataPinsFile
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -53,14 +53,7 @@ abstract class CheckMinecraftDataReleases : DefaultTask() {
 	fun check() {
 		val name = kind.get().pinsFile
 		val rows = MinecraftDataPinsFile(kind.get()).read(pins.get().asFile).releases.map { it.protocol }.toSet()
-		val releases = libraryReleases.files.flatMap { file ->
-			LibraryReleaseReader.read(file).map { it.protocol to "${file.name} ${it.version}" }
-		}
-		val unlisted = releases.filter { (protocol, _) -> protocol !in rows }
-			.map { (protocol, release) -> "$release speaks protocol $protocol, which no row of $name lists" }
-		val unknown = rows.filter { row -> releases.none { it.first == row } }
-			.map { "$name lists protocol $it, which no protocol library release speaks" }
-		val problems = unlisted + unknown
+		val problems = LibraryProtocols.problems(name, rows, libraryReleases.files)
 		if (problems.isNotEmpty())
 			throw GradleException("$name must list the protocol of each protocol library release:\n"
 				+ problems.joinToString("\n") { "  $it" })

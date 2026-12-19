@@ -14,6 +14,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundForgetLevelChunk;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import org.cloudburstmc.math.vector.Vector3i;
@@ -58,8 +59,8 @@ class ChunkPacketsTest {
 		ChunkSection direct = section();
 		for (int state = 1; state <= 300; state++) direct.setBlock(state % 16, state / 256, (state / 16) % 16, state);
 
-		level.enter(new Level("minecraft:overworld",
-				DimensionType.withEffects("minecraft:overworld", "minecraft:overworld", -64, 64)));
+		level.enter(new Level(Key.minecraft("overworld"),
+				DimensionType.withEffects(Key.minecraft("overworld"), Key.minecraft("overworld"), -64, 64)));
 		ClientboundLevelChunkWithLight chunk = assertInstanceOf(ClientboundLevelChunkWithLight.class,
 				packets.decode(chunk(-2, 5, paletted, section(), hashed, direct)));
 

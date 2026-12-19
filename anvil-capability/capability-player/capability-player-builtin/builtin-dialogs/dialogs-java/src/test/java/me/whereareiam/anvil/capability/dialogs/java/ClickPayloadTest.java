@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogValue;
-import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtFloat;
@@ -19,16 +19,16 @@ class ClickPayloadTest {
 	private static final NbtList LIST = new NbtList(List.of(new NbtInt(1), new NbtInt(2)));
 
 	@Test
-	void putsEachValueIntoTheDeclaredPayloadTypedByItsInput() {
+	void putsEachValueIntoTheDeclaredPayloadTypedByItsKind() {
 		NbtCompound payload = ClickPayload.of(NbtCompound.builder()
 				.put("source", new NbtString("dialog"))
 				.put("password", new NbtString("old"))
 				.build(), List.of(
-				new DialogValue("password", DialogInputType.TEXT, "secret"),
-				new DialogValue("remember", DialogInputType.BOOLEAN, "true"),
-				new DialogValue("hidden", DialogInputType.BOOLEAN, "false"),
-				new DialogValue("amount", DialogInputType.NUMBER_RANGE, "2.5"),
-				new DialogValue("mode", DialogInputType.SINGLE_OPTION, "hard")
+				new DialogValue("password", DialogInputValue.text("secret")),
+				new DialogValue("remember", DialogInputValue.toggle(true)),
+				new DialogValue("hidden", DialogInputValue.toggle(false)),
+				new DialogValue("amount", DialogInputValue.number(2.5F)),
+				new DialogValue("mode", DialogInputValue.choice("hard"))
 		));
 
 		assertEquals(NbtCompound.builder()
@@ -44,7 +44,7 @@ class ClickPayloadTest {
 	@Test
 	void startsFromAnEmptyCompoundWhenTheActionDeclaredNone() {
 		assertEquals(NbtCompound.EMPTY.with("amount", new NbtFloat(1F)),
-				ClickPayload.of(null, List.of(new DialogValue("amount", DialogInputType.NUMBER_RANGE, "1"))));
+				ClickPayload.of(null, List.of(new DialogValue("amount", DialogInputValue.number(1)))));
 		assertEquals(NbtCompound.EMPTY, ClickPayload.of(null, List.of()));
 	}
 
@@ -58,17 +58,7 @@ class ClickPayloadTest {
 	@Test
 	void refusesADeclaredPayloadThatIsNotACompound() {
 		assertThrows(IllegalArgumentException.class, () -> ClickPayload.of(LIST,
-				List.of(new DialogValue("mode", DialogInputType.TEXT, "hard"))));
+				List.of(new DialogValue("mode", DialogInputValue.text("hard")))));
 		assertThrows(IllegalArgumentException.class, () -> ClickPayload.of(LIST, List.of()));
-	}
-
-	@Test
-	void refusesValuesThatDoNotFitTheirInput() {
-		assertThrows(IllegalArgumentException.class, () -> ClickPayload.of(null,
-				List.of(new DialogValue("remember", DialogInputType.BOOLEAN, "yes"))));
-		assertThrows(IllegalArgumentException.class, () -> ClickPayload.of(null,
-				List.of(new DialogValue("amount", DialogInputType.NUMBER_RANGE, "lots"))));
-		assertThrows(IllegalArgumentException.class, () -> ClickPayload.of(null,
-				List.of(new DialogValue("colour", DialogInputType.OTHER, "red"))));
 	}
 }

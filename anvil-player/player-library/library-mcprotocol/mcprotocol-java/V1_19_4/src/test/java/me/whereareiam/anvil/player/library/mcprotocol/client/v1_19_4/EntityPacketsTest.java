@@ -19,14 +19,15 @@ import io.netty.buffer.Unpooled;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityDataValue;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundSetEntityMotion;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.TextTranslator;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
@@ -42,23 +43,25 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class EntityPacketsTest {
 	private static final UUID ZOMBIE = new UUID(0, 7);
 
-	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void decodesMobsAndPaintingsThroughTheEntitySpawnAndPlayersAndOrbsThroughTheirOwn() {
-		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(7)).uniqueId(ZOMBIE).type(EntityTypeKey.minecraft("zombie"))
+		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(7)).uniqueId(ZOMBIE).type(Key.minecraft("zombie"))
 						.position(new Vec3d(1.5, 64, -2.5)).yaw(90).pitch(10).build(),
 				packets.decode(new ClientboundAddEntityPacket(7, ZOMBIE, EntityType.ZOMBIE, 1.5, 64, -2.5, 90, 10,
 						90)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-						.type(EntityTypeKey.minecraft("painting")).position(new Vec3d(4, 65, 4)).build(),
+						.type(Key.minecraft("painting")).position(new Vec3d(4, 65, 4)).build(),
 				packets.decode(new ClientboundAddEntityPacket(8, new UUID(0, 8), EntityType.PAINTING, 4, 65, 4, 0, 0,
 						0)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(9)).uniqueId(new UUID(0, 9))
-						.type(EntityTypeKey.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30)
+						.type(Key.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30)
 						.build(),
 				packets.decode(new ClientboundAddPlayerPacket(9, new UUID(0, 9), 2, 64, 2, 270, -30)));
-		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(10)).type(EntityTypeKey.minecraft("experience_orb"))
+		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(10)).type(Key.minecraft("experience_orb"))
 						.position(new Vec3d(1, 2, 3)).build(),
 				packets.decode(new ClientboundAddExperienceOrbPacket(10, 1, 2, 3, 5)));
 	}

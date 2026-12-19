@@ -7,6 +7,7 @@ import me.whereareiam.anvil.capability.entities.EntityQuery;
 import me.whereareiam.anvil.capability.entities.EntityWatch;
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
 import me.whereareiam.anvil.capability.messages.Messages;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.testkit.tests.server.fixture.FixtureServer;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +42,7 @@ class EntitiesReleaseTest {
 		SeenEntity bubble = shown.appeared(EntityQuery.labelled("anvil:bubble-text").and(EntityQuery.ridingPlayer()),
 				Duration.ofSeconds(10));
 		assertEquals(id, bubble.id());
-		assertEquals("minecraft:armor_stand", bubble.type());
+		assertEquals(Key.minecraft("armor_stand"), bubble.type());
 		assertEquals("anvil:bubble-text", bubble.customName());
 		assertTrue(bubble.customNameVisible());
 		assertTrue(bubble.invisible());
@@ -60,11 +61,11 @@ class EntitiesReleaseTest {
 		server.fixture("anvil-entity", player, "drop");
 		int id = Integer.parseInt(server.reply(player, "anvil:dropped:"));
 
-		SeenEntity dropped = shown.appeared(EntityQuery.ofType("item").and(SeenEntity::glowing)
+		SeenEntity dropped = shown.appeared(EntityQuery.ofType(Key.minecraft("item")).and(SeenEntity::glowing)
 				.and(entity -> entity.item() != null), Duration.ofSeconds(10));
 		assertEquals(id, dropped.id());
 		assertEquals(3, dropped.item().amount());
-		EntityQuery nearItem = EntityQuery.ofType("item").and(EntityQuery.nearPlayer(4));
+		EntityQuery nearItem = EntityQuery.ofType(Key.minecraft("item")).and(EntityQuery.nearPlayer(4));
 		SeenEntity near = entities.present(nearItem, Duration.ofSeconds(10));
 		assertEquals(id, near.id());
 		server.fixture("anvil-entity", player, "remove " + id);
@@ -82,7 +83,7 @@ class EntitiesReleaseTest {
 
 		SeenEntity display = shown.appeared(EntityQuery.labelled("anvil:display-text").and(EntityQuery.nearPlayer(4)),
 				Duration.ofSeconds(10));
-		assertEquals("minecraft:text_display", display.type());
+		assertEquals(Key.minecraft("text_display"), display.type());
 		assertEquals("anvil:display-text", display.text());
 		server.fixture("anvil-entity", player, "remove " + display.id());
 		shown.disappeared(display, Duration.ofSeconds(10));

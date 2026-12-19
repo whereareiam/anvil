@@ -2,6 +2,7 @@ package me.whereareiam.anvil.workbench.server;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,11 +78,12 @@ final class UploadStore {
 
 	private Path target(String sha256, String name) {
 		if (!SHA256.matcher(sha256).matches()) throw new IllegalArgumentException("Not a SHA-256: " + sha256);
-		Path file = Path.of(name).getFileName();
-		if (file == null || !file.toString().equals(name) || name.equals("..") || name.equals("."))
+		Path directory = root.resolve(sha256);
+		Path target = directory.resolve(name);
+		if (Path.of(name).getNameCount() != 1 || !PathConfinement.below(directory, target))
 			throw new IllegalArgumentException("Not a plain file name: " + name);
 
-		return root.resolve(sha256).resolve(name);
+		return target;
 	}
 
 	private static void unzip(Path zip, Path target) throws IOException {
@@ -90,7 +92,8 @@ final class UploadStore {
 			ZipEntry entry;
 			while ((entry = entries.getNextEntry()) != null) {
 				Path destination = staged.resolve(entry.getName()).normalize();
-				if (!destination.startsWith(staged)) throw new IOException("Zip entry leaves its directory: " + entry.getName());
+				if (!PathConfinement.encloses(staged, destination))
+					throw new IOException("Zip entry leaves its directory: " + entry.getName());
 				if (entry.isDirectory()) {
 					Files.createDirectories(destination);
 					continue;

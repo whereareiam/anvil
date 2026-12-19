@@ -66,7 +66,7 @@ manual inspection; it does not start Minecraft.
 |---|---|
 | `engine { ... }` | Configure execution provider, protocol library, cache/work directories, timeouts, parallelism, and other engine options |
 | `acceptEula()` | Record EULA acceptance for managed servers |
-| `artifact(name, notation)` | Register one file or task output for scenario workspaces |
+| `artifact(name, ...)` | Register one file, task output, project JAR or coordinate for scenario workspaces; see [the DSL](../dsl/index.md#register-artifacts) |
 
 Module labels come from the imported build name and module path. Configure optional display names
 on the [scenarios and components](../../../building-blocks/environments/definitions/index.md#describe-the-scenarios-purpose)

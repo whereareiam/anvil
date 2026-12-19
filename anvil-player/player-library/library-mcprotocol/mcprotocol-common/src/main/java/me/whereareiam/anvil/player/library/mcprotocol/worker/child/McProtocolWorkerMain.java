@@ -8,6 +8,8 @@ import me.whereareiam.anvil.player.worker.WorkerExtensions;
 import me.whereareiam.toolkit.linkage.ClassPath;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
+
 /**
  * Executable composition root for one release-specific MCProtocolLib worker. The release itself, its client
  * segment and the selected capability segments are on the class path chosen by the host.
@@ -29,14 +31,25 @@ public final class McProtocolWorkerMain {
 			segments = WorkerSegments.verify(McProtocolWorkerMain.class.getClassLoader(), classPath, version, System.err::println);
 		}
 
-		McProtocolClient<Object> client = segments.client();
+		run(version, expected, segments.client(), segments);
+	}
+
+	/**
+	 * Runs the worker for the release's client, whose sessions every player and extension binding is typed by.
+	 */
+	private static <S> void run(
+			MinecraftVersion version,
+			int expected,
+			McProtocolClient<S> client,
+			WorkerSegments segments
+	) throws IOException {
 		int actual = client.protocolNumber();
 		if (expected != actual) throw new IllegalStateException("Expected protocol " + expected + " but loaded " + actual);
 
-		WorkerExtensions capabilities = WorkerExtensions.discover(McProtocolClient.LIBRARY_ID, client.sessionType(),
+		WorkerExtensions<S> capabilities = WorkerExtensions.discover(McProtocolClient.LIBRARY_ID, client.sessionType(),
 				WorkerControlOperation.wireNames());
 		WorkerMessageWriter responses = new WorkerMessageWriter(System.out);
-		try (McProtocolWorker worker = new McProtocolWorker(client, segments, capabilities, responses)) {
+		try (McProtocolWorker<S> worker = new McProtocolWorker<>(client, segments, capabilities, responses)) {
 			responses.ready(version.toString(), actual, segments.selected(), capabilities.capabilities(), capabilities.unavailable());
 			worker.run(System.in);
 		}

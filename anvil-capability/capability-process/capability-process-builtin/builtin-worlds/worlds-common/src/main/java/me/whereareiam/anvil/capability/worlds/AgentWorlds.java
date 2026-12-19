@@ -25,12 +25,16 @@ import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvents;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldList;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldOutcome;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldEventType;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import me.whereareiam.anvil.capability.worlds.model.ServerWorld;
 import me.whereareiam.anvil.capability.worlds.model.WorldChange;
 import me.whereareiam.anvil.capability.worlds.model.WorldCreation;
 import me.whereareiam.anvil.capability.worlds.model.WorldEvent;
 import me.whereareiam.anvil.capability.worlds.model.WorldLocation;
 import me.whereareiam.anvil.capability.worlds.type.WorldEventType;
+import me.whereareiam.anvil.capability.worlds.type.WorldGenerator;
 import me.whereareiam.anvil.capability.worlds.type.WorldKind;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -148,9 +152,9 @@ final class AgentWorlds implements Worlds {
 
 		AgentWorldOutcome outcome = Objects.requireNonNull(channel.request(CREATE, AgentWorldCreation.builder()
 				.key(key)
-				.kind(creation.kind().name())
+				.kind(agentKind(creation.kind()))
 				.seed(creation.seed())
-				.generator(creation.generator().name())
+				.generator(agentGenerator(creation.generator()))
 				.build()));
 		done(outcome, "create the world '" + key + "'");
 		synchronized (created) {
@@ -167,7 +171,7 @@ final class AgentWorlds implements Worlds {
 
 		AgentWorldOutcome outcome = Objects.requireNonNull(channel.request(LOAD, AgentWorldLoad.builder()
 				.key(key)
-				.kind(kind.name())
+				.kind(agentKind(kind))
 				.build()));
 		done(outcome, "load the world '" + key + "'");
 
@@ -293,7 +297,7 @@ final class AgentWorlds implements Worlds {
 		if (!unread.log().equals(eventLog)) eventsRead = 0;
 		eventLog = unread.log();
 		for (AgentWorldEvent event : unread.events()) {
-			events.add(new WorldEvent(event.world(), WorldEventType.valueOf(event.type()),
+			events.add(new WorldEvent(event.world(), type(event.type()),
 					Instant.ofEpochMilli(event.at())));
 			eventsRead = event.position();
 		}
@@ -350,7 +354,7 @@ final class AgentWorlds implements Worlds {
 	private static @NotNull ServerWorld world(@NotNull AgentWorld world) {
 		return ServerWorld.builder()
 				.key(world.key())
-				.kind(WorldKind.valueOf(world.kind()))
+				.kind(kind(world.kind()))
 				.spawn(location(world.spawn()))
 				.build();
 	}
@@ -370,6 +374,39 @@ final class AgentWorlds implements Worlds {
 		return player.grantedProfiles().stream()
 				.map(PlayerProfile::uniqueId)
 				.collect(Collectors.toSet());
+	}
+
+	private static @NotNull WorldKind kind(@NotNull AgentWorldKind kind) {
+		return switch (kind) {
+			case OVERWORLD -> WorldKind.OVERWORLD;
+			case NETHER -> WorldKind.NETHER;
+			case END -> WorldKind.END;
+			case CUSTOM -> WorldKind.CUSTOM;
+		};
+	}
+
+	private static @NotNull AgentWorldKind agentKind(@NotNull WorldKind kind) {
+		return switch (kind) {
+			case OVERWORLD -> AgentWorldKind.OVERWORLD;
+			case NETHER -> AgentWorldKind.NETHER;
+			case END -> AgentWorldKind.END;
+			case CUSTOM -> AgentWorldKind.CUSTOM;
+		};
+	}
+
+	private static @NotNull AgentWorldGenerator agentGenerator(@NotNull WorldGenerator generator) {
+		return switch (generator) {
+			case DEFAULT -> AgentWorldGenerator.DEFAULT;
+			case FLAT -> AgentWorldGenerator.FLAT;
+			case EMPTY -> AgentWorldGenerator.EMPTY;
+		};
+	}
+
+	private static @NotNull WorldEventType type(@NotNull AgentWorldEventType type) {
+		return switch (type) {
+			case LOADED -> WorldEventType.LOADED;
+			case UNLOADED -> WorldEventType.UNLOADED;
+		};
 	}
 
 	private static <Q, R> @NotNull ChannelOperation<Q, R> channel(@NotNull AgentOperation<Q, R> operation) {

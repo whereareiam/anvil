@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.launcher.assembly;
 
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
 import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandResponse;
@@ -59,6 +60,7 @@ import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
+import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import me.whereareiam.anvil.player.DefaultPlayerService;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
@@ -70,6 +72,7 @@ import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import me.whereareiam.anvil.workbench.local.LocalWorkbench;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -792,11 +795,11 @@ class DefaultScenarioFactoryIntegrationTest {
 			}
 
 			@Override
-			public <T> T request(@NotNull String operation, @NotNull Object arguments, @NotNull Class<T> responseType) {
-				if (!operation.equals(AgentOperations.COMMAND.name())) throw new UnsupportedOperationException(operation);
+			public <Q, R> R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q arguments) {
+				if (!operation.equals(AgentOperations.COMMAND)) throw new UnsupportedOperationException(operation.name());
 				commands.accept(((AgentCommandRequest) arguments).command());
 
-				return responseType.cast(AgentCommandResponse.builder().accepted(true).build());
+				return operation.responseType().cast(AgentCommandResponse.builder().accepted(true).build());
 			}
 
 			@Override
@@ -899,7 +902,7 @@ class DefaultScenarioFactoryIntegrationTest {
 		);
 		var players = new DefaultPlayerService(new ProtocolLibraryRegistry(libraries), options, workbench.cacheDirectory(),
 				new WorkbenchProtocolArtifacts(workbench), new WorkbenchWorkerLauncher(workbench));
-		var retained = new RetainedProcesses<RetainedProcessSet>();
+		var retained = new RetainedProcesses<RetainedIdentity, RetainedProcessSet>();
 		var factory = new DefaultScenarioFactory(workbench, options.executionProviderId(), platforms, processes, players, retained);
 		var engine = new AnvilEngineBuilder(factory).options(options).extension(registration -> {
 			registration.own(workbench);

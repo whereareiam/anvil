@@ -8,6 +8,7 @@ import me.whereareiam.anvil.capability.dialogs.Dialogs;
 import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.messages.MessageWatch;
 import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.testkit.tests.server.fixture.FixtureServer;
@@ -47,7 +48,7 @@ class DialogsReleaseTest {
 		assertEquals(List.of("Echo", "Nested", "Unknown", "Signed", "Seed", "Clear"),
 				dialog.buttons().stream().map(DialogButton::label).toList());
 
-		dialogs.press("Echo", Map.of("word", "hello", "flag", "true"));
+		dialogs.press("Echo", Map.of("word", DialogInputValue.text("hello"), "flag", DialogInputValue.toggle(true)));
 		messages.received("anvil:dialog-echo:hello:on", Duration.ofSeconds(10));
 		assertTrue(dialogs.current().isPresent());
 

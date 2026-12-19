@@ -55,8 +55,21 @@ Additional JUnit test JVM properties belong in `tasks.withType<AnvilTest>().conf
 
 ## Register artifacts
 
-`artifact(name, notation)` accepts a task provider, path/file notation, project, Gradle dependency,
-or Maven coordinate. For example, in a multi-project build:
+`artifact(name, ...)` takes one of these:
+
+| Argument | Registers | Example |
+|---|---|---|
+| `TaskProvider` | The task's outputs; the artifact depends on the task | `artifact("plugin-under-test", tasks.named("jar"))` |
+| `Project` | The project's own runtime JAR | `artifact("plugin-under-test", project(":plugin"))` |
+| `String` | The runtime JAR of a `group:name:version` coordinate | `artifact("support-plugin", "com.example:support-plugin:1.2.3")` |
+| `Dependency` | The dependency's own runtime JAR | `artifact("support-plugin", dependencies.create(libs.support.plugin))` |
+| `FileCollection` | The files as they are | `artifact("server", files("fixtures/server.jar"))` |
+| `RegularFile`, `Directory` or a `Provider` of one | The file or directory | `artifact("server", layout.projectDirectory.file("fixtures/server.jar"))` |
+| `File` | The file | `artifact("server", file("fixtures/server.jar"))` |
+
+A `String` is always a coordinate: a text without a group, a name and a version is refused. Register a
+file path through `files(...)`, `file(...)` or the project layout instead. For example, in a
+multi-project build:
 
 ```kotlin
 anvil {

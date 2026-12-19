@@ -205,7 +205,7 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 		String filename = JavaExecutables.executableName(System.getProperty("os.name", ""));
 		try (var files = Files.find(root, 8, (path, attributes) -> attributes.isRegularFile()
 				&& path.getFileName().toString().equals(filename)
-				&& path.getParent().getFileName().toString().equals("bin"))) {
+				&& path.getParent().endsWith("bin"))) {
 			return files.findFirst()
 					.orElseThrow(() -> new ProvisioningException("JDK archive contains no Java executable: " + root));
 		}

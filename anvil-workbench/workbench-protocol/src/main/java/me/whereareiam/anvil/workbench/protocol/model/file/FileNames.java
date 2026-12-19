@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol.model.file;
 
 import lombok.Value;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
  * The entries of a directory.
  */
 @Value
-public class FileNames {
+public class FileNames implements WorkbenchAnswer {
 	/**
 	 * Entry names in name order.
 	 */

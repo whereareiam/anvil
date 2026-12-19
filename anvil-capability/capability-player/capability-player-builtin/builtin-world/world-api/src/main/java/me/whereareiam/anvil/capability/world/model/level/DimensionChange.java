@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.world.model.level;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,11 +17,11 @@ public class DimensionChange {
 	 * The dimension the player was in before, or {@code null} when its connection had not joined a level yet. It
 	 * equals {@link #to()} when the server respawned the player in the dimension it was in.
 	 */
-	@Nullable String from;
+	@Nullable Key from;
 	/**
 	 * The dimension the player is in afterwards.
 	 */
-	@NotNull String to;
+	@NotNull Key to;
 	/**
 	 * What the client was told about the level it is in afterwards.
 	 */

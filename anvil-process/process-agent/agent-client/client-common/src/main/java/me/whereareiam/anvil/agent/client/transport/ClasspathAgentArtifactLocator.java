@@ -24,12 +24,11 @@ public final class ClasspathAgentArtifactLocator implements AgentArtifactLocator
 			URL resource = loader.getResource(resourceName);
 			if (resource == null) throw new AgentException("Platform agent is missing from the runtime classpath: " + className);
 
-			if (!resource.getProtocol().equals("jar"))
+			if (!(resource.openConnection() instanceof JarURLConnection jar))
 				throw new AgentException("Platform agent must be supplied as a packaged JAR on the runtime classpath: "
 						+ className + " (loaded from " + resource + ")");
 
-			URL jar = ((JarURLConnection) resource.openConnection()).getJarFileURL();
-			return Path.of(jar.toURI());
+			return Path.of(jar.getJarFileURL().toURI());
 		} catch (URISyntaxException | IOException exception) {
 			throw new AgentException("Could not locate platform agent " + className, exception);
 		}

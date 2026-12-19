@@ -11,6 +11,7 @@ toolkitPublish {
 
 dependencies {
 	implementation(projects.anvilApi)
+	implementation(projects.anvilEnvironment.environmentPaths)
 	implementation(projects.anvilEnvironment.execution.executionApi)
 	implementation(projects.anvilWorkbench)
 	implementation(projects.anvilWorkbench.workbenchApi)
@@ -25,6 +26,7 @@ dependencies {
 	embedded(projects.anvilEngine) { isTransitive = false }
 	embedded(projects.anvilEnvironment.cache) { isTransitive = false }
 	embedded(projects.anvilEnvironment.cache.cacheApi) { isTransitive = false }
+	embedded(projects.anvilEnvironment.environmentPaths) { isTransitive = false }
 	embedded(projects.anvilEnvironment.execution.executionApi) { isTransitive = false }
 	embedded(projects.anvilEnvironment.execution.executionDocker)
 	embedded(projects.anvilEnvironment.execution.executionLocal) { isTransitive = false }

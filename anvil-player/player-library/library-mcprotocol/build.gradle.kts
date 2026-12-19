@@ -6,14 +6,17 @@ plugins {
 
 // Owning mcprotocol-api makes this family its own API family, so the protocol library API it implements and the
 // worker kit it embeds are shared explicitly, and the Java Edition protocol its client segments translate, with the
-// kit that dispatches it, is declared as a sibling family's API.
+// kit that dispatches it, is declared as a sibling family's API, as is environment-paths, which confines the stored
+// accounts below their directory.
 architecture {
 	sharedApis = setOf(projects.anvilPlayer.playerApi.path, projects.anvilPlayer.playerWorker.path)
 	dependsOnApis = setOf(
 		projects.anvilEdition.editionJava.javaData.dataPacket.path,
+		projects.anvilEdition.editionJava.javaData.dataRegistry.path,
 		projects.anvilEdition.editionJava.javaProtocol.protocolApi.path,
 		projects.anvilEdition.editionJava.javaProtocol.protocolJson.path,
 		projects.anvilEdition.editionJava.javaProtocol.protocolWorker.path,
+		projects.anvilEnvironment.environmentPaths.path,
 	)
 }
 
@@ -28,6 +31,7 @@ dependencies {
 
 	implementation(projects.anvilEdition.editionJava.javaProtocol.protocolJson)
 	implementation(projects.anvilEdition.editionJava.javaProtocol.protocolWorker)
+	implementation(projects.anvilEnvironment.environmentPaths)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolApi)
 	implementation(projects.anvilPlayer.playerWorker)
 	implementation(libs.jackson.databind)

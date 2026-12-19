@@ -6,19 +6,26 @@ import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.dialogs.channel.DialogsChannel;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
+import me.whereareiam.anvil.capability.dialogs.model.action.CustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicRunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.RunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowRegistryDialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogOption;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.RegistryDialog;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens;
-import me.whereareiam.anvil.capability.dialogs.type.DialogActionType;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
+import me.whereareiam.anvil.capability.dialogs.type.DialogType;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.threeten.extra.MutableClock;
@@ -107,10 +114,12 @@ class ChannelDialogsTest {
 	@Test
 	void runsADynamicCommandWithTheInputsFilledAndClosesTheDialog() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
-		channel.publish(DialogsChannel.SHOWN, form(DialogAction.of(DialogActionType.DYNAMIC_RUN_COMMAND,
+		channel.publish(DialogsChannel.SHOWN, form(new DynamicRunCommandAction(
 				"/register $(password) $(remember) $(amount) $(mode)"), DialogAfterAction.CLOSE));
 
-		dialogs.press("Submit", Map.of("password", "Pass 1$", "remember", "true"));
+		dialogs.press("Submit", Map.of(
+				"password", DialogInputValue.text("Pass 1$"),
+				"remember", DialogInputValue.toggle(true)));
 
 		assertEquals(List.of(DialogClick.command("register Pass 1$ yes 5 easy")), channel.payloads());
 		assertEquals(Optional.empty(), dialogs.current());
@@ -121,7 +130,8 @@ class ChannelDialogsTest {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
 		assertEquals("Player has no dialog open", assertThrows(IllegalStateException.class, () -> dialogs.press("Submit")).getMessage());
 
-		channel.publish(DialogsChannel.SHOWN, form(DialogAction.show("example:missing", null), DialogAfterAction.CLOSE));
+		channel.publish(DialogsChannel.SHOWN,
+				form(new ShowRegistryDialogAction(Key.of("example", "missing"), null), DialogAfterAction.CLOSE));
 		assertEquals("The open dialog 'Form' has no button 'Cancel'; buttons: [Submit]",
 				assertThrows(IllegalStateException.class, () -> dialogs.press("Cancel")).getMessage());
 		assertEquals("The button opens the registry dialog example:missing, which the server did not send",
@@ -132,11 +142,12 @@ class ChannelDialogsTest {
 	void closesWithEscapeByPressingTheExitButton() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
 		Dialog confirmation = Dialog.builder()
-				.type("minecraft:confirmation")
+				.type(DialogType.CONFIRMATION)
+				.typeKey(Key.minecraft("confirmation"))
 				.title("Leave?")
 				.externalTitle("Leave?")
-				.button(new DialogButton("Yes", DialogAction.of(DialogActionType.RUN_COMMAND, "/leave"), false))
-				.button(new DialogButton("No", DialogAction.of(DialogActionType.RUN_COMMAND, "stay"), true))
+				.button(new DialogButton("Yes", new RunCommandAction("/leave"), false))
+				.button(new DialogButton("No", new RunCommandAction("stay"), true))
 				.closeWithEscape(true)
 				.afterAction(DialogAfterAction.NONE)
 				.build();
@@ -151,7 +162,7 @@ class ChannelDialogsTest {
 	@Test
 	void refusesToCloseADialogThatEscapeCannotClose() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
-		channel.publish(DialogsChannel.SHOWN, form(DialogAction.of(DialogActionType.RUN_COMMAND, "go"), DialogAfterAction.CLOSE));
+		channel.publish(DialogsChannel.SHOWN, form(new RunCommandAction("go"), DialogAfterAction.CLOSE));
 
 		assertEquals("The open dialog 'Form' cannot be closed with Escape",
 				assertThrows(IllegalStateException.class, dialogs::close).getMessage());
@@ -166,7 +177,7 @@ class ChannelDialogsTest {
 			channel.publish(DialogsChannel.SHOWN, next);
 			return null;
 		});
-		channel.publish(DialogsChannel.SHOWN, form(DialogAction.of(DialogActionType.RUN_COMMAND, "go"), DialogAfterAction.CLOSE));
+		channel.publish(DialogsChannel.SHOWN, form(new RunCommandAction("go"), DialogAfterAction.CLOSE));
 
 		dialogs.press("Submit");
 
@@ -176,7 +187,7 @@ class ChannelDialogsTest {
 	@Test
 	void asksBeforeACommandTheClientCannotCheckAndRunsItWhenConfirmed() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
-		Dialog form = form(DialogAction.of(DialogActionType.RUN_COMMAND, "/missing command"), DialogAfterAction.CLOSE);
+		Dialog form = form(new RunCommandAction("/missing command"), DialogAfterAction.CLOSE);
 		channel.publish(DialogsChannel.SHOWN, form);
 		commands.result = CommandCheck.PARSE_ERRORS;
 
@@ -200,7 +211,7 @@ class ChannelDialogsTest {
 	@Test
 	void needsCommandsOnlyForButtonsThatRunACommand() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, null);
-		Dialog form = form(DialogAction.of(DialogActionType.RUN_COMMAND, "login secret"), DialogAfterAction.CLOSE);
+		Dialog form = form(new RunCommandAction("login secret"), DialogAfterAction.CLOSE);
 		channel.publish(DialogsChannel.SHOWN, form);
 
 		assertEquals("The button runs a command, which the client checks against its command tree first; install the Commands "
@@ -209,7 +220,7 @@ class ChannelDialogsTest {
 
 		channel.publish(
 				DialogsChannel.SHOWN,
-				form(DialogAction.custom(DialogActionType.CUSTOM, "example:ping", 7), DialogAfterAction.CLOSE)
+				form(new CustomAction(Key.of("example", "ping"), 7), DialogAfterAction.CLOSE)
 		);
 		dialogs.press("Submit");
 		assertEquals(List.of(DialogClick.custom(7, List.of())), channel.payloads());
@@ -220,7 +231,7 @@ class ChannelDialogsTest {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
 		channel.publish(
 				DialogsChannel.SHOWN,
-				form(DialogAction.of(DialogActionType.RUN_COMMAND, "msg Bob hello"), DialogAfterAction.CLOSE)
+				form(new RunCommandAction("msg Bob hello"), DialogAfterAction.CLOSE)
 		);
 		commands.result = CommandCheck.SIGNATURE_REQUIRED;
 
@@ -235,7 +246,7 @@ class ChannelDialogsTest {
 	@Test
 	void runsNoCommandsFromADialogShownDuringConfiguration() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
-		Dialog form = form(DialogAction.of(DialogActionType.RUN_COMMAND, "login secret"), DialogAfterAction.CLOSE).toBuilder()
+		Dialog form = form(new RunCommandAction("login secret"), DialogAfterAction.CLOSE).toBuilder()
 				.configuration(true)
 				.build();
 		channel.publish(DialogsChannel.SHOWN, form);
@@ -251,7 +262,7 @@ class ChannelDialogsTest {
 	void opensANestedDialogInPlaceOfTheOpenOneAndReturnsBelowIt() {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
 		Dialog rules = notice("Rules");
-		Dialog form = form(DialogAction.show("", rules), DialogAfterAction.NONE);
+		Dialog form = form(new ShowDialogAction(rules), DialogAfterAction.NONE);
 		channel.publish(DialogsChannel.SHOWN, form);
 
 		dialogs.press("Submit");
@@ -267,26 +278,31 @@ class ChannelDialogsTest {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands);
 		Dialog rules = notice("Rules").toBuilder().externalTitle("Server rules").build();
 		channel.publish(DialogsChannel.REGISTRY, new DialogRegistry(List.of(
-				new RegistryDialog("minecraft:server_links", null),
-				new RegistryDialog("example:rules", rules)
+				new RegistryDialog(Key.minecraft("server_links"), null),
+				new RegistryDialog(Key.of("example", "rules"), rules)
 		)));
 
-		channel.publish(DialogsChannel.SHOWN, Dialog.builder().type("").registryId(1).title("").externalTitle("")
+		channel.publish(DialogsChannel.SHOWN, Dialog.builder().registryId(1).title("").externalTitle("")
 				.afterAction(DialogAfterAction.CLOSE).build());
-		assertEquals(rules.toBuilder().registryId(1).registryName("example:rules").build(), dialogs.current().orElseThrow());
+		assertEquals(rules.toBuilder().registryId(1).registryName(Key.of("example", "rules")).build(),
+				dialogs.current().orElseThrow());
 
-		channel.publish(DialogsChannel.SHOWN, Dialog.builder().type("").registryId(0).title("").externalTitle("")
+		channel.publish(DialogsChannel.SHOWN, Dialog.builder().registryId(0).title("").externalTitle("")
 				.afterAction(DialogAfterAction.CLOSE).build());
-		assertEquals("minecraft:server_links", dialogs.current().orElseThrow().registryName());
+		assertEquals(Key.minecraft("server_links"), dialogs.current().orElseThrow().registryName());
 
-		channel.publish(DialogsChannel.SHOWN, Dialog.builder().type("minecraft:dialog_list").title("Menu").externalTitle("Menu")
-				.button(new DialogButton("example:rules", DialogAction.show("example:rules", null), false))
+		channel.publish(DialogsChannel.SHOWN, Dialog.builder()
+				.type(DialogType.DIALOG_LIST)
+				.typeKey(Key.minecraft("dialog_list"))
+				.title("Menu")
+				.externalTitle("Menu")
+				.button(new DialogButton("example:rules", new ShowRegistryDialogAction(Key.of("example", "rules"), null), false))
 				.closeWithEscape(true)
 				.afterAction(DialogAfterAction.CLOSE)
 				.build());
 		assertEquals(List.of("Server rules"), dialogs.current().orElseThrow().buttons().stream().map(DialogButton::label).toList());
 		dialogs.press("Server rules");
-		assertEquals("example:rules", dialogs.current().orElseThrow().registryName());
+		assertEquals(Key.of("example", "rules"), dialogs.current().orElseThrow().registryName());
 	}
 
 	@Test
@@ -295,7 +311,7 @@ class ChannelDialogsTest {
 		ChannelDialogs dialogs = new ChannelDialogs(channel, commands, clock);
 		channel.publish(
 				DialogsChannel.SHOWN,
-				form(DialogAction.custom(DialogActionType.CUSTOM, "example:wait", 8), DialogAfterAction.WAIT_FOR_RESPONSE)
+				form(new CustomAction(Key.of("example", "wait"), 8), DialogAfterAction.WAIT_FOR_RESPONSE)
 		);
 
 		dialogs.press("Submit");
@@ -314,7 +330,8 @@ class ChannelDialogsTest {
 
 	private static Dialog notice(String title) {
 		return Dialog.builder()
-				.type("minecraft:notice")
+				.type(DialogType.NOTICE)
+				.typeKey(Key.minecraft("notice"))
 				.title(title)
 				.externalTitle(title)
 				.button(new DialogButton("gui.ok", null, true))
@@ -325,15 +342,20 @@ class ChannelDialogsTest {
 
 	private static Dialog form(DialogAction action, DialogAfterAction afterAction) {
 		return Dialog.builder()
-				.type("minecraft:multi_action")
+				.type(DialogType.MULTI_ACTION)
+				.typeKey(Key.minecraft("multi_action"))
 				.title("Form")
 				.externalTitle("Form")
-				.input(DialogInput.builder().key("password").type(DialogInputType.TEXT).label("Password").initial("").maxLength(8).build())
-				.input(DialogInput.builder().key("remember").type(DialogInputType.BOOLEAN).label("Remember").initial("false")
+				.input(DialogInput.builder().key("password").type(DialogInputType.TEXT).label("Password")
+						.initial(DialogInputValue.text("")).maxLength(8).build())
+				.input(DialogInput.builder().key("remember").type(DialogInputType.BOOLEAN).label("Remember")
+						.initial(DialogInputValue.toggle(false))
 						.onTrue("yes").onFalse("no").build())
-				.input(DialogInput.builder().key("amount").type(DialogInputType.NUMBER_RANGE).label("Amount").initial("5")
+				.input(DialogInput.builder().key("amount").type(DialogInputType.NUMBER_RANGE).label("Amount")
+						.initial(DialogInputValue.number(5))
 						.start(0F).end(10F).build())
-				.input(DialogInput.builder().key("mode").type(DialogInputType.SINGLE_OPTION).label("Mode").initial("easy")
+				.input(DialogInput.builder().key("mode").type(DialogInputType.SINGLE_OPTION).label("Mode")
+						.initial(DialogInputValue.choice("easy"))
 						.option(new DialogOption("easy", "Easy", true)).option(new DialogOption("hard", "Hard", false)).build())
 				.button(new DialogButton("Submit", action, false))
 				.closeWithEscape(false)

@@ -4,6 +4,7 @@ import java.nio.file.Path;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
@@ -29,7 +30,7 @@ public final class ScenarioFixtures {
 				.name("registration")
 				.displayName("Player registration")
 				.description("New and returning players can register and sign in.")
-				.category("Authentication")
+				.category(ScenarioCategory.of("Authentication"))
 				.tag("smoke")
 				.entrypoint("proxy")
 				.javaRequirement("Java 21")

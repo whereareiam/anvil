@@ -38,7 +38,7 @@ public final class RunnerTerminal {
 			return;
 		}
 
-		String state = snapshot.state() == SessionState.RUNNING ? "ready" : snapshot.state().name().toLowerCase();
+		String state = snapshot.state() == SessionState.RUNNING ? "ready" : snapshot.state().word();
 		output.println("Scenario '" + label(snapshot.scenario(), snapshot.displayName()) + "' is " + state + ":");
 		for (ProcessSnapshot process : snapshot.processes()) {
 			String address = process.host() + ":" + process.port();
@@ -53,11 +53,11 @@ public final class RunnerTerminal {
 	public void showActions(SessionSnapshot snapshot) {
 		if (snapshot.actions().isEmpty()) output.println("No actions are available in this environment.");
 		for (var action : snapshot.actions()) {
-			output.println(action.definition().id() + " " + action.target().type().name().toLowerCase()
+			output.println(action.definition().id() + " " + action.target().type().word()
 					+ " " + action.target().name()
 					+ (action.availability().enabled() ? "" : " — " + action.availability().reason()));
 			for (var input : action.definition().inputs())
-				output.println("  " + input.name() + ": " + input.type().name().toLowerCase()
+				output.println("  " + input.name() + ": " + input.type().word()
 						+ (input.required() ? " (required)" : ""));
 		}
 		for (var observation : snapshot.observations())

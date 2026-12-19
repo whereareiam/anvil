@@ -7,6 +7,8 @@ import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.ConfirmScree
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.DialogScreen;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.WaitingScreen;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
+import me.whereareiam.anvil.capability.dialogs.type.DialogType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -101,7 +103,8 @@ class ClientScreensTest {
 
 	private static Dialog dialog(String title) {
 		return Dialog.builder()
-				.type("minecraft:notice")
+				.type(DialogType.NOTICE)
+				.typeKey(Key.minecraft("notice"))
 				.title(title)
 				.externalTitle(title)
 				.closeWithEscape(true)

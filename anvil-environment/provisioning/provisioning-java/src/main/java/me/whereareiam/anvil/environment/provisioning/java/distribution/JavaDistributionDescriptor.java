@@ -22,4 +22,10 @@ public interface JavaDistributionDescriptor {
 	 * Returns whether an inspected installation belongs to this distribution.
 	 */
 	boolean matches(@NotNull JavaInstallation installation);
+
+	/**
+	 * Returns whether the distribution publishes a package of every LTS release, so that a release another
+	 * distribution lacks can be found in it.
+	 */
+	boolean publishesEveryLts();
 }
