@@ -12,13 +12,15 @@ import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.library.mcprotocol.catalog.McProtocolReleaseCatalog;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.EventWorkerExtension;
-import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.GradleReleaseClosures;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.InetSocketAddress;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -35,10 +37,17 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 @Tag("integration")
 class RemoteProtocolPlayerIntegrationTest {
+	@AutoClose
+	private final LocalWorkers workers;
+
+	RemoteProtocolPlayerIntegrationTest(@TempDir Path temporary) {
+		workers = new LocalWorkers(temporary);
+	}
+
 	@ParameterizedTest
 	@CsvSource({"1.18.2,false", "1.18.2,true", "26.1.2,false", "26.1.2,true"})
 	void listenerFailuresStayWithOnePlayerWhileAnotherIssuesRpcInsideCallback(String version, boolean badSchema) throws Exception {
-		try (ProtocolWorkerProcess worker = worker(version)) {
+		try (ProtocolWorkerProcess worker = workers.start(release(version))) {
 			ProtocolPlayer alice = worker.create(request(version, "Alice"), null);
 			ProtocolPlayer bob = worker.create(request(version, "Bob"), null);
 			ProtocolChannel aliceChannel = channel(alice);
@@ -92,7 +101,7 @@ class RemoteProtocolPlayerIntegrationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.18.2", "26.1.2"})
 	void destructionDrainsAcceptedCallbacksBeforeRemovingTheirChildPlayer(String version) throws Exception {
-		try (ProtocolWorkerProcess worker = worker(version); var closers = Executors.newVirtualThreadPerTaskExecutor()) {
+		try (ProtocolWorkerProcess worker = workers.start(release(version)); var closers = Executors.newVirtualThreadPerTaskExecutor()) {
 			ProtocolPlayer player = worker.create(request(version, "Alice"), null);
 			ProtocolChannel channel = channel(player);
 			var entered = new CountDownLatch(1);
@@ -120,7 +129,7 @@ class RemoteProtocolPlayerIntegrationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.18.2", "26.1.2"})
 	void destructionInsideCallbackDoesNotJoinItselfOrReplayQueuedNormalEvents(String version) throws Exception {
-		try (ProtocolWorkerProcess worker = worker(version)) {
+		try (ProtocolWorkerProcess worker = workers.start(release(version))) {
 			ProtocolPlayer player = worker.create(request(version, "Alice"), null);
 			ProtocolPlayer other = worker.create(request(version, "Bob"), null);
 			ProtocolChannel channel = channel(player);
@@ -167,11 +176,6 @@ class RemoteProtocolPlayerIntegrationTest {
 
 	private ProtocolChannel channel(ProtocolPlayer player) {
 		return player.channel().orElseThrow();
-	}
-
-	private ProtocolWorkerProcess worker(String version) {
-		ProtocolRelease release = release(version);
-		return new ProtocolWorkerProcess(release, GradleReleaseClosures.of(release), new LocalWorkerLauncher());
 	}
 
 	private ProtocolRelease release(String version) {

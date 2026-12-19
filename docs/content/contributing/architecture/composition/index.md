@@ -190,8 +190,13 @@ updating observations, including callbacks already in flight during listener rem
 The worker class path is the release's runtime closure followed by the host class path. Of the host
 entries that carry segment properties, only the selected segment of each owner stays: the one with the
 greatest start version not above the release key. A kept host entry that carries netty, MCProtocolLib,
-CloudburstMC or adventure classes is refused, because those come only from the closure. The worker
-verifies each selected segment's linkage manifest against the loaded release, including the access,
+CloudburstMC or adventure classes is refused, because those come only from the closure.
+
+The workbench that starts the worker writes the ordered class path to a Java argument file in its work
+directory. Only the file reference goes on the command line, so a large test class path fits within the
+Windows command line limit. The workbench removes the file when the worker exits or if launch fails.
+
+The worker verifies each selected segment's linkage manifest against the loaded release, including the access,
 static or instance, and class or interface requirements the build recorded; a client segment that does not
 link fails the worker, and an adapter of any other segment that does not link is unavailable, so the
 capability asking for it is reported unavailable with the first failing member. JSON envelopes, host request transport, and dispatch implementations stay

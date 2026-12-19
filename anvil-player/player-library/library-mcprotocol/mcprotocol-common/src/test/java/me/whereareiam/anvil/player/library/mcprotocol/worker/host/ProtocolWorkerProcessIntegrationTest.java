@@ -9,10 +9,10 @@ import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.library.mcprotocol.catalog.McProtocolReleaseCatalog;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.EventWorkerExtension;
-import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.GradleReleaseClosures;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.ProbePackets;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.ProbeWorkerExtension;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.fixture.TestSegment;
+import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
@@ -60,8 +60,14 @@ class ProtocolWorkerProcessIntegrationTest {
 	 */
 	private static final String PROBE_ADAPTER = "probe.segment.ProbeAdapter";
 
-	@TempDir
-	Path temporary;
+	private final Path temporary;
+	@AutoClose
+	private final LocalWorkers workers;
+
+	ProtocolWorkerProcessIntegrationTest(@TempDir Path temporary) {
+		this.temporary = temporary;
+		workers = new LocalWorkers(temporary);
+	}
 
 	/**
 	 * Every built-in release key with its protocol number and the client segment that serves it.
@@ -102,8 +108,7 @@ class ProtocolWorkerProcessIntegrationTest {
 		ProtocolRelease release = release(version);
 		assertEquals(protocol, release.protocolNumber());
 
-		try (ProtocolWorkerProcess worker =
-				new ProtocolWorkerProcess(release, GradleReleaseClosures.of(release), new LocalWorkerLauncher())) {
+		try (ProtocolWorkerProcess worker = workers.start(release)) {
 			assertTrue(worker.diagnosticTail().contains("mcprotocol-java=" + clientSegment), worker.diagnosticTail());
 
 			ProtocolPlayer player = worker.create(request(release, "Alice"), null);
@@ -187,7 +192,7 @@ class ProtocolWorkerProcessIntegrationTest {
 		ClassLoader previous = thread.getContextClassLoader();
 		try (URLClassLoader withProbe = new URLClassLoader(new URL[]{probe.toUri().toURL()}, previous)) {
 			thread.setContextClassLoader(withProbe);
-			return new ProtocolWorkerProcess(release, GradleReleaseClosures.of(release), new LocalWorkerLauncher());
+			return workers.start(release);
 		} finally {
 			thread.setContextClassLoader(previous);
 		}
