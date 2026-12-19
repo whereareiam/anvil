@@ -16,7 +16,6 @@ import me.whereareiam.anvil.workbench.local.adapter.execution.JavaExecutionRunti
 import me.whereareiam.anvil.workbench.requirement.MachineCapacity;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -123,6 +122,8 @@ public final class LocalWorkbench implements Workbench {
 
 	/**
 	 * Starts the JVM with the engine's own Java runtime, which must be recent enough.
+	 * The Java launcher reads the class path from a file so the operating system's command line limit
+	 * does not restrict how many libraries the worker can load.
 	 */
 	@Override
 	public @NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
@@ -134,14 +135,18 @@ public final class LocalWorkbench implements Workbench {
 		String executable = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
 		List<String> command = new ArrayList<>();
 		command.add(Path.of(System.getProperty("java.home"), "bin", executable).toString());
-
 		command.addAll(launch.jvmArguments());
-		command.add("-cp");
-		command.add(String.join(File.pathSeparator, launch.classpath().stream().map(Path::toString).toList()));
-		command.add(launch.mainClass());
-		command.addAll(launch.arguments());
 
-		return new ProcessBuilder(command).start();
+		try (var classpath = new JavaClasspathFile(workDirectory())) {
+			command.add(classpath.write(launch.classpath()));
+			command.add(launch.mainClass());
+			command.addAll(launch.arguments());
+
+			Process process = new ProcessBuilder(command).start();
+			classpath.keepUntilExit(process);
+
+			return process;
+		}
 	}
 
 	@Override

@@ -34,6 +34,7 @@ dependencies {
 	testImplementation(projects.anvilPlayer.playerApi)
 	testImplementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolApi)
 	testImplementation(projects.anvilPlayer.playerWorker)
+	testImplementation(projects.anvilWorkbench.workbenchApi)
 
 	testRuntimeOnly(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolJava)
 	testRuntimeOnly(libs.slf4j.simple)
