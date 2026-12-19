@@ -29,7 +29,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -61,7 +60,7 @@ import java.util.TreeMap;
  * new screen is published once the server filled it, and each item carries its type's registry key from the registry
  * data of the player's protocol, with its names and lore.</p>
  */
-public final class JavaInventoryExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaInventoryExtension implements WorkerExtension {
 
 	@Override
 	public @NotNull String id() {
@@ -69,12 +68,7 @@ public final class JavaInventoryExtension implements WorkerExtension<NoNativeSes
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		Registry items = JavaRegistryData.shipped().find(protocol.protocolNumber())
 				.flatMap(registries -> registries.find(VanillaRegistry.ITEM))
@@ -132,7 +126,7 @@ public final class JavaInventoryExtension implements WorkerExtension<NoNativeSes
 		return PlayerInventoryLayout.hotbar(button) || button == PlayerInventoryLayout.OFF_HAND;
 	}
 
-	private static void publish(PlayerBindingContext<NoNativeSession> player, @Nullable InventorySnapshot snapshot) {
+	private static void publish(PlayerBindingContext player, @Nullable InventorySnapshot snapshot) {
 		if (snapshot != null) player.emit(InventoryChannel.CHANGED, snapshot);
 	}
 

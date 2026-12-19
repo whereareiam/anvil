@@ -104,13 +104,12 @@ final class WorkerSegments {
 	/**
 	 * Loads the client of the client segment.
 	 *
-	 * @return client typed for the opaque sessions the worker passes back to it
+	 * @return the client, of the session type its segment names
 	 * @throws IllegalStateException when the client adapter is unavailable
 	 */
-	@SuppressWarnings("unchecked")
-	@NotNull McProtocolClient<Object> client() {
+	@NotNull McProtocolClient<?> client() {
 		try {
-			return (McProtocolClient<Object>) adapter(McProtocolClient.class);
+			return adapter(McProtocolClient.class);
 		} catch (ProtocolUnavailableException unavailable) {
 			throw new IllegalStateException("Cannot load the MCProtocolLib client: " + unavailable.getMessage(), unavailable);
 		}

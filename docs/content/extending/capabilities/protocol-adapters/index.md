@@ -86,7 +86,6 @@ uses packets); it does not compile against a client library, because it runs on 
 package com.example.roundtrip.java;
 
 import com.example.roundtrip.RoundTripOperations;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -96,22 +95,14 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Registers a diagnostic operation for each MCProtocol player.
  */
-public final class RoundTripExtension implements WorkerExtension<NoNativeSession> {
+public final class RoundTripExtension implements WorkerExtension {
 	@Override
 	public @NotNull String id() {
 		return "com.example.roundtrip";
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(
-			@NotNull PlayerBindingContext<NoNativeSession> player,
-			@NotNull OperationRegistry operations
-	) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		operations.register(RoundTripOperations.ROUNDTRIP, request -> request.getMessage());
 		return () -> { };
 	}
@@ -120,10 +111,9 @@ public final class RoundTripExtension implements WorkerExtension<NoNativeSession
 
 `libraryId()` names the library whose workers install the extension. Its default is empty, which installs the
 extension in every library's worker, as an extension that speaks only the Java Edition protocol wants; override it
-when the extension needs a library's own adapters. `nativeSessionType()` says which native session the binding
-uses: `NoNativeSession.class` means none, so every worker installs the extension, whatever its library's sessions,
-and the binding's `PlayerBindingContext<NoNativeSession>` hands out no session. Any other class must be a supertype
-of the worker's own session type, and a library whose players have no native sessions installs no such extension.
+when the extension needs a library's own adapters. An extension declares nothing about native sessions: only
+segmented code of its own reaches them, through the port that knows their type, as
+[below](#reach-a-packet-the-protocol-does-not-carry-yet) shows.
 
 `PlayerBindingContext` supplies the existing player's protocol, connection lifecycle, and event emission to this
 binding. Keep the binding's state in the object returned from `bind`.
@@ -257,21 +247,48 @@ in the protocol: add it to `edition-java-protocol-api` and its translation to th
 capability can use it. Until then, an external capability can keep its own release-specific code in segments.
 
 For example, a family whose capability teleports a player declares the port
-`com.example.teleport.packet.TeleportPackets<S>` in its API artifact: a stateless interface whose `sessionType()`
-names the release's session class and whose methods take that session. Its library side, `teleport-mcprotocol`,
-holds the extension and one segment per range of releases, such as `V1_18_2` and `V1_21_11`. A segment is named
-after the release key it starts at and serves every later release up to the next segment, and implements only the
-port. The extension obtains the selected segment's implementation, the adapter, while binding a player:
+`com.example.teleport.packet.TeleportPackets<S>` in its API artifact: a stateless interface that extends
+`SessionPort<S>` (`me.whereareiam.anvil.player.api.worker`), whose `sessionType()` names the release's session class,
+and whose methods take that session. Its library side, `teleport-mcprotocol`, holds the extension and one segment per
+range of releases, such as `V1_18_2` and `V1_21_11`. A segment is named after the release key it starts at and serves
+every later release up to the next segment, and implements only the port.
 
 ```java
-TeleportPackets<?> packets = player.adapter(TeleportPackets.class);
+public interface TeleportPackets<S> extends SessionPort<S> {
+	void teleport(S session, double x, double y, double z);
+}
 ```
 
-Because each release has its own session class, this extension declares `Object.class` as its `nativeSessionType()`,
-the one supertype of every release's sessions, and casts `player.nativeSession()` with `packets.sessionType()`
-before each call. Call `adapter` while binding, never in
-the extension's constructor, and never call `ServiceLoader` yourself. When no segment serves the release, the
-segment does not link, or more than one adapter is declared, `adapter` throws `ProtocolUnavailableException`.
+The extension obtains the selected segment's implementation, the adapter, while binding a player, and asks the
+player for its native sessions through that adapter. Each release has its own session class, so the extension
+captures the adapter's session type `S` in a generic method; the sessions then come typed by the port and need no
+cast:
+
+```java
+@Override
+public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
+	TeleportPackets<?> packets = player.adapter(TeleportPackets.class);
+	return bind(player, operations, packets);
+}
+
+private <S> WorkerBinding bind(PlayerBindingContext player, OperationRegistry operations, TeleportPackets<S> packets) {
+	NativeSessions<S> sessions = player.sessions(packets);
+	operations.register(TeleportOperations.TELEPORT, target -> {
+		packets.teleport(sessions.current(), target.x(), target.y(), target.z());
+		return null;
+	});
+	return () -> { };
+}
+```
+
+`sessions.current()` is the player's connected session and throws `IllegalStateException` while it is not
+connected. `sessions.bind(session -> ...)` binds native listeners to each session before it connects and closes them
+when its connection ends, and `sessions.isCurrent(session)` tells a callback still in flight from a replaced session.
+
+Call `adapter` and `sessions` while binding, never in the extension's constructor, and never call `ServiceLoader`
+yourself. When no segment serves the release, the segment does not link, or more than one adapter is declared,
+`adapter` throws `ProtocolUnavailableException`; so does `sessions` when the player has no native sessions or they
+are not of the port's `sessionType()`. Either way the worker reports the capability unavailable with the reason.
 
 ## Package a segment
 
@@ -301,9 +318,9 @@ your wiring artifact on the Anvil runtime class path.
 
 ## Declare support and verify it
 
-The worker installs an extension whose `libraryId()` names its library, or is empty, and whose
-`nativeSessionType()` is `NoNativeSession.class` or accepts the worker's session type; other extensions are absent from
-`installedCapabilities()`. Native extensions load in the selected worker JVM. MCProtocol starts that
+The worker installs an extension whose `libraryId()` names its library, or is empty; other extensions are absent
+from `installedCapabilities()`, and so is one whose binding finds the player's protocol, adapters or native sessions
+unavailable. Native extensions load in the selected worker JVM. MCProtocol starts that
 worker with the Java executable of the Anvil JVM on the selected release's pinned runtime closure,
 followed by the host class path with one segment per side.
 

@@ -7,41 +7,39 @@ import java.util.Optional;
 import java.util.ServiceLoader;
 
 /**
- * Installs capability-owned behavior into the native worker of a protocol library.
- * The generic type is the library's actual native session type, not an Anvil packet abstraction, or
- * {@link NoNativeSession} for an extension that needs no native session, as every extension that reaches the player
- * only through its {@link PlayerBindingContext#protocol(Class) protocol} and {@link PlayerBindingContext#adapter(Class)
- * adapters} does.
+ * Installs capability-owned behavior into the native worker of a protocol library. An extension reaches the player
+ * through its {@link PlayerBindingContext#protocol(Class) protocol} and, when it has segments of its own, through the
+ * {@link PlayerBindingContext#adapter(Class) adapters} of its ports; a port that works on the library's native
+ * sessions is a {@link SessionPort}, for which {@link PlayerBindingContext#sessions(SessionPort)} hands out the
+ * player's sessions typed by the port.
  *
  * <p>Extensions are discovered through {@link ServiceLoader} from
  * {@code META-INF/services/me.whereareiam.anvil.player.api.worker.WorkerExtension}
- * inside the worker. A worker installs an extension when the extension targets the worker's library
- * (or any library) and either needs no native session or accepts the worker's native session type. An extension
- * whose binding fails to link against the loaded library release, for example with a {@link NoClassDefFoundError},
- * is reported as unavailable with the missing member instead of failing the player. So is an extension whose
+ * inside the worker. A worker installs an extension when the extension targets the worker's library (or any
+ * library). An extension whose binding fails to link against the loaded library release, for example with a
+ * {@link NoClassDefFoundError}, is reported as unavailable with the missing member instead of failing the player. So is an extension whose
  * {@link PlayerBindingContext#adapter(Class) adapter lookup} fails with {@link ProtocolUnavailableException}
- * because no segment selected for the loaded release provides its port, or the segment does not link.</p>
+ * because no segment selected for the loaded release provides its port, or the segment does not link, and one whose
+ * {@link PlayerBindingContext#sessions(SessionPort) session lookup} fails because the player's sessions are not of
+ * the port's type, or it has none.</p>
  *
  * <p>An extension takes every release-specific implementation from that lookup while it binds a player, never
  * from a service lookup of its own, and its constructor loads nothing: a worker creates every discovered
  * extension before it knows which ones it installs.</p>
  *
  * <pre>{@code
- * public final class ExampleExtension implements WorkerExtension<NoNativeSession> {
+ * public final class ExampleExtension implements WorkerExtension {
  *     public String id() { return "example.capability"; }
  *     public Optional<String> libraryId() { return Optional.of("mcprotocol"); }
- *     public Class<NoNativeSession> nativeSessionType() { return NoNativeSession.class; }
- *     public WorkerBinding bind(PlayerBindingContext<NoNativeSession> player, OperationRegistry operations) {
+ *     public WorkerBinding bind(PlayerBindingContext player, OperationRegistry operations) {
  *         ExamplePackets<?> packets = player.adapter(ExamplePackets.class);
  *         operations.register(ExampleOperations.PING, ignored -> null);
  *         return () -> { };
  *     }
  * }
  * }</pre>
- *
- * @param <S> native session type accepted by this extension, or {@link NoNativeSession}
  */
-public interface WorkerExtension<S> {
+public interface WorkerExtension {
 	/**
 	 * Returns the capability ID also declared by the host-side provider.
 	 *
@@ -62,24 +60,14 @@ public interface WorkerExtension<S> {
 	}
 
 	/**
-	 * Returns the native session type this binding uses. {@link NoNativeSession} means the extension needs no native
-	 * session: every worker accepts it, and its binding context hands out no session. Any other type is accepted when
-	 * it is assignable from the worker's own session type, so a supertype such as a session interface may be
-	 * declared, and refused by a worker whose players have no native sessions.
-	 *
-	 * @return native session class, or {@code NoNativeSession.class}
-	 */
-	@NotNull Class<S> nativeSessionType();
-
-	/**
 	 * Creates isolated state and handlers for one player before that player is exposed.
 	 * Operations may be registered only during the player-binding phase. Their IDs must be
 	 * namespaced and unique across that player's bindings. The worker enforces these restrictions and owns
 	 * schema conversion and response validation.
 	 *
-	 * @param player native lifecycle, session access, and event delivery for this player's binding
+	 * @param player the player's lifecycle, protocols, adapters, native sessions and event delivery for this binding
 	 * @param operations typed operation registration for this player
 	 * @return owned binding closed on player destruction or rollback after a later binding fails
 	 */
-	@NotNull WorkerBinding bind(@NotNull PlayerBindingContext<S> player, @NotNull OperationRegistry operations);
+	@NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations);
 }

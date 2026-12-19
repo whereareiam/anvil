@@ -15,7 +15,9 @@ import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.worker.NativeSessions;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
+import me.whereareiam.anvil.player.api.worker.SessionPort;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
@@ -42,18 +44,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
  * One worker player, which binds the worker's extensions as their {@code PlayerBindingContext}. Native sessions come
  * from the release's client segment and stay opaque here; this player owns their generations, the connection
  * events and the view rotation, and its Java Edition protocol, a {@link JavaPacketDispatcher} over the release's
- * client, follows the current session. Adapters come from the worker's verified segments.
+ * client, follows the current session. Adapters come from the worker's verified segments, and a segment's
+ * {@link SessionPort} receives the sessions through the kit's {@link NativeSessionBindings}, which checks the port's
+ * session type against the client's.
  *
  * @param <S> the native session type of the release's client
  */
-final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseable {
+final class McProtocolPlayer<S> implements PlayerBindingContext, AutoCloseable {
 	private static final int VIEW_DISTANCE = 8;
 	/**
 	 * How long a closed connection waits for the reason of its closing. Client libraries handle packets on
@@ -72,16 +75,16 @@ final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseabl
 	private final McProtocolClient<S> client;
 	private final WorkerSegments segments;
 	private final WorkerMessageWriter events;
-	private final WorkerExtensions<S> capabilities;
+	private final WorkerExtensions capabilities;
 	private final JavaPacketDispatcher protocol;
 	private final WorkerProtocols protocols;
 
 	private final @NotNull WorkerMessageCodec codec = new WorkerMessageCodec();
 	private final AtomicBoolean disconnectNotified = new AtomicBoolean();
 	private volatile boolean disconnecting;
-	private final NativeSessionBindings<S> nativeBindings = new NativeSessionBindings<>();
+	private final NativeSessionBindings<S> nativeBindings;
 
-	private WorkerExtensions<S>.PlayerBindings bindings;
+	private WorkerExtensions.PlayerBindings bindings;
 	private volatile @Nullable S session;
 	private volatile @NotNull ViewRotation rotation = new ViewRotation(0, 0);
 
@@ -91,7 +94,7 @@ final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseabl
 			McProtocolClient<S> client,
 			WorkerSegments segments,
 			WorkerMessageWriter events,
-			WorkerExtensions<S> capabilities
+			WorkerExtensions capabilities
 	) {
 		this.id = id;
 		this.options = options;
@@ -101,6 +104,7 @@ final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseabl
 		this.events = events;
 
 		this.capabilities = capabilities;
+		this.nativeBindings = new NativeSessionBindings<>(client.sessionType(), client::connected);
 		this.protocol = new JavaPacketDispatcher(McProtocolClient.LIBRARY_ID, client.protocolNumber(),
 				new SessionConnection());
 		this.protocols = WorkerProtocols.builder(McProtocolClient.LIBRARY_ID)
@@ -210,22 +214,21 @@ final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseabl
 	}
 
 	@Override
-	public @NotNull S nativeSession() {
+	public <T> @NotNull NativeSessions<T> sessions(@NotNull SessionPort<T> port) {
+		return nativeBindings.sessions(port);
+	}
+
+	/**
+	 * Returns the session the player's packets are sent on.
+	 *
+	 * @throws IllegalStateException when the player is not connected
+	 */
+	private @NotNull S connectedSession() {
 		S current = session;
 		if (current == null || !client.connected(current))
 			throw new IllegalStateException("Player '" + options.profile().name() + "' is not connected");
 
 		return current;
-	}
-
-	@Override
-	public boolean isCurrentNativeSession(@NotNull S nativeSession) {
-		return session == nativeSession;
-	}
-
-	@Override
-	public synchronized @NotNull Subscription bindNativeSession(@NotNull Function<S, Subscription> listener) {
-		return nativeBindings.register(listener);
 	}
 
 	@Override
@@ -273,7 +276,7 @@ final class McProtocolPlayer<S> implements PlayerBindingContext<S>, AutoCloseabl
 	private final class SessionConnection implements JavaConnection {
 		@Override
 		public void send(@NotNull ServerboundPacket packet) {
-			client.send(nativeSession(), packet);
+			client.send(connectedSession(), packet);
 		}
 
 		@Override

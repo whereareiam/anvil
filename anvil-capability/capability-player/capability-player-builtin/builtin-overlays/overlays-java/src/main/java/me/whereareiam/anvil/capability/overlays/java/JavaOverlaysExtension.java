@@ -12,7 +12,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetS
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitlesAnimation;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -30,7 +29,7 @@ import java.util.function.LongSupplier;
  * bars still shown when it ends are emitted as removed. The overlays extension registers no operations.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-public final class JavaOverlaysExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaOverlaysExtension implements WorkerExtension {
 	@NotNull
 	private final LongSupplier nanoClock;
 
@@ -47,12 +46,7 @@ public final class JavaOverlaysExtension implements WorkerExtension<NoNativeSess
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		AtomicReference<ClientTitles> titles = new AtomicReference<>(new ClientTitles(player, nanoClock));
 		ClientBossBars bossBars = new ClientBossBars(player);

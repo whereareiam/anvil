@@ -10,7 +10,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
 import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -22,19 +21,14 @@ import org.jetbrains.annotations.NotNull;
  * Installs the built-in sounds capability for players that speak the Java Edition protocol: it emits every sound the
  * player is told to play, at a position or following an entity, by its namespaced key. Sounds register no operations.
  */
-public final class JavaSoundsExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaSoundsExtension implements WorkerExtension {
 	@Override
 	public @NotNull String id() {
 		return SoundsChannel.ID;
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 
 		Subscription heard = Subscription.all(
@@ -55,7 +49,7 @@ public final class JavaSoundsExtension implements WorkerExtension<NoNativeSessio
 		return heard::close;
 	}
 
-	private static void heard(PlayerBindingContext<NoNativeSession> player, HeardSound.HeardSoundBuilder sound) {
+	private static void heard(PlayerBindingContext player, HeardSound.HeardSoundBuilder sound) {
 		player.emit(SoundsChannel.HEARD, sound.build());
 	}
 

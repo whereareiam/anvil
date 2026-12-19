@@ -27,7 +27,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.overlay.BossEventOverlay;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -56,7 +55,7 @@ class JavaOverlaysExtensionTest {
 
 	@Test
 	void isDiscoveredAsTheEditionWideOverlaysExtension() {
-		WorkerExtension<?> discovered = ServiceLoader.load(WorkerExtension.class).stream()
+		WorkerExtension discovered = ServiceLoader.load(WorkerExtension.class).stream()
 				.map(ServiceLoader.Provider::get)
 				.filter(JavaOverlaysExtension.class::isInstance)
 				.findFirst()
@@ -64,7 +63,6 @@ class JavaOverlaysExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.overlays", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test

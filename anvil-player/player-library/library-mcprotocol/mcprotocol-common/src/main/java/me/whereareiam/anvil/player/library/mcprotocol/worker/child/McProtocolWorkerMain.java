@@ -35,7 +35,8 @@ public final class McProtocolWorkerMain {
 	}
 
 	/**
-	 * Runs the worker for the release's client, whose sessions every player and extension binding is typed by.
+	 * Runs the worker for the release's client, capturing the session type its segment names, which the worker's
+	 * players are typed by.
 	 */
 	private static <S> void run(
 			MinecraftVersion version,
@@ -46,7 +47,7 @@ public final class McProtocolWorkerMain {
 		int actual = client.protocolNumber();
 		if (expected != actual) throw new IllegalStateException("Expected protocol " + expected + " but loaded " + actual);
 
-		WorkerExtensions<S> capabilities = WorkerExtensions.discover(McProtocolClient.LIBRARY_ID, client.sessionType(),
+		WorkerExtensions capabilities = WorkerExtensions.discover(McProtocolClient.LIBRARY_ID,
 				WorkerControlOperation.wireNames());
 		WorkerMessageWriter responses = new WorkerMessageWriter(System.out);
 		try (McProtocolWorker<S> worker = new McProtocolWorker<>(client, segments, capabilities, responses)) {

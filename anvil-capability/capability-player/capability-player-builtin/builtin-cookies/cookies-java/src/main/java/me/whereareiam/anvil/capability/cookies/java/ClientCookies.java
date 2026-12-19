@@ -6,7 +6,6 @@ import me.whereareiam.anvil.capability.cookies.channel.CookiesChannel;
 import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
 import me.whereareiam.anvil.capability.cookies.model.HeldCookies;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +22,7 @@ import java.util.Map;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientCookies {
 	@NotNull
-	private final PlayerBindingContext<NoNativeSession> player;
+	private final PlayerBindingContext player;
 	private Map<Key, byte[]> next = new LinkedHashMap<>();
 	private Map<Key, byte[]> connection = new LinkedHashMap<>();
 	private boolean open;

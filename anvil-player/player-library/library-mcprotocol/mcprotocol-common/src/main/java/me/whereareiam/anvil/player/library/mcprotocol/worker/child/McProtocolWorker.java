@@ -32,7 +32,7 @@ import java.util.Map;
 final class McProtocolWorker<S> implements AutoCloseable {
 	private final @NotNull McProtocolClient<S> client;
 	private final @NotNull WorkerSegments segments;
-	private final @NotNull WorkerExtensions<S> capabilities;
+	private final @NotNull WorkerExtensions capabilities;
 	private final @NotNull WorkerMessageWriter responses;
 
 	private final WorkerMessageCodec codec = new WorkerMessageCodec();

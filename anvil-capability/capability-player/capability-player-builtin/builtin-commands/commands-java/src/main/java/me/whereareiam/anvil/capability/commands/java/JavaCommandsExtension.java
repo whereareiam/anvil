@@ -10,7 +10,6 @@ import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -26,19 +25,14 @@ import java.util.List;
  * holds no tree until the server sends one. Commands register no operations; the host checks commands against the
  * trees it receives.
  */
-public final class JavaCommandsExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaCommandsExtension implements WorkerExtension {
 	@Override
 	public @NotNull String id() {
 		return CommandsChannel.ID;
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		Subscription connections = player.bindConnection(() -> {
 			player.emit(CommandsChannel.RESET, null);

@@ -12,7 +12,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEv
 import me.whereareiam.anvil.edition.java.protocol.type.player.ClientCommandAction;
 import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -28,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Like the game's client, it respawns the player by itself when it dies while the server has the death screen
  * turned off: the login says whether the death screen shows, and the immediate-respawn game event changes it.</p>
  */
-public final class JavaVitalsExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaVitalsExtension implements WorkerExtension {
 	private static final ServerboundClientCommand RESPAWN =
 			new ServerboundClientCommand(ClientCommandAction.PERFORM_RESPAWN);
 
@@ -38,12 +37,7 @@ public final class JavaVitalsExtension implements WorkerExtension<NoNativeSessio
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		Life life = new Life();
 		operations.register(VitalsChannel.RESPAWN, ignored -> {

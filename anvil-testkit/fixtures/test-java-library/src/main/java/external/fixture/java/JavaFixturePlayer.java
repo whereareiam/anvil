@@ -18,7 +18,6 @@ import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.worker.ConnectionBindings;
 import me.whereareiam.anvil.player.worker.WorkerExtensions;
@@ -46,26 +45,26 @@ import java.util.function.Supplier;
  * host's listeners, without a transport between them. It has no native sessions: its connections are the echo
  * server's, which it follows through {@link ConnectionBindings}.
  */
-final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<NoNativeSession> {
+final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext {
 	private static final Duration POLL_INTERVAL = Duration.ofMillis(10);
 
 	private final PlayerRequest request;
 	private final ProtocolRelease release;
-	private final WorkerExtensions<NoNativeSession> extensions;
+	private final WorkerExtensions extensions;
 	private final PlayerProfile profile;
 	private final ConnectionBindings connections = new ConnectionBindings();
 	private final JavaPacketDispatcher protocol;
 	private final EchoServer server = new EchoServer();
 	private final WorkerProtocols protocols;
 	private final Map<String, List<Consumer<Object>>> listeners = new ConcurrentHashMap<>();
-	private final WorkerExtensions<NoNativeSession>.PlayerBindings bindings;
+	private final WorkerExtensions.PlayerBindings bindings;
 
 	private volatile boolean connected;
 	private volatile @Nullable PlayerProfile granted;
 	private volatile @NotNull ViewRotation rotation = new ViewRotation(0, 0);
 	private volatile boolean destroyed;
 
-	JavaFixturePlayer(PlayerRequest request, ProtocolRelease release, WorkerExtensions<NoNativeSession> extensions) {
+	JavaFixturePlayer(PlayerRequest request, ProtocolRelease release, WorkerExtensions extensions) {
 		this.request = request;
 		this.release = release;
 		this.extensions = extensions;

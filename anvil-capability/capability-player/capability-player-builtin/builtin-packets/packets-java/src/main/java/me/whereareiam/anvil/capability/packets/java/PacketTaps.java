@@ -12,7 +12,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
@@ -34,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * packet data for the player's protocol, so a misspelt name is refused rather than never matched.
  */
 final class PacketTaps {
-	private final PlayerBindingContext<NoNativeSession> player;
+	private final PlayerBindingContext player;
 	private final JavaProtocol protocol;
 	private final @Nullable PacketRegistry names;
 	private final Map<Integer, Tap> taps = new ConcurrentHashMap<>();
@@ -43,7 +42,7 @@ final class PacketTaps {
 	 */
 	private @Nullable Subscription frames;
 
-	PacketTaps(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull JavaProtocol protocol) {
+	PacketTaps(@NotNull PlayerBindingContext player, @NotNull JavaProtocol protocol) {
 		this.player = player;
 		this.protocol = protocol;
 		this.names = JavaPacketData.shipped().find(protocol.protocolNumber()).orElse(null);

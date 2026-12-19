@@ -12,7 +12,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -38,7 +37,7 @@ class JavaSoundsExtensionTest {
 
 	@Test
 	void isDiscoveredAsTheJavaEditionSoundsExtension() {
-		WorkerExtension<?> discovered = ServiceLoader.load(WorkerExtension.class).stream()
+		WorkerExtension discovered = ServiceLoader.load(WorkerExtension.class).stream()
 				.map(ServiceLoader.Provider::get)
 				.filter(JavaSoundsExtension.class::isInstance)
 				.findFirst()
@@ -46,7 +45,6 @@ class JavaSoundsExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.sounds", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test

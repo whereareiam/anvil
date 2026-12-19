@@ -14,9 +14,10 @@ import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
+import me.whereareiam.anvil.player.api.worker.NativeSessions;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
+import me.whereareiam.anvil.player.api.worker.SessionPort;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
@@ -80,7 +81,7 @@ class McProtocolPlayerTest {
 			assertEquals("lobby.example.test", login.connection().virtualHost());
 			assertEquals("127.0.0.2", login.connection().sourceAddress());
 			assertFalse(login.toString().contains("token"));
-			assertSame(client.sessions().getFirst(), player.nativeSession());
+			assertSame(client.sessions().getFirst(), player.sessions(client).current());
 		}
 	}
 
@@ -161,7 +162,7 @@ class McProtocolPlayerTest {
 	void endsTheSessionsBindingsBeforeReportingItsDisconnect() {
 		try (McProtocolPlayer<Session> player = player(null)) {
 			List<String> bindings = new ArrayList<>();
-			player.bindNativeSession(nativeSession -> {
+			player.sessions(client).bind(nativeSession -> {
 				bindings.add("attach");
 				return () -> bindings.add("close with " + events().size() + " events");
 			});
@@ -191,12 +192,24 @@ class McProtocolPlayerTest {
 	}
 
 	@Test
-	void refusesTheNativeSessionWhileDisconnected() {
+	void refusesTheCurrentSessionWhileDisconnected() {
 		try (McProtocolPlayer<Session> player = player(null)) {
-			assertThrows(IllegalStateException.class, player::nativeSession);
+			NativeSessions<Session> sessions = player.sessions(client);
+			assertThrows(IllegalStateException.class, sessions::current);
 			player.connect();
 			player.disconnect();
-			assertThrows(IllegalStateException.class, player::nativeSession);
+			assertThrows(IllegalStateException.class, sessions::current);
+		}
+	}
+
+	@Test
+	void handsItsSessionsOnlyToAPortOfTheClientsSessionType() {
+		try (McProtocolPlayer<Session> player = player(null)) {
+			SessionPort<String> other = () -> String.class;
+			var refused = assertThrows(ProtocolUnavailableException.class, () -> player.sessions(other));
+
+			assertEquals("requires native session java.lang.String, but the player's sessions are "
+					+ Session.class.getName(), refused.getMessage());
 		}
 	}
 
@@ -245,7 +258,7 @@ class McProtocolPlayerTest {
 	void executesOperationsAndEmitsEventsThroughTheWorkerTransport() {
 		var echo = new OperationDescriptor<>("example.echo", String.class, String.class);
 		var changed = new EventDescriptor<>("example.changed", String.class);
-		WorkerExtension<NoNativeSession> extension = extension("example", (player, operations) -> {
+		WorkerExtension extension = extension("example", (player, operations) -> {
 			operations.register(echo, request -> {
 				player.emit(changed, player.name() + ":" + request);
 				return player.name() + ":" + request;
@@ -267,7 +280,7 @@ class McProtocolPlayerTest {
 
 	@Test
 	void makesAnExtensionUnavailableWhenNoSelectedSegmentProvidesItsAdapter() {
-		WorkerExtension<NoNativeSession> extension = extension("adapted", (player, operations) -> {
+		WorkerExtension extension = extension("adapted", (player, operations) -> {
 			player.adapter(Runnable.class);
 			return () -> { };
 		});
@@ -285,12 +298,12 @@ class McProtocolPlayerTest {
 	@Test
 	void releasesTheProtocolListenersOfAnExtensionThatFailsToLink() {
 		List<String> received = new ArrayList<>();
-		WorkerExtension<NoNativeSession> partial = extension("partial", (player, operations) -> {
+		WorkerExtension partial = extension("partial", (player, operations) -> {
 			player.protocol(JavaProtocol.class)
 					.listen(ClientboundSystemChat.class, packet -> received.add("partial " + packet.text().plain()));
 			throw new NoClassDefFoundError("org/example/MissingPacket");
 		});
-		WorkerExtension<NoNativeSession> listening = extension("listening", (player, operations) -> {
+		WorkerExtension listening = extension("listening", (player, operations) -> {
 			JavaProtocol protocol = player.protocol(JavaProtocol.class);
 
 			Subscription subscription = protocol.listen(ClientboundSystemChat.class,
@@ -308,7 +321,7 @@ class McProtocolPlayerTest {
 		}
 	}
 
-	private McProtocolPlayer<Session> player(String accessToken, WorkerExtension<?>... extensions) {
+	private McProtocolPlayer<Session> player(String accessToken, WorkerExtension... extensions) {
 		var options = WorkerPlayerOptions.builder()
 				.profile(WorkerProfile.builder().name("Alice").uniqueId(uuid).build())
 				.minecraftVersion("1.20.5")
@@ -320,30 +333,25 @@ class McProtocolPlayerTest {
 				.build();
 		var player = new McProtocolPlayer<>("player", options, client, SegmentRoots.none(),
 				new WorkerMessageWriter(new PrintStream(output, true, StandardCharsets.UTF_8)),
-				new WorkerExtensions<>(McProtocolClient.LIBRARY_ID, Session.class, WorkerControlOperation.wireNames(),
+				new WorkerExtensions(McProtocolClient.LIBRARY_ID, WorkerControlOperation.wireNames(),
 						List.of(extensions)));
 		player.initialize();
 		return player;
 	}
 
-	private static WorkerExtension<NoNativeSession> extension(
+	private static WorkerExtension extension(
 			String id,
-			BiFunction<PlayerBindingContext<NoNativeSession>, OperationRegistry, WorkerBinding> binding
+			BiFunction<PlayerBindingContext, OperationRegistry, WorkerBinding> binding
 	) {
-		return new WorkerExtension<>() {
+		return new WorkerExtension() {
 			@Override
 			public @NotNull String id() {
 				return id;
 			}
 
 			@Override
-			public @NotNull Class<NoNativeSession> nativeSessionType() {
-				return NoNativeSession.class;
-			}
-
-			@Override
 			public @NotNull WorkerBinding bind(
-					@NotNull PlayerBindingContext<NoNativeSession> player,
+					@NotNull PlayerBindingContext player,
 					@NotNull OperationRegistry operations
 			) {
 				return binding.apply(player, operations);
