@@ -9,6 +9,14 @@ updates:
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
+    # Keep security updates eligible while we choose compatibility baselines explicitly.
+    ignore:
+      # The example and server fixtures target different Minecraft and Java versions.
+      - dependency-name: "io.papermc.paper:paper-api"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # The shared translator must also work with MCProtocolLib releases that load Adventure 4.
+      - dependency-name: "net.kyori:adventure-api"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
