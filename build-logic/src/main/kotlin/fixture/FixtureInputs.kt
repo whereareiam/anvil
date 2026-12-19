@@ -15,6 +15,7 @@ open class FixtureInputs(private val project: Project) {
 
 	fun toolingExtension() = register("tooling-extension", "test-tooling-extension")
 	fun process() = register("process", "test-process")
+	fun failingProcess() = register("failing-process", "test-failing-process")
 	fun serverPlugin() = register("server-plugin", "test-server-plugin")
 	fun extension() = register("extension-normal", "test-extension", "normal")
 	fun brokenExtension() = register("extension-broken", "test-extension", "broken")
