@@ -140,16 +140,7 @@ public abstract class ManagedProcess implements RunningProcess {
 		thawForEnding();
 		ProcessExecution current = process;
 		if (current == null || !current.alive()) {
-			ProcessState previous = state.getAndSet(ProcessState.STOPPED);
-			if (current != null && previous != ProcessState.STOPPING && previous != ProcessState.STOPPED) failed = true;
-			console.closeInput();
-			if (current == null) {
-				console.closeOutput();
-				return;
-			}
-
-			// The process is gone, but its last output may still be on its way into the workspace.
-			console.awaitOutput(timeout);
+			settleEnded(current, timeout);
 			return;
 		}
 
@@ -175,6 +166,23 @@ public abstract class ManagedProcess implements RunningProcess {
 		console.awaitOutput(timeout);
 
 		if (commandFailure != null) throw commandFailure;
+	}
+
+	/**
+	 * Settles a generation that never launched or whose workload already exited: an exit nobody asked for fails it,
+	 * and its console closes once the last output arrived.
+	 */
+	private void settleEnded(@Nullable ProcessExecution current, Duration timeout) {
+		ProcessState previous = state.getAndSet(ProcessState.STOPPED);
+		if (current != null && previous != ProcessState.STOPPING && previous != ProcessState.STOPPED) failed = true;
+		console.closeInput();
+		if (current == null) {
+			console.closeOutput();
+			return;
+		}
+
+		// The process is gone, but its last output may still be on its way into the workspace.
+		console.awaitOutput(timeout);
 	}
 
 	/**

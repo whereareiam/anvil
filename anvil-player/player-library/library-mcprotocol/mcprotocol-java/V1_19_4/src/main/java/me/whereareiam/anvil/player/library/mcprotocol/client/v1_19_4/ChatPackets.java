@@ -74,12 +74,16 @@ public final class ChatPackets implements PacketTranslation<Packet> {
 
 	@Override
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ClientboundSystemChatPacket chat)
-			return new ClientboundSystemChat(text.translate(chat.getContent()), chat.isOverlay());
-		if (packet instanceof ClientboundDisguisedChatPacket chat) return new ClientboundDisguisedChat(text.translate(chat.getMessage()));
-		if (packet instanceof ClientboundDeleteChatPacket delete) return new ClientboundDeleteChat(packed(delete.getMessageSignature()));
-		if (!(packet instanceof ClientboundPlayerChatPacket chat)) return null;
+		return switch (packet) {
+			case ClientboundSystemChatPacket chat -> new ClientboundSystemChat(text.translate(chat.getContent()), chat.isOverlay());
+			case ClientboundDisguisedChatPacket chat -> new ClientboundDisguisedChat(text.translate(chat.getMessage()));
+			case ClientboundDeleteChatPacket delete -> new ClientboundDeleteChat(packed(delete.getMessageSignature()));
+			case ClientboundPlayerChatPacket chat -> playerChat(chat);
+			default -> null;
+		};
+	}
 
+	private ClientboundPlayerChat playerChat(ClientboundPlayerChatPacket chat) {
 		Component unsigned = chat.getUnsignedContent();
 		byte[] signature = chat.getMessageSignature();
 
@@ -111,13 +115,14 @@ public final class ChatPackets implements PacketTranslation<Packet> {
 
 	@Override
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundChat chat)
-			return new ServerboundChatPacket(chat.text(), Instant.now().toEpochMilli(), UNSIGNED_SALT, NO_SIGNATURE,
-					NO_ACKNOWLEDGED_OFFSET, new BitSet(ACKNOWLEDGED_MESSAGES));
-		if (packet instanceof ServerboundChatCommand command)
-			return new ServerboundChatCommandPacket(command.command(), Instant.now().toEpochMilli(), UNSIGNED_SALT,
-					List.of(), NO_ACKNOWLEDGED_OFFSET, new BitSet(ACKNOWLEDGED_MESSAGES));
-
-		return null;
+		return switch (packet) {
+			case ServerboundChat chat ->
+					new ServerboundChatPacket(chat.text(), Instant.now().toEpochMilli(), UNSIGNED_SALT, NO_SIGNATURE,
+							NO_ACKNOWLEDGED_OFFSET, new BitSet(ACKNOWLEDGED_MESSAGES));
+			case ServerboundChatCommand command ->
+					new ServerboundChatCommandPacket(command.command(), Instant.now().toEpochMilli(), UNSIGNED_SALT,
+							List.of(), NO_ACKNOWLEDGED_OFFSET, new BitSet(ACKNOWLEDGED_MESSAGES));
+			default -> null;
+		};
 	}
 }

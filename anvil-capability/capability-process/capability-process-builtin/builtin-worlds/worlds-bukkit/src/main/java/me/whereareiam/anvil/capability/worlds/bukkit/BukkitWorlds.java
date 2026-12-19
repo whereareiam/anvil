@@ -234,13 +234,10 @@ final class BukkitWorlds implements ServerWorlds, Listener {
 	private @NotNull String key(@NotNull World world) {
 		if (world instanceof Keyed) return ((Keyed) world).getKey().toString();
 
-		String main = server.getWorlds().get(0).getName();
 		String name = world.getName();
-		if (name.equals(main)) return "minecraft:overworld";
-		if (name.equals(main + "_nether")) return "minecraft:the_nether";
-		if (name.equals(main + "_the_end")) return "minecraft:the_end";
+		String dimension = MainWorldDimension.key(server.getWorlds().get(0).getName(), name);
 
-		return "minecraft:" + name.toLowerCase(Locale.ENGLISH);
+		return dimension != null ? dimension : "minecraft:" + name.toLowerCase(Locale.ENGLISH);
 	}
 
 	/**

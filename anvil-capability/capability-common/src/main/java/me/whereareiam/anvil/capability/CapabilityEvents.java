@@ -79,12 +79,7 @@ final class CapabilityEvents {
 		}
 
 		for (Registration<?> registration : matching.reversed())
-			try {
-				registration.run(event);
-			} catch (RuntimeException | Error failure) {
-				if (first == null) first = failure;
-				else if (first != failure) first.addSuppressed(failure);
-			}
+			first = CleanupFailures.attempt(() -> registration.run(event), first);
 
 		return first;
 	}

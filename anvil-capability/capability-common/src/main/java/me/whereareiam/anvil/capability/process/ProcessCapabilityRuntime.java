@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.capability.CapabilityRuntime;
+import me.whereareiam.anvil.capability.CleanupFailures;
 import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityProvider;
 import me.whereareiam.anvil.capability.api.CapabilityContext;
 import me.whereareiam.anvil.capability.api.CapabilityProvider;
@@ -188,7 +189,7 @@ public final class ProcessCapabilityRuntime {
 	 * @throws RuntimeException the first failure of an action, with later ones suppressed
 	 */
 	public void finishScenario(boolean passed) {
-		rethrow(finishScenario(owners.values(), passed, null));
+		CleanupFailures.rethrow(finishScenario(owners.values(), passed, null));
 	}
 
 	/**
@@ -198,7 +199,7 @@ public final class ProcessCapabilityRuntime {
 	 * @throws RuntimeException the first failure of an action, with later ones suppressed
 	 */
 	public void startScenario() {
-		rethrow(startScenario(owners.values(), null));
+		CleanupFailures.rethrow(startScenario(owners.values(), null));
 	}
 
 	static @Nullable Throwable startScenario(@NotNull Collection<ProcessCapabilities> capabilities, @Nullable Throwable first) {
@@ -206,11 +207,6 @@ public final class ProcessCapabilityRuntime {
 			first = owner.report(ScenarioStarted.INSTANCE, first);
 
 		return first;
-	}
-
-	static void rethrow(@Nullable Throwable failure) {
-		if (failure instanceof RuntimeException runtime) throw runtime;
-		if (failure instanceof Error error) throw error;
 	}
 
 	private synchronized @NotNull ProcessGroup bind(@NotNull ProcessGroup processes, boolean scenario) {
@@ -235,12 +231,7 @@ public final class ProcessCapabilityRuntime {
 
 	static @Nullable Throwable close(@NotNull Collection<ProcessCapabilities> capabilities, @Nullable Throwable first) {
 		for (ProcessCapabilities owner : new ArrayList<>(capabilities).reversed())
-			try {
-				owner.close();
-			} catch (RuntimeException | Error failure) {
-				if (first == null) first = failure;
-				else if (first != failure) first.addSuppressed(failure);
-			}
+			first = CleanupFailures.attempt(owner::close, first);
 
 		return first;
 	}

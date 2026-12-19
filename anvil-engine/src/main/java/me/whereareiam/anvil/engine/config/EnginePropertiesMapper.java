@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 
 /**
@@ -204,9 +205,11 @@ public final class EnginePropertiesMapper {
 	private static boolean booleanValue(Properties properties, String key, boolean fallback) {
 		String value = properties.getProperty(key);
 		if (value == null) return fallback;
-		if (value.equalsIgnoreCase("true")) return true;
-		if (value.equalsIgnoreCase("false")) return false;
 
-		throw new IllegalArgumentException(key + " must be true or false");
+		return switch (value.toLowerCase(Locale.ROOT)) {
+			case "true" -> true;
+			case "false" -> false;
+			default -> throw new IllegalArgumentException(key + " must be true or false");
+		};
 	}
 }

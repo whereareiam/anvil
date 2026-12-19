@@ -12,6 +12,7 @@ import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.CapabilityRuntime;
 import me.whereareiam.anvil.capability.CapabilitySet;
+import me.whereareiam.anvil.capability.CleanupFailures;
 import me.whereareiam.anvil.capability.api.CapabilityContext;
 import me.whereareiam.anvil.capability.api.event.CapabilityEvent;
 import me.whereareiam.anvil.capability.api.exception.CapabilityException;
@@ -172,22 +173,10 @@ final class CapabilitySimulatedPlayer implements SimulatedPlayer {
 	public void destroy() {
 		if (!destroyed.compareAndSet(false, true)) return;
 
-		Throwable failure = release(player::destroy, null);
-		failure = release(capabilities::close, failure);
-		failure = release(() -> onDestroyed.accept(this), failure);
-		if (failure instanceof RuntimeException exception) throw exception;
-		if (failure instanceof Error error) throw error;
-	}
-
-	private @Nullable Throwable release(@NotNull Runnable action, @Nullable Throwable failure) {
-		try {
-			action.run();
-		} catch (RuntimeException | Error exception) {
-			if (failure == null) return exception;
-			if (failure != exception) failure.addSuppressed(exception);
-		}
-
-		return failure;
+		Throwable failure = CleanupFailures.attempt(player::destroy, null);
+		failure = CleanupFailures.attempt(capabilities::close, failure);
+		failure = CleanupFailures.attempt(() -> onDestroyed.accept(this), failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	@RequiredArgsConstructor

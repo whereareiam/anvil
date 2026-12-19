@@ -121,11 +121,22 @@ public final class ReceivedFrames<S, P> {
 			ClientboundPacket translated = packets.decode(packet);
 			Frame frame = pending;
 			pending = null;
-			if (frame != null) listener.received(session, frame.state(), frame.id(), frame.payload(), translated);
-			else if (translated != null) listener.received(session, translated);
+			deliver(frame, translated);
 
 			context.fireChannelRead(message);
 			keepFramesBeforeDecoder(context.pipeline());
+		}
+
+		/**
+		 * Delivers the packet with its frame when one was copied, else its translation alone, when the protocol models it.
+		 */
+		private void deliver(@Nullable Frame frame, @Nullable ClientboundPacket translated) {
+			if (frame != null) {
+				listener.received(session, frame.state(), frame.id(), frame.payload(), translated);
+				return;
+			}
+
+			if (translated != null) listener.received(session, translated);
 		}
 
 		/**

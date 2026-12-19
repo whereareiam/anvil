@@ -88,21 +88,22 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ServerOpenWindowPacket open)
-			return new ClientboundOpenScreen(open.getWindowId(), registries.menu(open.getType()),
+		return switch (packet) {
+			case ServerOpenWindowPacket open -> new ClientboundOpenScreen(open.getWindowId(), registries.menu(open.getType()),
 					text.translate(DefaultComponentSerializer.get().deserialize(open.getName())));
-		if (packet instanceof ServerCloseWindowPacket close) return new ClientboundContainerClose(close.getWindowId());
-		if (packet instanceof ServerPlayerChangeHeldItemPacket held) return new ClientboundSetHeldSlot(held.getSlot());
-
-		return decodeContents(packet);
+			case ServerCloseWindowPacket close -> new ClientboundContainerClose(close.getWindowId());
+			case ServerPlayerChangeHeldItemPacket held -> new ClientboundSetHeldSlot(held.getSlot());
+			default -> decodeContents(packet);
+		};
 	}
 
 	@Override
 	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundSetCarriedItem carried) return new ClientPlayerChangeHeldItemPacket(carried.slot());
-		if (packet instanceof ServerboundContainerClick click) return click(click, action(click), param(click));
-
-		return null;
+		return switch (packet) {
+			case ServerboundSetCarriedItem carried -> new ClientPlayerChangeHeldItemPacket(carried.slot());
+			case ServerboundContainerClick click -> click(click, action(click), param(click));
+			default -> null;
+		};
 	}
 
 	/**

@@ -70,27 +70,34 @@ public final class ClientPacketListener extends SessionAdapter {
 
 	@Override
 	public void packetReceived(Session session, Packet packet) {
-		if (packet instanceof ClientboundGameProfilePacket success) {
-			granted = profiles.apply(success);
-			listener.granted(session, granted);
+		switch (packet) {
+			case ClientboundGameProfilePacket success -> granted(session, success);
+			case ClientboundLoginPacket game -> startGame(session, game);
+			case ClientboundChunkBatchStartPacket start -> chunkBatches.started();
+			case ClientboundChunkBatchFinishedPacket finished ->
+					session.send(new ServerboundChunkBatchReceivedPacket(chunkBatches.finished(finished.getBatchSize())));
+			case ClientboundAnimatePacket animation when animation.getEntityId() == entityId ->
+					swingBack(session, animation.getAnimation());
+			// A vanilla client answers every ping; NeoForge waits for the answer to tell a vanilla client from a
+			// modded one.
+			case ClientboundPingPacket ping -> session.send(new ServerboundPongPacket(ping.getId()));
+			case ClientboundDisconnectPacket disconnect ->
+					listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+			case ClientboundLoginDisconnectPacket disconnect ->
+					listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+			default -> {
+			}
 		}
-		if (packet instanceof ClientboundLoginPacket game) {
-			entityId = game.getEntityId();
-			listener.loggedIn(session, Objects.requireNonNull(granted, "The server started the game before it granted a profile"));
-		}
-		if (packet instanceof ClientboundChunkBatchStartPacket) chunkBatches.started();
-		if (packet instanceof ClientboundChunkBatchFinishedPacket finished)
-			session.send(new ServerboundChunkBatchReceivedPacket(chunkBatches.finished(finished.getBatchSize())));
-		if (packet instanceof ClientboundAnimatePacket animation && animation.getEntityId() == entityId)
-			swingBack(session, animation.getAnimation());
+	}
 
-		// A vanilla client answers every ping; NeoForge waits for the answer to tell a vanilla client from a modded
-		// one.
-		if (packet instanceof ClientboundPingPacket ping) session.send(new ServerboundPongPacket(ping.getId()));
-		if (packet instanceof ClientboundDisconnectPacket disconnect)
-			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
-		if (packet instanceof ClientboundLoginDisconnectPacket disconnect)
-			listener.disconnected(session, DisconnectCause.SERVER, text.translate(disconnect.getReason()).plain());
+	private void granted(Session session, ClientboundGameProfilePacket success) {
+		granted = profiles.apply(success);
+		listener.granted(session, granted);
+	}
+
+	private void startGame(Session session, ClientboundLoginPacket game) {
+		entityId = game.getEntityId();
+		listener.loggedIn(session, Objects.requireNonNull(granted, "The server started the game before it granted a profile"));
 	}
 
 	/**

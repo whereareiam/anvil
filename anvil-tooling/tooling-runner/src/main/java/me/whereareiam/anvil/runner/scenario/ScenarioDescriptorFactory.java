@@ -126,10 +126,11 @@ public final class ScenarioDescriptorFactory {
 	}
 
 	private static String javaSource(JavaSource source) {
-		if (source instanceof LocalJavaHome home) return "Java home: " + home.home();
-		if (source instanceof LocalJavaExecutable executable) return "Java executable: " + executable.executable();
-		if (source instanceof JavaArchive archive) return "Java archive: " + archive.uri();
-
-		return "Custom Java source";
+		return switch (source) {
+			case LocalJavaHome home -> "Java home: " + home.home();
+			case LocalJavaExecutable executable -> "Java executable: " + executable.executable();
+			case JavaArchive archive -> "Java archive: " + archive.uri();
+			default -> "Custom Java source";
+		};
 	}
 }

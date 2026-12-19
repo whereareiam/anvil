@@ -34,12 +34,12 @@ public final class TextTranslator extends ComponentTranslator {
 
 	@Override
 	protected @Nullable String clickValue(@NotNull ClickEvent click) {
-		ClickEvent.Payload payload = click.payload();
-		if (payload instanceof ClickEvent.Payload.Text text) return text.value();
-		if (payload instanceof ClickEvent.Payload.Int page) return Integer.toString(page.integer());
-		if (payload instanceof ClickEvent.Payload.Custom custom) return custom.key().asString();
-
-		return null;
+		return switch (click.payload()) {
+			case ClickEvent.Payload.Text text -> text.value();
+			case ClickEvent.Payload.Int page -> Integer.toString(page.integer());
+			case ClickEvent.Payload.Custom custom -> custom.key().asString();
+			default -> null;
+		};
 	}
 
 	@Override

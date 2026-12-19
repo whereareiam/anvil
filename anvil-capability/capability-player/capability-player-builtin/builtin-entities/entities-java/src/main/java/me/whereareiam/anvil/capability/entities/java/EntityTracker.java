@@ -210,9 +210,11 @@ final class EntityTracker {
 			boolean rides = passengers.contains(id);
 			boolean rode = entity.vehicleId() != null && entity.vehicleId() == vehicleId;
 			SeenEntity.SeenEntityBuilder builder = entity.toBuilder();
+
 			if (rides) builder.vehicleId(vehicleId);
-			else if (rode) builder.vehicleId(null);
+			if (rode && !rides) builder.vehicleId(null);
 			if (id == vehicleId) builder.clearPassengerIds().passengerIds(passengerIds);
+
 			return builder.build();
 		});
 

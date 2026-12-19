@@ -75,27 +75,28 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ClientboundOpenScreenPacket open)
-			return new ClientboundOpenScreen(open.getContainerId(),
+		return switch (packet) {
+			case ClientboundOpenScreenPacket open -> new ClientboundOpenScreen(open.getContainerId(),
 					registries.menu(open.getType()),
 					text.translate(open.getTitle()));
-		if (packet instanceof ClientboundContainerClosePacket close) return new ClientboundContainerClose(close.getContainerId());
-		if (packet instanceof ClientboundContainerSetContentPacket content)
-			return new ClientboundContainerSetContent(content.getContainerId(), content.getStateId(),
-					items.items(content.getItems()), items.item(content.getCarriedItem()));
-
-		ClientboundPacket held = decodeHeldSlot(packet);
-		if (held != null) return held;
-
-		return decodeSlot(packet);
+			case ClientboundContainerClosePacket close -> new ClientboundContainerClose(close.getContainerId());
+			case ClientboundContainerSetContentPacket content ->
+					new ClientboundContainerSetContent(content.getContainerId(), content.getStateId(),
+							items.items(content.getItems()), items.item(content.getCarriedItem()));
+			default -> {
+				ClientboundPacket held = decodeHeldSlot(packet);
+				yield held != null ? held : decodeSlot(packet);
+			}
+		};
 	}
 
 	@Override
 	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundSetCarriedItem carried) return new ServerboundSetCarriedItemPacket(carried.slot());
-		if (packet instanceof ServerboundContainerClick click) return click(click, type(click), action(click));
-
-		return null;
+		return switch (packet) {
+			case ServerboundSetCarriedItem carried -> new ServerboundSetCarriedItemPacket(carried.slot());
+			case ServerboundContainerClick click -> click(click, type(click), action(click));
+			default -> null;
+		};
 	}
 
 	/**

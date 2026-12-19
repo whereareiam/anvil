@@ -82,28 +82,39 @@ public final class JavaArchiveInstaller {
 					Files.createDirectories(target);
 					continue;
 				}
-
 				if (entry.isSymbolicLink() || entry.isLink()) {
-					Path source = entry.isSymbolicLink()
-							? target.getParent().resolve(entry.getLinkName()).normalize()
-							: target(root, entry.getLinkName());
-
-					if (!PathConfinement.encloses(root, source))
-						throw new IOException("JDK archive link escapes its root: " + entry.getName());
-					links.add(new Link(target, source, entry.isSymbolicLink()));
-
+					links.add(link(root, target, entry));
 					continue;
 				}
-
 				if (!entry.isFile()) throw new IOException("Unsupported JDK archive entry: " + entry.getName());
 
-				Files.createDirectories(target.getParent());
-				Files.copy(tar, target);
-				if ((entry.getMode() & 73) != 0 && !target.toFile().setExecutable(true, false))
-					throw new IOException("Could not make JDK file executable: " + target);
+				file(tar, entry, target);
 			}
 		}
 
+		createLinks(links);
+	}
+
+	/**
+	 * Reads a link entry, which is created once every file it may point at exists.
+	 */
+	private Link link(Path root, Path target, TarArchiveEntry entry) throws IOException {
+		Path source = entry.isSymbolicLink()
+				? target.getParent().resolve(entry.getLinkName()).normalize()
+				: target(root, entry.getLinkName());
+		if (!PathConfinement.encloses(root, source)) throw new IOException("JDK archive link escapes its root: " + entry.getName());
+
+		return new Link(target, source, entry.isSymbolicLink());
+	}
+
+	private void file(TarArchiveInputStream tar, TarArchiveEntry entry, Path target) throws IOException {
+		Files.createDirectories(target.getParent());
+		Files.copy(tar, target);
+		if ((entry.getMode() & 73) != 0 && !target.toFile().setExecutable(true, false))
+			throw new IOException("Could not make JDK file executable: " + target);
+	}
+
+	private void createLinks(List<Link> links) throws IOException {
 		for (Link link : links) {
 			Files.createDirectories(link.path().getParent());
 			if (link.symbolic()) {

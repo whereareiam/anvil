@@ -74,12 +74,16 @@ public abstract class ChatTranslation implements PacketTranslation<Packet> {
 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ClientboundSystemChatPacket chat)
-			return new ClientboundSystemChat(text.translate(chat.getContent()), chat.isOverlay());
-		if (packet instanceof ClientboundDisguisedChatPacket chat) return new ClientboundDisguisedChat(text.translate(chat.getMessage()));
-		if (packet instanceof ClientboundDeleteChatPacket delete) return new ClientboundDeleteChat(packed(delete.getMessageSignature()));
-		if (!(packet instanceof ClientboundPlayerChatPacket chat)) return null;
+		return switch (packet) {
+			case ClientboundSystemChatPacket chat -> new ClientboundSystemChat(text.translate(chat.getContent()), chat.isOverlay());
+			case ClientboundDisguisedChatPacket chat -> new ClientboundDisguisedChat(text.translate(chat.getMessage()));
+			case ClientboundDeleteChatPacket delete -> new ClientboundDeleteChat(packed(delete.getMessageSignature()));
+			case ClientboundPlayerChatPacket chat -> playerChat(chat);
+			default -> null;
+		};
+	}
 
+	private ClientboundPlayerChat playerChat(ClientboundPlayerChatPacket chat) {
 		Component unsigned = chat.getUnsignedContent();
 		byte[] signature = chat.getMessageSignature();
 
@@ -90,7 +94,6 @@ public abstract class ChatTranslation implements PacketTranslation<Packet> {
 				chat.getLastSeenMessages().stream().map(ChatTranslation::packed).toList()
 		);
 	}
-
 
 	/**
 	 * Packs a signature as the release read it: the index into the client's signature cache, or the whole signature
@@ -112,10 +115,11 @@ public abstract class ChatTranslation implements PacketTranslation<Packet> {
 
 	@Override
 	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
-		if (packet instanceof ServerboundChat chat) return chat(chat);
-		if (packet instanceof ServerboundChatCommand command) return new ServerboundChatCommandPacket(command.command());
-
-		return null;
+		return switch (packet) {
+			case ServerboundChat chat -> chat(chat);
+			case ServerboundChatCommand command -> new ServerboundChatCommandPacket(command.command());
+			default -> null;
+		};
 	}
 
 	/**
