@@ -33,7 +33,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.world.CardinalLight;
 import me.whereareiam.anvil.edition.java.protocol.type.world.Skybox;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -59,7 +58,7 @@ import java.util.function.UnaryOperator;
  * <p>The player keeps the chunks the server sends it from the moment the world binds, as a vanilla client does, so the
  * host can read its blocks and watch areas of them through {@link WorldBlocks}.</p>
  */
-public final class JavaWorldExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaWorldExtension implements WorkerExtension {
 	/**
 	 * The border of a level the server has not described yet, as the game starts one.
 	 */
@@ -77,12 +76,7 @@ public final class JavaWorldExtension implements WorkerExtension<NoNativeSession
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		Dimension dimension = new Dimension(player);
 		WorldBlocks blocks = new WorldBlocks(player, protocol);
@@ -131,7 +125,7 @@ public final class JavaWorldExtension implements WorkerExtension<NoNativeSession
 	 */
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Dimension {
-		private final PlayerBindingContext<NoNativeSession> player;
+		private final PlayerBindingContext player;
 		private @Nullable Level current;
 		private @Nullable DimensionType type;
 		private boolean observed = true;

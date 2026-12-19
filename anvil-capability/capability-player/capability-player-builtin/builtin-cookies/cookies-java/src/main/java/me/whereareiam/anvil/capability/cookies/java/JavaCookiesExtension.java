@@ -8,7 +8,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundStore
 import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ServerboundCookieResponse;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -23,7 +22,7 @@ import java.util.List;
  * next packet is read, and registers the operations through which the test gives and takes away cookies. Releases
  * before Minecraft 1.20.5 have no cookies, so the worker reports the capability unavailable for them.
  */
-public final class JavaCookiesExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaCookiesExtension implements WorkerExtension {
 	private static final String FEATURE = "cookies";
 	private static final List<Class<? extends JavaPacket>> PACKETS = List.of(
 			ClientboundCookieRequest.class,
@@ -36,11 +35,6 @@ public final class JavaCookiesExtension implements WorkerExtension<NoNativeSessi
 		return CookiesChannel.ID;
 	}
 
-	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
 	/**
 	 * Installs the cookies operations and the cookie packet listeners for one player.
 	 *
@@ -48,7 +42,7 @@ public final class JavaCookiesExtension implements WorkerExtension<NoNativeSessi
 	 * has no cookies
 	 */
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		protocol.require(FEATURE, PACKETS);
 

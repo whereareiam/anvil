@@ -22,7 +22,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.interaction.Direction;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.InteractAction;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.InteractionHand;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -45,7 +44,7 @@ import java.util.function.IntFunction;
  * a release without a punch sends none either.
  * An action of a disconnected player sends nothing and takes no sequence number.
  */
-public final class JavaInteractionExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaInteractionExtension implements WorkerExtension {
 	private static final float FACE_CENTER = 0.5F;
 
 	@Override
@@ -54,12 +53,7 @@ public final class JavaInteractionExtension implements WorkerExtension<NoNativeS
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		PlayerInteractions interactions = new PlayerInteractions(player, protocol);
 		operations.register(InteractionChannel.ITEM, use -> {
@@ -101,7 +95,7 @@ public final class JavaInteractionExtension implements WorkerExtension<NoNativeS
 	 */
 	@RequiredArgsConstructor
 	private static final class PlayerInteractions {
-		private final PlayerBindingContext<NoNativeSession> player;
+		private final PlayerBindingContext player;
 		private final JavaProtocol protocol;
 		private int sequence;
 

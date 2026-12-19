@@ -230,15 +230,14 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   never touch native sessions or library packets: they follow connections through
   `PlayerBindingContext.bindConnection` and close their listeners together through `Subscription.all`.
   The worker contracts belong to the player family: `player-api`'s `WorkerExtension`, `PlayerBindingContext`,
-  `OperationRegistry`, `WorkerBinding` and `NoNativeSession` under `player.api.worker`, and the typed `ProtocolChannel` with
+  `OperationRegistry`, `WorkerBinding`, `SessionPort` and `NativeSessions` under `player.api.worker`, and the typed `ProtocolChannel` with
   `OperationDescriptor`/`EventDescriptor` that both ends of a player's channel share. Capabilities implement and
   call them directly; nothing mirrors them on the capability side or bridges them in the launcher. Every library's
-  worker runs extensions through the kits: `WorkerExtensions` discovers them, installs one whose session type is
-  `NoNativeSession` for every library, binding it through a view of the player that hands out no session, and one
-  naming a session class only where the library's session type is assignable to it and never where players have no
-  native sessions, enforces the registration phase, namespaced uniqueness, unavailability and cleanup;
-  `ConnectionBindings` follows a player's connections and `NativeSessionBindings` its sessions, and
-  `JavaPacketDispatcher` is the player's `JavaProtocol`. A
+  worker runs extensions through the kits: `WorkerExtensions` discovers them, installs those of the library or of every
+  library, and enforces the registration phase, namespaced uniqueness, unavailability and cleanup;
+  `ConnectionBindings` follows a player's connections and `NativeSessionBindings` its sessions, the one place that
+  checks a `SessionPort`'s session type against the library's (`isAssignableFrom`) and narrows each session through
+  the port's class, never by an unchecked cast; and `JavaPacketDispatcher` is the player's `JavaProtocol`. A
   library supplies its `JavaConnection`, its packet translation and its transport; MCProtocolLib's owns the typed
   encoding on both ends of its worker process (`WorkerMessageCodec`). The in-process fixture `test-java-library`
   runs the built-in capabilities on the kits alone.
@@ -251,9 +250,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   convention and only wires its members into `builtin-<feature>`: `<feature>-api` (artifact `builtin-<feature>-api`)
   holds the API and, for capabilities with a worker side, the `.channel.<Feature>Channel` both sides share;
   `<feature>-common` (embedded, unpublished) holds the host provider; `<feature>-<edition>` (artifact
-  `builtin-<feature>-<edition>`, such as `-java`) holds the edition's `WorkerExtension<NoNativeSession>`, which keeps
-  the empty default `libraryId()` and whose `nativeSessionType()` is `NoNativeSession.class` (`player.api.worker`), the
-  type nothing creates that says it needs no native session. The editions are the `edition-<edition>` folders below
+  `builtin-<feature>-<edition>`, such as `-java`) holds the edition's `WorkerExtension`, which keeps the empty default
+  `libraryId()`. The editions are the `edition-<edition>` folders below
   `anvil-edition`. The root is a wiring bundle: consumers compile against its shaded JAR, and its
   sources and Javadoc JARs carry the embedded common code. The convention derives every artifact ID from the folder
   names and fails a build file that sets its own, and `gradle-capabilities` tests that each family has a plugin
@@ -276,7 +274,10 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   capability unavailable with that reason; a `LinkageError` or `ServiceConfigurationError` while binding likewise
   disables only that capability. An external capability that needs library code Anvil's protocol does not cover may
   still keep a segmented library side: its extension takes the port's adapter only through
-  `PlayerBindingContext.adapter(Class)` while binding, never through `ServiceLoader` (`checkAdapterLookup`).
+  `PlayerBindingContext.adapter(Class)` while binding, never through `ServiceLoader` (`checkAdapterLookup`), and a port
+  whose methods take native sessions extends `SessionPort<S>`, naming the session class of its segment's releases, so
+  the extension gets the player's sessions typed by it through `PlayerBindingContext.sessions(port)`, capturing `S` in
+  a generic method instead of casting.
   Composition skips a protocol-backed provider, and its dependents, with the reason: when the library lacks one of
   its `requiredProtocols()`; for a player without a native worker, when it is worker-backed; and for a player with
   one, when the worker does not install its capability, with the worker's reason or "not installed by the <library>
@@ -285,15 +286,15 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   themselves.
 - `PlayerBindingContext` supplies an existing player's lifecycle, client version, edition protocol, native session
   generations and release adapters to a binding; it is not another player entity, and the library's worker player implements it.
-  Every context implements `bindConnection`; a `PlayerBindingContext<NoNativeSession>`, the view of an extension that
-  needs no session or a player of a library without them, keeps the native-session defaults, which refuse with
-  `UnsupportedOperationException`, and nothing invents a session value for it. `PlayerConnectionEvent`
+  Every context implements `bindConnection`; a player of a library without native sessions keeps the
+  `sessions(SessionPort)` default, which refuses with `ProtocolUnavailableException` as `protocol` and `adapter` do,
+  and nothing invents a session value for it. `PlayerConnectionEvent`
   and `ViewRotation` live under `player.api.model.player`, `OperationDescriptor<Q, R>` and `EventDescriptor<E>`
   under `player.api.model.channel`. View rotation holds yaw/pitch; a descriptor pairs an ID with its payload
   classes.
   Event payloads such as `PlayerConnectionEvent` remain separate values. Worker bindings own per-player
   state and listeners. Protocol bindings use `bindConnection` for state of one connection; only segmented code uses
-  `bindNativeSession` for generation-scoped native listeners across reconnects, and old native handles must not
+  `NativeSessions.bind` for generation-scoped native listeners across reconnects, and old native handles must not
   silently bind to replacement sessions.
   Neutral player provider/context contracts live under `capability.api.player`. Protocol factories and their
   context, which hands a provider the player's `ProtocolChannel` and library services, live under

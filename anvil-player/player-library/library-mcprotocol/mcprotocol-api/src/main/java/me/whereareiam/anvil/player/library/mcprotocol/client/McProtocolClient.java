@@ -4,6 +4,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.worker.SessionPort;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
@@ -18,7 +19,8 @@ import org.jetbrains.annotations.NotNull;
  * brand and client information, accepting teleports and announcing that the player loaded, and swinging back an arm
  * the server swings of the player's own entity, and reports the
  * resulting state through {@link ClientListener}. Sessions are opaque to the shell and are passed back to the
- * segment that created them.</p>
+ * segment that created them; the client names their class as its {@link SessionPort#sessionType() session type},
+ * which the worker's players hand their sessions out by.</p>
  *
  * <p>Segments register their implementation in
  * {@code META-INF/services/me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient}: an adapter per segment,
@@ -40,7 +42,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * @param <S> native session type of the release
  */
-public interface McProtocolClient<S> {
+public interface McProtocolClient<S> extends SessionPort<S> {
 	/**
 	 * Identifier of the MCProtocolLib library: scenario and player declarations select it, stored accounts and
 	 * segment descriptors name it, and its release cache lies below it. The library's host side and the worker
@@ -56,10 +58,12 @@ public interface McProtocolClient<S> {
 	int protocolNumber();
 
 	/**
-	 * Returns the class of the sessions this client opens; capability bindings receive sessions of this type.
+	 * Returns the class of the sessions this client opens. A worker player hands its sessions to a capability's
+	 * {@link SessionPort} only when the port's session type accepts this class.
 	 *
 	 * @return native session class
 	 */
+	@Override
 	@NotNull Class<S> sessionType();
 
 	/**

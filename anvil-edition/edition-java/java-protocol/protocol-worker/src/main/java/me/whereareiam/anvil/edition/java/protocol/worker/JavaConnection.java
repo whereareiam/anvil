@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * <pre>{@code
  * JavaConnection connection = new JavaConnection() {
- *     public void send(ServerboundPacket packet) { client.send(player.nativeSession(), packet); }
+ *     public void send(ServerboundPacket packet) { client.send(connectedSession(), packet); }
  *     public boolean supports(Class<? extends JavaPacket> type) { return client.supports(type); }
  *     public boolean handsOverFrames() { return true; }
  * };

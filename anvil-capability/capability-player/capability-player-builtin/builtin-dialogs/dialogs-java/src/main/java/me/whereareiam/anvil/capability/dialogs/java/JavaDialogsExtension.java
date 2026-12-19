@@ -22,7 +22,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ServerboundCusto
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -46,7 +45,7 @@ import java.util.List;
  * values. Releases before Minecraft 1.21.6 have no dialogs, so
  * the worker reports the capability unavailable for them.
  */
-public final class JavaDialogsExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaDialogsExtension implements WorkerExtension {
 	private static final String FEATURE = "dialogs";
 	private static final Key DIALOG_REGISTRY = Key.minecraft("dialog");
 	private static final List<Class<? extends JavaPacket>> PACKETS = List.of(
@@ -65,11 +64,6 @@ public final class JavaDialogsExtension implements WorkerExtension<NoNativeSessi
 		return DialogsChannel.ID;
 	}
 
-	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
 	/**
 	 * Installs the click operation and the dialog listeners for one player.
 	 *
@@ -77,7 +71,7 @@ public final class JavaDialogsExtension implements WorkerExtension<NoNativeSessi
 	 * has no dialogs
 	 */
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		protocol.require(FEATURE, PACKETS);
 
@@ -122,7 +116,7 @@ public final class JavaDialogsExtension implements WorkerExtension<NoNativeSessi
 	/**
 	 * Closes every screen as the client does, which releases the shown dialog's actions.
 	 */
-	private static void reset(PlayerBindingContext<NoNativeSession> player, ShownActions actions) {
+	private static void reset(PlayerBindingContext player, ShownActions actions) {
 		actions.releaseShown();
 		player.emit(DialogsChannel.RESET, null);
 	}

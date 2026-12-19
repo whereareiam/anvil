@@ -24,7 +24,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlaye
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -51,20 +50,15 @@ import java.util.function.Consumer;
  * <p>Releases from Minecraft 1.21.2 on also correct positions through a sync packet, which the extension follows
  * where the player's release carries it.</p>
  */
-public final class JavaEntitiesExtension implements WorkerExtension<NoNativeSession> {
+public final class JavaEntitiesExtension implements WorkerExtension {
 	@Override
 	public @NotNull String id() {
 		return EntitiesChannel.ID;
 	}
 
 	@Override
-	public @NotNull Class<NoNativeSession> nativeSessionType() {
-		return NoNativeSession.class;
-	}
-
-	@Override
 	public @NotNull WorkerBinding bind(
-			@NotNull PlayerBindingContext<NoNativeSession> player,
+			@NotNull PlayerBindingContext player,
 			@NotNull OperationRegistry operations
 	) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
@@ -79,7 +73,7 @@ public final class JavaEntitiesExtension implements WorkerExtension<NoNativeSess
 	 */
 	@RequiredArgsConstructor
 	private static final class Binding {
-		private final PlayerBindingContext<NoNativeSession> player;
+		private final PlayerBindingContext player;
 		private final JavaProtocol protocol;
 		private final AtomicInteger connections = new AtomicInteger();
 		private final AtomicReference<EntityTracker> current = new AtomicReference<>();

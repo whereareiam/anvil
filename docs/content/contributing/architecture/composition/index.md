@@ -168,16 +168,17 @@ connection synchronized have one owner, the segment's configuration translation,
 translations of the packets that name an entry by ID, so a packet table does not depend on the order of its
 translations.
 Feature wiring implements `player-api`'s `WorkerExtension` directly; the worker discovers it. Its
-`PlayerBindingContext` supplies SDK/session access for the existing native player and, through `adapter(Class)`,
-the release-specific port implementation of the segment selected for the worker's release. Native
+`PlayerBindingContext` supplies the existing player's protocol and, through `adapter(Class)`, the release-specific
+port implementation of the segment selected for the worker's release; a port that works on native sessions is a
+`SessionPort`, whose `sessionType()` names them, and `sessions(port)` hands out the player's sessions typed by it. Native
 implementations own the actual packets, state, and listeners; feature APIs keep domain models free of transport
 types.
 
 `OperationRegistry` registers a typed handler for an `OperationDescriptor`. Every library's worker runs extensions
 through the worker kits: `player-worker`'s `WorkerExtensions` enforces binding-time registration,
-unique namespaced operation IDs, unavailability and cleanup, and installs an extension whose session type is
-`NoNativeSession` for every library and one naming a session class only where it fits, `ConnectionBindings` follows a
-player's connections and `NativeSessionBindings` its session generations,
+unique namespaced operation IDs, unavailability and cleanup for every extension of the library, `ConnectionBindings`
+follows a player's connections and `NativeSessionBindings` its session generations, the one place that checks a
+port's session type against the library's and narrows each session through the port's class,
 and Java Edition's `protocol-worker`'s `JavaPacketDispatcher` is the player's `JavaProtocol` over the library's
 `JavaConnection`, which keeps the player's `JavaWorld` from the packets it delivers and tells the library through
 `wants` which costly packets to decode. The MCProtocol worker adds only its client, segments and transport: `WorkerMessageCodec` owns

@@ -29,9 +29,9 @@ class PlayerBindingContextTest {
 		});
 		player.connect();
 
-		var refused = assertThrows(UnsupportedOperationException.class, player::nativeSession);
-		assertEquals(PlayerBindingContext.NO_NATIVE_SESSION, refused.getMessage());
-		assertThrows(UnsupportedOperationException.class, () -> player.bindNativeSession(session -> () -> { }));
+		SessionPort<Thread> port = () -> Thread.class;
+		var refused = assertThrows(ProtocolUnavailableException.class, () -> player.sessions(port));
+		assertEquals("This player binding context has no native sessions for java.lang.Thread", refused.getMessage());
 		assertEquals(List.of("opened"), events);
 	}
 
@@ -46,7 +46,7 @@ class PlayerBindingContextTest {
 	/**
 	 * A context without native sessions, which keeps every default and runs its one connection listener on connect.
 	 */
-	private static final class SessionlessContext implements PlayerBindingContext<NoNativeSession> {
+	private static final class SessionlessContext implements PlayerBindingContext {
 		private Supplier<Subscription> listener = () -> () -> { };
 
 		@Override

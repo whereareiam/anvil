@@ -11,7 +11,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ServerboundCooki
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -39,7 +38,7 @@ class JavaCookiesExtensionTest {
 
 	@Test
 	void isDiscoveredAsTheEditionWideCookiesExtension() {
-		WorkerExtension<?> discovered = ServiceLoader.load(WorkerExtension.class).stream()
+		WorkerExtension discovered = ServiceLoader.load(WorkerExtension.class).stream()
 				.map(ServiceLoader.Provider::get)
 				.filter(JavaCookiesExtension.class::isInstance)
 				.findFirst()
@@ -47,7 +46,6 @@ class JavaCookiesExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.cookies", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test

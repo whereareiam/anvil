@@ -45,7 +45,7 @@ class WorkerSegmentsTest {
 			WorkerSegments segments = worker.verify(MinecraftVersion.parse("1.18.2"), warnings::add);
 
 			assertEquals(Map.of("mcprotocol-java", "1.16.5", "probe-mcprotocol", "1.18.2"), segments.selected());
-			McProtocolClient<Object> created = segments.client();
+			McProtocolClient<?> created = segments.client();
 			assertInstanceOf(RecordingClient.class, created);
 			assertEquals(CLIENT, created.getClass().getName());
 			ProbePackets adapter = segments.adapter(ProbePackets.class);

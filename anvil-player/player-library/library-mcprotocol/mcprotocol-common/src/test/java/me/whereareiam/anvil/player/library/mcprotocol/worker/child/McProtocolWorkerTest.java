@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -69,9 +68,8 @@ class McProtocolWorkerTest {
 		);
 		var output = new ByteArrayOutputStream();
 		var writer = new WorkerMessageWriter(new PrintStream(output, true, StandardCharsets.UTF_8));
-		var registry = new WorkerExtensions<>(
+		var registry = new WorkerExtensions(
 				McProtocolClient.LIBRARY_ID,
-				RecordingClient.Session.class,
 				WorkerControlOperation.wireNames(),
 				List.of(new IdentityExtension())
 		);
@@ -105,12 +103,11 @@ class McProtocolWorkerTest {
 				.build());
 	}
 
-	private static final class IdentityExtension implements WorkerExtension<NoNativeSession> {
+	private static final class IdentityExtension implements WorkerExtension {
 		public @NotNull String id() { return "example.identity"; }
 		public @NotNull Optional<String> libraryId() { return Optional.of("mcprotocol"); }
-		public @NotNull Class<NoNativeSession> nativeSessionType() { return NoNativeSession.class; }
 
-		public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
+		public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 			operations.register(IDENTITY, ignored -> player.uniqueId().toString());
 			operations.register(GREET, name -> player.name() + " greets " + name);
 			return () -> { };

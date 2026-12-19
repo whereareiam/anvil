@@ -1,22 +1,31 @@
 package me.whereareiam.anvil.player.worker;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.worker.NativeSessions;
+import me.whereareiam.anvil.player.api.worker.SessionPort;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Rebinds one player's listeners across its native session generations and owns their cleanup: a generation's
+ * One player's native sessions and the listeners bound across their generations, with their cleanup: a generation's
  * listeners are released when its connection ends or a new session replaces it. A library whose players have native
- * sessions implements {@code PlayerBindingContext.bindNativeSession} with {@link #register(Function)} and
+ * sessions implements {@code PlayerBindingContext.sessions} with {@link #sessions(SessionPort)} and
  * {@code bindConnection} with {@link #registerConnection(Supplier)}, attaches each session it opens before connecting
  * it, and ends the session when its connection ends. Each session is one connection of the player's
  * {@link ConnectionBindings}; a library without native sessions uses those directly.
  *
+ * <p>These bindings are the one place that checks a port's session type against the library's: they know the class
+ * of the library's sessions and hand them to a port's binding only through that port's class, so no cast reaches the
+ * library or the extension.</p>
+ *
  * <pre>{@code
- * NativeSessionBindings<ClientSession> bindings = new NativeSessionBindings<>();
+ * NativeSessionBindings<ClientSession> bindings = new NativeSessionBindings<>(ClientSession.class, client::connected);
  * ClientSession session = client.open(login, listener);
  * bindings.attach(session);
  * client.connect(session);
@@ -26,20 +35,34 @@ import java.util.function.Supplier;
  *
  * @param <S> the library's native session type
  */
+@RequiredArgsConstructor
 public final class NativeSessionBindings<S> implements AutoCloseable {
+	/**
+	 * The class of the library's sessions, which a port's session type must accept.
+	 */
+	private final @NotNull Class<S> sessionType;
+	/**
+	 * Whether a session has an open connection, as only the library can tell.
+	 */
+	private final @NotNull Predicate<S> connected;
 	private final ConnectionBindings connections = new ConnectionBindings();
-	private @Nullable S current;
+	private volatile @Nullable S current;
 
 	/**
-	 * Registers a listener that runs for the current session, if any, and for every session attached later; the
-	 * subscription it returns for a session closes when that session's generation ends.
+	 * Returns the player's sessions for a port that works on them, typed by the port.
 	 *
-	 * @param listener binds the listener to one native session
-	 * @return subscription removing the listener and closing its current binding
-	 * @throws IllegalStateException when the bindings are closed
+	 * @param port the adapter that works on the library's sessions
+	 * @param <T> the port's session type
+	 * @return the sessions, handed out through the port's session class
+	 * @throws ProtocolUnavailableException when the library's sessions are not of the port's session type
 	 */
-	public synchronized @NotNull Subscription register(@NotNull Function<S, Subscription> listener) {
-		return connections.register(() -> listener.apply(attached()));
+	public <T> @NotNull NativeSessions<T> sessions(@NotNull SessionPort<T> port) {
+		Class<T> type = port.sessionType();
+		if (!type.isAssignableFrom(sessionType))
+			throw new ProtocolUnavailableException("requires native session " + type.getName()
+					+ ", but the player's sessions are " + sessionType.getName());
+
+		return new Sessions<>(type);
 	}
 
 	/**
@@ -104,5 +127,33 @@ public final class NativeSessionBindings<S> implements AutoCloseable {
 		if (session == null) throw new IllegalStateException("No native session is attached");
 
 		return session;
+	}
+
+	/**
+	 * The player's sessions as one port sees them: each session leaves through the port's class.
+	 */
+	@RequiredArgsConstructor
+	private final class Sessions<T> implements NativeSessions<T> {
+		private final Class<T> type;
+
+		@Override
+		public @NotNull T current() {
+			S session = current;
+			if (session == null || !connected.test(session)) throw new IllegalStateException("The player is not connected");
+
+			return type.cast(session);
+		}
+
+		@Override
+		public boolean isCurrent(@NotNull T session) {
+			return session == current;
+		}
+
+		@Override
+		public @NotNull Subscription bind(@NotNull Function<T, Subscription> listener) {
+			synchronized (NativeSessionBindings.this) {
+				return connections.register(() -> listener.apply(type.cast(attached())));
+			}
+		}
 	}
 }

@@ -4,7 +4,6 @@ import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,8 +18,8 @@ import java.util.function.Supplier;
  * A worker player for the tests of worker extensions, which the test drives as a library's worker drives its players:
  * {@link #connect()} opens a new connection and runs every connection binding for it, {@link #disconnect()} ends the
  * connection and closes them, through the same {@link ConnectionBindings} every library uses. It has no native
- * sessions, as an extension that needs none expects, and speaks no edition protocol, so an extension that needs one
- * refuses it; an edition's kit offers a player that speaks its protocol.
+ * sessions and speaks no edition protocol, so an extension that needs either refuses it with
+ * {@code ProtocolUnavailableException}; an edition's kit offers a player that speaks its protocol.
  *
  * <p>The player keeps what extensions emit, by event, and the view rotation they set. It starts disconnected, as a
  * worker's player does when its extensions bind.</p>
@@ -32,7 +31,7 @@ import java.util.function.Supplier;
  * List<HeldCookies> held = player.emitted(CookiesChannel.HELD);
  * }</pre>
  */
-public class TestWorkerPlayer implements PlayerBindingContext<NoNativeSession> {
+public class TestWorkerPlayer implements PlayerBindingContext {
 	/**
 	 * The library the test players belong to, which their protocols name when they refuse something.
 	 */

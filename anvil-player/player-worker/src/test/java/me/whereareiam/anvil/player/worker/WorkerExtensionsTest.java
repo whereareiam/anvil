@@ -7,9 +7,10 @@ import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
+import me.whereareiam.anvil.player.api.worker.NativeSessions;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
+import me.whereareiam.anvil.player.api.worker.SessionPort;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import org.jetbrains.annotations.NotNull;
@@ -50,89 +51,163 @@ class WorkerExtensionsTest {
 	private static final EventDescriptor<String> CHANGED = new EventDescriptor<>("example.changed", String.class);
 
 	@Test
-	void selectsExtensionsByLibraryAndAssignableNativeSessionType() {
-		var extensions = new WorkerExtensions<>(LIBRARY, Session.class, RESERVED, List.of(
-				new Extension<>("exact", Optional.of(LIBRARY), Session.class),
-				new Extension<>("sessionless", Optional.empty(), NoNativeSession.class),
-				new Extension<>("supertype", Optional.of(LIBRARY), Record.class),
-				new Extension<>("other-library", Optional.of("other"), Session.class),
-				new Extension<>("other-session", Optional.of(LIBRARY), Integer.class)
-		));
-
-		assertEquals(Set.of("exact", "sessionless", "supertype"), extensions.capabilities());
-		String reason = "requires native session java.lang.Integer, but the test worker provides "
-				+ Session.class.getName();
-		assertEquals(Map.of("other-session", reason), extensions.unavailable());
-	}
-
-	@Test
-	void aWorkerWithoutNativeSessionsInstallsOnlyExtensionsThatNeedNone() {
+	void selectsTheExtensionsOfThisLibraryAndOfEveryLibrary() {
 		var extensions = extensions(List.of(
-				counter(),
-				new Extension<>("needs-session", Optional.of(LIBRARY), Object.class)
+				new Extension("own", Optional.of(LIBRARY)),
+				new Extension("any", Optional.empty()),
+				new Extension("other-library", Optional.of("other"))
 		));
 
-		assertEquals(Set.of("counter"), extensions.capabilities());
-		String reason = "requires native session java.lang.Object, but the test worker's players have no native "
-				+ "sessions";
-		assertEquals(Map.of("needs-session", reason), extensions.unavailable());
-	}
-
-	@Test
-	void anExtensionThatNeedsNoNativeSessionGetsNoneFromAPlayerThatHasThem() {
-		List<String> seen = new ArrayList<>();
-		var extensions = new WorkerExtensions<>(LIBRARY, Session.class, RESERVED, List.of(
-				new Extension<>("sessionless", Optional.empty(), NoNativeSession.class, (player, operations) -> {
-					assertThrows(UnsupportedOperationException.class, player::nativeSession);
-					return player.bindConnection(() -> {
-						seen.add("sessionless connected");
-						return () -> seen.add("sessionless ended");
-					})::close;
-				}),
-				new Extension<>("native", Optional.of(LIBRARY), Session.class, (player, operations) ->
-						player.bindNativeSession(session -> {
-							assertTrue(player.isCurrentNativeSession(session));
-							seen.add("native " + session.name());
-							return () -> seen.add("native ended");
-						})::close)
-		));
-		var player = new SessionPlayer();
-
-		try (var ignored = extensions.bind(player, WorkerProtocols.builder(LIBRARY).build())) {
-			player.open(new Session("first"));
-			assertEquals(List.of("sessionless connected", "native first"), seen);
-		}
-		assertEquals(List.of("sessionless connected", "native first", "native ended", "sessionless ended"), seen);
-		assertFalse(player.bound());
+		assertEquals(Set.of("own", "any"), extensions.capabilities());
+		assertEquals(Map.of(), extensions.unavailable());
 	}
 
 	@Test
 	void rejectsTwoExtensionsOfThisWorkerWithTheSameId() {
 		assertThrows(IllegalStateException.class, () -> extensions(List.of(counter(), counter())));
 		assertThrows(IllegalStateException.class, () -> extensions(List.of(
-				new Extension<>("same", Optional.empty(), NoNativeSession.class),
-				new Extension<>("same", Optional.of(LIBRARY), NoNativeSession.class)
+				new Extension("same", Optional.empty()),
+				new Extension("same", Optional.of(LIBRARY))
 		)));
 	}
 
 	@Test
-	void reportsAnExtensionWhoseSessionTypeIsMissingFromTheLoadedRelease() {
-		var missing = new Extension<>("missing-session", Optional.of(LIBRARY), NoNativeSession.class) {
-			@Override
-			public @NotNull Class<NoNativeSession> nativeSessionType() {
-				throw new NoClassDefFoundError("org/example/ClientSession");
-			}
-		};
-		var extensions = extensions(List.of(missing, counter()));
+	void aPortThatWorksOnThePlayersSessionsGetsThemForEachGeneration() {
+		List<String> seen = new ArrayList<>();
+		AtomicReference<NativeSessions<Session>> captured = new AtomicReference<>();
+		var extensions = extensions(List.of(
+				extension("connections", (player, operations) -> player.bindConnection(() -> {
+					seen.add("connected");
+					return () -> seen.add("ended");
+				})::close),
+				extension("native", (player, operations) -> {
+					NativeSessions<Session> sessions = player.sessions(new Port<>(Session.class));
+					captured.set(sessions);
+					return sessions.bind(session -> {
+						seen.add("native " + session.name());
+						return () -> seen.add("native ended " + session.name());
+					})::close;
+				})
+		));
+		var player = new SessionPlayer();
+		Session first = new Session("first");
+		Session second = new Session("second");
 
-		assertEquals(Set.of("counter"), extensions.capabilities());
-		assertEquals(Map.of("missing-session", "NoClassDefFoundError: org/example/ClientSession"),
-				extensions.unavailable());
+		try (var ignored = extensions.bind(player, WorkerProtocols.builder(LIBRARY).build())) {
+			player.open(first);
+			player.open(second);
+			NativeSessions<Session> sessions = captured.get();
+
+			assertSame(second, sessions.current());
+			assertTrue(sessions.isCurrent(second));
+			assertFalse(sessions.isCurrent(first), "A replaced session is no longer current");
+			assertEquals(List.of("connected", "native first", "native ended first", "ended", "connected",
+					"native second"), seen);
+		}
+		assertEquals(List.of("connected", "native first", "native ended first", "ended", "connected",
+				"native second", "native ended second", "ended"), seen);
+		assertFalse(player.bound());
+	}
+
+	@Test
+	void aPortOfASupertypeOfThePlayersSessionsGetsThem() {
+		var extensions = extensions(List.of(extension("supertype", (player, operations) -> {
+			NativeSessions<Record> sessions = player.sessions(new Port<>(Record.class));
+			return sessions.bind(session -> () -> { })::close;
+		})));
+
+		try (var ignored = extensions.bind(new SessionPlayer(), WorkerProtocols.builder(LIBRARY).build())) {
+			assertEquals(Set.of("supertype"), extensions.capabilities());
+		}
+	}
+
+	@Test
+	void aPortOfAnotherSessionTypeMakesTheExtensionUnavailableAndReleasesItsBindings() {
+		var extensions = extensions(List.of(
+				counter(),
+				extension("other-session", (player, operations) -> {
+					operations.register(ECHO, Function.identity());
+					player.bindConnection(() -> () -> { });
+					player.sessions(new Port<>(Integer.class));
+					return () -> { };
+				})
+		));
+		var player = new SessionPlayer();
+
+		try (var bindings = extensions.bind(player, WorkerProtocols.builder(LIBRARY).build())) {
+			assertEquals(1, count(bindings));
+			assertThrows(IllegalArgumentException.class, () -> bindings.operation(ECHO.id()));
+			assertEquals(Set.of("counter"), extensions.capabilities());
+			String reason = "requires native session java.lang.Integer, but the player's sessions are "
+					+ Session.class.getName();
+			assertEquals(Map.of("other-session", reason), extensions.unavailable());
+		}
+		assertFalse(player.bound());
+	}
+
+	@Test
+	void aPlayerWithoutNativeSessionsMakesAnExtensionThatNeedsThemUnavailable() {
+		var extensions = extensions(List.of(
+				counter(),
+				extension("native", (player, operations) -> {
+					player.sessions(new Port<>(Session.class));
+					return () -> { };
+				})
+		));
+
+		try (var bindings = bind(extensions, new Player("Alice"))) {
+			assertEquals(1, count(bindings));
+			assertEquals(Set.of("counter"), extensions.capabilities());
+			String reason = "This player binding context has no native sessions for " + Session.class.getName();
+			assertEquals(Map.of("native", reason), extensions.unavailable());
+		}
+	}
+
+	@Test
+	void linkageFailuresReleaseTheNativeSessionBindingsTheExtensionMade() {
+		List<String> seen = new ArrayList<>();
+		var extensions = extensions(List.of(extension("partial", (player, operations) -> {
+			player.sessions(new Port<>(Session.class)).bind(session -> {
+				seen.add("bound " + session.name());
+				return () -> seen.add("released " + session.name());
+			});
+			throw new NoClassDefFoundError("org/example/MissingPacket");
+		})));
+		var player = new SessionPlayer();
+		player.open(new Session("first"));
+
+		try (var ignored = extensions.bind(player, WorkerProtocols.builder(LIBRARY).build())) {
+			player.open(new Session("second"));
+
+			assertEquals(List.of("bound first", "released first"), seen);
+			assertEquals(Map.of("partial", "NoClassDefFoundError: org/example/MissingPacket"),
+					extensions.unavailable());
+		}
+	}
+
+	@Test
+	void reportsAPortWhoseSessionTypeIsMissingFromTheLoadedRelease() {
+		SessionPort<Session> missing = () -> {
+			throw new NoClassDefFoundError("org/example/ClientSession");
+		};
+		var extensions = extensions(List.of(
+				extension("missing-session", (player, operations) -> {
+					player.sessions(missing);
+					return () -> { };
+				}),
+				counter()
+		));
+
+		try (var ignored = extensions.bind(new SessionPlayer(), WorkerProtocols.builder(LIBRARY).build())) {
+			assertEquals(Set.of("counter"), extensions.capabilities());
+			assertEquals(Map.of("missing-session", "NoClassDefFoundError: org/example/ClientSession"),
+					extensions.unavailable());
+		}
 	}
 
 	@Test
 	void discoversTheExtensionsDeclaredOnTheClassPath() {
-		var extensions = WorkerExtensions.discover(LIBRARY, NoNativeSession.class, RESERVED);
+		var extensions = WorkerExtensions.discover(LIBRARY, RESERVED);
 
 		assertTrue(extensions.capabilities().contains(DiscoveredExtension.ID), extensions.capabilities().toString());
 	}
@@ -393,24 +468,21 @@ class WorkerExtensionsTest {
 		}
 	}
 
-	private static WorkerExtensions<NoNativeSession> extensions(List<? extends WorkerExtension<?>> candidates) {
-		return new WorkerExtensions<>(LIBRARY, NoNativeSession.class, RESERVED, candidates);
+	private static WorkerExtensions extensions(List<? extends WorkerExtension> candidates) {
+		return new WorkerExtensions(LIBRARY, RESERVED, candidates);
 	}
 
-	private static WorkerExtensions<NoNativeSession>.PlayerBindings bind(
-			WorkerExtensions<NoNativeSession> extensions,
-			Player player
-	) {
+	private static WorkerExtensions.PlayerBindings bind(WorkerExtensions extensions, Player player) {
 		return extensions.bind(player, player.protocols);
 	}
 
-	private static int count(WorkerExtensions<?>.PlayerBindings bindings) {
+	private static int count(WorkerExtensions.PlayerBindings bindings) {
 		return execute(bindings, COUNT, null);
 	}
 
 	@SuppressWarnings("unchecked")
 	private static <Q, R> R execute(
-			WorkerExtensions<?>.PlayerBindings bindings,
+			WorkerExtensions.PlayerBindings bindings,
 			OperationDescriptor<Q, R> descriptor,
 			@Nullable Q request
 	) {
@@ -420,14 +492,14 @@ class WorkerExtensionsTest {
 		return operation.apply(request);
 	}
 
-	private static Extension<NoNativeSession> extension(
+	private static Extension extension(
 			String id,
-			BiFunction<PlayerBindingContext<NoNativeSession>, OperationRegistry, WorkerBinding> binding
+			BiFunction<PlayerBindingContext, OperationRegistry, WorkerBinding> binding
 	) {
-		return new Extension<>(id, Optional.of(LIBRARY), NoNativeSession.class, binding);
+		return new Extension(id, Optional.of(LIBRARY), binding);
 	}
 
-	private static Extension<NoNativeSession> counter() {
+	private static Extension counter() {
 		return extension("counter", (player, operations) -> {
 			AtomicInteger count = new AtomicInteger();
 			operations.register(COUNT, ignored -> count.incrementAndGet());
@@ -495,15 +567,27 @@ class WorkerExtensionsTest {
 	}
 
 	/**
-	 * A player of a library with native sessions, which the test opens one by one.
+	 * A port of the test's segments, which works on sessions of one type.
 	 */
-	private static final class SessionPlayer implements PlayerBindingContext<Session> {
-		private final NativeSessionBindings<Session> sessions = new NativeSessionBindings<>();
+	@RequiredArgsConstructor
+	private static final class Port<S> implements SessionPort<S> {
+		private final Class<S> sessionType;
+
+		@Override
+		public @NotNull Class<S> sessionType() {
+			return sessionType;
+		}
+	}
+
+	/**
+	 * A player of a library with native sessions, which the test opens one by one; each stays connected until the
+	 * next replaces it.
+	 */
+	private static final class SessionPlayer implements PlayerBindingContext {
+		private final NativeSessionBindings<Session> sessions = new NativeSessionBindings<>(Session.class, session -> true);
 		private final List<Subscription> registrations = new ArrayList<>();
-		private Session current;
 
 		private void open(Session session) {
-			current = session;
 			sessions.attach(session);
 		}
 
@@ -520,18 +604,24 @@ class WorkerExtensionsTest {
 		}
 
 		@Override
-		public @NotNull Session nativeSession() {
-			return current;
-		}
+		public <S> @NotNull NativeSessions<S> sessions(@NotNull SessionPort<S> port) {
+			NativeSessions<S> typed = sessions.sessions(port);
+			return new NativeSessions<>() {
+				@Override
+				public @NotNull S current() {
+					return typed.current();
+				}
 
-		@Override
-		public boolean isCurrentNativeSession(@NotNull Session nativeSession) {
-			return current == nativeSession;
-		}
+				@Override
+				public boolean isCurrent(@NotNull S session) {
+					return typed.isCurrent(session);
+				}
 
-		@Override
-		public @NotNull Subscription bindNativeSession(@NotNull Function<Session, Subscription> listener) {
-			return track(sessions.register(listener));
+				@Override
+				public @NotNull Subscription bind(@NotNull Function<S, Subscription> listener) {
+					return track(typed.bind(listener));
+				}
+			};
 		}
 
 		@Override
@@ -581,14 +671,13 @@ class WorkerExtensionsTest {
 	}
 
 	@RequiredArgsConstructor
-	private static class Extension<T> implements WorkerExtension<T> {
+	private static class Extension implements WorkerExtension {
 		private final String id;
 		private final Optional<String> libraryId;
-		private final Class<T> sessionType;
-		private final BiFunction<PlayerBindingContext<T>, OperationRegistry, WorkerBinding> binding;
+		private final BiFunction<PlayerBindingContext, OperationRegistry, WorkerBinding> binding;
 
-		private Extension(String id, Optional<String> libraryId, Class<T> sessionType) {
-			this(id, libraryId, sessionType, (player, operations) -> () -> { });
+		private Extension(String id, Optional<String> libraryId) {
+			this(id, libraryId, (player, operations) -> () -> { });
 		}
 
 		@Override
@@ -602,15 +691,7 @@ class WorkerExtensionsTest {
 		}
 
 		@Override
-		public @NotNull Class<T> nativeSessionType() {
-			return sessionType;
-		}
-
-		@Override
-		public @NotNull WorkerBinding bind(
-				@NotNull PlayerBindingContext<T> player,
-				@NotNull OperationRegistry operations
-		) {
+		public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 			return binding.apply(player, operations);
 		}
 	}

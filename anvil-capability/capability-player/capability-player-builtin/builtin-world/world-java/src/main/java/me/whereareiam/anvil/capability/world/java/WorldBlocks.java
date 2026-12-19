@@ -23,7 +23,6 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
@@ -43,13 +42,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * data for the player's protocol.
  */
 final class WorldBlocks {
-	private final PlayerBindingContext<NoNativeSession> player;
+	private final PlayerBindingContext player;
 	private final JavaProtocol protocol;
 	private final JavaWorld world;
 	private final @Nullable BlockRegistry registry;
 	private final Map<Integer, BlockArea> areas = new ConcurrentHashMap<>();
 
-	WorldBlocks(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull JavaProtocol protocol) {
+	WorldBlocks(@NotNull PlayerBindingContext player, @NotNull JavaProtocol protocol) {
 		this.player = player;
 		this.protocol = protocol;
 		this.world = protocol.world();

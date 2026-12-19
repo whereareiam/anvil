@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.player.worker;
 
+import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.worker.NativeSessions;
+import me.whereareiam.anvil.player.api.worker.SessionPort;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -7,18 +10,21 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NativeSessionBindingsTest {
+	private static final SessionPort<Session> PORT = () -> Session.class;
+
 	@Test
 	void reattachesOncePerGenerationAndDetachesOnUnsubscribe() {
 		List<String> events = new ArrayList<>();
 		Session first = new Session("first");
 		Session second = new Session("second");
-		try (var bindings = new NativeSessionBindings<Session>()) {
-			var subscription = bindings.register(nativeSession -> {
+		try (var bindings = bindings()) {
+			var subscription = bindings.sessions(PORT).bind(nativeSession -> {
 				events.add("attach " + nativeSession.name());
 				return () -> events.add("close " + nativeSession.name());
 			});
@@ -38,8 +44,8 @@ class NativeSessionBindingsTest {
 		List<String> events = new ArrayList<>();
 		Session first = new Session("first");
 		Session second = new Session("second");
-		try (var bindings = new NativeSessionBindings<Session>()) {
-			bindings.register(nativeSession -> {
+		try (var bindings = bindings()) {
+			bindings.sessions(PORT).bind(nativeSession -> {
 				events.add("attach " + nativeSession.name());
 				return () -> events.add("close " + nativeSession.name());
 			});
@@ -57,9 +63,9 @@ class NativeSessionBindingsTest {
 	@Test
 	void closesAllRegistrationsDespiteOneCleanupFailure() {
 		List<String> closed = new ArrayList<>();
-		var bindings = new NativeSessionBindings<Session>();
-		bindings.register(ignored -> () -> closed.add("first"));
-		bindings.register(ignored -> () -> { closed.add("second"); throw new IllegalStateException("cleanup"); });
+		var bindings = bindings();
+		bindings.sessions(PORT).bind(ignored -> () -> closed.add("first"));
+		bindings.sessions(PORT).bind(ignored -> () -> { closed.add("second"); throw new IllegalStateException("cleanup"); });
 		bindings.attach(new Session("only"));
 		assertEquals("cleanup", assertThrows(IllegalStateException.class, bindings::close).getMessage());
 		assertEquals(List.of("second", "first"), closed);
@@ -72,10 +78,10 @@ class NativeSessionBindingsTest {
 		List<String> closed = new ArrayList<>();
 		AssertionError failure = new AssertionError("attach failed");
 		LinkageError cleanup = new LinkageError("cleanup failed");
-		try (var bindings = new NativeSessionBindings<Session>()) {
-			bindings.register(ignored -> () -> closed.add("first"));
-			bindings.register(ignored -> () -> { closed.add("second"); throw cleanup; });
-			bindings.register(ignored -> { throw failure; });
+		try (var bindings = bindings()) {
+			bindings.sessions(PORT).bind(ignored -> () -> closed.add("first"));
+			bindings.sessions(PORT).bind(ignored -> () -> { closed.add("second"); throw cleanup; });
+			bindings.sessions(PORT).bind(ignored -> { throw failure; });
 			assertSame(failure, assertThrows(AssertionError.class, () -> bindings.attach(new Session("only"))));
 			assertEquals(List.of("second", "first"), closed);
 			assertArrayEquals(new Throwable[]{cleanup}, failure.getSuppressed());
@@ -86,7 +92,7 @@ class NativeSessionBindingsTest {
 	void runsConnectionListenersForEverySessionWithoutHandingItOut() {
 		List<String> events = new ArrayList<>();
 		Session first = new Session("first");
-		try (var bindings = new NativeSessionBindings<Session>()) {
+		try (var bindings = bindings()) {
 			bindings.registerConnection(() -> {
 				events.add("opened");
 				return () -> events.add("ended");
@@ -98,6 +104,47 @@ class NativeSessionBindingsTest {
 			assertEquals(List.of("opened", "ended", "opened"), events);
 		}
 		assertEquals(List.of("opened", "ended", "opened", "ended"), events);
+	}
+
+	@Test
+	void handsTheCurrentConnectedSessionToAPortOfItsTypeOrASupertype() {
+		Session first = new Session("first");
+		Session second = new Session("second");
+		List<Session> connected = new ArrayList<>(List.of(first, second));
+		try (var bindings = new NativeSessionBindings<>(Session.class, connected::contains)) {
+			NativeSessions<Session> sessions = bindings.sessions(PORT);
+			NativeSessions<Record> records = bindings.sessions(() -> Record.class);
+			assertThrows(IllegalStateException.class, sessions::current);
+
+			bindings.attach(first);
+			bindings.attach(second);
+			assertSame(second, sessions.current());
+			assertSame(second, records.current());
+			assertTrue(sessions.isCurrent(second));
+			assertFalse(sessions.isCurrent(first));
+
+			connected.remove(second);
+			assertThrows(IllegalStateException.class, sessions::current);
+			assertTrue(sessions.isCurrent(second), "A session stays current until its generation ends");
+
+			bindings.end(second);
+			assertFalse(sessions.isCurrent(second));
+		}
+	}
+
+	@Test
+	void refusesAPortOfAnotherSessionType() {
+		try (var bindings = bindings()) {
+			var refused = assertThrows(ProtocolUnavailableException.class,
+					() -> bindings.sessions(() -> Integer.class));
+
+			assertEquals("requires native session java.lang.Integer, but the player's sessions are "
+					+ Session.class.getName(), refused.getMessage());
+		}
+	}
+
+	private static NativeSessionBindings<Session> bindings() {
+		return new NativeSessionBindings<>(Session.class, session -> true);
 	}
 
 	/**

@@ -9,30 +9,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Native lifecycle controls, session access, rotation, and event delivery supplied to one player's binding.
- * This context remains associated with that player until destruction. Native sessions returned by
- * {@link #nativeSession()} and supplied to {@link #bindNativeSession(Function)} represent individual
- * connection generations; callers must not retain them across reconnects. Bindings that speak the player's
- * {@link #protocol(Class) protocol} never touch native sessions: they follow connections through
- * {@link #bindConnection(Supplier)}, and only external segmented code reaches the library's sessions.
- *
- * <p>A context whose session type is {@link NoNativeSession} has no native sessions: the binding of an extension
- * that needs none, or a player of a library without them. It keeps the native-session defaults, which refuse with
- * {@link UnsupportedOperationException}; a library with native sessions implements them.</p>
- *
- * @param <S> native session type of the protocol library, or {@link NoNativeSession}
+ * Native lifecycle controls, protocols, adapters, native sessions, rotation, and event delivery supplied to one
+ * player's binding. This context remains associated with that player until destruction. Bindings that speak the
+ * player's {@link #protocol(Class) protocol} never touch native sessions: they follow connections through
+ * {@link #bindConnection(Supplier)}, and only external segmented code reaches the library's sessions, through
+ * {@link #sessions(SessionPort)} with the {@link SessionPort} adapter that works on them.
  */
-public interface PlayerBindingContext<S> {
-	/**
-	 * What the native-session defaults refuse with: a context that keeps them has no native sessions.
-	 */
-	String NO_NATIVE_SESSION = "This player binding context has no native session; it follows connections through "
-			+ "bindConnection";
-
+public interface PlayerBindingContext {
 	/**
 	 * Returns the authenticated player name.
 	 *
@@ -74,46 +60,6 @@ public interface PlayerBindingContext<S> {
 	 * Replaces the native session and starts login again.
 	 */
 	void rejoin();
-
-	/**
-	 * Returns the current connected native session.
-	 *
-	 * @return native session
-	 * @throws IllegalStateException when the player is not connected
-	 * @throws UnsupportedOperationException when the context has no native sessions, as a
-	 * {@code PlayerBindingContext<NoNativeSession>} does
-	 */
-	default @NotNull S nativeSession() {
-		throw new UnsupportedOperationException(NO_NATIVE_SESSION);
-	}
-
-	/**
-	 * Tests whether a callback still belongs to the current native connection generation.
-	 * Listeners use this check to ignore callbacks already in flight during a reconnect.
-	 *
-	 * @param nativeSession native session captured when the listener was installed
-	 * @return whether the session is still current
-	 * @throws UnsupportedOperationException when the context has no native sessions, as a
-	 * {@code PlayerBindingContext<NoNativeSession>} does
-	 */
-	default boolean isCurrentNativeSession(@NotNull S nativeSession) {
-		throw new UnsupportedOperationException(NO_NATIVE_SESSION);
-	}
-
-	/**
-	 * Binds native listeners before each session starts connecting. A session's binding is closed when its
-	 * connection ends, before the player reports the disconnect, and at the latest before a replacement is
-	 * installed; closing the returned subscription also closes the current binding. The callback must not start the
-	 * native session itself.
-	 *
-	 * @param listener factory returning cleanup for the supplied native generation
-	 * @return owned generation-listener registration
-	 * @throws UnsupportedOperationException when the context has no native sessions, as a
-	 * {@code PlayerBindingContext<NoNativeSession>} does
-	 */
-	default @NotNull Subscription bindNativeSession(@NotNull Function<S, Subscription> listener) {
-		throw new UnsupportedOperationException(NO_NATIVE_SESSION);
-	}
 
 	/**
 	 * Follows the player's connections without touching the library's sessions: the listener runs before each
@@ -166,7 +112,7 @@ public interface PlayerBindingContext<S> {
 	 * listener receives the packets of whichever connection is current, and sending uses the current connection.
 	 *
 	 * <pre>{@code
-	 * public WorkerBinding bind(PlayerBindingContext<NoNativeSession> player, OperationRegistry operations) {
+	 * public WorkerBinding bind(PlayerBindingContext player, OperationRegistry operations) {
 	 *     JavaProtocol protocol = player.protocol(JavaProtocol.class);
 	 *     Subscription chat = protocol.listen(ClientboundSystemChat.class, packet -> ...);
 	 *     return chat::close;
@@ -193,7 +139,7 @@ public interface PlayerBindingContext<S> {
 	 * linkage self-check decide what it receives. Call it while binding, not in the extension's constructor.
 	 *
 	 * <pre>{@code
-	 * public WorkerBinding bind(PlayerBindingContext<NoNativeSession> player, OperationRegistry operations) {
+	 * public WorkerBinding bind(PlayerBindingContext player, OperationRegistry operations) {
 	 *     TeleportPackets<?> packets = player.adapter(TeleportPackets.class);
 	 *     return new TeleportBinding<>(packets).bind(player, operations);
 	 * }
@@ -211,5 +157,38 @@ public interface PlayerBindingContext<S> {
 	 */
 	default <P> @NotNull P adapter(@NotNull Class<P> port) {
 		throw new ProtocolUnavailableException("This player binding context provides no adapter for " + port.getName());
+	}
+
+	/**
+	 * Returns the player's native sessions for an adapter that works on them: the adapter, taken from
+	 * {@link #adapter(Class)}, names the session type its segment's releases use, and the sessions come typed by it.
+	 * Call it while binding, not in the extension's constructor. Capture the port's session type in a generic method,
+	 * so the adapter and the sessions agree without a cast:
+	 *
+	 * <pre>{@code
+	 * public WorkerBinding bind(PlayerBindingContext player, OperationRegistry operations) {
+	 *     TeleportPackets<?> packets = player.adapter(TeleportPackets.class);
+	 *     return bind(player, packets);
+	 * }
+	 *
+	 * private <S> WorkerBinding bind(PlayerBindingContext player, TeleportPackets<S> packets) {
+	 *     NativeSessions<S> sessions = player.sessions(packets);
+	 *     return sessions.bind(session -> packets.listen(session, request -> ...))::close;
+	 * }
+	 * }</pre>
+	 *
+	 * <p>A context whose library has no native sessions, such as a test double or an in-process library, keeps this
+	 * default, which reports that.</p>
+	 *
+	 * @param port the adapter that works on the player's sessions
+	 * @param <S> native session type of the port
+	 * @return the player's sessions, typed by the port
+	 * @throws ProtocolUnavailableException when the player has no native sessions or they are not of the port's
+	 * {@link SessionPort#sessionType() session type}; the worker reports the binding's capability as unavailable with
+	 * the exception's message
+	 */
+	default <S> @NotNull NativeSessions<S> sessions(@NotNull SessionPort<S> port) {
+		throw new ProtocolUnavailableException("This player binding context has no native sessions for "
+				+ port.sessionType().getName());
 	}
 }

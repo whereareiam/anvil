@@ -28,7 +28,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -62,7 +61,7 @@ class JavaEntitiesExtensionTest {
 
 	@Test
 	void isDiscoveredAsTheEditionWideEntitiesExtension() {
-		WorkerExtension<?> discovered = ServiceLoader.load(WorkerExtension.class).stream()
+		WorkerExtension discovered = ServiceLoader.load(WorkerExtension.class).stream()
 				.map(ServiceLoader.Provider::get)
 				.filter(JavaEntitiesExtension.class::isInstance)
 				.findFirst()
@@ -70,7 +69,6 @@ class JavaEntitiesExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.entities", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test

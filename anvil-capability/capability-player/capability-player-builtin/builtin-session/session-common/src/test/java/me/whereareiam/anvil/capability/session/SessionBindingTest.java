@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.capability.session;
 
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import me.whereareiam.anvil.player.worker.TestWorkerPlayer;
 import org.junit.jupiter.api.Test;
@@ -24,7 +23,6 @@ class SessionBindingTest {
 
 		assertEquals("me.whereareiam.anvil.session", binding.id());
 		assertEquals(Optional.empty(), binding.libraryId());
-		assertEquals(NoNativeSession.class, binding.nativeSessionType());
 	}
 
 	@Test

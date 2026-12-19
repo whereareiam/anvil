@@ -33,7 +33,6 @@ import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -64,7 +63,7 @@ class JavaWorldExtensionTest {
 
 	@Test
 	void isDiscoveredAsTheEditionWideWorldExtension() {
-		WorkerExtension<?> discovered = ServiceLoader.load(WorkerExtension.class).stream()
+		WorkerExtension discovered = ServiceLoader.load(WorkerExtension.class).stream()
 				.map(ServiceLoader.Provider::get)
 				.filter(JavaWorldExtension.class::isInstance)
 				.findFirst()
@@ -72,7 +71,6 @@ class JavaWorldExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.world", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
