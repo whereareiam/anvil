@@ -4,7 +4,8 @@ plugins {
 
 // MCProtocolLib 1.19.4 signs chat, merged the mob and painting spawns into the entity spawn, resolves sounds itself,
 // sends the block-change sequence with uses, names the dimension type by its key and the spawn point's block by a
-// vector, and reports disconnect reasons as components; the segment takes every 1.18.2 class but the translations of these areas and brings its own.
+// vector, numbers menus, effects and command parsers by the index of their constants and reports disconnect reasons
+// as components; the segment takes every 1.18.2 class but the translations of these areas and brings its own.
 segment {
 	extends(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolJava.v1182)
 	replaces(
@@ -15,12 +16,14 @@ segment {
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.EntityDataTable",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.EntityPackets",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.InteractionPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.ReleaseRegistries",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.SoundPackets",
 		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.WorldPackets",
 	)
 }
 
 dependencies {
+	implementation(projects.anvilEdition.editionJava.javaData.dataRegistry)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolAdventure)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolApi)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolNetty)

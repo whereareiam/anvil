@@ -19,9 +19,10 @@ import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundS
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
 import me.whereareiam.anvil.edition.java.protocol.type.world.CardinalLight;
 import me.whereareiam.anvil.edition.java.protocol.type.world.Skybox;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import net.kyori.adventure.key.Key;
+import me.whereareiam.anvil.player.library.mcprotocol.client.type.BooleanModifier;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerSpawnInfo;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -39,7 +41,7 @@ import java.util.Set;
  * {@code minecraft:dimension_type} registry, which the translation looks up in the connection's
  * {@link SynchronizedRegistries}. A vanilla type arrives without its description when the client named the vanilla
  * core pack among those it knows, and the client takes it from its own data pack, as
- * {@link DimensionType#known(String)} describes it. A description gives the type's block heights, names
+ * {@link DimensionType#known(Key)} describes it. A description gives the type's block heights, names
  * its effects before Minecraft 1.21.11 and its skybox and shading from then on; one without either takes the
  * overworld's. From Minecraft 26.1 it also names the world clock its day follows. Each release's
  * {@code ConnectionPackets} names the clock of a vanilla type sent without its description, and reads whether a
@@ -52,9 +54,19 @@ import java.util.Set;
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class ConnectionTranslation implements PacketTranslation<Packet> {
-	private static final String DIMENSION_TYPES = "minecraft:dimension_type";
-	private static final String FAST_LAVA = "gameplay/fast_lava";
-	private static final String DEFAULT_NAMESPACE = "minecraft:";
+	private static final Key DIMENSION_TYPES = Key.minecraft("dimension_type");
+	private static final Key FAST_LAVA = Key.minecraft("gameplay/fast_lava");
+	private static final Key OVERWORLD = Key.minecraft("overworld");
+	private static final Key THE_END = Key.minecraft("the_end");
+	/**
+	 * The world clock each vanilla type with a clock follows from Minecraft 26.1 on: the overworld's types the
+	 * overworld's clock, the end's the end's; the nether's has none.
+	 */
+	private static final Map<Key, Key> VANILLA_CLOCKS = Map.of(
+			OVERWORLD, OVERWORLD,
+			Key.minecraft("overworld_caves"), OVERWORLD,
+			THE_END, THE_END
+	);
 
 	private final @NotNull SynchronizedRegistries registries;
 	private final @NotNull ConnectionLevel level;
@@ -71,9 +83,10 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 				PlayerSpawnInfo spawn = login.getCommonPlayerSpawnInfo();
 				yield entered(ClientboundLogin.builder()
 						.entityId(new EntityId(login.getEntityId()))
-						.levels(Arrays.stream(login.getWorldNames()).map(Key::asString).toList())
+						.levels(Arrays.stream(login.getWorldNames())
+								.map(name -> Key.parse(name.asString())).toList())
 						.hardcore(login.isHardcore())
-						.dimension(spawn.getWorldName().asString())
+						.dimension(Key.parse(spawn.getWorldName().asString()))
 						.dimensionType(type(spawn.getDimension()))
 						.gameMode(gameMode(spawn.getGameMode()))
 						.debug(spawn.isDebug())
@@ -84,7 +97,7 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 			case ClientboundRespawnPacket respawn -> {
 				PlayerSpawnInfo spawn = respawn.getCommonPlayerSpawnInfo();
 				yield entered(ClientboundRespawn.builder()
-						.dimension(spawn.getWorldName().asString())
+						.dimension(Key.parse(spawn.getWorldName().asString()))
 						.dimensionType(type(spawn.getDimension()))
 						.gameMode(gameMode(spawn.getGameMode()))
 						.debug(spawn.isDebug())
@@ -123,7 +136,7 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 	 * @param type the type's key
 	 * @return the clock's key, or {@code null} before Minecraft 26.1, which has no world clocks
 	 */
-	protected @Nullable String knownClock(@NotNull String type) {
+	protected @Nullable Key knownClock(@NotNull Key type) {
 		return null;
 	}
 
@@ -136,7 +149,7 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 	 * @throws IllegalStateException when the description lacks or breaks what the release reads, which a vanilla
 	 * client cannot read either
 	 */
-	protected abstract boolean fastLava(@NotNull String key, @NotNull NbtCompound description);
+	protected abstract boolean fastLava(@NotNull Key key, @NotNull NbtCompound description);
 
 	/**
 	 * Reads a type's {@code ultrawarm} flag, which makes its lava fast before Minecraft 1.21.11 and which every type of
@@ -147,7 +160,7 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 	 * @return whether the type is ultrawarm
 	 * @throws IllegalStateException when the description has no such number
 	 */
-	protected static boolean ultrawarm(@NotNull String key, @NotNull NbtCompound description) {
+	protected static boolean ultrawarm(@NotNull Key key, @NotNull NbtCompound description) {
 		return description.number("ultrawarm")
 				.map(NbtNumber::asBoolean)
 				.orElseThrow(() -> new IllegalStateException("The server described the dimension type " + key
@@ -158,14 +171,14 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 	 * Reads a type's {@code minecraft:gameplay/fast_lava} environment attribute from Minecraft 1.21.11 on, as the
 	 * client's dimension layer applies it to the attribute's default, {@code false}: a value replaces the default, an
 	 * entry with a {@code modifier} and its {@code argument} combines them, and a type without the attribute keeps the
-	 * default. The client names an attribute without a namespace in {@code minecraft}'s.
+	 * default. The client reads an attribute named without a namespace as one in {@code minecraft}'s.
 	 *
 	 * @param key the type's key
 	 * @param description the type's description
 	 * @return whether the type's lava is fast
 	 * @throws IllegalStateException when the attribute is neither a boolean nor a boolean modifier entry
 	 */
-	protected static boolean fastLavaAttribute(@NotNull String key, @NotNull NbtCompound description) {
+	protected static boolean fastLavaAttribute(@NotNull Key key, @NotNull NbtCompound description) {
 		NbtCompound attributes = description.compound("attributes").orElse(NbtCompound.EMPTY);
 		NbtTag entry = attribute(attributes);
 		if (entry == null) return false;
@@ -174,35 +187,26 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 			throw new IllegalStateException("The server described the dimension type " + key + " with a fast_lava "
 					+ "attribute that is no boolean");
 
-		String modifier = modified.string("modifier").map(NbtString::value).orElse(null);
+		String name = modified.string("modifier").map(NbtString::value).orElse(null);
 		NbtNumber argument = modified.number("argument").orElse(null);
-		if (modifier == null || argument == null)
+		if (name == null || argument == null)
 			throw new IllegalStateException("The server described the dimension type " + key + " with a fast_lava "
 					+ "modifier without its operation or argument");
 
-		return modify(key, modifier, argument.asBoolean());
+		BooleanModifier modifier = BooleanModifier.named(name);
+		if (modifier == null)
+			throw new IllegalStateException("The server described the dimension type " + key
+					+ " with the fast_lava modifier " + name + ", which no boolean attribute has");
+
+		return modifier.apply(false, argument.asBoolean());
 	}
 
 	/**
-	 * Finds the fast lava attribute among a type's attributes, under its key with or without the default namespace.
+	 * Finds the fast lava attribute among a type's attributes, which the server names with or without its namespace.
 	 */
 	private static @Nullable NbtTag attribute(@NotNull NbtCompound attributes) {
-		NbtTag named = attributes.get(DEFAULT_NAMESPACE + FAST_LAVA);
-		return named != null ? named : attributes.get(FAST_LAVA);
-	}
-
-	/**
-	 * Applies a boolean modifier of the game to the attribute's default, {@code false} ({@code BooleanModifier}).
-	 */
-	private static boolean modify(@NotNull String key, @NotNull String modifier, boolean argument) {
-		return switch (modifier) {
-			case "override", "or", "xor" -> argument;
-			case "nor", "xnor" -> !argument;
-			case "and" -> false;
-			case "nand" -> true;
-			default -> throw new IllegalStateException("The server described the dimension type " + key
-					+ " with the fast_lava modifier " + modifier + ", which no boolean attribute has");
-		};
+		NbtTag named = attributes.get(FAST_LAVA.toString());
+		return named != null ? named : attributes.get(FAST_LAVA.path());
 	}
 
 	/**
@@ -212,12 +216,8 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 	 * @param type the type's key
 	 * @return the clock's key, or {@code null} for a type without a clock or no vanilla type
 	 */
-	protected static @Nullable String vanillaClock(@NotNull String type) {
-		return switch (type) {
-			case "minecraft:overworld", "minecraft:overworld_caves" -> "minecraft:overworld";
-			case "minecraft:the_end" -> "minecraft:the_end";
-			default -> null;
-		};
+	protected static @Nullable Key vanillaClock(@NotNull Key type) {
+		return VANILLA_CLOCKS.get(type);
 	}
 
 	/**
@@ -241,14 +241,15 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 					+ ", which its configuration did not list");
 
 		NbtCompound description = entry.data();
+		Key key = entry.key();
 
-		return description == null ? known(entry.key()) : described(entry.key(), description);
+		return description == null ? known(key) : described(key, description);
 	}
 
 	/**
 	 * Describes a vanilla type the server left to the client's own data pack, with its world clock from Minecraft 26.1.
 	 */
-	private @NotNull DimensionType known(@NotNull String key) {
+	private @NotNull DimensionType known(@NotNull Key key) {
 		DimensionType known = DimensionType.known(key);
 		if (known == null)
 			throw new IllegalStateException("The server sent the dimension type " + key + " without its description, "
@@ -261,13 +262,15 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 	 * Describes a type by its skybox and shading from Minecraft 1.21.11 on and by its effects before, with its block
 	 * heights, whether its lava is fast and, from Minecraft 26.1, its world clock.
 	 */
-	private @NotNull DimensionType described(@NotNull String key, @NotNull NbtCompound description) {
+	private @NotNull DimensionType described(@NotNull Key key, @NotNull NbtCompound description) {
 		int minY = integer(key, description, "min_y");
 		int height = integer(key, description, "height");
 		boolean fastLava = fastLava(key, description);
 		String effects = string(description, "effects");
 		if (effects != null && !description.contains("skybox"))
-			return DimensionType.withEffects(key, effects, minY, height).toBuilder().fastLava(fastLava).build();
+			return DimensionType.withEffects(key, Key.parse(effects), minY, height).toBuilder()
+					.fastLava(fastLava)
+					.build();
 
 		String skybox = string(description, "skybox");
 		String cardinalLight = string(description, "cardinal_light");
@@ -276,18 +279,22 @@ public abstract class ConnectionTranslation implements PacketTranslation<Packet>
 				.key(key)
 				.skybox(Skybox.named(skybox == null ? "overworld" : skybox))
 				.cardinalLight(CardinalLight.named(cardinalLight == null ? "default" : cardinalLight))
-				.defaultClock(string(description, "default_clock"))
+				.defaultClock(parsed(string(description, "default_clock")))
 				.minY(minY)
 				.height(height)
 				.fastLava(fastLava)
 				.build();
 	}
 
-	private static int integer(@NotNull String key, @NotNull NbtCompound description, @NotNull String field) {
+	private static int integer(@NotNull Key key, @NotNull NbtCompound description, @NotNull String field) {
 		return description.number(field)
 				.map(number -> number.number().intValue())
 				.orElseThrow(() -> new IllegalStateException("The server described the dimension type " + key
 						+ " without its " + field));
+	}
+
+	private static @Nullable Key parsed(@Nullable String key) {
+		return key == null ? null : Key.parse(key);
 	}
 
 	private static @Nullable String string(@NotNull NbtCompound description, @NotNull String field) {

@@ -10,6 +10,7 @@ import me.whereareiam.anvil.capability.world.model.block.BlockChange;
 import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
 import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -25,11 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChannelBlockWatchTest {
-	private static final String OVERWORLD = "minecraft:overworld";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
 	private static final BlockPosition DOOR = new BlockPosition(12, 64, -3);
 	private static final BlockPosition FLOOR = new BlockPosition(12, 63, -3);
-	private static final BlockIdentity STONE = new BlockIdentity("minecraft:stone", Map.of(), false);
-	private static final BlockIdentity AIR = new BlockIdentity("minecraft:air", Map.of(), true);
+	private static final BlockIdentity STONE = new BlockIdentity(Key.minecraft("stone"), Map.of(), false);
+	private static final BlockIdentity AIR = new BlockIdentity(Key.minecraft("air"), Map.of(), true);
 
 	private final TestProtocolChannel channel = new TestProtocolChannel(Set.of(WorldChannel.ID));
 	private final List<Integer> closed = new ArrayList<>();
@@ -119,7 +120,7 @@ class ChannelBlockWatchTest {
 		try (BlockWatch watch = blocks.watch(BlockArea.of(DOOR))) {
 			changed(1, reading(DOOR, 99999, null));
 
-			assertThrows(UnknownBlockNameException.class, () -> watch.changed(DOOR, BlockQuery.named("stone")));
+			assertThrows(UnknownBlockNameException.class, () -> watch.changed(DOOR, BlockQuery.named(Key.minecraft("stone"))));
 			assertEquals(99999, watch.changed(DOOR, BlockQuery.state(99999)).state());
 		}
 	}

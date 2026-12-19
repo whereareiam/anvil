@@ -9,6 +9,7 @@ import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
 import me.whereareiam.anvil.capability.cookies.model.HeldCookies;
 import me.whereareiam.anvil.capability.cookies.model.StoredCookie;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,36 +38,34 @@ final class ChannelCookies implements Cookies {
 	}
 
 	@Override
-	public @NotNull Map<String, byte[]> stored() {
+	public @NotNull Map<Key, byte[]> stored() {
 		HeldCookies current = held;
 		if (current == null) return Map.of();
 
-		Map<String, byte[]> copy = new HashMap<>();
+		Map<Key, byte[]> copy = new HashMap<>();
 		current.cookies().forEach((key, payload) -> copy.put(key, payload.clone()));
 
 		return Map.copyOf(copy);
 	}
 
 	@Override
-	public byte @NotNull [] stored(@NotNull String key, @NotNull Duration timeout) {
-		String normalized = CookieKeys.normalize(key);
-		channel.await(() -> payload(normalized) != null, "hold a cookie under '" + normalized + "'", timeout);
-		return Objects.requireNonNull(payload(normalized)).clone();
+	public byte @NotNull [] stored(@NotNull Key key, @NotNull Duration timeout) {
+		channel.await(() -> payload(key) != null, "hold a cookie under '" + key + "'", timeout);
+		return Objects.requireNonNull(payload(key)).clone();
 	}
 
 	@Override
-	public void store(@NotNull String key, byte @NotNull [] payload) {
-		String normalized = CookieKeys.normalize(key);
+	public void store(@NotNull Key key, byte @NotNull [] payload) {
 		if (payload.length > MAX_PAYLOAD)
-			throw new IllegalArgumentException("Cookie '" + normalized + "' holds " + payload.length + " bytes; a cookie holds at most "
+			throw new IllegalArgumentException("Cookie '" + key + "' holds " + payload.length + " bytes; a cookie holds at most "
 					+ MAX_PAYLOAD);
 
-		hold(channel.request(CookiesChannel.STORE, new StoredCookie(normalized, payload.clone())));
+		hold(channel.request(CookiesChannel.STORE, new StoredCookie(key, payload.clone())));
 	}
 
 	@Override
-	public void remove(@NotNull String key) {
-		hold(channel.request(CookiesChannel.REMOVE, new CookieKey(CookieKeys.normalize(key))));
+	public void remove(@NotNull Key key) {
+		hold(channel.request(CookiesChannel.REMOVE, new CookieKey(key)));
 	}
 
 	@Override
@@ -87,7 +86,7 @@ final class ChannelCookies implements Cookies {
 		if (current == null || change.version() > current.version()) held = change;
 	}
 
-	private byte @Nullable [] payload(String key) {
+	private byte @Nullable [] payload(Key key) {
 		HeldCookies current = held;
 		return current == null ? null : current.cookies().get(key);
 	}
@@ -100,14 +99,14 @@ final class ChannelCookies implements Cookies {
 		private final HistoryCursor<CookieRequest> cursor;
 
 		@Override
-		public @NotNull CookieRequest requested(@NotNull String key, @NotNull Duration timeout) {
+		public @NotNull CookieRequest requested(@NotNull Key key, @NotNull Duration timeout) {
 			Predicate<CookieRequest> request = forKey(key);
 			channel.await(() -> cursor.find(request) != null, describe(key), timeout);
 			return Objects.requireNonNull(cursor.take(request));
 		}
 
 		@Override
-		public void neverRequested(@NotNull String key, @NotNull Duration duration) {
+		public void neverRequested(@NotNull Key key, @NotNull Duration duration) {
 			Predicate<CookieRequest> request = forKey(key);
 			try {
 				channel.await(() -> cursor.find(request) != null, describe(key), duration);
@@ -115,12 +114,11 @@ final class ChannelCookies implements Cookies {
 				if (cursor.find(request) == null) return;
 			}
 
-			throw new IllegalStateException("Server asked the player for the cookie '" + CookieKeys.normalize(key)
-					+ "', which it must not ask for");
+			throw new IllegalStateException("Server asked the player for the cookie '" + key + "', which it must not ask for");
 		}
 
 		@Override
-		public @NotNull Expectation expectRequested(@NotNull String key) {
+		public @NotNull Expectation expectRequested(@NotNull Key key) {
 			Predicate<CookieRequest> request = forKey(key);
 			return Expectation.of(describe(key), () -> cursor.find(request) != null);
 		}
@@ -130,13 +128,12 @@ final class ChannelCookies implements Cookies {
 			return cursor.unread();
 		}
 
-		private static Predicate<CookieRequest> forKey(String key) {
-			String normalized = CookieKeys.normalize(key);
-			return request -> request.key().equals(normalized);
+		private static Predicate<CookieRequest> forKey(Key key) {
+			return request -> request.key().equals(key);
 		}
 
-		private static String describe(String key) {
-			return "be asked for the cookie '" + CookieKeys.normalize(key) + "'";
+		private static String describe(Key key) {
+			return "be asked for the cookie '" + key + "'";
 		}
 	}
 }

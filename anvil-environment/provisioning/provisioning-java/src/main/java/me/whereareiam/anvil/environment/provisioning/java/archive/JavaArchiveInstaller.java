@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.environment.provisioning.java.archive;
 
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 
@@ -87,7 +88,8 @@ public final class JavaArchiveInstaller {
 							? target.getParent().resolve(entry.getLinkName()).normalize()
 							: target(root, entry.getLinkName());
 
-					if (!source.startsWith(root)) throw new IOException("JDK archive link escapes its root: " + entry.getName());
+					if (!PathConfinement.encloses(root, source))
+						throw new IOException("JDK archive link escapes its root: " + entry.getName());
 					links.add(new Link(target, source, entry.isSymbolicLink()));
 
 					continue;
@@ -115,7 +117,7 @@ public final class JavaArchiveInstaller {
 
 	private Path target(Path root, String name) throws IOException {
 		Path result = root.resolve(name).normalize();
-		if (!result.startsWith(root)) throw new IOException("JDK archive entry escapes its root: " + name);
+		if (!PathConfinement.encloses(root, result)) throw new IOException("JDK archive entry escapes its root: " + name);
 
 		return result;
 	}

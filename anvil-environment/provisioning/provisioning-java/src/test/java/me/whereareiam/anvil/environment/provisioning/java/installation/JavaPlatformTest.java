@@ -1,6 +1,10 @@
 package me.whereareiam.anvil.environment.provisioning.java.installation;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
+import me.whereareiam.anvil.environment.provisioning.java.type.ArchiveType;
+import me.whereareiam.anvil.environment.provisioning.java.type.JavaArchitecture;
+import me.whereareiam.anvil.environment.provisioning.java.type.Libc;
+import me.whereareiam.anvil.environment.provisioning.java.type.OperatingSystem;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,11 +13,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class JavaPlatformTest {
 	@Test
 	void describesEachOperatingSystemInTheTermsOfJavaCatalogs() {
-		assertEquals(new JavaPlatform("linux", "x64", "glibc", "tar.gz"), JavaPlatform.of("Linux", "amd64", false));
-		assertEquals(new JavaPlatform("linux", "aarch64", "musl", "tar.gz"), JavaPlatform.of("Linux", "aarch64", true));
-		assertEquals(new JavaPlatform("mac", "aarch64", null, "tar.gz"), JavaPlatform.of("Mac OS X", "aarch64", false));
-		assertEquals(new JavaPlatform("mac", "x64", null, "tar.gz"), JavaPlatform.of("Darwin", "x86_64", false));
-		assertEquals(new JavaPlatform("windows", "x64", null, "zip"), JavaPlatform.of("Windows 11", "amd64", false));
+		assertEquals(new JavaPlatform(OperatingSystem.LINUX, JavaArchitecture.X64, Libc.GLIBC, ArchiveType.TAR_GZ),
+				JavaPlatform.of("Linux", "amd64", false));
+		assertEquals(new JavaPlatform(OperatingSystem.LINUX, JavaArchitecture.AARCH64, Libc.MUSL, ArchiveType.TAR_GZ),
+				JavaPlatform.of("Linux", "aarch64", true));
+		assertEquals(new JavaPlatform(OperatingSystem.MAC, JavaArchitecture.AARCH64, null, ArchiveType.TAR_GZ),
+				JavaPlatform.of("Mac OS X", "aarch64", false));
+		assertEquals(new JavaPlatform(OperatingSystem.MAC, JavaArchitecture.X64, null, ArchiveType.TAR_GZ),
+				JavaPlatform.of("Darwin", "x86_64", false));
+		assertEquals(new JavaPlatform(OperatingSystem.WINDOWS, JavaArchitecture.X64, null, ArchiveType.ZIP),
+				JavaPlatform.of("Windows 11", "amd64", false));
 	}
 
 	@Test

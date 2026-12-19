@@ -4,6 +4,7 @@ import me.whereareiam.anvil.environment.cache.api.Cache;
 import me.whereareiam.anvil.environment.cache.api.CacheEntry;
 import me.whereareiam.anvil.environment.cache.api.exception.CacheException;
 import me.whereareiam.anvil.environment.cache.api.model.CacheKey;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -41,9 +42,8 @@ public final class FileCache implements Cache {
 		Path namespace = Path.of(key.namespace());
 		if (namespace.isAbsolute() || namespace.normalize().toString().isEmpty())
 			throw new IllegalArgumentException("Cache namespace must be a relative directory: " + namespace);
-		for (Path part : namespace)
-			if (part.toString().equals(".."))
-				throw new IllegalArgumentException("Cache namespace must not traverse its root: " + namespace);
+		if (!PathConfinement.confines(root, namespace))
+			throw new IllegalArgumentException("Cache namespace must not traverse its root: " + namespace);
 		if (key.suffix().contains("/") || key.suffix().contains("\\"))
 			throw new IllegalArgumentException("Cache suffix must not contain path separators: " + key.suffix());
 

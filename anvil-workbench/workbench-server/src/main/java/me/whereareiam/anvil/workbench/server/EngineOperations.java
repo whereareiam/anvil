@@ -5,6 +5,7 @@ import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.protocol.WireProtocol;
 import me.whereareiam.anvil.workbench.protocol.model.Done;
 import me.whereareiam.anvil.workbench.protocol.model.Handle;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 import me.whereareiam.anvil.workbench.protocol.model.artifact.ArtifactRequest;
 import me.whereareiam.anvil.workbench.protocol.model.execution.ExecutionRequest;
@@ -23,6 +24,7 @@ import me.whereareiam.anvil.workbench.protocol.model.workbench.Greeting;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.Hello;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.OfferedExecution;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.ReadFacts;
+import me.whereareiam.anvil.workbench.protocol.model.workbench.ReportedFacts;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.WorkbenchSetupRequest;
 import me.whereareiam.anvil.workbench.protocol.model.workspace.WorkspaceProvisioningRequest;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
@@ -70,7 +72,7 @@ final class EngineOperations {
 	 * @return its answer, of the request's answer type
 	 * @throws Exception the failure the engine receives
 	 */
-	@NotNull Object handle(@NotNull WorkbenchRequest<?> request) throws Exception {
+	@NotNull WorkbenchAnswer handle(@NotNull WorkbenchRequest<?> request) throws Exception {
 		return switch (request) {
 			case WorkbenchSetupRequest<?> setup -> setup(setup);
 			case StoreRequest<?> store -> store(store);
@@ -84,10 +86,10 @@ final class EngineOperations {
 		};
 	}
 
-	private Object setup(WorkbenchSetupRequest<?> request) throws Exception {
+	private WorkbenchAnswer setup(WorkbenchSetupRequest<?> request) throws Exception {
 		return switch (request) {
 			case Hello hello -> greet(hello);
-			case ReadFacts ignored -> settings.restrict(workbench.facts());
+			case ReadFacts ignored -> new ReportedFacts(settings.restrict(workbench.facts()));
 			case Expose expose -> {
 				exposures.expose(expose.port());
 				yield new Done();
@@ -112,25 +114,25 @@ final class EngineOperations {
 		return new OfferedExecution(name, provider.preservesClientAddress(), provider.connectsEnvironments());
 	}
 
-	private Object store(StoreRequest<?> request) {
+	private WorkbenchAnswer store(StoreRequest<?> request) {
 		return switch (request) {
 			case FindStored find -> new StoredFile(uploads.find(find.sha256(), find.name()));
 		};
 	}
 
-	private Object launch(LaunchRequest<?> request) throws Exception {
+	private WorkbenchAnswer launch(LaunchRequest<?> request) throws Exception {
 		return switch (request) {
 			case Launch launch -> {
 				Process process = workbench.launch(launch.launch());
-				yield new Handle(handles.register(owner, process, process::destroyForcibly));
+				yield new Handle(handles.register(owner, HandleKind.LAUNCHED, process, process::destroyForcibly));
 			}
 			case AwaitLaunched await -> {
-				Process process = handles.get(owner, await.handle(), Process.class);
+				Process process = handles.get(owner, await.handle(), HandleKind.LAUNCHED);
 				if (await.timeoutMillis() < 0) yield new LaunchedExit(process.waitFor());
 				yield new LaunchedExit(process.waitFor(await.timeoutMillis(), TimeUnit.MILLISECONDS) ? process.exitValue() : null);
 			}
 			case DestroyLaunched destroy -> {
-				Process process = handles.get(owner, destroy.handle(), Process.class);
+				Process process = handles.get(owner, destroy.handle(), HandleKind.LAUNCHED);
 				if (destroy.force()) process.destroyForcibly();
 				else process.destroy();
 				yield new Done();

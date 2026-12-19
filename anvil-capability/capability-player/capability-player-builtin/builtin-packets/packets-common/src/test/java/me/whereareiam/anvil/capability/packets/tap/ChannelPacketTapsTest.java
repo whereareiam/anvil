@@ -46,7 +46,7 @@ class ChannelPacketTapsTest {
 
 		taps.tap(selection);
 
-		assertEquals(List.of(new TapRequest(1, false, Set.of("ClientboundSystemChat"), Set.of("update_light"), false)),
+		assertEquals(List.of(new TapRequest(1, false, Set.of(ClientboundSystemChat.class), Set.of("update_light"), false)),
 				opened);
 	}
 

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.edition.java.protocol.model.world;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -8,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
  * gives the block heights the level spans.
  *
  * <pre>{@code
- * Level level = new Level("minecraft:overworld", DimensionType.known("minecraft:overworld"));
+ * Level level = new Level(Key.minecraft("overworld"), DimensionType.known(Key.minecraft("overworld")));
  * int sections = level.sectionCount(); // 24
  * }</pre>
  */
@@ -18,7 +19,7 @@ public class Level {
 	 * The level's key with its namespace, such as {@code minecraft:overworld} or a plugin's {@code minecraft:arena}.
 	 * The client keeps its chunks while it respawns into the level of the same key.
 	 */
-	@NotNull String key;
+	@NotNull Key key;
 	/**
 	 * The level's dimension type.
 	 */

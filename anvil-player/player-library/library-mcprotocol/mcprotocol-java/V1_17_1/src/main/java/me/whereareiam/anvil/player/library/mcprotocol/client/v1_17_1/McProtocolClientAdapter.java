@@ -12,6 +12,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.Interaction
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.ItemTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.JavaClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.PlayerPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.SoundPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.TextTranslator;
 
@@ -25,6 +26,7 @@ import java.util.List;
 public final class McProtocolClientAdapter extends JavaClient {
 	private static final TextTranslator TEXT = new TextTranslator();
 	private static final ItemTranslator ITEMS = new ItemTranslator(TEXT);
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftConstants.PROTOCOL_VERSION);
 
 	/**
 	 * Creates the client of the MCProtocolLib 1.17.1 release.
@@ -56,14 +58,14 @@ public final class McProtocolClientAdapter extends JavaClient {
 				new ChunkPackets(demand),
 				new CommandPackets(),
 				new ConnectionPackets(),
-				new EffectPackets(),
-				new EntityPackets(TEXT, ITEMS),
+				new EffectPackets(REGISTRIES),
+				new EntityPackets(TEXT, ITEMS, REGISTRIES),
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
-				new InventoryPackets(TEXT, ITEMS),
+				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
-				new SoundPackets(),
+				new SoundPackets(REGISTRIES),
 				new WorldPackets()
 		));
 	}

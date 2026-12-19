@@ -2,6 +2,7 @@ package me.whereareiam.anvil.tooling.launcher;
 
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineProperties;
+import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -28,7 +29,7 @@ class AnvilToolingTest {
 		assertEquals(Path.of("plugin.jar"), options.artifacts().get("plugin"));
 		assertNull(properties.getProperty(EngineProperties.CONSOLE_COLORS_PROPERTY));
 		assertEquals(global, System.getProperty(EngineProperties.CONSOLE_COLORS_PROPERTY));
-		assertFalse(EngineProperties.from(properties).consoleColors(), "Direct/JUnit property decoding keeps its own default");
+		assertFalse(EnginePropertiesMapper.from(properties).consoleColors(), "Direct/JUnit property decoding keeps its own default");
 	}
 
 	@Test

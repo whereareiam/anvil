@@ -6,6 +6,7 @@ import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeSupplier;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -82,7 +83,7 @@ class LivingSimulationTest {
 	}
 
 	private static @NotNull TestWorld floored(@NotNull String version) {
-		return new TestWorld(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		return new TestWorld(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 	}
 
 	private static @NotNull AttributeMap attributes(@NotNull TestWorld world) {

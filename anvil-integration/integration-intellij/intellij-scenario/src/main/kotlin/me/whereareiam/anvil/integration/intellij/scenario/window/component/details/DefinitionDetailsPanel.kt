@@ -89,7 +89,7 @@ class DefinitionDetailsPanel(
 		section("Definition").apply {
 			definition(this, scenario.definition())
 			fact("Scenario ID", scenario.name())
-			fact("Category", scenario.category())
+			fact("Category", scenario.category()?.name())
 			if (scenario.tags().isNotEmpty()) fact("Tags", scenario.tags().joinToString(", "))
 		}
 	}

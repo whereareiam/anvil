@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.world.model.level;
 
 import lombok.Value;
 import me.whereareiam.anvil.capability.world.type.LevelGeneration;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -10,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
 @Value
 public class Level {
 	/**
-	 * The key of the level, with its namespace, such as {@code minecraft:the_nether}: the dimension the player is in.
+	 * The key of the level, such as {@code minecraft:the_nether}: the dimension the player is in.
 	 */
-	@NotNull String dimension;
+	@NotNull Key dimension;
 	/**
 	 * The level's dimension type.
 	 */

@@ -34,11 +34,11 @@ class AttributePacketsTest {
 				new Attribute(AttributeType.Builtin.GENERIC_WATER_MOVEMENT_EFFICIENCY, 0)));
 
 		assertEquals(new ClientboundUpdateAttributes(new EntityId(42), List.of(
-				new AttributeSnapshot("minecraft:movement_speed", 0.1, List.of(
+				new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("movement_speed"), 0.1, List.of(
 						new AttributeModifier("minecraft:sprinting", 0.3, AttributeOperation.ADD_MULTIPLIED_TOTAL),
 						new AttributeModifier("example:boost", 1, AttributeOperation.ADD_VALUE))),
-				new AttributeSnapshot("minecraft:sneaking_speed", 0.3, List.of()),
-				new AttributeSnapshot("minecraft:water_movement_efficiency", 0, List.of())
+				new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("sneaking_speed"), 0.3, List.of()),
+				new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("water_movement_efficiency"), 0, List.of())
 		)), packets.decode(update));
 	}
 

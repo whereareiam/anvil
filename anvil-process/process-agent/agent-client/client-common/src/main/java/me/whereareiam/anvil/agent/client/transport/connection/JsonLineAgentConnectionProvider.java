@@ -7,7 +7,6 @@ import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
-import java.util.Map;
 
 /**
  * Host-side provider for authenticated loopback JSON-lines agent connections.
@@ -23,7 +22,7 @@ public final class JsonLineAgentConnectionProvider implements AgentConnectionPro
 			JsonLineAgentConnection connection = null;
 			try {
 				connection = new JsonLineAgentConnection(port, token);
-				connection.request(AgentOperations.PING, Map.of());
+				connection.request(AgentOperations.PING, null);
 				return new JsonAgentClient(connection);
 			} catch (RuntimeException exception) {
 				if (connection != null)

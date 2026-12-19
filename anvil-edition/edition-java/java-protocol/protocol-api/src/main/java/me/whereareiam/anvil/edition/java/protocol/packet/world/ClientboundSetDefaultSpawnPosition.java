@@ -5,6 +5,7 @@ import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,7 +21,7 @@ public class ClientboundSetDefaultSpawnPosition implements ClientboundPacket {
 	 * The key of the level the spawn point is in, such as {@code minecraft:overworld}, or {@code null} before
 	 * Minecraft 1.21.9, whose client takes the level it is in.
 	 */
-	@Nullable String dimension;
+	@Nullable Key dimension;
 	/**
 	 * The block of the spawn point.
 	 */

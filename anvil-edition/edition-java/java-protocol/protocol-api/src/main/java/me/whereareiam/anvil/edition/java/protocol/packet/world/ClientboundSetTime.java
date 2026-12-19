@@ -6,6 +6,7 @@ import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.world.ClockState;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,5 +42,5 @@ public class ClientboundSetTime implements ClientboundPacket {
 	 * The state of each world clock the server updates, by the clock's key, such as {@code minecraft:overworld};
 	 * empty before Minecraft 26.1.
 	 */
-	@NotNull @Singular Map<String, ClockState> clockUpdates;
+	@NotNull @Singular Map<Key, ClockState> clockUpdates;
 }

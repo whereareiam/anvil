@@ -61,6 +61,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTim
 import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundInitializeBorder;
 import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.TestClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
@@ -158,11 +159,11 @@ class McProtocolClientAdapterTest {
 	void decodesTheEffectsOfTheReleaseWithTheirFactorDataByTheirRegistryKeys() {
 		PacketTable<Packet> packets = McProtocolClientAdapter.packets(PacketDemand.EVERY);
 
-		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect("minecraft:darkness").amplifier(0)
+		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect(Key.minecraft("darkness")).amplifier(0)
 						.duration(260).build(),
 				packets.decode(new ClientboundUpdateMobEffectPacket(7, Effect.DARKNESS, 0, 260, false, true,
 						new CompoundTag("factor_calculation_data"))));
-		assertEquals(new ClientboundRemoveMobEffect(new EntityId(7), "minecraft:darkness"),
+		assertEquals(new ClientboundRemoveMobEffect(new EntityId(7), Key.minecraft("darkness")),
 				packets.decode(new ClientboundRemoveMobEffectPacket(7, Effect.DARKNESS)));
 	}
 

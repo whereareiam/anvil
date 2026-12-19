@@ -2,6 +2,7 @@ package me.whereareiam.anvil.launcher.adapter.process;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import me.whereareiam.anvil.capability.api.exception.ChannelUnavailableException;
@@ -121,10 +122,10 @@ class AgentRequestChannelTest {
 		private int closed;
 
 		@Override
-		public <T> @Nullable T request(@NotNull String operation, @Nullable Object arguments, @NotNull Class<T> responseType) {
-			var invocation = new Invocation(operation, arguments, responseType);
+		public <Q, R> @Nullable R request(@NotNull AgentOperation<Q, R> operation, @Nullable Q arguments) {
+			var invocation = new Invocation(operation.name(), arguments, operation.responseType());
 			invocations.add(invocation);
-			return responseType.cast(response.apply(invocation));
+			return operation.responseType().cast(response.apply(invocation));
 		}
 
 		@Override

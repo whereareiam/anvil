@@ -9,6 +9,8 @@ import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChange;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvent;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -68,7 +70,7 @@ class BukkitWorldsTest {
 
 		assertEquals(List.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", "minecraft:arena"),
 				bukkit.worlds().stream().map(AgentWorld::key).collect(Collectors.toList()));
-		assertEquals(List.of("OVERWORLD", "NETHER", "END", "OVERWORLD"),
+		assertEquals(List.of(AgentWorldKind.OVERWORLD, AgentWorldKind.NETHER, AgentWorldKind.END, AgentWorldKind.OVERWORLD),
 				bukkit.worlds().stream().map(AgentWorld::kind).collect(Collectors.toList()));
 	}
 
@@ -140,10 +142,10 @@ class BukkitWorldsTest {
 		List<World> worlds = new ArrayList<>(List.of(world("world", World.Environment.NORMAL, null)));
 		BukkitWorlds bukkit = new BukkitWorlds(server(worlds, List.of()), log, events);
 
-		AgentWorld created = bukkit.create(AgentWorldCreation.builder().key("minecraft:arena").kind("NETHER").seed(42L)
-				.generator("FLAT").build());
+		AgentWorld created = bukkit.create(AgentWorldCreation.builder().key("minecraft:arena").kind(AgentWorldKind.NETHER).seed(42L)
+				.generator(AgentWorldGenerator.FLAT).build());
 
-		assertEquals(List.of("minecraft:arena", "NETHER"), List.of(created.key(), created.kind()));
+		assertEquals(List.of("minecraft:arena", AgentWorldKind.NETHER), List.of(created.key(), created.kind()));
 		WorldCreator creator = creators.get(0);
 		assertEquals(List.of("arena", World.Environment.NETHER, 42L, WorldType.FLAT),
 				List.of(creator.name(), creator.environment(), creator.seed(), creator.type()));
@@ -156,7 +158,11 @@ class BukkitWorldsTest {
 		World world = world("world", World.Environment.NORMAL, null);
 		BukkitWorlds bukkit = new BukkitWorlds(server(new ArrayList<>(List.of(world)), List.of()), log, events);
 
-		bukkit.create(AgentWorldCreation.builder().key("minecraft:void").kind("END").generator("EMPTY").build());
+		bukkit.create(AgentWorldCreation.builder()
+				.key("minecraft:void")
+				.kind(AgentWorldKind.END)
+				.generator(AgentWorldGenerator.EMPTY)
+				.build());
 
 		WorldCreator creator = creators.get(0);
 		assertEquals(List.of(World.Environment.THE_END, WorldType.NORMAL), List.of(creator.environment(), creator.type()));
@@ -186,8 +192,8 @@ class BukkitWorldsTest {
 		BukkitWorlds bukkit = new BukkitWorlds(server(new ArrayList<>(List.of(world("world", World.Environment.NORMAL,
 				null))), List.of()), log, events);
 
-		AgentWorld map = bukkit.load(AgentWorldLoad.builder().key("minecraft:map").kind("OVERWORLD").build());
-		bukkit.load(AgentWorldLoad.builder().key("minecraft:lair").kind("NETHER").build());
+		AgentWorld map = bukkit.load(AgentWorldLoad.builder().key("minecraft:map").kind(AgentWorldKind.OVERWORLD).build());
+		bukkit.load(AgentWorldLoad.builder().key("minecraft:lair").kind(AgentWorldKind.NETHER).build());
 
 		assertEquals("minecraft:map", map.key());
 		assertEquals(List.of("map", "lair"), creators.stream().map(WorldCreator::name).collect(Collectors.toList()));
@@ -203,11 +209,11 @@ class BukkitWorldsTest {
 				null))), List.of()), log, events);
 
 		assertThrows(IllegalArgumentException.class,
-				() -> bukkit.load(AgentWorldLoad.builder().key("minecraft:map").kind("OVERWORLD").build()));
+				() -> bukkit.load(AgentWorldLoad.builder().key("minecraft:map").kind(AgentWorldKind.OVERWORLD).build()));
 		assertThrows(IllegalArgumentException.class,
-				() -> bukkit.load(AgentWorldLoad.builder().key("minecraft:overworld").kind("OVERWORLD").build()));
+				() -> bukkit.load(AgentWorldLoad.builder().key("minecraft:overworld").kind(AgentWorldKind.OVERWORLD).build()));
 		assertThrows(UnsupportedOperationException.class,
-				() -> bukkit.load(AgentWorldLoad.builder().key("example:map").kind("OVERWORLD").build()));
+				() -> bukkit.load(AgentWorldLoad.builder().key("example:map").kind(AgentWorldKind.OVERWORLD).build()));
 		assertTrue(creators.isEmpty());
 	}
 
@@ -285,7 +291,7 @@ class BukkitWorldsTest {
 	}
 
 	private static AgentWorldCreation creation(String key) {
-		return AgentWorldCreation.builder().key(key).kind("OVERWORLD").generator("DEFAULT").build();
+		return AgentWorldCreation.builder().key(key).kind(AgentWorldKind.OVERWORLD).generator(AgentWorldGenerator.DEFAULT).build();
 	}
 
 	private Server server(List<World> worlds, List<Player> players) {

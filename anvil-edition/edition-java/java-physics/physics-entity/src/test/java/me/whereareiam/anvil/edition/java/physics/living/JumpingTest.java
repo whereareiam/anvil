@@ -7,6 +7,7 @@ import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeSupplier;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,7 +27,7 @@ class JumpingTest {
 	void jumpsHigherWithJumpBoostUntilItEnds(@NotNull String version) {
 		TestWorld world = floored(version);
 		Effects effects = new Effects();
-		effects.add("minecraft:jump_boost", 1);
+		effects.add(Key.minecraft("jump_boost"), 1);
 		LivingSimulation entity = TestEntity.living(world, living(world), effects, new Vector(8.5, 65.0, 8.5));
 		TestEntity.settle(entity);
 
@@ -35,7 +36,7 @@ class JumpingTest {
 		float power = 0.42F * 1.0F * 1.0F + 0.1F * (1 + 1.0F);
 		assertEquals(65.0 + power, entity.body().position().y);
 		for (int tick = 0; tick < 40 && !entity.body().onGround(); tick++) entity.tick();
-		effects.remove("minecraft:jump_boost");
+		effects.remove(Key.minecraft("jump_boost"));
 		for (int tick = 0; tick < 10; tick++) entity.tick();
 		jump(entity);
 		assertEquals(65.0 + 0.42F, entity.body().position().y);
@@ -45,7 +46,7 @@ class JumpingTest {
 	void jumpsWithItsJumpStrength() {
 		TestWorld world = floored("1.21.11");
 		AttributeMap attributes = living(world);
-		attributes.update(List.of(new AttributeSnapshot("minecraft:jump_strength", 1.0, List.of())));
+		attributes.update(List.of(new AttributeSnapshot(Key.minecraft("jump_strength"), 1.0, List.of())));
 		LivingSimulation entity = TestEntity.living(world, attributes, new Effects(), new Vector(8.5, 65.0, 8.5));
 		TestEntity.settle(entity);
 
@@ -81,7 +82,7 @@ class JumpingTest {
 	}
 
 	private static @NotNull TestWorld floored(@NotNull String version) {
-		return new TestWorld(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		return new TestWorld(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 	}
 
 	private static @NotNull AttributeMap living(@NotNull TestWorld world) {

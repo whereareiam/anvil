@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_17_1;
 
+import com.github.steveice10.mc.protocol.MinecraftConstants;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
 import com.github.steveice10.mc.protocol.data.game.window.ClickItemParam;
 import com.github.steveice10.mc.protocol.data.game.window.WindowAction;
@@ -12,6 +13,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.container.Ser
 import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ClientboundSetPlayerInventory;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.TextTranslator;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class InventoryPacketsTest {
-	private final InventoryPackets packets = new InventoryPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftConstants.PROTOCOL_VERSION);
+
+	private final InventoryPackets packets =
+			new InventoryPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void reportsContainersWithTheirStateIdsAndCarriedStack() {

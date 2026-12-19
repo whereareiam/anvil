@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.entities;
 
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -11,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EntityQueryTest {
-	private static final SeenEntity NAMED_STAND = entity("minecraft:armor_stand", "Alice: hello", null, 1.5, false);
-	private static final SeenEntity RIDING_DISPLAY = entity("minecraft:text_display", null, "hello", 9.0, true);
-	private static final SeenEntity FAR_ZOMBIE = entity("minecraft:zombie", "Bob", null, 20.0, false);
+	private static final SeenEntity NAMED_STAND = entity(Key.minecraft("armor_stand"), "Alice: hello", null, 1.5, false);
+	private static final SeenEntity RIDING_DISPLAY = entity(Key.minecraft("text_display"), null, "hello", 9.0, true);
+	private static final SeenEntity FAR_ZOMBIE = entity(Key.minecraft("zombie"), "Bob", null, 20.0, false);
 
 	@Test
 	void matchesTheCustomNameOrTheDisplayText() {
@@ -27,17 +28,17 @@ class EntityQueryTest {
 
 	@Test
 	void matchesATypeWithOrWithoutItsNamespace() {
-		assertTrue(EntityQuery.ofType("armor_stand").test(NAMED_STAND));
-		assertTrue(EntityQuery.ofType("minecraft:text_display").test(RIDING_DISPLAY));
-		assertFalse(EntityQuery.ofType("armor_stand").test(FAR_ZOMBIE));
-		assertEquals("of type minecraft:armor_stand", EntityQuery.ofType("armor_stand").toString());
+		assertTrue(EntityQuery.ofType(Key.minecraft("armor_stand")).test(NAMED_STAND));
+		assertTrue(EntityQuery.ofType(Key.minecraft("text_display")).test(RIDING_DISPLAY));
+		assertFalse(EntityQuery.ofType(Key.minecraft("armor_stand")).test(FAR_ZOMBIE));
+		assertEquals("of type minecraft:armor_stand", EntityQuery.ofType(Key.minecraft("armor_stand")).toString());
 	}
 
 	@Test
 	void matchesWhatIsCloseToOrRidesThePlayer() {
 		assertTrue(EntityQuery.nearPlayer(2).test(NAMED_STAND));
 		assertFalse(EntityQuery.nearPlayer(2).test(RIDING_DISPLAY));
-		assertFalse(EntityQuery.nearPlayer(100).test(entity("minecraft:zombie", null, null, null, false)));
+		assertFalse(EntityQuery.nearPlayer(100).test(entity(Key.minecraft("zombie"), null, null, null, false)));
 		assertTrue(EntityQuery.ridingPlayer().test(RIDING_DISPLAY));
 		assertEquals(List.of(true, true, false), List.of(EntityQuery.aroundPlayer(4).test(NAMED_STAND),
 				EntityQuery.aroundPlayer(4).test(RIDING_DISPLAY), EntityQuery.aroundPlayer(4).test(FAR_ZOMBIE)));
@@ -57,7 +58,7 @@ class EntityQueryTest {
 		assertEquals("a glowing zombie", EntityQuery.matching("a glowing zombie", entity -> true).toString());
 	}
 
-	private static SeenEntity entity(String type, @Nullable String customName, @Nullable String text, @Nullable Double distance,
+	private static SeenEntity entity(Key type, @Nullable String customName, @Nullable String text, @Nullable Double distance,
 	                                 boolean riding) {
 		return SeenEntity.builder()
 				.connection(1)

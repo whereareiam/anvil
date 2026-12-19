@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvent;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvents;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldEventType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ public final class WorldEventLog {
 	 * @param world the key of the world's level
 	 */
 	public void loaded(@NotNull String world) {
-		record(world, "LOADED");
+		record(world, AgentWorldEventType.LOADED);
 	}
 
 	/**
@@ -48,7 +49,7 @@ public final class WorldEventLog {
 	 * @param world the key of the world's level
 	 */
 	public void unloaded(@NotNull String world) {
-		record(world, "UNLOADED");
+		record(world, AgentWorldEventType.UNLOADED);
 	}
 
 	/**
@@ -68,7 +69,7 @@ public final class WorldEventLog {
 				.build();
 	}
 
-	private synchronized void record(@NotNull String world, @NotNull String type) {
+	private synchronized void record(@NotNull String world, @NotNull AgentWorldEventType type) {
 		events.add(AgentWorldEvent.builder()
 				.position(events.size() + 1L)
 				.world(world)

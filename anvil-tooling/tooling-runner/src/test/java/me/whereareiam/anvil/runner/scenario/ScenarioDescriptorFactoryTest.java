@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.runner.scenario;
 
 import me.whereareiam.anvil.api.model.PresentationMetadata;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSelection;
 import me.whereareiam.anvil.api.model.java.JavaSource;
@@ -38,11 +39,11 @@ class ScenarioDescriptorFactoryTest {
 		MinecraftServer lobby = server("lobby", Distribution.artifact("lobby-runtime"));
 		MinecraftServer game = server("game", Distribution.pinned("1.21.11", "a".repeat(64)));
 		MinecraftProxy proxy = MinecraftProxy.builder().name("proxy").platform("velocity")
-				.distribution(Distribution.remote("3.5.1", "latest"))
+				.distribution(Distribution.latest("3.5.1"))
 				.server("lobby").server("game").defaultServer("lobby").build();
 		AnvilScenario network = AnvilScenario.builder().name("proxy-environment")
 				.metadata(PresentationMetadata.builder().displayName("Proxy investigation")
-						.description("Two backends behind one proxy").category("Routing").tag("matrix").build())
+						.description("Two backends behind one proxy").category(ScenarioCategory.of("Routing")).tag("matrix").build())
 				.entrypoint("proxy").server(lobby).server(game).proxy(proxy)
 				.manual(true)
 				.executionProviderId("local")
@@ -80,7 +81,7 @@ class ScenarioDescriptorFactoryTest {
 		ScenarioDescriptor topology = scenarios.get(1);
 		assertEquals("Proxy investigation", topology.displayName());
 		assertEquals("Two backends behind one proxy", topology.description());
-		assertEquals("Routing", topology.category());
+		assertEquals(ScenarioCategory.of("Routing"), topology.category());
 		assertEquals(List.of("matrix"), topology.tags());
 		assertEquals("proxy", topology.entrypoint());
 		assertEquals(75000, topology.startupTimeoutMillis());
@@ -108,6 +109,8 @@ class ScenarioDescriptorFactoryTest {
 		var json = ToolingJson.builder().build();
 		var encoded = json.readTree(json.writeValueAsString(scenarios));
 		assertEquals("PROXY", encoded.get(1).path("processes").get(2).path("role").asText());
+		assertEquals("Routing", encoded.get(1).path("category").asText());
+		assertEquals(topology, json.treeToValue(encoded.get(1), ScenarioDescriptor.class));
 		assertFalse(encoded.get(1).has("setupHook"));
 		assertFalse(encoded.get(1).has("players"));
 		for (var scenario : encoded)

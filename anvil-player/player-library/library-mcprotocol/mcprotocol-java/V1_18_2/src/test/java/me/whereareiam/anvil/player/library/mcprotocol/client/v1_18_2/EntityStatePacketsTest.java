@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
+import com.github.steveice10.mc.protocol.codec.MinecraftCodec;
 import com.github.steveice10.mc.protocol.data.game.entity.Effect;
 import com.github.steveice10.mc.protocol.data.game.entity.attribute.Attribute;
 import com.github.steveice10.mc.protocol.data.game.entity.attribute.AttributeModifier;
@@ -17,6 +18,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.Clientboun
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateMobEffect;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -27,7 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class EntityStatePacketsTest {
-	private final EntityStatePackets packets = new EntityStatePackets();
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final EntityStatePackets packets = new EntityStatePackets(REGISTRIES);
 
 	@Test
 	void decodesAttributesInTheNamesOfMinecraft1212WithEachModifierIdentifiedByItsUuid() {
@@ -42,12 +46,12 @@ class EntityStatePacketsTest {
 				new Attribute(AttributeType.Builtin.ZOMBIE_SPAWN_REINFORCEMENTS, 0.05)));
 
 		assertEquals(new ClientboundUpdateAttributes(new EntityId(7), List.of(
-				new AttributeSnapshot("minecraft:movement_speed", 0.1, List.of(
+				new AttributeSnapshot(Key.minecraft("movement_speed"), 0.1, List.of(
 						modifier(ModifierType.SPRINT_SPEED_BOOST, 0.3, AttributeOperation.ADD_MULTIPLIED_TOTAL),
 						modifier(boost, 0.2, AttributeOperation.ADD_MULTIPLIED_BASE))),
-				new AttributeSnapshot("minecraft:armor", 2, List.of(modifier(boost, 1, AttributeOperation.ADD_VALUE))),
-				new AttributeSnapshot("minecraft:jump_strength", 0.7, List.of()),
-				new AttributeSnapshot("minecraft:spawn_reinforcements", 0.05, List.of()))), packets.decode(attributes));
+				new AttributeSnapshot(Key.minecraft("armor"), 2, List.of(modifier(boost, 1, AttributeOperation.ADD_VALUE))),
+				new AttributeSnapshot(Key.minecraft("jump_strength"), 0.7, List.of()),
+				new AttributeSnapshot(Key.minecraft("spawn_reinforcements"), 0.05, List.of()))), packets.decode(attributes));
 	}
 
 	@Test
@@ -57,23 +61,23 @@ class EntityStatePacketsTest {
 				new Attribute(new AttributeType.Custom("minecraft:gravity"), 0.08)));
 
 		assertEquals(new ClientboundUpdateAttributes(new EntityId(7), List.of(
-				new AttributeSnapshot("example:generic.mana", 3, List.of()),
-				new AttributeSnapshot("minecraft:gravity", 0.08, List.of()))), packets.decode(attributes));
+				new AttributeSnapshot(Key.of("example", "generic.mana"), 3, List.of()),
+				new AttributeSnapshot(Key.minecraft("gravity"), 0.08, List.of()))), packets.decode(attributes));
 	}
 
 	@Test
 	void decodesAnEffectByItsRegistryKey() {
-		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect("minecraft:jump_boost").amplifier(1)
+		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect(Key.minecraft("jump_boost")).amplifier(1)
 						.duration(600).build(),
 				packets.decode(new ClientboundUpdateMobEffectPacket(7, Effect.JUMP_BOOST, 1, 600, true, true)));
-		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect("minecraft:resistance").amplifier(0)
+		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect(Key.minecraft("resistance")).amplifier(0)
 						.duration(-1).build(),
 				packets.decode(new ClientboundUpdateMobEffectPacket(7, Effect.RESISTANCE, 0, -1, false, false)));
 	}
 
 	@Test
 	void decodesTheRemovalOfAnEffectByItsRegistryKey() {
-		assertEquals(new ClientboundRemoveMobEffect(new EntityId(7), "minecraft:hero_of_the_village"),
+		assertEquals(new ClientboundRemoveMobEffect(new EntityId(7), Key.minecraft("hero_of_the_village")),
 				packets.decode(new ClientboundRemoveMobEffectPacket(7, Effect.HERO_OF_THE_VILLAGE)));
 	}
 

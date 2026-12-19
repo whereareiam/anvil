@@ -14,6 +14,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.InventoryTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.ValueTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,8 +26,8 @@ import java.util.Map;
  * carries the container's state ID and no predicted slots, so the server confirms nothing.
  */
 final class InventoryPackets extends InventoryTranslation {
-	InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(text, items);
+	InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items, @NotNull RegistryTranslator registries) {
+		super(text, items, registries);
 	}
 
 	@Override

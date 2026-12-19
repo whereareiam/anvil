@@ -6,6 +6,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSn
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.Attribute;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.AttributeType;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.ModifierOperation;
@@ -40,12 +41,12 @@ class AttributePacketsTest {
 				new Attribute(AttributeType.Builtin.ZOMBIE_SPAWN_REINFORCEMENTS, 0.05)));
 
 		assertEquals(new ClientboundUpdateAttributes(new EntityId(42), List.of(
-				new AttributeSnapshot("minecraft:movement_speed", 0.1, List.of(
+				new AttributeSnapshot(Key.minecraft("movement_speed"), 0.1, List.of(
 						new AttributeModifier(SPRINTING.toString(), 0.3, AttributeOperation.ADD_MULTIPLIED_TOTAL),
 						new AttributeModifier(BOOST.toString(), 0.5, AttributeOperation.ADD_MULTIPLIED_BASE),
 						new AttributeModifier(BOOST.toString(), 1, AttributeOperation.ADD_VALUE))),
-				new AttributeSnapshot("minecraft:block_interaction_range", 4.5, List.of()),
-				new AttributeSnapshot("minecraft:spawn_reinforcements", 0.05, List.of())
+				new AttributeSnapshot(Key.minecraft("block_interaction_range"), 4.5, List.of()),
+				new AttributeSnapshot(Key.minecraft("spawn_reinforcements"), 0.05, List.of())
 		)), packets.decode(update));
 	}
 

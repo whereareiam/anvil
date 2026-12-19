@@ -16,12 +16,10 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Server
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ClickItemAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerActionType;
-import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerType;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.CreativeGrabAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.DropItemAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.FillStackAction;
@@ -35,7 +33,6 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.Serv
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -45,13 +42,10 @@ import java.util.Set;
  * packet, whose stacks change between releases; the click's action, which the library looks up by click type and
  * button, does not.
  *
- * <p>The library names menu types as the game's registry does, so their keys are the lowercase constant names in the
- * {@code minecraft} namespace; only the cartography table's menu has a shorter constant.</p>
+ * <p>Menu types are named by the registry data of the release's protocol ({@link RegistryTranslator}).</p>
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class InventoryTranslation implements PacketTranslation<Packet> {
-	private static final String CARTOGRAPHY_TABLE = "cartography_table";
-
 	/**
 	 * Translates the release's text components.
 	 */
@@ -60,6 +54,10 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	 * Translates the release's item stacks.
 	 */
 	protected final @NotNull ItemTranslator items;
+	/**
+	 * Names the release's registry entries.
+	 */
+	protected final @NotNull RegistryTranslator registries;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -78,7 +76,8 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ClientboundOpenScreenPacket open)
-			return new ClientboundOpenScreen(open.getContainerId(), menuType(open.getType()),
+			return new ClientboundOpenScreen(open.getContainerId(),
+					registries.menu(open.getType()),
 					text.translate(open.getTitle()));
 		if (packet instanceof ClientboundContainerClosePacket close) return new ClientboundContainerClose(close.getContainerId());
 		if (packet instanceof ClientboundContainerSetContentPacket content)
@@ -128,11 +127,6 @@ public abstract class InventoryTranslation implements PacketTranslation<Packet> 
 			@NotNull ContainerActionType type,
 			@NotNull ContainerAction action
 	);
-
-	private static String menuType(ContainerType type) {
-		String path = type == ContainerType.CARTOGRAPHY ? CARTOGRAPHY_TABLE : type.name().toLowerCase(Locale.ROOT);
-		return Key.key(Key.MINECRAFT_NAMESPACE, path).asString();
-	}
 
 	private static ContainerActionType type(ServerboundContainerClick click) {
 		return switch (click.clickType()) {

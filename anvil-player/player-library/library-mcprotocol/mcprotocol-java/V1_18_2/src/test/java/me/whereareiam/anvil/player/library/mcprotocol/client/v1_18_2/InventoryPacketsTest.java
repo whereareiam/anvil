@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
+import com.github.steveice10.mc.protocol.codec.MinecraftCodec;
 import com.github.steveice10.mc.protocol.data.game.inventory.ClickItemAction;
 import com.github.steveice10.mc.protocol.data.game.inventory.ContainerAction;
 import com.github.steveice10.mc.protocol.data.game.inventory.ContainerActionType;
@@ -29,6 +30,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ClientboundSetPlayerInventory;
 import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ServerboundSetCarriedItem;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
@@ -43,7 +45,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InventoryPacketsTest {
-	private final InventoryPackets packets = new InventoryPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final InventoryPackets packets =
+			new InventoryPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void readsTheContainerTheServerCloses() {
@@ -57,8 +62,8 @@ class InventoryPacketsTest {
 		ClientboundOpenScreenPacket map = new ClientboundOpenScreenPacket(3, ContainerType.CARTOGRAPHY,
 				Component.text("Map"));
 
-		assertEquals(new ClientboundOpenScreen(2, "minecraft:generic_9x1", Text.literal("Chest")), packets.decode(chest));
-		assertEquals("minecraft:cartography_table",
+		assertEquals(new ClientboundOpenScreen(2, Key.minecraft("generic_9x1"), Text.literal("Chest")), packets.decode(chest));
+		assertEquals(Key.minecraft("cartography_table"),
 				assertInstanceOf(ClientboundOpenScreen.class, packets.decode(map)).menuType());
 	}
 

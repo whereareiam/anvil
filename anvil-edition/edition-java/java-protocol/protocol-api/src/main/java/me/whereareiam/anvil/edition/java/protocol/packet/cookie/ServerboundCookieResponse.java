@@ -2,6 +2,7 @@ package me.whereareiam.anvil.edition.java.protocol.packet.cookie;
 
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -12,9 +13,9 @@ import org.jetbrains.annotations.Nullable;
 @Value
 public class ServerboundCookieResponse implements ServerboundPacket {
 	/**
-	 * The requested key, a resource location with its namespace, such as {@code minecraft:ticket}.
+	 * The requested key, such as {@code minecraft:ticket}.
 	 */
-	@NotNull String key;
+	@NotNull Key key;
 	/**
 	 * The payload the client holds under the key, or {@code null} when it holds no cookie under it.
 	 */

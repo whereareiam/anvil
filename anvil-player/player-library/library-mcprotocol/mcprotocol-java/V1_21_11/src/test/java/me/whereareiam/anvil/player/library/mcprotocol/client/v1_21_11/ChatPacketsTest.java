@@ -105,10 +105,11 @@ class ChatPacketsTest {
 
 		List<Text> parts = decoded.text().children();
 		assertEquals(new ChangePageClick(3), decoded.text().style().click());
-		assertEquals(new CustomClick("arbor:vote"), parts.get(0).style().click());
+		assertEquals(new CustomClick(me.whereareiam.anvil.player.api.model.Key.of("arbor", "vote")), parts.get(0).style().click());
 		assertEquals(new CopyToClipboardClick("copied"), parts.get(1).style().click());
 		assertEquals(new me.whereareiam.anvil.player.api.model.text.ShadowColor(0x80123456), parts.get(1).style().shadowColor());
-		assertEquals(new SpriteContent("minecraft:blocks", "minecraft:block/stone"), parts.get(2).content());
+		assertEquals(new SpriteContent(me.whereareiam.anvil.player.api.model.Key.minecraft("blocks"),
+				me.whereareiam.anvil.player.api.model.Key.minecraft("block/stone")), parts.get(2).content());
 		assertEquals(new PlayerHeadContent(null, owner, null, true), parts.get(3).content());
 	}
 

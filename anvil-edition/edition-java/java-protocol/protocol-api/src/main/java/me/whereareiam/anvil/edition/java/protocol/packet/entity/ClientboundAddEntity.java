@@ -4,9 +4,9 @@ import lombok.Builder;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +33,7 @@ public class ClientboundAddEntity implements ClientboundPacket {
 	/**
 	 * The entity's type.
 	 */
-	@NotNull EntityTypeKey type;
+	@NotNull Key type;
 	/**
 	 * Where the entity appears.
 	 */

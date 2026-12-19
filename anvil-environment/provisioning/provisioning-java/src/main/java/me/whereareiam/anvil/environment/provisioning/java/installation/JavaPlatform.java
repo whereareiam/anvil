@@ -2,6 +2,10 @@ package me.whereareiam.anvil.environment.provisioning.java.installation;
 
 import lombok.Value;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
+import me.whereareiam.anvil.environment.provisioning.java.type.ArchiveType;
+import me.whereareiam.anvil.environment.provisioning.java.type.JavaArchitecture;
+import me.whereareiam.anvil.environment.provisioning.java.type.Libc;
+import me.whereareiam.anvil.environment.provisioning.java.type.OperatingSystem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,25 +23,25 @@ public class JavaPlatform {
 	private static final Path MUSL_LOADERS = Path.of("/lib");
 
 	/**
-	 * Operating system: {@code linux}, {@code mac} or {@code windows}.
+	 * Operating system.
 	 */
-	@NotNull String os;
+	@NotNull OperatingSystem os;
 
 	/**
-	 * Processor architecture: {@code x64} or {@code aarch64}.
+	 * Processor architecture.
 	 */
-	@NotNull String architecture;
+	@NotNull JavaArchitecture architecture;
 
 	/**
-	 * C library a Linux JDK links against, {@code glibc} or {@code musl}; {@code null} elsewhere, where catalogs file
-	 * packages under no C library.
+	 * C library a Linux JDK links against; {@code null} elsewhere, where catalogs file packages under no C library.
 	 */
-	@Nullable String libc;
+	@Nullable Libc libc;
 
 	/**
-	 * Archive the platform's packages ship as: {@code zip} on Windows, {@code tar.gz} elsewhere.
+	 * Archive the platform's packages ship as: ZIP on Windows, a gzip-compressed TAR elsewhere.
 	 */
-	@NotNull String archiveType;
+	@NotNull ArchiveType archiveType;
+
 	/**
 	 * Describes the machine this JVM runs on.
 	 *
@@ -58,12 +62,12 @@ public class JavaPlatform {
 	 * @throws ProvisioningException when Anvil cannot download a JDK for this operating system or architecture
 	 */
 	public static @NotNull JavaPlatform of(@NotNull String osName, @NotNull String osArch, boolean musl) {
-		String os = operatingSystem(osName);
-		String architecture = architecture(osArch);
+		OperatingSystem os = OperatingSystem.of(osName);
+		JavaArchitecture architecture = JavaArchitecture.of(osArch);
 		return switch (os) {
-			case "linux" -> new JavaPlatform(os, architecture, musl ? "musl" : "glibc", "tar.gz");
-			case "windows" -> new JavaPlatform(os, architecture, null, "zip");
-			default -> new JavaPlatform(os, architecture, null, "tar.gz");
+			case LINUX -> new JavaPlatform(os, architecture, musl ? Libc.MUSL : Libc.GLIBC, ArchiveType.TAR_GZ);
+			case WINDOWS -> new JavaPlatform(os, architecture, null, ArchiveType.ZIP);
+			case MAC -> new JavaPlatform(os, architecture, null, ArchiveType.TAR_GZ);
 		};
 	}
 
@@ -74,24 +78,7 @@ public class JavaPlatform {
 	 * @return {@code <os>-<architecture>}, followed by {@code -musl} on musl
 	 */
 	public @NotNull String key() {
-		return os + "-" + architecture + ("musl".equals(libc) ? "-musl" : "");
-	}
-
-	private static String operatingSystem(String osName) {
-		String value = osName.toLowerCase(Locale.ROOT);
-		if (value.startsWith("windows")) return "windows";
-		if (value.contains("mac") || value.contains("darwin")) return "mac";
-		if (value.contains("linux")) return "linux";
-
-		throw new ProvisioningException("Automatic Java provisioning does not support this operating system: " + osName);
-	}
-
-	private static String architecture(String osArch) {
-		return switch (osArch.toLowerCase(Locale.ROOT)) {
-			case "amd64", "x86_64" -> "x64";
-			case "aarch64", "arm64" -> "aarch64";
-			default -> throw new ProvisioningException("Unsupported Java architecture: " + osArch);
-		};
+		return os.word() + "-" + architecture.word() + (libc == Libc.MUSL ? "-" + Libc.MUSL.word() : "");
 	}
 
 	private static boolean usesMusl() {

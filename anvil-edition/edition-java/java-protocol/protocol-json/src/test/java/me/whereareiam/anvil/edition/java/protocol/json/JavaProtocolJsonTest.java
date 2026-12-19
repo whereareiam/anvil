@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.edition.java.protocol.json;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
@@ -17,12 +20,14 @@ import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPositio
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.LevelChunkSection;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundCookieRequest;
 import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowDialog;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundRemoveEntities;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundBossEvent;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundBlockUpdate;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class JavaProtocolJsonTest {
 	private final ObjectMapper mapper = JavaProtocolJson.configure(new ObjectMapper());
+	private final JavaType packetClass = mapper.getTypeFactory()
+			.constructType(new TypeReference<Class<? extends ClientboundPacket>>() {
+			});
 
 	@Test
 	void readsBackEveryKindOfValueAsTheSamePacket() throws Exception {
@@ -85,6 +93,36 @@ class JavaProtocolJsonTest {
 				+ "\"entries\":{\"ids\":{\"kind\":\"NbtIntArray\",\"values\":[1,2]}}},\"configuration\":false}",
 				packets.writeValueAsString(new ClientboundShowDialog(null,
 						new NbtCompound(Map.of("ids", new NbtIntArray(new int[]{1, 2}))), false)));
+	}
+
+	@Test
+	void writesAKeyAsItsTextAndReadsItBack() throws Exception {
+		ClientboundCookieRequest request = new ClientboundCookieRequest(Key.of("example", "ticket"));
+		String json = mapper.writerFor(ClientboundPacket.class).writeValueAsString(request);
+
+		assertEquals("{\"kind\":\"ClientboundCookieRequest\",\"key\":\"example:ticket\"}", json);
+		assertEquals(request, mapper.readValue(json, ClientboundPacket.class));
+		assertEquals(Key.minecraft("ticket"), mapper.readValue("\"ticket\"", Key.class));
+	}
+
+	@Test
+	void refusesTextThatIsNoKey() {
+		assertThrows(JsonMappingException.class, () -> mapper.readValue("\"Example:Ticket\"", Key.class));
+		assertThrows(JsonMappingException.class, () -> mapper.readValue("{}", Key.class));
+	}
+
+	@Test
+	void writesAPacketClassAsItsKindAndReadsItBack() throws Exception {
+		String json = mapper.writeValueAsString(ClientboundSystemChat.class);
+
+		assertEquals("\"ClientboundSystemChat\"", json);
+		assertEquals(ClientboundSystemChat.class, mapper.readValue(json, packetClass));
+	}
+
+	@Test
+	void refusesAPacketKindTheProtocolDoesNotHave() {
+		assertThrows(JsonMappingException.class, () -> mapper.readValue("\"ClientboundUnknown\"", packetClass));
+		assertThrows(JsonMappingException.class, () -> mapper.writeValueAsString(String.class));
 	}
 
 	@Test

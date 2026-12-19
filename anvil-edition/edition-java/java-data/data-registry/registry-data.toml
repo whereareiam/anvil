@@ -1,0 +1,69 @@
+# Registry data of every Minecraft release Anvil supports, generated from the data reports of the vanilla server
+# (reports/registries.json, each entry's key and protocol_id). Each [[release]] names one protocol, whose Minecraft
+# versions share their registries, the Minecraft version whose server reports them, the Java feature release that
+# server runs on, and the server JAR's SHA-1 from Mojang's version manifest. Only the server JAR is ever downloaded,
+# and only by the pin task; the ordinary build reads the committed data. checkRegistryDataReleases requires one row,
+# pinned and generated, for every protocol a protocol library release speaks.
+# Add a row with an empty server, or change a row's version, then run
+# ./gradlew :anvil-edition:edition-java:java-data:data-registry:pinRegistryData
+# which pins the server, runs its reports and rewrites the committed data. A pinned server never changes silently.
+
+[[release]]
+protocol = 754
+minecraft = "1.16.5"
+java = 11
+server = "1b557e7b033b583cd9f66746b7a9ab1ec1673ced"
+
+[[release]]
+protocol = 756
+minecraft = "1.17.1"
+java = 17
+server = "a16d67e5807f57fc4e550299cf20226194497dc2"
+
+[[release]]
+protocol = 758
+minecraft = "1.18.2"
+java = 17
+server = "c8f83c5655308435b3dcf03c06d9fe8740a77469"
+
+[[release]]
+protocol = 762
+minecraft = "1.19.4"
+java = 17
+server = "8f3112a1049751cc472ec13e397eade5336ca7ae"
+
+[[release]]
+protocol = 766
+minecraft = "1.20.6"
+java = 21
+server = "145ff0858209bcfc164859ba735d4199aafa1eea"
+
+[[release]]
+protocol = 767
+minecraft = "1.21.1"
+java = 21
+server = "59353fb40c36d304f2035d51e7d6e6baa98dc05c"
+
+[[release]]
+protocol = 774
+minecraft = "1.21.11"
+java = 21
+server = "64bb6d763bed0a9f1d632ec347938594144943ed"
+
+[[release]]
+protocol = 775
+minecraft = "26.1.2"
+java = 25
+server = "97ccd4c0ed3f81bbb7bfacddd1090b0c56f9bc51"
+
+[[release]]
+protocol = 776
+minecraft = "26.2"
+java = 25
+server = "823e2250d24b3ddac457a60c92a6a941943fcd6a"
+
+[[release]]
+protocol = 777
+minecraft = "26.3"
+java = 25
+server = "33680f5f2ac32864d6d7cf5e56a705fdb3e05f4c"

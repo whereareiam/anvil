@@ -5,6 +5,7 @@ import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -23,7 +24,7 @@ public class ClientboundUpdateMobEffect implements ClientboundPacket {
 	 * The effect's key with its namespace, such as {@code minecraft:speed}; releases that number their effects report
 	 * the key of the number.
 	 */
-	@NotNull String effect;
+	@NotNull Key effect;
 	/**
 	 * The effect's amplifier: 0 for level I, 1 for level II and so on.
 	 */

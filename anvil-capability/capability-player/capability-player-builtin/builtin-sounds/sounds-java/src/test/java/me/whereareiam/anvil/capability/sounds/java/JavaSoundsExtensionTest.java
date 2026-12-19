@@ -11,6 +11,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundE
 import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -44,7 +46,7 @@ class JavaSoundsExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.sounds", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -60,7 +62,7 @@ class JavaSoundsExtensionTest {
 		player.connect();
 
 		player.deliver(ClientboundSound.builder()
-				.sound("minecraft:entity.player.levelup")
+				.sound(Key.minecraft("entity.player.levelup"))
 				.source(SoundSource.PLAYERS)
 				.position(POSITION)
 				.volume(1F)
@@ -68,14 +70,14 @@ class JavaSoundsExtensionTest {
 				.seed(7L)
 				.build());
 		player.deliver(ClientboundSoundEntity.builder()
-				.sound("minecraft:block.note_block.pling")
+				.sound(Key.minecraft("block.note_block.pling"))
 				.source(SoundSource.BLOCKS)
 				.entityId(new EntityId(42))
 				.volume(0.5F)
 				.pitch(1F)
 				.build());
 		player.deliver(ClientboundSound.builder()
-				.sound("example:alert")
+				.sound(Key.of("example", "alert"))
 				.source(SoundSource.RECORDS)
 				.position(POSITION)
 				.volume(1F)
@@ -84,21 +86,21 @@ class JavaSoundsExtensionTest {
 
 		assertEquals(List.of(
 				HeardSound.builder()
-						.key("minecraft:entity.player.levelup")
+						.key(Key.minecraft("entity.player.levelup"))
 						.category(SoundCategory.PLAYERS)
 						.volume(1F)
 						.pitch(2F)
 						.position(new SoundPosition(1.5D, 64D, -2D))
 						.build(),
 				HeardSound.builder()
-						.key("minecraft:block.note_block.pling")
+						.key(Key.minecraft("block.note_block.pling"))
 						.category(SoundCategory.BLOCKS)
 						.volume(0.5F)
 						.pitch(1F)
 						.entityId(42)
 						.build(),
 				HeardSound.builder()
-						.key("example:alert")
+						.key(Key.of("example", "alert"))
 						.category(SoundCategory.RECORDS)
 						.volume(1F)
 						.pitch(1F)
@@ -115,7 +117,7 @@ class JavaSoundsExtensionTest {
 
 		for (SoundSource source : SoundSource.values()) {
 			player.deliver(ClientboundSoundEntity.builder()
-					.sound("minecraft:ui.toast.in")
+					.sound(Key.minecraft("ui.toast.in"))
 					.source(source)
 					.entityId(new EntityId(42))
 					.build());
@@ -140,7 +142,7 @@ class JavaSoundsExtensionTest {
 		binding.close();
 		player.connect();
 		player.deliver(ClientboundSoundEntity.builder()
-				.sound("minecraft:after.close")
+				.sound(Key.minecraft("after.close"))
 				.source(SoundSource.MASTER)
 				.entityId(new EntityId(1))
 				.build());

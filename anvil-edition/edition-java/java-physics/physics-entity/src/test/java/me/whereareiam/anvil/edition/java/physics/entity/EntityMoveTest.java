@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeSupplier;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -47,10 +48,10 @@ class EntityMoveTest {
 
 	@Test
 	void stepsUpAsHighAsItsStepHeight() {
-		TestWorld world = new TestWorld("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone")
-				.floor(0, 15, 65, 10, 15, "minecraft:stone").send();
+		TestWorld world = new TestWorld("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"))
+				.floor(0, 15, 65, 10, 15, Key.minecraft("stone")).send();
 		AttributeMap attributes = new AttributeMap(world.version, AttributeSupplier.living());
-		attributes.update(List.of(new AttributeSnapshot("minecraft:step_height", 1.0, List.of())));
+		attributes.update(List.of(new AttributeSnapshot(Key.minecraft("step_height"), 1.0, List.of())));
 		LivingSimulation plain = TestEntity.living(world, 4.5, 65.0, 8.5);
 		LivingSimulation stepping = TestEntity.living(world, attributes, new Effects(), new Vector(12.5, 65.0, 8.5));
 		plain.body().zza(1.0F);
@@ -66,8 +67,8 @@ class EntityMoveTest {
 	}
 
 	private static @NotNull TestWorld walled() {
-		TestWorld world = new TestWorld("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone");
-		for (int y = 65; y < 68; y++) world.floor(0, 15, y, 10, 10, "minecraft:stone");
+		TestWorld world = new TestWorld("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"));
+		for (int y = 65; y < 68; y++) world.floor(0, 15, y, 10, 10, Key.minecraft("stone"));
 		return world.send();
 	}
 }

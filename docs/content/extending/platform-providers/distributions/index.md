@@ -16,7 +16,8 @@ A checksum-pinned provider must validate its checksum rules explicitly.
 
 Automated scenarios need an immutable build or content pin. For example, Spigot's provider uses
 GetBukkit JARs selected with `Distribution.pinned(version, sha256)`. Do not silently replace a pin or
-turn a missing cached artifact into an unpinned download. `latest` is limited to manual scenarios.
+turn a missing cached artifact into an unpinned download. The latest build, `Distribution.latest(version)`,
+whose selector is `BuildSelector.Latest`, is limited to manual scenarios.
 Local and named server artifacts also need their declared Minecraft version for native-client
 validation.
 

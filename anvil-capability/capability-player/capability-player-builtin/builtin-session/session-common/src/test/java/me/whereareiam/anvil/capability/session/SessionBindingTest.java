@@ -1,15 +1,16 @@
 package me.whereareiam.anvil.capability.session;
 
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import me.whereareiam.anvil.player.worker.TestWorkerPlayer;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,19 +24,23 @@ class SessionBindingTest {
 
 		assertEquals("me.whereareiam.anvil.session", binding.id());
 		assertEquals(Optional.empty(), binding.libraryId());
-		assertEquals(Object.class, binding.nativeSessionType());
+		assertEquals(NoNativeSession.class, binding.nativeSessionType());
 	}
 
 	@Test
 	void drivesThePlayerLifecycle() {
+		List<String> connections = new ArrayList<>();
+		player.bindConnection(() -> {
+			connections.add("opened");
+			return () -> connections.add("ended");
+		});
 		new SessionBinding().bind(player, operations);
 
 		assertNull(operations.call(SessionOperations.CONNECT, null));
 		assertTrue(player.connected());
-		Object first = player.nativeSession();
 
 		assertNull(operations.call(SessionOperations.REJOIN, null));
-		assertNotSame(first, player.nativeSession());
+		assertEquals(List.of("opened", "ended", "opened"), connections);
 
 		assertNull(operations.call(SessionOperations.DISCONNECT, null));
 		assertFalse(player.connected());

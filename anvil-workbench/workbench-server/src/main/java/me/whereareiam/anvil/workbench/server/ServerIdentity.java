@@ -161,7 +161,7 @@ final class ServerIdentity {
 		return Files.exists(file) ? mapper.readValue(file.toFile(), Engines.class) : new Engines(Map.of());
 	}
 
-	private void write(Path file, Object content) throws IOException {
+	private void write(Path file, WorkbenchFile content) throws IOException {
 		Path staged = file.resolveSibling(file.getFileName() + ".tmp");
 		mapper.writerWithDefaultPrettyPrinter().writeValue(staged.toFile(), content);
 		ownerOnly(staged);
@@ -218,15 +218,21 @@ final class ServerIdentity {
 	}
 
 	/**
+	 * A file the identity keeps in the data directory.
+	 */
+	private sealed interface WorkbenchFile permits PairingCode, Engines {
+	}
+
+	/**
 	 * The current one-time pairing code, kept as its SHA-256, and when it expires.
 	 */
-	private record PairingCode(@NotNull String codeHash, @NotNull String expires) {
+	private record PairingCode(@NotNull String codeHash, @NotNull String expires) implements WorkbenchFile {
 	}
 
 	/**
 	 * The paired engines, by the SHA-256 of their tokens.
 	 */
-	private record Engines(@NotNull Map<String, PairedEngine> byTokenHash) {
+	private record Engines(@NotNull Map<String, PairedEngine> byTokenHash) implements WorkbenchFile {
 	}
 
 	/**

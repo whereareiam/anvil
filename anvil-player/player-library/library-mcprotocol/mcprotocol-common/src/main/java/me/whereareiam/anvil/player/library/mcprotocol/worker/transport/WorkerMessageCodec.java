@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.anvil.edition.java.protocol.json.JavaProtocolJson;
+import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerEvent;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerMessage;
@@ -74,21 +75,83 @@ public final class WorkerMessageCodec {
 		return Optional.of(event);
 	}
 
-	public @NotNull JsonNode payload(@NotNull Object value) {
-		return mapper.valueToTree(value);
-	}
-
-	public @NotNull <T> T decodePayload(@NotNull JsonNode value, @NotNull Class<T> type) {
-		return decode(value, type);
+	/**
+	 * Writes the arguments of a control operation ({@code WorkerControlChannel}), which carries its value without an
+	 * envelope.
+	 *
+	 * @param operation the control operation
+	 * @param request the operation's value, {@code null} for {@link Void}
+	 * @return the value's fields, or an empty object for {@link Void}
+	 */
+	public @NotNull <Q> JsonNode controlRequest(@NotNull OperationDescriptor<Q, ?> operation, @Nullable Q request) {
+		return control(operation.requestType(), request);
 	}
 
 	/**
-	 * Wraps a player operation or event value in the object envelope the worker channel carries.
+	 * Reads the arguments of a control operation.
+	 *
+	 * @param operation the control operation
+	 * @param arguments the arguments received
+	 * @return the operation's value, {@code null} for {@link Void}
+	 * @throws IllegalArgumentException when the arguments do not match the operation's request schema
+	 */
+	public @Nullable <Q> Q openControlRequest(@NotNull OperationDescriptor<Q, ?> operation, @NotNull JsonNode arguments) {
+		return opened(operation.requestType(), arguments);
+	}
+
+	/**
+	 * Writes the answer of a control operation, checked against its response schema.
+	 *
+	 * @param operation the control operation
+	 * @param response the operation's answer, {@code null} for {@link Void}
+	 * @return the answer's fields, or an empty object for {@link Void}
+	 */
+	public @NotNull <R> JsonNode controlResponse(@NotNull OperationDescriptor<?, R> operation, @Nullable R response) {
+		return control(operation.responseType(), operation.response(response));
+	}
+
+	/**
+	 * Reads the answer of a control operation.
+	 *
+	 * @param operation the control operation
+	 * @param result the answer received
+	 * @return the operation's answer, {@code null} for {@link Void}
+	 * @throws IllegalArgumentException when the answer does not match the operation's response schema
+	 */
+	public @Nullable <R> R openControlResponse(@NotNull OperationDescriptor<?, R> operation, @NotNull JsonNode result) {
+		return opened(operation.responseType(), result);
+	}
+
+	/**
+	 * Wraps a player operation's request in the object envelope the worker channel carries.
+	 *
+	 * @param operation the operation
+	 * @param request the request, {@code null} for {@link Void}
+	 * @return envelope holding the encoded request
+	 */
+	public @NotNull <Q> ObjectNode request(@NotNull OperationDescriptor<Q, ?> operation, @Nullable Q request) {
+		return envelope(operation.requestType().cast(request));
+	}
+
+	/**
+	 * Wraps a player event's payload in the object envelope the worker channel carries.
+	 *
+	 * @param event the event
+	 * @param payload the payload, {@code null} for {@link Void}
+	 * @return envelope holding the encoded payload
+	 */
+	public @NotNull <E> ObjectNode event(@NotNull EventDescriptor<E> event, @Nullable E payload) {
+		return envelope(event.payloadType().cast(payload));
+	}
+
+	/**
+	 * Wraps a value in the object envelope the worker channel carries. Callers name the value's operation or event
+	 * through {@link #request} and {@link #event}.
 	 *
 	 * @param value request, response or event value, or {@code null} for {@link Void}
 	 * @return envelope holding the encoded value
 	 */
-	public @NotNull ObjectNode envelope(@Nullable Object value) {
+	public @NotNull <T> ObjectNode envelope(@Nullable T value) {
 		ObjectNode envelope = JsonNodeFactory.instance.objectNode();
 		envelope.set(VALUE, mapper.valueToTree(value));
 		return envelope;
@@ -134,7 +197,7 @@ public final class WorkerMessageCodec {
 	/**
 	 * Adapts a typed operation handler to envelopes: it opens the request with the declared request schema and
 	 * checks the handler's result against the declared response schema
-	 * ({@link OperationDescriptor#response(Object)}) before wrapping it.
+	 * ({@link OperationDescriptor#response}) before wrapping it.
 	 *
 	 * @param operation request and response schemas
 	 * @param handler typed operation implementation
@@ -150,7 +213,19 @@ public final class WorkerMessageCodec {
 		};
 	}
 
-	private String encode(Object value) {
+	private <T> JsonNode control(Class<T> type, @Nullable T value) {
+		if (type == Void.class) return JsonNodeFactory.instance.objectNode();
+
+		return mapper.valueToTree(value);
+	}
+
+	private <T> @Nullable T opened(Class<T> type, JsonNode value) {
+		if (type == Void.class) return null;
+
+		return decode(value, type);
+	}
+
+	private <T> String encode(T value) {
 		try {
 			return mapper.writeValueAsString(value);
 		} catch (JsonProcessingException exception) {

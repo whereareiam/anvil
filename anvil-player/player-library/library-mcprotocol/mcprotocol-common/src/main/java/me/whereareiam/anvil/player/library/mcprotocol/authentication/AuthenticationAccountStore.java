@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -172,8 +173,7 @@ final class AuthenticationAccountStore {
 	private void validateName(@Nullable String accountId) {
 		if (accountId == null
 				|| !ACCOUNT_ID.matcher(accountId).matches()
-				|| accountId.equals(".")
-				|| accountId.equals(".."))
+				|| !PathConfinement.below(directory, directory.resolve(accountId)))
 			throw new IllegalArgumentException("Account ID must match " + ACCOUNT_ID.pattern());
 	}
 

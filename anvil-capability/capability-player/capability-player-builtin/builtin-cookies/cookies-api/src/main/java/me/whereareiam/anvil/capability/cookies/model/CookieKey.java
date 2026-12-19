@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.cookies.model;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -11,5 +12,5 @@ public class CookieKey {
 	/**
 	 * The cookie's key, with its namespace, such as {@code example:ticket}.
 	 */
-	@NotNull String key;
+	@NotNull Key key;
 }

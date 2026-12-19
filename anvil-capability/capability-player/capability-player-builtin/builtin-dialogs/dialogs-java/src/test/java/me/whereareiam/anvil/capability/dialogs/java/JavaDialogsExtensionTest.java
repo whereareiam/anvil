@@ -2,17 +2,21 @@ package me.whereareiam.anvil.capability.dialogs.java;
 
 import me.whereareiam.anvil.capability.dialogs.channel.DialogsChannel;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
+import me.whereareiam.anvil.capability.dialogs.model.action.CustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicCustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.RunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogValue;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogOption;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.RegistryDialog;
-import me.whereareiam.anvil.capability.dialogs.type.DialogActionType;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
+import me.whereareiam.anvil.capability.dialogs.type.DialogType;
 import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
@@ -34,6 +38,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowD
 import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ServerboundCustomClickAction;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -49,6 +55,7 @@ import java.util.ServiceLoader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,7 +66,8 @@ class JavaDialogsExtensionTest {
 			.put("title", new NbtString("Log in"))
 			.build();
 	private static final Dialog LOGIN = Dialog.builder()
-			.type("minecraft:notice")
+			.type(DialogType.NOTICE)
+			.typeKey(Key.minecraft("notice"))
 			.title("Log in")
 			.externalTitle("Log in")
 			.button(new DialogButton("gui.ok", null, true))
@@ -89,7 +97,7 @@ class JavaDialogsExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.dialogs", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -108,8 +116,8 @@ class JavaDialogsExtensionTest {
 		assertEquals(List.of("dialogs.click"), operations.registered());
 		assertEquals(List.of(
 				new ServerboundChatCommand("login secret"),
-				new ServerboundCustomClickAction("example:leave", NbtCompound.EMPTY.with("source", new NbtString("dialog"))),
-				new ServerboundCustomClickAction("example:ping", NbtCompound.EMPTY)
+				new ServerboundCustomClickAction(Key.of("example", "leave"), NbtCompound.EMPTY.with("source", new NbtString("dialog"))),
+				new ServerboundCustomClickAction(Key.of("example", "ping"), NbtCompound.EMPTY)
 		), player.sent());
 	}
 
@@ -121,14 +129,14 @@ class JavaDialogsExtensionTest {
 				NbtCompound.builder().put("source", new NbtString("dialog")).put("password", new NbtString("old")).build())), false));
 
 		operations.call(DialogsChannel.CLICK, DialogClick.custom(handle(player, 0), List.of(
-				new DialogValue("password", DialogInputType.TEXT, "secret"),
-				new DialogValue("remember", DialogInputType.BOOLEAN, "true"),
-				new DialogValue("hidden", DialogInputType.BOOLEAN, "false"),
-				new DialogValue("amount", DialogInputType.NUMBER_RANGE, "2.5"),
-				new DialogValue("mode", DialogInputType.SINGLE_OPTION, "hard")
+				new DialogValue("password", DialogInputValue.text("secret")),
+				new DialogValue("remember", DialogInputValue.toggle(true)),
+				new DialogValue("hidden", DialogInputValue.toggle(false)),
+				new DialogValue("amount", DialogInputValue.number(2.5F)),
+				new DialogValue("mode", DialogInputValue.choice("hard"))
 		)));
 
-		assertEquals(List.of(new ServerboundCustomClickAction("example:submit", NbtCompound.builder()
+		assertEquals(List.of(new ServerboundCustomClickAction(Key.of("example", "submit"), NbtCompound.builder()
 				.put("source", new NbtString("dialog"))
 				.put("password", new NbtString("secret"))
 				.put("remember", NbtByte.of(true))
@@ -186,15 +194,17 @@ class JavaDialogsExtensionTest {
 		player.connect();
 		NbtCompound rules = actions(custom("minecraft:custom", "example:agree", "payload", null));
 
-		player.deliver(new ClientboundRegistryData("minecraft:dialog", List.of(new RegistryEntry("example:rules", rules))));
+		player.deliver(new ClientboundRegistryData(Key.minecraft("dialog"),
+				List.of(new RegistryEntry(Key.of("example", "rules"), rules))));
 		DialogRegistry registry = player.emitted(DialogsChannel.REGISTRY).getLast();
-		long handle = registry.dialogs().getFirst().dialog().buttons().getFirst().action().handle();
+		long handle = assertInstanceOf(CustomAction.class,
+				registry.dialogs().getFirst().dialog().buttons().getFirst().action()).handle();
 		player.deliver(new ClientboundShowDialog(0, null, false));
 		player.deliver(new ClientboundClearDialog());
 		operations.call(DialogsChannel.CLICK, DialogClick.custom(handle, List.of()));
-		player.deliver(new ClientboundRegistryData("minecraft:dialog", List.of()));
+		player.deliver(new ClientboundRegistryData(Key.minecraft("dialog"), List.of()));
 
-		assertEquals(List.of(new ServerboundCustomClickAction("example:agree", NbtCompound.EMPTY)), player.sent());
+		assertEquals(List.of(new ServerboundCustomClickAction(Key.of("example", "agree"), NbtCompound.EMPTY)), player.sent());
 		assertThrows(IllegalStateException.class, () -> operations.call(DialogsChannel.CLICK, DialogClick.custom(handle, List.of())));
 	}
 
@@ -297,21 +307,26 @@ class JavaDialogsExtensionTest {
 				.build(), false));
 
 		assertEquals(Dialog.builder()
-				.type("minecraft:multi_action")
+				.type(DialogType.MULTI_ACTION)
+				.typeKey(Key.minecraft("multi_action"))
 				.title("Identica")
 				.externalTitle("Log in")
 				.body("Welcome back")
-				.input(DialogInput.builder().key("password").type(DialogInputType.TEXT).label("Password").initial("").maxLength(64).build())
-				.input(DialogInput.builder().key("remember").type(DialogInputType.BOOLEAN).label("Remember").initial("true")
+				.input(DialogInput.builder().key("password").type(DialogInputType.TEXT).label("Password")
+						.initial(DialogInputValue.text("")).maxLength(64).build())
+				.input(DialogInput.builder().key("remember").type(DialogInputType.BOOLEAN).label("Remember")
+						.initial(DialogInputValue.toggle(true))
 						.onTrue("yes").onFalse("false").build())
-				.input(DialogInput.builder().key("mode").type(DialogInputType.SINGLE_OPTION).label("Mode").initial("hard")
+				.input(DialogInput.builder().key("mode").type(DialogInputType.SINGLE_OPTION).label("Mode")
+						.initial(DialogInputValue.choice("hard"))
 						.option(new DialogOption("hard", "Hard", true)).build())
-				.input(DialogInput.builder().key("amount").type(DialogInputType.NUMBER_RANGE).label("Amount").initial("2.5")
+				.input(DialogInput.builder().key("amount").type(DialogInputType.NUMBER_RANGE).label("Amount")
+						.initial(DialogInputValue.number(2.5F))
 						.start(1F).end(4F).step(0.5F).build())
-				.input(DialogInput.builder().key("colour").type(DialogInputType.OTHER).label("").initial("").build())
-				.button(new DialogButton("Help", DialogAction.custom(DialogActionType.DYNAMIC_CUSTOM, "example:help", 1), false))
-				.button(new DialogButton("Rules", DialogAction.show("", LOGIN), false))
-				.button(new DialogButton("Leave", DialogAction.of(DialogActionType.RUN_COMMAND, "/hub"), true))
+				.input(DialogInput.builder().key("colour").type(DialogInputType.OTHER).label("").build())
+				.button(new DialogButton("Help", new DynamicCustomAction(Key.of("example", "help"), 1), false))
+				.button(new DialogButton("Rules", new ShowDialogAction(LOGIN), false))
+				.button(new DialogButton("Leave", new RunCommandAction("/hub"), true))
 				.closeWithEscape(false)
 				.afterAction(DialogAfterAction.WAIT_FOR_RESPONSE)
 				.build(), player.emitted(DialogsChannel.SHOWN).getLast());
@@ -327,7 +342,6 @@ class JavaDialogsExtensionTest {
 
 		assertEquals(List.of(
 				Dialog.builder()
-						.type("")
 						.registryId(3)
 						.title("")
 						.externalTitle("")
@@ -343,18 +357,18 @@ class JavaDialogsExtensionTest {
 		extension.bind(player, operations);
 		player.connect();
 
-		player.deliver(new ClientboundRegistryData("minecraft:dimension_type", List.of(
-				new RegistryEntry("minecraft:overworld", NbtCompound.EMPTY.with("height", new NbtInt(384)))
+		player.deliver(new ClientboundRegistryData(Key.minecraft("dimension_type"), List.of(
+				new RegistryEntry(Key.minecraft("overworld"), NbtCompound.EMPTY.with("height", new NbtInt(384)))
 		)));
-		player.deliver(new ClientboundRegistryData("minecraft:dialog", List.of(
-				new RegistryEntry("example:rules", NOTICE),
-				new RegistryEntry("example:menu", null)
+		player.deliver(new ClientboundRegistryData(Key.minecraft("dialog"), List.of(
+				new RegistryEntry(Key.of("example", "rules"), NOTICE),
+				new RegistryEntry(Key.of("example", "menu"), null)
 		)));
 
 		assertEquals(List.of("dialogs.reset", "dialogs.registry"), player.emittedEvents());
 		assertEquals(List.of(new DialogRegistry(List.of(
-				new RegistryDialog("example:rules", LOGIN),
-				new RegistryDialog("example:menu", null)
+				new RegistryDialog(Key.of("example", "rules"), LOGIN),
+				new RegistryDialog(Key.of("example", "menu"), null)
 		))), player.emitted(DialogsChannel.REGISTRY));
 	}
 
@@ -363,14 +377,14 @@ class JavaDialogsExtensionTest {
 		extension.bind(player, operations);
 		player.connect();
 
-		player.deliver(new ClientboundRegistryData("minecraft:dialog", List.of(
-				new RegistryEntry("minecraft:server_links", null),
-				new RegistryEntry("minecraft:custom_options", null),
-				new RegistryEntry("minecraft:quick_actions", null)
+		player.deliver(new ClientboundRegistryData(Key.minecraft("dialog"), List.of(
+				new RegistryEntry(Key.minecraft("server_links"), null),
+				new RegistryEntry(Key.minecraft("custom_options"), null),
+				new RegistryEntry(Key.minecraft("quick_actions"), null)
 		)));
 
 		List<RegistryDialog> dialogs = player.emitted(DialogsChannel.REGISTRY).getFirst().dialogs();
-		assertEquals(List.of("minecraft:server_links", "minecraft:dialog_list", "minecraft:dialog_list"),
+		assertEquals(List.of(DialogType.SERVER_LINKS, DialogType.DIALOG_LIST, DialogType.DIALOG_LIST),
 				dialogs.stream().map(registered -> registered.dialog().type()).toList());
 		assertEquals(List.of("menu.server_links.title", "menu.custom_options.title", "menu.quick_actions.title"),
 				dialogs.stream().map(registered -> registered.dialog().title()).toList());
@@ -449,7 +463,11 @@ class JavaDialogsExtensionTest {
 	 */
 	private static long handle(TestJavaPlayer player, int button) {
 		Dialog shown = player.emitted(DialogsChannel.SHOWN).getLast();
-		return Objects.requireNonNull(shown.buttons().get(button).action().handle());
+		return switch (shown.buttons().get(button).action()) {
+			case CustomAction custom -> custom.handle();
+			case DynamicCustomAction custom -> custom.handle();
+			case null, default -> throw new IllegalStateException("Button " + button + " runs no custom action");
+		};
 	}
 
 	private static NbtCompound button(String label, NbtCompound action) {
@@ -462,16 +480,16 @@ class JavaDialogsExtensionTest {
 	private static ClientboundLogin login(int entityId) {
 		return ClientboundLogin.builder()
 				.entityId(new EntityId(entityId))
-				.level("minecraft:overworld")
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.known("minecraft:overworld"))
+				.level(Key.minecraft("overworld"))
+				.dimension(Key.minecraft("overworld"))
+				.dimensionType(DimensionType.known(Key.minecraft("overworld")))
 				.build();
 	}
 
 	private static ClientboundRespawn respawn() {
 		return ClientboundRespawn.builder()
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.known("minecraft:overworld"))
+				.dimension(Key.minecraft("overworld"))
+				.dimensionType(DimensionType.known(Key.minecraft("overworld")))
 				.build();
 	}
 }

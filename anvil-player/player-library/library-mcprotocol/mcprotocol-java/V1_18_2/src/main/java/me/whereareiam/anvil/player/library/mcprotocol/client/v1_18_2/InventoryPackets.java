@@ -3,7 +3,6 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 import com.github.steveice10.mc.protocol.data.game.inventory.ClickItemAction;
 import com.github.steveice10.mc.protocol.data.game.inventory.ContainerAction;
 import com.github.steveice10.mc.protocol.data.game.inventory.ContainerActionType;
-import com.github.steveice10.mc.protocol.data.game.inventory.ContainerType;
 import com.github.steveice10.mc.protocol.data.game.inventory.CreativeGrabAction;
 import com.github.steveice10.mc.protocol.data.game.inventory.DropItemAction;
 import com.github.steveice10.mc.protocol.data.game.inventory.FillStackAction;
@@ -33,11 +32,9 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ServerboundSetCarriedItem;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -47,8 +44,7 @@ import java.util.Set;
  * {@link ClientboundSetPlayerInventory}, and clicks carry the action the library derives from the click type and
  * button. Its click actions have no lookup by button, so the button indexes each action's constants.
  *
- * <p>The library names menu types as the game's registry does, so their keys are the lowercase constant names in the
- * {@code minecraft} namespace; only the cartography table's menu has a shorter constant.</p>
+ * <p>Menu types are named by the registry data of the release's protocol ({@link RegistryTranslator}).</p>
  */
 @RequiredArgsConstructor
 public final class InventoryPackets implements PacketTranslation<Packet> {
@@ -61,7 +57,6 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 	 * the middle one.
 	 */
 	private static final int DRAG_BUTTONS = 4;
-	private static final String CARTOGRAPHY_TABLE = "cartography_table";
 	private static final MoveToHotbarAction[] HOTBAR = {
 			MoveToHotbarAction.SLOT_1, MoveToHotbarAction.SLOT_2, MoveToHotbarAction.SLOT_3,
 			MoveToHotbarAction.SLOT_4, MoveToHotbarAction.SLOT_5, MoveToHotbarAction.SLOT_6,
@@ -73,6 +68,7 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 
 	private final @NotNull ComponentTranslator text;
 	private final @NotNull ItemTranslator items;
+	private final @NotNull RegistryTranslator registries;
 
 	@Override
 	public @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -91,7 +87,8 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 	@Override
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ClientboundOpenScreenPacket open)
-			return new ClientboundOpenScreen(open.getContainerId(), menuType(open.getType()),
+			return new ClientboundOpenScreen(open.getContainerId(),
+					registries.menu(open.getType()),
 					text.translate(open.getTitle()));
 		if (packet instanceof ClientboundContainerClosePacket close) return new ClientboundContainerClose(close.getContainerId());
 		if (packet instanceof ClientboundContainerSetContentPacket content)
@@ -122,11 +119,6 @@ public final class InventoryPackets implements PacketTranslation<Packet> {
 
 		return new ClientboundContainerSetSlot(containerId, slot.getStateId(), slot.getSlot(),
 				items.item(slot.getItem()));
-	}
-
-	private static String menuType(ContainerType type) {
-		String path = type == ContainerType.CARTOGRAPHY ? CARTOGRAPHY_TABLE : type.name().toLowerCase(Locale.ROOT);
-		return Key.key(Key.MINECRAFT_NAMESPACE, path).asString();
 	}
 
 	private static ContainerActionType type(ServerboundContainerClick click) {

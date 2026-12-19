@@ -10,6 +10,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundStore
 import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ServerboundCookieResponse;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -45,7 +47,7 @@ class JavaCookiesExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.cookies", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -53,19 +55,19 @@ class JavaCookiesExtensionTest {
 		extension.bind(player, operations);
 		player.connect();
 
-		player.deliver(new ClientboundStoreCookie("example:ticket", TICKET));
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
-		player.deliver(new ClientboundCookieRequest("example:other"));
+		player.deliver(new ClientboundStoreCookie(Key.of("example", "ticket"), TICKET));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "other")));
 
 		List<ServerboundCookieResponse> sent = player.sent(ServerboundCookieResponse.class);
 		assertEquals(List.of("cookies.store", "cookies.remove"), operations.registered());
-		assertEquals(List.of("example:ticket", "example:other"),
+		assertEquals(List.of(Key.of("example", "ticket"), Key.of("example", "other")),
 				sent.stream().map(ServerboundCookieResponse::key).toList());
 		assertArrayEquals(TICKET, sent.get(0).payload());
 		assertNull(sent.get(1).payload());
 
 		List<CookieRequest> requests = player.emitted(CookiesChannel.REQUESTED);
-		assertEquals("example:ticket", requests.get(0).key());
+		assertEquals(Key.of("example", "ticket"), requests.get(0).key());
 		assertArrayEquals(TICKET, requests.get(0).answer());
 		assertNull(requests.get(1).answer());
 	}
@@ -74,12 +76,12 @@ class JavaCookiesExtensionTest {
 	void dropsTheCookiesOfAConnectionWhenItEnds() {
 		extension.bind(player, operations);
 		player.connect();
-		player.deliver(new ClientboundStoreCookie("example:ticket", TICKET));
+		player.deliver(new ClientboundStoreCookie(Key.of("example", "ticket"), TICKET));
 		player.disconnect();
-		Map<String, byte[]> afterEnd = lastHeld().cookies();
+		Map<Key, byte[]> afterEnd = lastHeld().cookies();
 
 		player.connect();
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
 
 		assertEquals(Map.of(), afterEnd);
 		assertNull(lastSent().payload());
@@ -90,29 +92,29 @@ class JavaCookiesExtensionTest {
 	void startsTheNextConnectionWithTheCookiesGivenWhileDisconnected() {
 		extension.bind(player, operations);
 
-		HeldCookies before = operations.call(CookiesChannel.STORE, new StoredCookie("example:ticket", TICKET));
+		HeldCookies before = operations.call(CookiesChannel.STORE, new StoredCookie(Key.of("example", "ticket"), TICKET));
 		player.connect();
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
 
-		assertArrayEquals(TICKET, before.cookies().get("example:ticket"));
+		assertArrayEquals(TICKET, before.cookies().get(Key.of("example", "ticket")));
 		assertArrayEquals(TICKET, lastSent().payload());
-		assertArrayEquals(TICKET, lastHeld().cookies().get("example:ticket"));
+		assertArrayEquals(TICKET, lastHeld().cookies().get(Key.of("example", "ticket")));
 	}
 
 	@Test
 	void givesCookiesToTheNextConnectionOnceTheOpenOneEnded() {
 		extension.bind(player, operations);
 		player.connect();
-		player.deliver(new ClientboundStoreCookie("example:ticket", TICKET));
+		player.deliver(new ClientboundStoreCookie(Key.of("example", "ticket"), TICKET));
 		player.disconnect();
 
-		HeldCookies given = operations.call(CookiesChannel.STORE, new StoredCookie("example:arrival", TICKET));
+		HeldCookies given = operations.call(CookiesChannel.STORE, new StoredCookie(Key.of("example", "arrival"), TICKET));
 		player.connect();
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
-		player.deliver(new ClientboundCookieRequest("example:arrival"));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "arrival")));
 
 		List<ServerboundCookieResponse> sent = player.sent(ServerboundCookieResponse.class);
-		assertEquals(List.of("example:arrival"), List.copyOf(given.cookies().keySet()));
+		assertEquals(List.of(Key.of("example", "arrival")), List.copyOf(given.cookies().keySet()));
 		assertNull(sent.get(0).payload());
 		assertArrayEquals(TICKET, sent.get(1).payload());
 	}
@@ -122,10 +124,10 @@ class JavaCookiesExtensionTest {
 		extension.bind(player, operations);
 		player.connect();
 
-		operations.call(CookiesChannel.STORE, new StoredCookie("example:ticket", TICKET));
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
-		HeldCookies removed = operations.call(CookiesChannel.REMOVE, new CookieKey("example:ticket"));
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
+		operations.call(CookiesChannel.STORE, new StoredCookie(Key.of("example", "ticket"), TICKET));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
+		HeldCookies removed = operations.call(CookiesChannel.REMOVE, new CookieKey(Key.of("example", "ticket")));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
 
 		List<ServerboundCookieResponse> sent = player.sent(ServerboundCookieResponse.class);
 		assertArrayEquals(TICKET, sent.get(0).payload());
@@ -138,8 +140,8 @@ class JavaCookiesExtensionTest {
 		extension.bind(player, operations);
 
 		player.connect();
-		player.deliver(new ClientboundStoreCookie("example:ticket", TICKET));
-		operations.call(CookiesChannel.REMOVE, new CookieKey("example:ticket"));
+		player.deliver(new ClientboundStoreCookie(Key.of("example", "ticket"), TICKET));
+		operations.call(CookiesChannel.REMOVE, new CookieKey(Key.of("example", "ticket")));
 		player.rejoin();
 
 		// The replaced connection ends before the next one starts: both are changes of the held cookies.
@@ -153,9 +155,9 @@ class JavaCookiesExtensionTest {
 		player.connect();
 		byte[] payload = TICKET.clone();
 
-		player.deliver(new ClientboundStoreCookie("example:ticket", payload));
+		player.deliver(new ClientboundStoreCookie(Key.of("example", "ticket"), payload));
 		payload[0] = 'X';
-		player.deliver(new ClientboundCookieRequest("example:ticket"));
+		player.deliver(new ClientboundCookieRequest(Key.of("example", "ticket")));
 
 		assertArrayEquals(TICKET, lastSent().payload());
 	}

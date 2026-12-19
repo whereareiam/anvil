@@ -3,6 +3,7 @@ package me.whereareiam.anvil.player.api.model.text;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.click.TextClick;
 import me.whereareiam.anvil.player.api.model.text.hover.TextHover;
 import me.whereareiam.anvil.player.api.type.TextDecoration;
@@ -49,7 +50,7 @@ public class TextStyle {
 	/**
 	 * The resource key of the text's font, such as {@code minecraft:uniform}, or {@code null} to inherit it.
 	 */
-	@Nullable String font;
+	@Nullable Key font;
 	/**
 	 * Text a shift-click inserts into the chat input, or {@code null} to inherit it.
 	 */

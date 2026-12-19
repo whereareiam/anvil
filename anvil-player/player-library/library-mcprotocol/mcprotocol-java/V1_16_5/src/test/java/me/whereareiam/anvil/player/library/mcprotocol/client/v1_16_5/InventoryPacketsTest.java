@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5;
 
+import com.github.steveice10.mc.protocol.MinecraftConstants;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
 import com.github.steveice10.mc.protocol.data.game.window.ClickItemParam;
 import com.github.steveice10.mc.protocol.data.game.window.MoveToHotbarParam;
@@ -23,6 +24,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ServerboundSetCarriedItem;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.ClickType;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +37,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class InventoryPacketsTest {
-	private final InventoryPackets packets = new InventoryPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftConstants.PROTOCOL_VERSION);
+
+	private final InventoryPackets packets =
+			new InventoryPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void readsTheHeldSlotTheServerSelects() {
@@ -48,10 +53,10 @@ class InventoryPacketsTest {
 				new ServerOpenWindowPacket(3, WindowType.GENERIC_9X3, "{\"text\":\"Anvil \",\"extra\":[{\"text\":\"Menu\"}]}")));
 
 		assertEquals(3, open.containerId());
-		assertEquals("minecraft:generic_9x3", open.menuType());
+		assertEquals(Key.minecraft("generic_9x3"), open.menuType());
 		assertEquals("Anvil Menu", open.title().plain());
 		assertEquals(List.of(Text.literal("Menu")), open.title().children());
-		assertEquals("minecraft:cartography_table", assertInstanceOf(ClientboundOpenScreen.class,
+		assertEquals(Key.minecraft("cartography_table"), assertInstanceOf(ClientboundOpenScreen.class,
 				packets.decode(new ServerOpenWindowPacket(4, WindowType.CARTOGRAPHY, "\"Map\""))).menuType());
 	}
 

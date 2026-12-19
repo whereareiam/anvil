@@ -24,6 +24,7 @@ the Anvil Gradle plugin, the complete path is `src/anvil/java/com/example/test/P
 ```java
 package com.example.test;
 
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -86,7 +87,7 @@ AnvilScenario labeled = new PreparedEnvironment().define().toBuilder()
 				.displayName("Joining an occupied server")
 				.description("GuideBot is already connected. Use this starting state to check that a second "
 						+ "player can join while the existing participant stays connected.")
-				.category("Player connections")
+				.category(ScenarioCategory.of("Player connections"))
 				.tag("paper")
 				.build())
 		.build();
@@ -113,7 +114,7 @@ AnvilScenario replication = replicationTopology.toBuilder()
 				.description("Sign in through the first proxy, then reconnect through the second. "
 						+ "Check that both proxies observe the same session through Redis and that logout "
 						+ "on either proxy invalidates the session on the other.")
-				.category("Session replication")
+				.category(ScenarioCategory.of("Session replication"))
 				.tag("redis")
 				.build())
 		.build();

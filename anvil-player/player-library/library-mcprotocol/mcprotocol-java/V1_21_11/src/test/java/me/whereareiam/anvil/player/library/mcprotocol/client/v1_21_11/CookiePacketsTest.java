@@ -29,18 +29,18 @@ class CookiePacketsTest {
 		ClientboundStoreCookie stored = assertInstanceOf(ClientboundStoreCookie.class,
 				packets.decode(new ClientboundStoreCookiePacket(Key.key("example:ticket"), TICKET)));
 
-		assertEquals("example:ticket", stored.key());
+		assertEquals(me.whereareiam.anvil.player.api.model.Key.of("example", "ticket"), stored.key());
 		assertArrayEquals(TICKET, stored.payload());
-		assertEquals(new ClientboundCookieRequest("minecraft:ticket"),
+		assertEquals(new ClientboundCookieRequest(me.whereareiam.anvil.player.api.model.Key.minecraft("ticket")),
 				packets.decode(new ClientboundCookieRequestPacket(Key.key("ticket"))));
 	}
 
 	@Test
 	void encodesAnAnswerWithThePayloadOrWithNone() {
 		ServerboundCookieResponsePacket answered = assertInstanceOf(ServerboundCookieResponsePacket.class,
-				packets.encode(new ServerboundCookieResponse("example:ticket", TICKET)));
+				packets.encode(new ServerboundCookieResponse(me.whereareiam.anvil.player.api.model.Key.of("example", "ticket"), TICKET)));
 		ServerboundCookieResponsePacket none = assertInstanceOf(ServerboundCookieResponsePacket.class,
-				packets.encode(new ServerboundCookieResponse("example:other", null)));
+				packets.encode(new ServerboundCookieResponse(me.whereareiam.anvil.player.api.model.Key.of("example", "other"), null)));
 
 		assertEquals(Key.key("example:ticket"), answered.getKey());
 		assertArrayEquals(TICKET, answered.getPayload());

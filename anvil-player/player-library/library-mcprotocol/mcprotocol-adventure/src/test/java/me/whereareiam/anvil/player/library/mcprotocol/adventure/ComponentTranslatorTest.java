@@ -1,5 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.adventure;
 
+import me.whereareiam.anvil.player.api.model.text.BlockNbt;
+import me.whereareiam.anvil.player.api.model.text.EntityNbt;
+import me.whereareiam.anvil.player.api.model.text.StorageNbt;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import me.whereareiam.anvil.player.api.model.text.TextStyle;
@@ -18,7 +21,6 @@ import me.whereareiam.anvil.player.api.model.text.content.TranslatedContent;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowEntityHover;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowItemHover;
 import me.whereareiam.anvil.player.api.model.text.hover.ShowTextHover;
-import me.whereareiam.anvil.player.api.type.NbtSource;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.BlockNBTComponent;
 import net.kyori.adventure.text.Component;
@@ -147,9 +149,9 @@ class ComponentTranslatorTest {
 		assertEquals(List.of(
 				new SelectorContent("@p", null),
 				new ScoreContent("Alice", "kills"),
-				new NbtContent("Items[0]", false, null, NbtSource.BLOCK, "1 ~1 -2"),
-				new NbtContent("Health", false, null, NbtSource.ENTITY, "@s"),
-				new NbtContent("value", false, null, NbtSource.STORAGE, "arbor:state")
+				new NbtContent("Items[0]", false, null, new BlockNbt("1 ~1 -2")),
+				new NbtContent("Health", false, null, new EntityNbt("@s")),
+				new NbtContent("value", false, null, new StorageNbt(me.whereareiam.anvil.player.api.model.Key.of("arbor", "state")))
 		), text.children().stream().map(Text::content).toList());
 	}
 
@@ -189,8 +191,8 @@ class ComponentTranslatorTest {
 						.content(new LiteralContent("tip"))
 						.style(TextStyle.builder().color(TextColor.GREEN).build())
 						.build()),
-				new ShowItemHover("minecraft:diamond", 2),
-				new ShowEntityHover("minecraft:zombie", zombie, Text.literal("Bob"))
+				new ShowItemHover(me.whereareiam.anvil.player.api.model.Key.minecraft("diamond"), 2),
+				new ShowEntityHover(me.whereareiam.anvil.player.api.model.Key.minecraft("zombie"), zombie, Text.literal("Bob"))
 		), text.spans().stream().map(span -> span.style().hover()).toList());
 	}
 
@@ -202,7 +204,7 @@ class ComponentTranslatorTest {
 
 		TextStyle style = TEXT.translate(message).style();
 
-		assertEquals("minecraft:uniform", style.font());
+		assertEquals(me.whereareiam.anvil.player.api.model.Key.minecraft("uniform"), style.font());
 		assertEquals("/vote", style.insertion());
 	}
 

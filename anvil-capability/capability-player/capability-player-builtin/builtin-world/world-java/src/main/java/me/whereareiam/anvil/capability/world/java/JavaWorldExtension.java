@@ -32,6 +32,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.border.Clientboun
 import me.whereareiam.anvil.edition.java.protocol.type.world.CardinalLight;
 import me.whereareiam.anvil.edition.java.protocol.type.world.Skybox;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -57,7 +59,7 @@ import java.util.function.UnaryOperator;
  * <p>The player keeps the chunks the server sends it from the moment the world binds, as a vanilla client does, so the
  * host can read its blocks and watch areas of them through {@link WorldBlocks}.</p>
  */
-public final class JavaWorldExtension implements WorkerExtension<Object> {
+public final class JavaWorldExtension implements WorkerExtension<NoNativeSession> {
 	/**
 	 * The border of a level the server has not described yet, as the game starts one.
 	 */
@@ -75,12 +77,12 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<Object> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		Dimension dimension = new Dimension(player);
 		WorldBlocks blocks = new WorldBlocks(player, protocol);
@@ -129,14 +131,14 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 	 */
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Dimension {
-		private final PlayerBindingContext<Object> player;
+		private final PlayerBindingContext<NoNativeSession> player;
 		private @Nullable Level current;
 		private @Nullable DimensionType type;
 		private boolean observed = true;
 
 		private WorldState state = WorldState.EMPTY;
 		private @Nullable ClientboundSetTime lastTime;
-		private final Map<String, Clock> clocks = new LinkedHashMap<>();
+		private final Map<Key, Clock> clocks = new LinkedHashMap<>();
 
 		private synchronized void joined(ClientboundLogin login) {
 			lastTime = null;
@@ -154,7 +156,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 			entered(respawn.dimension(), respawn.dimensionType(), respawn.debug(), respawn.flat());
 		}
 
-		private void entered(String dimension, DimensionType type, boolean debug, boolean flat) {
+		private void entered(Key dimension, DimensionType type, boolean debug, boolean flat) {
 			if (!observed) return;
 
 			var levelType = new me.whereareiam.anvil.capability.world.model.level.DimensionType(type.key(),
@@ -175,7 +177,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 			if (!observed || current == null) return;
 
 			lastTime = time;
-			for (Map.Entry<String, ClockState> update : time.clockUpdates().entrySet())
+			for (Map.Entry<Key, ClockState> update : time.clockUpdates().entrySet())
 				clocks.put(update.getKey(), new Clock(update.getValue().totalTicks(), update.getValue().rate()));
 			emit(state.toBuilder().time(time()).build());
 		}
@@ -194,7 +196,7 @@ public final class JavaWorldExtension implements WorkerExtension<Object> {
 						.advancing(time.tickDayTime())
 						.build();
 
-			String clockKey = type == null ? null : type.defaultClock();
+			Key clockKey = type == null ? null : type.defaultClock();
 			Clock clock = clockKey == null ? null : clocks.get(clockKey);
 
 			return WorldTime.builder()

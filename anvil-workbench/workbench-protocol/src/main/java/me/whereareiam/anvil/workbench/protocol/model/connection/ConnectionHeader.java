@@ -2,6 +2,7 @@ package me.whereareiam.anvil.workbench.protocol.model.connection;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import me.whereareiam.anvil.workbench.protocol.model.WireLine;
 
 /**
  * The first line of every connection to a workbench, naming what the connection is for. Except while pairing, it
@@ -17,5 +18,5 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 		@JsonSubTypes.Type(Tunnel.class),
 		@JsonSubTypes.Type(Reverse.class)
 })
-public sealed interface ConnectionHeader permits Pair, EngineConnection {
+public sealed interface ConnectionHeader extends WireLine permits Pair, EngineConnection {
 }

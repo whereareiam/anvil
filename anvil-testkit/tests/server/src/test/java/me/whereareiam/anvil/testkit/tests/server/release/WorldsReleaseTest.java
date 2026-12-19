@@ -21,6 +21,7 @@ import me.whereareiam.anvil.capability.worlds.model.WorldCreation;
 import me.whereareiam.anvil.capability.worlds.model.WorldLocation;
 import me.whereareiam.anvil.capability.worlds.type.WorldGenerator;
 import me.whereareiam.anvil.capability.worlds.type.WorldKind;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.testkit.tests.server.fixture.FixtureServer;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -106,17 +107,18 @@ class WorldsReleaseTest {
 		assertEquals(Map.of("minecraft:overworld", WorldKind.OVERWORLD, "minecraft:the_nether", WorldKind.NETHER,
 				"minecraft:the_end", WorldKind.END),
 				loaded.stream().collect(Collectors.toMap(ServerWorld::key, ServerWorld::kind)));
-		assertEquals(Optional.of("minecraft:overworld"), player.capability(World.class).dimension());
+		assertEquals(Optional.of(Key.minecraft("overworld")), player.capability(World.class).dimension());
 		assertEquals("minecraft:overworld", worlds.location(player).orElseThrow().world());
 		World world = player.capability(World.class);
 		// Minecraft 1.18 lowered the overworld's floor and raised its ceiling; the nether and the end kept theirs.
 		DimensionType overworld = TestedRelease.isAtLeast(CAVES_AND_CLIFFS)
-				? new DimensionType("minecraft:overworld", Environment.OVERWORLD, -64, 384)
-				: new DimensionType("minecraft:overworld", Environment.OVERWORLD, 0, 256);
-		assertEquals(new Level("minecraft:overworld", overworld, LevelGeneration.NORMAL), world.level().orElseThrow());
-		List<String> levels = world.server().orElseThrow().levels();
-		assertEquals("minecraft:overworld", levels.get(0));
-		assertEquals(Set.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"), Set.copyOf(levels));
+				? new DimensionType(Key.minecraft("overworld"), Environment.OVERWORLD, -64, 384)
+				: new DimensionType(Key.minecraft("overworld"), Environment.OVERWORLD, 0, 256);
+		assertEquals(new Level(Key.minecraft("overworld"), overworld, LevelGeneration.NORMAL), world.level().orElseThrow());
+		List<Key> levels = world.server().orElseThrow().levels();
+		assertEquals(Key.minecraft("overworld"), levels.get(0));
+		assertEquals(Set.of(Key.minecraft("overworld"), Key.minecraft("the_nether"), Key.minecraft("the_end")),
+				Set.copyOf(levels));
 	}
 
 	@Test
@@ -131,9 +133,9 @@ class WorldsReleaseTest {
 		worlds.send(player, ABOVE_THE_NETHER);
 
 		assertEquals("minecraft:overworld", changes.changed(player, "the_nether", TIMEOUT).from());
-		assertEquals("minecraft:overworld", dimensions.entered("minecraft:the_nether", TIMEOUT).from());
-		assertEquals(Optional.of("minecraft:the_nether"), world.dimension());
-		assertEquals(new DimensionType("minecraft:the_nether", Environment.NETHER, 0, 256),
+		assertEquals(Key.minecraft("overworld"), dimensions.entered(Key.minecraft("the_nether"), TIMEOUT).from());
+		assertEquals(Optional.of(Key.minecraft("the_nether")), world.dimension());
+		assertEquals(new DimensionType(Key.minecraft("the_nether"), Environment.NETHER, 0, 256),
 				world.level().orElseThrow().type());
 		WorldLocation location = worlds.location(player).orElseThrow();
 		assertEquals(List.of("minecraft:the_nether", 140D), List.of(location.world(), location.y()));
@@ -141,8 +143,8 @@ class WorldsReleaseTest {
 		worlds.send(player, "overworld");
 
 		changes.changed(player, "minecraft:overworld", TIMEOUT);
-		dimensions.entered("overworld", TIMEOUT);
-		assertEquals(Optional.of("minecraft:overworld"), world.dimension());
+		dimensions.entered(Key.minecraft("overworld"), TIMEOUT);
+		assertEquals(Optional.of(Key.minecraft("overworld")), world.dimension());
 	}
 
 	@Test
@@ -166,7 +168,7 @@ class WorldsReleaseTest {
 		events.loaded("minecraft:anvil_flat", TIMEOUT);
 		worlds.send(player, "anvil_flat");
 		changes.changed(player, "minecraft:anvil_flat", TIMEOUT);
-		dimensions.entered("minecraft:anvil_flat", TIMEOUT);
+		dimensions.entered(Key.minecraft("anvil_flat"), TIMEOUT);
 		assertThrows(IllegalStateException.class, () -> worlds.unload("anvil_flat"));
 
 		worlds.send(player, "overworld");
@@ -219,7 +221,7 @@ class WorldsReleaseTest {
 		WorldState noon = world.states().until(state -> state.time() != null
 				&& state.time().timeOfDay().orElse(-1) >= 6000 && state.time().timeOfDay().orElse(-1) < 8000, TIMEOUT);
 		assertTrue(noon.time().advancing());
-		assertEquals(TestedRelease.isAtLeast(WORLD_CLOCKS), noon.time().clocks().containsKey("minecraft:overworld"));
+		assertEquals(TestedRelease.isAtLeast(WORLD_CLOCKS), noon.time().clocks().containsKey(Key.minecraft("overworld")));
 	}
 
 	@Test
@@ -265,13 +267,13 @@ class WorldsReleaseTest {
 		FixtureServer server = new FixtureServer(anvil);
 		World world = server.join().capability(World.class);
 		SpawnPoint initial = world.states().until(state -> state.spawn() != null, TIMEOUT).spawn();
-		assertEquals("minecraft:overworld", initial.dimension());
+		assertEquals(Key.minecraft("overworld"), initial.dimension());
 
 		try {
 			server.console("setworldspawn " + (initial.x() + 1) + " " + initial.y() + " " + initial.z());
 			SpawnPoint moved = world.states().until(state -> state.spawn().x() == initial.x() + 1, TIMEOUT)
 					.spawn();
-			assertEquals(List.of("minecraft:overworld", initial.y(), initial.z()),
+			assertEquals(List.of(Key.minecraft("overworld"), initial.y(), initial.z()),
 					List.of(moved.dimension(), moved.y(), moved.z()));
 		} finally {
 			server.console("setworldspawn " + initial.x() + " " + initial.y() + " " + initial.z());

@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
 import me.whereareiam.anvil.edition.java.protocol.WorldView;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +40,7 @@ public final class BlockReader {
 	public BlockReader(@NotNull JavaWorld world, @NotNull BlockRegistry registry) {
 		this.world = world;
 		this.registry = registry;
-		this.voidAir = registry.state(registry.block("minecraft:void_air").orElseThrow().defaultStateId());
+		this.voidAir = registry.state(registry.block(Key.minecraft("void_air")).orElseThrow().defaultStateId());
 	}
 
 	/**

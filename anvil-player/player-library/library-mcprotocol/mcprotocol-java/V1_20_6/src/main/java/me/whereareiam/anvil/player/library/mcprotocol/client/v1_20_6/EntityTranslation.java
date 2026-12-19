@@ -56,6 +56,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 	private final @NotNull EntityDataLayout<EntityType> layout;
 	private final @NotNull ComponentTranslator text;
 	private final @NotNull ItemTranslator items;
+	private final @NotNull RegistryTranslator registries;
 
 	@Override
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
@@ -120,7 +121,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		return ClientboundAddEntity.builder()
 				.entityId(new EntityId(entityId))
 				.uniqueId(uniqueId)
-				.type(ValueTranslator.entityType(type))
+				.type(registries.entityType(type))
 				.position(position)
 				.yaw(yaw)
 				.pitch(pitch)
@@ -145,7 +146,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		List<EntityDataValue> values = new ArrayList<>();
 		for (EntityMetadata<?, ?> entry : metadata) {
 			EntityDataField field = layout.field(type, entry.getId());
-			EntityDataValue value = field == null ? null : EntityDataValues.value(field, entry.getValue(), text, items);
+			EntityDataValue value = field == null ? null : EntityDataValues.value(field, entry, text, items);
 			if (value != null) values.add(value);
 		}
 

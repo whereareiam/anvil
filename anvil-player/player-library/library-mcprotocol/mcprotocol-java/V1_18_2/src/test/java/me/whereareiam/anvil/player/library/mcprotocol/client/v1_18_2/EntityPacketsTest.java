@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
+import com.github.steveice10.mc.protocol.codec.MinecraftCodec;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.EntityMetadata;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.MetadataType;
@@ -33,7 +34,6 @@ import com.github.steveice10.packetlib.io.stream.StreamNetOutput;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomName;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomNameVisible;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
@@ -47,6 +47,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundSetEntityMotion;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundTeleportEntity;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
+import me.whereareiam.anvil.player.api.model.Key;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.Test;
 
@@ -64,30 +65,32 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class EntityPacketsTest {
 	private static final UUID STAND = new UUID(0, 7);
 
-	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new ReleaseRegistries(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void decodesEachSpawnPacketAsAnAddedEntityWithTheNamespacedType() {
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(7)).uniqueId(STAND)
-				.type(EntityTypeKey.minecraft("armor_stand"))
+				.type(Key.minecraft("armor_stand"))
 						.position(new Vec3d(1.5, 64, -2.5)).yaw(90).pitch(10).build(),
 				packets.decode(new ClientboundAddEntityPacket(7, STAND, EntityType.ARMOR_STAND, 1.5, 64, -2.5, 90,
 						10)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-				.type(EntityTypeKey.minecraft("zombie"))
+				.type(Key.minecraft("zombie"))
 						.position(new Vec3d(0, 66, 0)).yaw(180).pitch(20).build(),
 				packets.decode(new ClientboundAddMobPacket(8, new UUID(0, 8), EntityType.ZOMBIE, 0, 66, 0, 20, 180, 45,
 						0, 0,
 						0)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(9)).uniqueId(new UUID(0, 9))
-						.type(EntityTypeKey.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30)
+						.type(Key.minecraft("player")).position(new Vec3d(2, 64, 2)).yaw(270).pitch(-30)
 								.build(),
 				packets.decode(new ClientboundAddPlayerPacket(9, new UUID(0, 9), 2, 64, 2, 270, -30)));
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(10)).uniqueId(new UUID(0, 10))
-						.type(EntityTypeKey.minecraft("painting")).position(new Vec3d(4, 65, 4)).build(),
+						.type(Key.minecraft("painting")).position(new Vec3d(4, 65, 4)).build(),
 				packets.decode(new ClientboundAddPaintingPacket(10, new UUID(0, 10), PaintingType.KEBAB,
 						new Position(4, 65, 4), Direction.NORTH)));
-		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(11)).type(EntityTypeKey.minecraft("experience_orb"))
+		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(11)).type(Key.minecraft("experience_orb"))
 						.position(new Vec3d(1, 2, 3)).build(),
 				packets.decode(new ClientboundAddExperienceOrbPacket(11, 1, 2, 3, 5)));
 	}

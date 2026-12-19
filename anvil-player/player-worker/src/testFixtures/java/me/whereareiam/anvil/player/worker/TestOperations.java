@@ -18,7 +18,7 @@ import java.util.function.Function;
  * <pre>{@code
  * TestOperations operations = new TestOperations();
  * extension.bind(player, operations);
- * CookieValue value = operations.call(CookiesChannel.GET, new CookieKey("example:session"));
+ * CookieValue value = operations.call(CookiesChannel.GET, new CookieKey(Key.of("example", "session")));
  * }</pre>
  */
 public final class TestOperations implements OperationRegistry {

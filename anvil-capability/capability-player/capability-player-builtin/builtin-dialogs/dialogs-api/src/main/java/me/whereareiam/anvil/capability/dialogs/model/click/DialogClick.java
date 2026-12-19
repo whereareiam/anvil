@@ -1,7 +1,8 @@
 package me.whereareiam.anvil.capability.dialogs.model.click;
 
 import lombok.Value;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.CustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicCustomAction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -9,8 +10,8 @@ import java.util.List;
 
 /**
  * What the client sends when a dialog button is pressed: a command, or the custom click of a custom action. A custom
- * click names the pressed action by the handle {@link DialogAction#handle()} returns; the player's worker sends
- * the ID and payload the action declared, with the values put in.
+ * click names the pressed action by the handle {@link CustomAction#handle()} or {@link DynamicCustomAction#handle()}
+ * returns; the player's worker sends the ID and payload the action declared, with the values put in.
  */
 @Value
 public class DialogClick {

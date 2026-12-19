@@ -1,7 +1,6 @@
 package me.whereareiam.anvil.edition.java.protocol.packet;
 
 import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundBlockUpdate;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import org.junit.jupiter.api.Test;
@@ -11,7 +10,6 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -47,14 +45,11 @@ class ClientboundPacketsTest {
 	@Test
 	void namesEachPacketByItsSimpleName() {
 		assertEquals("ClientboundBlockUpdate", ClientboundPackets.kind(ClientboundBlockUpdate.class));
-		assertEquals(Optional.of(ClientboundSystemChat.class), ClientboundPackets.find("ClientboundSystemChat"));
-		assertEquals(Optional.empty(), ClientboundPackets.find("ServerboundChat"));
 	}
 
 	@Test
 	void refusesAClassOutsideTheCatalog() {
 		assertThrows(IllegalArgumentException.class, () -> ClientboundPackets.kind(Stranger.class));
-		assertEquals(Optional.empty(), ClientboundPackets.find(ServerboundChat.class.getSimpleName()));
 	}
 
 	private static final class Stranger implements ClientboundPacket {

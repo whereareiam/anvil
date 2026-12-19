@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.cookies.channel.CookiesChannel;
 import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
 import me.whereareiam.anvil.capability.cookies.model.HeldCookies;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,9 +23,9 @@ import java.util.Map;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ClientCookies {
 	@NotNull
-	private final PlayerBindingContext<Object> player;
-	private Map<String, byte[]> next = new LinkedHashMap<>();
-	private Map<String, byte[]> connection = new LinkedHashMap<>();
+	private final PlayerBindingContext<NoNativeSession> player;
+	private Map<Key, byte[]> next = new LinkedHashMap<>();
+	private Map<Key, byte[]> connection = new LinkedHashMap<>();
 	private boolean open;
 	private long version;
 
@@ -52,7 +54,7 @@ final class ClientCookies {
 	 * @param key requested key
 	 * @return payload to answer with, or {@code null} for none
 	 */
-	synchronized byte @Nullable [] requested(@NotNull String key) {
+	synchronized byte @Nullable [] requested(@NotNull Key key) {
 		byte[] answer = connection.get(key);
 		player.emit(CookiesChannel.REQUESTED, new CookieRequest(key, answer));
 		return answer;
@@ -64,7 +66,7 @@ final class ClientCookies {
 	 * @param key cookie key
 	 * @param payload cookie payload
 	 */
-	synchronized void serverStored(@NotNull String key, byte @NotNull [] payload) {
+	synchronized void serverStored(@NotNull Key key, byte @NotNull [] payload) {
 		connection.put(key, payload.clone());
 		emit();
 	}
@@ -76,7 +78,7 @@ final class ClientCookies {
 	 * @param payload cookie payload
 	 * @return the cookies the player then holds
 	 */
-	synchronized @NotNull HeldCookies store(@NotNull String key, byte @NotNull [] payload) {
+	synchronized @NotNull HeldCookies store(@NotNull Key key, byte @NotNull [] payload) {
 		held().put(key, payload.clone());
 		return emit();
 	}
@@ -87,7 +89,7 @@ final class ClientCookies {
 	 * @param key cookie key
 	 * @return the cookies the player then holds
 	 */
-	synchronized @NotNull HeldCookies remove(@NotNull String key) {
+	synchronized @NotNull HeldCookies remove(@NotNull Key key) {
 		held().remove(key);
 		return emit();
 	}
@@ -95,12 +97,12 @@ final class ClientCookies {
 	/**
 	 * Returns the cookies a change applies to: the open connection's, or without one the next connection's.
 	 */
-	private Map<String, byte[]> held() {
+	private Map<Key, byte[]> held() {
 		return open ? connection : next;
 	}
 
 	private HeldCookies emit() {
-		Map<String, byte[]> copy = new HashMap<>();
+		Map<Key, byte[]> copy = new HashMap<>();
 		held().forEach((key, payload) -> copy.put(key, payload.clone()));
 		HeldCookies held = new HeldCookies(++version, Map.copyOf(copy));
 		player.emit(CookiesChannel.HELD, held);

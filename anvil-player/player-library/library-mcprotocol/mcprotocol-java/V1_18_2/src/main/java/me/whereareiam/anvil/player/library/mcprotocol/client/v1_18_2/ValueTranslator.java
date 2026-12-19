@@ -3,25 +3,20 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 import com.github.steveice10.mc.protocol.data.game.entity.object.Direction;
 import com.github.steveice10.mc.protocol.data.game.entity.player.GameMode;
 import com.github.steveice10.mc.protocol.data.game.entity.player.Hand;
-import com.github.steveice10.mc.protocol.data.game.entity.type.EntityType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.InteractionHand;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
-
 /**
  * Translates the values that several areas of the protocol share between the Java Edition protocol and the
- * MCProtocolLib releases from 1.18.2 until 1.19.4, which keep them unchanged: hands, block faces, game modes and the
- * registry keys of entity types. The translations of this segment and of the segments extending it use it instead of
- * translating these values on their own.
+ * MCProtocolLib releases from 1.18.2 until 1.19.4, which keep them unchanged: hands, block faces and game modes. The
+ * translations of this segment and of the segments extending it use it instead of translating these values on their
+ * own.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ValueTranslator {
-
 	/**
 	 * Translates a hand to the library's.
 	 *
@@ -50,16 +45,6 @@ public final class ValueTranslator {
 			case WEST -> Direction.WEST;
 			case EAST -> Direction.EAST;
 		};
-	}
-
-	/**
-	 * Returns the registry key of the library's entity type, which the library names as the game's registry does.
-	 *
-	 * @param type the library's entity type
-	 * @return the type's key in the {@code minecraft} namespace
-	 */
-	public static @NotNull EntityTypeKey entityType(@NotNull EntityType type) {
-		return EntityTypeKey.minecraft(type.name().toLowerCase(Locale.ROOT));
 	}
 
 	/**

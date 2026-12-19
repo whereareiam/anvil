@@ -22,6 +22,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
@@ -41,13 +43,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * data for the player's protocol.
  */
 final class WorldBlocks {
-	private final PlayerBindingContext<Object> player;
+	private final PlayerBindingContext<NoNativeSession> player;
 	private final JavaProtocol protocol;
 	private final JavaWorld world;
 	private final @Nullable BlockRegistry registry;
 	private final Map<Integer, BlockArea> areas = new ConcurrentHashMap<>();
 
-	WorldBlocks(@NotNull PlayerBindingContext<Object> player, @NotNull JavaProtocol protocol) {
+	WorldBlocks(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull JavaProtocol protocol) {
 		this.player = player;
 		this.protocol = protocol;
 		this.world = protocol.world();
@@ -97,7 +99,7 @@ final class WorldBlocks {
 	private void updated(List<BlockChange> changes) {
 		if (areas.isEmpty()) return;
 
-		String level = world.level().map(Level::key).orElse(null);
+		Key level = world.level().map(Level::key).orElse(null);
 		if (level == null) return;
 
 		for (Map.Entry<Integer, BlockArea> watch : areas.entrySet()) {
@@ -165,7 +167,7 @@ final class WorldBlocks {
 		return blocks;
 	}
 
-	private void emit(int watch, String level, List<BlockReading> blocks) {
+	private void emit(int watch, Key level, List<BlockReading> blocks) {
 		if (!blocks.isEmpty()) player.emit(WorldChannel.CHANGES, new WatchedChanges(watch, level, List.copyOf(blocks)));
 	}
 
@@ -200,6 +202,6 @@ final class WorldBlocks {
 	/**
 	 * The blocks one chunk added to each open area, with the level they are in.
 	 */
-	private record Loaded(String level, Map<Integer, List<BlockReading>> blocks) {
+	private record Loaded(Key level, Map<Integer, List<BlockReading>> blocks) {
 	}
 }

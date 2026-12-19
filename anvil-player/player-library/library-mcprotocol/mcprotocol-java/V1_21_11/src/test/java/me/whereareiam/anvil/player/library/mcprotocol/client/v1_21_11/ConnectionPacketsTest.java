@@ -40,9 +40,9 @@ class ConnectionPacketsTest {
 
 	@Test
 	void decodesTheRegistryDataAndNamesTheTypeOfEachLevelByIt() {
-		assertEquals(new ClientboundRegistryData("minecraft:dimension_type", List.of(
-				new RegistryEntry("minecraft:overworld", null),
-				new RegistryEntry("example:void", NbtCompound.builder()
+		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dimension_type"), List.of(
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), null),
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "void"), NbtCompound.builder()
 						.put("effects", new NbtString("minecraft:the_end"))
 						.put("min_y", new NbtInt(0))
 						.put("height", new NbtInt(256))
@@ -59,13 +59,14 @@ class ConnectionPacketsTest {
 
 		assertEquals(ClientboundLogin.builder()
 				.entityId(new EntityId(42))
-				.level("minecraft:overworld")
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.known("minecraft:overworld"))
+				.level(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"))
+				.dimension(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"))
+				.dimensionType(DimensionType.known(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld")))
 				.showDeathScreen(false)
 				.build(), packets.decode(new ClientboundLoginPacket(42, false, new Key[]{Key.key("minecraft", "overworld")},
 				20, 10, 10, false, false, false, spawnIn(Key.key("minecraft", "overworld"), 0), false)));
-		assertEquals(DimensionType.withEffects("example:void", "minecraft:the_end", 0, 256),
+		assertEquals(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.of("example", "void"),
+				me.whereareiam.anvil.player.api.model.Key.minecraft("the_end"), 0, 256),
 				((ClientboundRespawn) packets.decode(new ClientboundRespawnPacket(spawnIn(Key.key("example", "arena"), 1),
 						false, false))).dimensionType());
 		assertEquals(new ClientboundStartConfiguration(), packets.decode(new ClientboundStartConfigurationPacket()));
@@ -88,11 +89,11 @@ class ConnectionPacketsTest {
 						NbtMap.builder().putInt("min_y", -64).putInt("height", 384).build())
 		)));
 
-		assertEquals(DimensionType.known("minecraft:the_nether"),
+		assertEquals(DimensionType.known(me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether")),
 				((ClientboundRespawn) packets.decode(new ClientboundRespawnPacket(spawnIn(Key.key("minecraft", "the_nether"), 0),
 						false, false))).dimensionType());
 		assertEquals(DimensionType.builder()
-						.key("example:plain")
+						.key(me.whereareiam.anvil.player.api.model.Key.of("example", "plain"))
 						.skybox(Skybox.OVERWORLD)
 						.cardinalLight(CardinalLight.DEFAULT)
 						.minY(-64)

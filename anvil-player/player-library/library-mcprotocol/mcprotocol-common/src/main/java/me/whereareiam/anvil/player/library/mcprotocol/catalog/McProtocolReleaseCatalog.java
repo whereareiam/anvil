@@ -93,12 +93,12 @@ public final class McProtocolReleaseCatalog {
 	 * @throws IllegalArgumentException when either file is missing or invalid, or the files conflict
 	 */
 	public static @NotNull McProtocolReleaseCatalog load(@Nullable Path additionalReleases) {
-		McProtocolReleaseReader reader = new McProtocolReleaseReader();
-		List<ReleaseDefinition> builtIn = builtIn(reader);
+		McProtocolReleaseMapper mapper = new McProtocolReleaseMapper();
+		List<ReleaseDefinition> builtIn = builtIn(mapper);
 		if (additionalReleases == null) return new McProtocolReleaseCatalog(builtIn, List.of(), System.err::println);
 
 		try (InputStream input = Files.newInputStream(additionalReleases)) {
-			return new McProtocolReleaseCatalog(builtIn, reader.read(input, additionalReleases.toString(), true), System.err::println);
+			return new McProtocolReleaseCatalog(builtIn, mapper.read(input, additionalReleases.toString(), true), System.err::println);
 		} catch (NoSuchFileException exception) {
 			throw new IllegalArgumentException("Additional MCProtocolLib release file does not exist: " + additionalReleases, exception);
 		} catch (IOException exception) {
@@ -130,11 +130,11 @@ public final class McProtocolReleaseCatalog {
 						+ ". Known releases: " + definitions.keySet()));
 	}
 
-	private static List<ReleaseDefinition> builtIn(McProtocolReleaseReader reader) {
+	private static List<ReleaseDefinition> builtIn(McProtocolReleaseMapper mapper) {
 		try (InputStream input = McProtocolReleaseCatalog.class.getClassLoader().getResourceAsStream(RESOURCE)) {
 			if (input == null) throw new IllegalStateException("Built-in MCProtocolLib release data is missing: " + RESOURCE);
 
-			return reader.read(input, "mcprotocol-releases.toml", false);
+			return mapper.read(input, "mcprotocol-releases.toml", false);
 		} catch (IOException exception) {
 			throw new UncheckedIOException("Could not read built-in MCProtocolLib release data", exception);
 		}

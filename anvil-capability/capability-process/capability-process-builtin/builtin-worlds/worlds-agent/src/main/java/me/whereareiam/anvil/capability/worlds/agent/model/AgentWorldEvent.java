@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.worlds.agent.model;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldEventType;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -21,9 +22,9 @@ public class AgentWorldEvent {
 	 */
 	@NotNull String world;
 	/**
-	 * What happened to the world: {@code LOADED} or {@code UNLOADED}.
+	 * What happened to the world.
 	 */
-	@NotNull String type;
+	@NotNull AgentWorldEventType type;
 	/**
 	 * When the server reported the event, in milliseconds since the epoch.
 	 */

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.cookies.model;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -18,7 +19,7 @@ public class HeldCookies {
 	/**
 	 * Payloads by key, each key with its namespace.
 	 */
-	@NotNull Map<String, byte[]> cookies;
+	@NotNull Map<Key, byte[]> cookies;
 
 	/**
 	 * Creates the cookies held after a change.
@@ -26,7 +27,7 @@ public class HeldCookies {
 	 * @param version number of the change, increasing with each one
 	 * @param cookies payloads by key, each key with its namespace; the value keeps a copy of the map
 	 */
-	public HeldCookies(long version, @NotNull Map<String, byte[]> cookies) {
+	public HeldCookies(long version, @NotNull Map<Key, byte[]> cookies) {
 		this.version = version;
 		this.cookies = Map.copyOf(cookies);
 	}

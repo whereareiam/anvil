@@ -20,6 +20,9 @@ import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvents;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldList;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldOutcome;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldEventType;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -40,8 +43,8 @@ class WorldsAgentOperationsTest {
 	private static final UUID ALICE = new UUID(0, 1);
 	private static final AgentLocation SPAWN = location("minecraft:overworld", 0.5, 64, 0.5);
 	private static final AgentLocation ARENA = location("minecraft:arena", 10, 70, -4);
-	private static final AgentWorldCreation DUNGEON = AgentWorldCreation.builder().key("minecraft:dungeon").kind("NETHER")
-			.seed(7L).generator("FLAT").build();
+	private static final AgentWorldCreation DUNGEON = AgentWorldCreation.builder().key("minecraft:dungeon").kind(AgentWorldKind.NETHER)
+			.seed(7L).generator(AgentWorldGenerator.FLAT).build();
 
 	private final RecordingPlatform platform = new RecordingPlatform();
 	private final RecordingRegistry registry = new RecordingRegistry();
@@ -64,7 +67,7 @@ class WorldsAgentOperationsTest {
 	void answersWorldsPlacementsAndTransfersOnThePlatformsThread() throws Exception {
 		install();
 
-		AgentWorld overworld = AgentWorld.builder().key("minecraft:overworld").kind("OVERWORLD").spawn(SPAWN).build();
+		AgentWorld overworld = AgentWorld.builder().key("minecraft:overworld").kind(AgentWorldKind.OVERWORLD).spawn(SPAWN).build();
 		assertEquals(AgentWorldList.builder().world(overworld).build(), registry.execute(WorldsOperations.WORLDS, null));
 		assertEquals(AgentPlacements.builder().placement(placement(SPAWN)).build(),
 				registry.execute(WorldsOperations.PLACEMENTS, null));
@@ -95,7 +98,7 @@ class WorldsAgentOperationsTest {
 
 		assertEquals(2, read.events().size());
 		read = registry.execute(WorldsOperations.EVENTS, AgentLogRequest.builder().log(read.log()).after(1).build());
-		assertEquals(List.of("minecraft:arena", "UNLOADED", 2L), List.of(read.events().getFirst().world(),
+		assertEquals(List.of("minecraft:arena", AgentWorldEventType.UNLOADED, 2L), List.of(read.events().getFirst().world(),
 				read.events().getFirst().type(), read.events().getFirst().position()));
 	}
 
@@ -103,23 +106,39 @@ class WorldsAgentOperationsTest {
 	void carriesEveryPayloadThroughTheJsonMapperOfTheAgentAndTheHost() throws Exception {
 		ObjectMapper mapper = AgentJson.configure(new ObjectMapper());
 		List<Object> payloads = List.of(
-				AgentWorldList.builder().world(AgentWorld.builder().key("minecraft:arena").kind("CUSTOM").spawn(ARENA).build()).build(),
+				AgentWorldList.builder()
+						.world(AgentWorld.builder().key("minecraft:arena").kind(AgentWorldKind.CUSTOM).spawn(ARENA).build())
+						.build(),
 				AgentPlacements.builder().placement(placement(SPAWN)).build(),
 				transfer(ARENA),
 				AgentLogRequest.builder().log(null).after(3).build(),
 				new WorldChangeLog().since(AgentLogRequest.builder().after(0).build()),
 				DUNGEON,
-				AgentWorldCreation.builder().key("minecraft:lobby").kind("OVERWORLD").generator("DEFAULT").build(),
-				AgentWorldOutcome.builder().world(AgentWorld.builder().key("minecraft:dungeon").kind("NETHER").spawn(ARENA).build())
+				AgentWorldCreation.builder()
+						.key("minecraft:lobby")
+						.kind(AgentWorldKind.OVERWORLD)
+						.generator(AgentWorldGenerator.DEFAULT)
+						.build(),
+				AgentWorldOutcome.builder()
+						.world(AgentWorld.builder().key("minecraft:dungeon").kind(AgentWorldKind.NETHER).spawn(ARENA).build())
 						.build(),
 				AgentWorldOutcome.builder().refusal("refused").build(),
 				AgentWorldOutcome.builder().missing("no folder").build(),
-				AgentWorldLoad.builder().key("minecraft:map").kind("END").build(),
+				AgentWorldLoad.builder().key("minecraft:map").kind(AgentWorldKind.END).build(),
 				recordedEvents()
 		);
 
 		for (Object payload : payloads)
 			assertEquals(payload, mapper.treeToValue(mapper.valueToTree(payload), payload.getClass()));
+	}
+
+	@Test
+	void writesKindsGeneratorsAndEventTypesAsTheirConstantNames() {
+		ObjectMapper mapper = AgentJson.configure(new ObjectMapper());
+
+		assertEquals(List.of("NETHER", "FLAT"), List.of(mapper.valueToTree(DUNGEON).path("kind").asText(),
+				mapper.valueToTree(DUNGEON).path("generator").asText()));
+		assertEquals("LOADED", mapper.valueToTree(recordedEvents()).path("events").path(0).path("type").asText());
 	}
 
 	@Test
@@ -134,11 +153,11 @@ class WorldsAgentOperationsTest {
 	void createsAndUnloadsWorldsOnThePlatformsThread() throws Exception {
 		install();
 
-		AgentWorld dungeon = AgentWorld.builder().key("minecraft:dungeon").kind("NETHER").spawn(ARENA).build();
+		AgentWorld dungeon = AgentWorld.builder().key("minecraft:dungeon").kind(AgentWorldKind.NETHER).spawn(ARENA).build();
 		assertEquals(AgentWorldOutcome.builder().world(dungeon).build(), registry.execute(WorldsOperations.CREATE, DUNGEON));
 		assertEquals(AgentWorldOutcome.builder().build(), registry.execute(WorldsOperations.UNLOAD, "minecraft:dungeon"));
 		assertEquals(AgentWorldOutcome.builder().world(dungeon).build(), registry.execute(WorldsOperations.LOAD,
-				AgentWorldLoad.builder().key("minecraft:dungeon").kind("NETHER").build()));
+				AgentWorldLoad.builder().key("minecraft:dungeon").kind(AgentWorldKind.NETHER).build()));
 		assertEquals(AgentWorldOutcome.builder().build(), registry.execute(WorldsOperations.DELETE, "minecraft:dungeon"));
 		assertEquals(List.of("create minecraft:dungeon", "unload minecraft:dungeon", "load minecraft:dungeon",
 				"delete minecraft:dungeon"), worlds.changed);
@@ -158,7 +177,7 @@ class WorldsAgentOperationsTest {
 				registry.execute(WorldsOperations.DELETE, "minecraft:dungeon"));
 		worlds.failure = new IllegalArgumentException("No folder");
 		assertEquals(AgentWorldOutcome.builder().missing("No folder").build(), registry.execute(WorldsOperations.LOAD,
-				AgentWorldLoad.builder().key("minecraft:dungeon").kind("NETHER").build()));
+				AgentWorldLoad.builder().key("minecraft:dungeon").kind(AgentWorldKind.NETHER).build()));
 	}
 
 	private static AgentWorldEvents recordedEvents() {
@@ -204,7 +223,7 @@ class WorldsAgentOperationsTest {
 
 		@Override
 		public @NotNull List<AgentWorld> worlds() {
-			return List.of(AgentWorld.builder().key("minecraft:overworld").kind("OVERWORLD").spawn(SPAWN).build());
+			return List.of(AgentWorld.builder().key("minecraft:overworld").kind(AgentWorldKind.OVERWORLD).spawn(SPAWN).build());
 		}
 
 		@Override

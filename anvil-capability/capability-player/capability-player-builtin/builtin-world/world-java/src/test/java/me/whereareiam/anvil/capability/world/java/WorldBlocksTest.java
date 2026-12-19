@@ -25,6 +25,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import org.junit.jupiter.api.Test;
 
@@ -37,10 +38,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class WorldBlocksTest {
-	private static final String OVERWORLD = "minecraft:overworld";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
 	private static final BlockRegistry BLOCKS = JavaBlockData.shipped().require(TestJavaPlayer.PROTOCOL);
-	private static final int STONE = BLOCKS.block("minecraft:stone").orElseThrow().defaultStateId();
-	private static final int GLASS = BLOCKS.block("minecraft:glass").orElseThrow().defaultStateId();
+	private static final int STONE = BLOCKS.block(Key.minecraft("stone")).orElseThrow().defaultStateId();
+	private static final int GLASS = BLOCKS.block(Key.minecraft("glass")).orElseThrow().defaultStateId();
 	private static final BlockPosition IN_CHUNK = new BlockPosition(3, -64, 7);
 
 	private final TestJavaPlayer player = new TestJavaPlayer("Alice");
@@ -85,7 +86,7 @@ class WorldBlocksTest {
 
 		BlockReading stone = operations.call(WorldChannel.BLOCK, IN_CHUNK).reading();
 
-		assertEquals(new BlockIdentity("minecraft:stone", Map.of(), false), stone.identity());
+		assertEquals(new BlockIdentity(Key.minecraft("stone"), Map.of(), false), stone.identity());
 		assertEquals(TestJavaPlayer.PROTOCOL, stone.protocol());
 	}
 

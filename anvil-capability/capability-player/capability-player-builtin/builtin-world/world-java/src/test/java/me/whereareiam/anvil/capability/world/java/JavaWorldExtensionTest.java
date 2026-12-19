@@ -32,6 +32,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.border.Clientboun
 import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -51,10 +53,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JavaWorldExtensionTest {
-	private static final String OVERWORLD = "minecraft:overworld";
-	private static final String NETHER = "minecraft:the_nether";
-	private static final String ARENA = "minecraft:arena";
-	private static final String END = "minecraft:the_end";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
+	private static final Key NETHER = Key.minecraft("the_nether");
+	private static final Key ARENA = Key.minecraft("arena");
+	private static final Key END = Key.minecraft("the_end");
 
 	private final TestJavaPlayer player = new TestJavaPlayer("Alice");
 	private final TestOperations operations = new TestOperations();
@@ -70,7 +72,7 @@ class JavaWorldExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.world", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test
@@ -97,20 +99,20 @@ class JavaWorldExtensionTest {
 				.level(ARENA)
 				.hardcore(true)
 				.dimension(ARENA)
-				.dimensionType(DimensionType.withEffects("example:void", "minecraft:the_end", 0, 256))
+				.dimensionType(DimensionType.withEffects(Key.of("example", "void"), Key.minecraft("the_end"), 0, 256))
 				.flat(true)
 				.build());
 		player.deliver(ClientboundRespawn.builder()
 				.dimension(ARENA)
-				.dimensionType(DimensionType.builder().key("example:modded").minY(-32).height(128).build())
+				.dimensionType(DimensionType.builder().key(Key.of("example", "modded")).minY(-32).height(128).build())
 				.debug(true)
 				.build());
 
 		assertEquals(List.of(ServerLevels.builder().hardcore(true).level(OVERWORLD).level(ARENA).build()),
 				player.emitted(WorldChannel.SERVER));
 		assertEquals(List.of(
-				new Level(ARENA, levelType("example:void", Environment.END, 0, 256), LevelGeneration.FLAT),
-				new Level(ARENA, levelType("example:modded", Environment.CUSTOM, -32, 128), LevelGeneration.DEBUG)
+				new Level(ARENA, levelType(Key.of("example", "void"), Environment.END, 0, 256), LevelGeneration.FLAT),
+				new Level(ARENA, levelType(Key.of("example", "modded"), Environment.CUSTOM, -32, 128), LevelGeneration.DEBUG)
 		), player.emitted(WorldChannel.DIMENSION).stream().map(DimensionChange::level).toList());
 	}
 
@@ -319,7 +321,7 @@ class JavaWorldExtensionTest {
 		player.connect();
 	}
 
-	private static ClientboundLogin login(int entityId, String dimension, DimensionType type) {
+	private static ClientboundLogin login(int entityId, Key dimension, DimensionType type) {
 		return ClientboundLogin.builder()
 				.entityId(new EntityId(entityId))
 				.level(OVERWORLD)
@@ -329,18 +331,18 @@ class JavaWorldExtensionTest {
 				.build();
 	}
 
-	private static ClientboundRespawn respawn(String dimension, DimensionType type) {
+	private static ClientboundRespawn respawn(Key dimension, DimensionType type) {
 		return ClientboundRespawn.builder().dimension(dimension).dimensionType(type).build();
 	}
 
-	private static DimensionType vanilla(String key) {
+	private static DimensionType vanilla(Key key) {
 		return DimensionType.known(key);
 	}
 
 	/**
 	 * A change into a vanilla dimension of normal generation, with the type's block heights from Minecraft 1.20.5 on.
 	 */
-	private static DimensionChange change(String from, String to, Environment environment) {
+	private static DimensionChange change(Key from, Key to, Environment environment) {
 		DimensionType type = vanilla(to);
 		Level level = new Level(to, levelType(to, environment, type.minY(), type.height()),
 				LevelGeneration.NORMAL);
@@ -352,7 +354,7 @@ class JavaWorldExtensionTest {
 	 * Creates the World capability's dimension type, whose name the protocol's own dimension type shares.
 	 */
 	private static me.whereareiam.anvil.capability.world.model.level.DimensionType levelType(
-			String key,
+			Key key,
 			Environment environment,
 			int minY,
 			int height

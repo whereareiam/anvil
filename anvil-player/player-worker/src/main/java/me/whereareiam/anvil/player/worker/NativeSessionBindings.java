@@ -1,32 +1,34 @@
 package me.whereareiam.anvil.player.worker;
 
-import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
- * Rebinds one player's connection listeners across its native session generations and owns their cleanup: a
- * generation's listeners are released when its connection ends or a new session replaces it. A library's player
- * implements {@code PlayerBindingContext.bindNativeSession} with {@link #register(Function)}, attaches each session
- * it opens before connecting it, and ends the session when its connection ends.
+ * Rebinds one player's listeners across its native session generations and owns their cleanup: a generation's
+ * listeners are released when its connection ends or a new session replaces it. A library whose players have native
+ * sessions implements {@code PlayerBindingContext.bindNativeSession} with {@link #register(Function)} and
+ * {@code bindConnection} with {@link #registerConnection(Supplier)}, attaches each session it opens before connecting
+ * it, and ends the session when its connection ends. Each session is one connection of the player's
+ * {@link ConnectionBindings}; a library without native sessions uses those directly.
  *
  * <pre>{@code
- * Object session = client.open(login, listener);
+ * NativeSessionBindings<ClientSession> bindings = new NativeSessionBindings<>();
+ * ClientSession session = client.open(login, listener);
  * bindings.attach(session);
  * client.connect(session);
  * ...
  * bindings.end(session); // when the connection ended
  * }</pre>
+ *
+ * @param <S> the library's native session type
  */
-public final class NativeSessionBindings implements AutoCloseable {
-	private final List<Registration> registrations = new ArrayList<>();
-	private @Nullable Object current;
-	private boolean closed;
+public final class NativeSessionBindings<S> implements AutoCloseable {
+	private final ConnectionBindings connections = new ConnectionBindings();
+	private @Nullable S current;
 
 	/**
 	 * Registers a listener that runs for the current session, if any, and for every session attached later; the
@@ -36,15 +38,20 @@ public final class NativeSessionBindings implements AutoCloseable {
 	 * @return subscription removing the listener and closing its current binding
 	 * @throws IllegalStateException when the bindings are closed
 	 */
-	public synchronized @NotNull Subscription register(@NotNull Function<Object, Subscription> listener) {
-		if (closed) throw new IllegalStateException("Native session bindings are closed");
+	public synchronized @NotNull Subscription register(@NotNull Function<S, Subscription> listener) {
+		return connections.register(() -> listener.apply(attached()));
+	}
 
-		Registration registration = new Registration(listener);
-		if (current != null) registration.active = listener.apply(current);
-
-		registrations.add(registration);
-
-		return registration;
+	/**
+	 * Registers a listener that follows the player's connections without their sessions: it runs for the current
+	 * session, if any, and for every session attached later.
+	 *
+	 * @param listener starts the state of one connection and returns what ends it
+	 * @return subscription removing the listener and closing its current binding
+	 * @throws IllegalStateException when the bindings are closed
+	 */
+	public synchronized @NotNull Subscription registerConnection(@NotNull Supplier<Subscription> listener) {
+		return connections.register(listener);
 	}
 
 	/**
@@ -55,24 +62,14 @@ public final class NativeSessionBindings implements AutoCloseable {
 	 * @param session the native session the player opened
 	 * @throws IllegalStateException when the bindings are closed
 	 */
-	public synchronized void attach(@NotNull Object session) {
-		if (closed) throw new IllegalStateException("Native session bindings are closed");
+	public synchronized void attach(@NotNull S session) {
 		if (session == current) return;
 
-		current = null;
-		detach();
 		current = session;
-
 		try {
-			for (Registration registration : List.copyOf(registrations))
-				registration.active = registration.listener.apply(session);
+			connections.start();
 		} catch (RuntimeException | Error failure) {
 			current = null;
-			try {
-				detach();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure != cleanup) failure.addSuppressed(cleanup);
-			}
 			throw failure;
 		}
 	}
@@ -83,11 +80,11 @@ public final class NativeSessionBindings implements AutoCloseable {
 	 *
 	 * @param session the session whose connection ended
 	 */
-	public synchronized void end(@NotNull Object session) {
-		if (closed || session != current) return;
+	public synchronized void end(@NotNull S session) {
+		if (session != current) return;
 
 		current = null;
-		detach();
+		connections.end();
 	}
 
 	/**
@@ -95,49 +92,17 @@ public final class NativeSessionBindings implements AutoCloseable {
 	 */
 	@Override
 	public synchronized void close() {
-		if (closed) return;
-		closed = true;
 		current = null;
-
-		try {
-			detach();
-		} finally {
-			registrations.clear();
-		}
+		connections.close();
 	}
 
-	private void detach() {
-		Throwable failure = null;
-		for (Registration registration : List.copyOf(registrations).reversed()) {
-			try {
-				registration.detach();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure == null) failure = cleanup;
-				else if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-		}
+	/**
+	 * Returns the session the connection bindings run for; they run only while one is attached.
+	 */
+	private @NotNull S attached() {
+		S session = current;
+		if (session == null) throw new IllegalStateException("No native session is attached");
 
-		if (failure instanceof RuntimeException exception) throw exception;
-		if (failure instanceof Error error) throw error;
-	}
-
-	@RequiredArgsConstructor
-	private final class Registration implements Subscription {
-		private final Function<Object, Subscription> listener;
-		private @Nullable Subscription active;
-
-		private void detach() {
-			Subscription previous = active;
-			active = null;
-			if (previous != null) previous.close();
-		}
-
-		@Override
-		public void close() {
-			synchronized (NativeSessionBindings.this) {
-				registrations.remove(this);
-				detach();
-			}
-		}
+		return session;
 	}
 }

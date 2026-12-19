@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
 import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChatCommand;
 import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundCookieRequest;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +38,7 @@ class PacketTableTest {
 	@Test
 	void decodesThroughTheTranslationThatKnowsThePacket() {
 		assertEquals(new ClientboundSystemChat(Text.literal("hello"), false), table.decode("chat:hello"));
-		assertEquals(new ClientboundCookieRequest("minecraft:session"), table.decode("cookie:minecraft:session"));
+		assertEquals(new ClientboundCookieRequest(Key.minecraft("session")), table.decode("cookie:minecraft:session"));
 		assertNull(table.decode("keep-alive"));
 	}
 
@@ -96,7 +97,7 @@ class PacketTableTest {
 
 		@Override
 		public @Nullable ClientboundPacket decode(@NotNull String packet) {
-			return packet.startsWith(PREFIX) ? new ClientboundCookieRequest(packet.substring(PREFIX.length())) : null;
+			return packet.startsWith(PREFIX) ? new ClientboundCookieRequest(Key.parse(packet.substring(PREFIX.length()))) : null;
 		}
 
 		@Override

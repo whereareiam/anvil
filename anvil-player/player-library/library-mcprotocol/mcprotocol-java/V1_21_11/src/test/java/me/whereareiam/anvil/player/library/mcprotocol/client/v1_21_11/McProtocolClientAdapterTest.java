@@ -256,11 +256,11 @@ class McProtocolClientAdapterTest {
 		@Test
 		void decodesAttributesByTheirKeysAndModifiersByTheirKeys() {
 			assertEquals(new ClientboundUpdateAttributes(new EntityId(42), List.of(
-					new AttributeSnapshot("minecraft:movement_speed", 0.1, List.of(
+					new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("movement_speed"), 0.1, List.of(
 							new AttributeModifier("minecraft:sprinting", 0.3, AttributeOperation.ADD_MULTIPLIED_TOTAL),
 							new AttributeModifier("example:boots", 0.05, AttributeOperation.ADD_VALUE),
 							new AttributeModifier("example:potion", 0.2, AttributeOperation.ADD_MULTIPLIED_BASE))),
-					new AttributeSnapshot("minecraft:block_interaction_range", 4.5, List.of())
+					new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("block_interaction_range"), 4.5, List.of())
 			)), packets.decode(new ClientboundUpdateAttributesPacket(42, List.of(
 					new Attribute(AttributeType.Builtin.MOVEMENT_SPEED, 0.1, List.of(
 							modifier(Key.key("minecraft", "sprinting"), 0.3, ModifierOperation.ADD_MULTIPLIED_TOTAL),
@@ -292,17 +292,19 @@ class McProtocolClientAdapterTest {
 	class Effects {
 		@Test
 		void decodesAnAddedEffectByItsKey() {
-			assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(42)).effect("minecraft:jump_boost").amplifier(1)
-							.duration(600).build(),
+			assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(42))
+					.effect(me.whereareiam.anvil.player.api.model.Key.minecraft("jump_boost")).amplifier(1)
+					.duration(600).build(),
 					packets.decode(new ClientboundUpdateMobEffectPacket(42, Effect.JUMP_BOOST, 1, 600, true, false, true,
 							false)));
 		}
 
 		@Test
 		void decodesARemovedEffectByItsKey() {
-			assertEquals(new ClientboundRemoveMobEffect(new EntityId(42), "minecraft:speed"),
+			assertEquals(new ClientboundRemoveMobEffect(new EntityId(42), me.whereareiam.anvil.player.api.model.Key.minecraft("speed")),
 					packets.decode(new ClientboundRemoveMobEffectPacket(42, Effect.SPEED)));
-			assertEquals(new ClientboundRemoveMobEffect(new EntityId(42), "minecraft:breath_of_the_nautilus"),
+			assertEquals(new ClientboundRemoveMobEffect(new EntityId(42),
+					me.whereareiam.anvil.player.api.model.Key.minecraft("breath_of_the_nautilus")),
 					packets.decode(new ClientboundRemoveMobEffectPacket(42, Effect.BREATH_OF_THE_NAUTILUS)));
 		}
 	}

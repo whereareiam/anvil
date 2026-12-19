@@ -6,6 +6,7 @@ import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
 import me.whereareiam.anvil.capability.cookies.model.HeldCookies;
 import me.whereareiam.anvil.capability.cookies.model.StoredCookie;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -30,8 +31,8 @@ class ChannelCookiesTest {
 		TestProtocolChannel channel = new TestProtocolChannel(Set.of(CookiesChannel.ID));
 		Cookies cookies = new ChannelCookies(channel);
 
-		channel.publish(CookiesChannel.REQUESTED, new CookieRequest("example:ticket", TICKET));
-		channel.publish(CookiesChannel.REQUESTED, new CookieRequest("example:ticket", null));
+		channel.publish(CookiesChannel.REQUESTED, new CookieRequest(Key.of("example", "ticket"), TICKET));
+		channel.publish(CookiesChannel.REQUESTED, new CookieRequest(Key.of("example", "ticket"), null));
 
 		List<CookieRequest> requests = cookies.requests();
 		assertEquals(2, requests.size());
@@ -43,46 +44,46 @@ class ChannelCookiesTest {
 	void watchesOnlyRequestsMadeSinceItAndContinuesAfterEachMatch() {
 		TestProtocolChannel channel = new TestProtocolChannel(Set.of(CookiesChannel.ID));
 		Cookies cookies = new ChannelCookies(channel);
-		channel.publish(CookiesChannel.REQUESTED, new CookieRequest("example:ticket", TICKET));
+		channel.publish(CookiesChannel.REQUESTED, new CookieRequest(Key.of("example", "ticket"), TICKET));
 		CookieWatch asked = cookies.watch();
 
-		assertThrows(IllegalStateException.class, () -> asked.requested("example:ticket", WAIT));
-		assertFalse(asked.expectRequested("example:ticket").met());
-		asked.neverRequested("example:ticket", WAIT);
+		assertThrows(IllegalStateException.class, () -> asked.requested(Key.of("example", "ticket"), WAIT));
+		assertFalse(asked.expectRequested(Key.of("example", "ticket")).met());
+		asked.neverRequested(Key.of("example", "ticket"), WAIT);
 
-		channel.publish(CookiesChannel.REQUESTED, new CookieRequest("example:ticket", null));
+		channel.publish(CookiesChannel.REQUESTED, new CookieRequest(Key.of("example", "ticket"), null));
 
-		assertTrue(asked.expectRequested("example:ticket").met());
-		assertThrows(IllegalStateException.class, () -> asked.neverRequested("example:ticket", WAIT));
-		assertNull(asked.requested("example:ticket", WAIT).answer());
+		assertTrue(asked.expectRequested(Key.of("example", "ticket")).met());
+		assertThrows(IllegalStateException.class, () -> asked.neverRequested(Key.of("example", "ticket"), WAIT));
+		assertNull(asked.requested(Key.of("example", "ticket"), WAIT).answer());
 		assertEquals(List.of(), asked.unread());
-		assertThrows(IllegalStateException.class, () -> asked.requested("example:ticket", WAIT));
-		asked.neverRequested("example:ticket", WAIT);
+		assertThrows(IllegalStateException.class, () -> asked.requested(Key.of("example", "ticket"), WAIT));
+		asked.neverRequested(Key.of("example", "ticket"), WAIT);
 	}
 
 	@Test
 	void readsAKeyWithoutANamespaceAsAMinecraftKey() {
 		TestProtocolChannel channel = new TestProtocolChannel(Set.of(CookiesChannel.ID));
 		Cookies cookies = new ChannelCookies(channel);
-		channel.publish(CookiesChannel.HELD, new HeldCookies(1, Map.of("minecraft:ticket", TICKET)));
+		channel.publish(CookiesChannel.HELD, new HeldCookies(1, Map.of(Key.minecraft("ticket"), TICKET)));
 
 		CookieWatch asked = cookies.watch();
-		channel.publish(CookiesChannel.REQUESTED, new CookieRequest("minecraft:ticket", TICKET));
+		channel.publish(CookiesChannel.REQUESTED, new CookieRequest(Key.minecraft("ticket"), TICKET));
 
-		assertArrayEquals(TICKET, asked.requested("ticket", WAIT).answer());
-		assertArrayEquals(TICKET, cookies.stored("ticket", WAIT));
+		assertArrayEquals(TICKET, asked.requested(Key.minecraft("ticket"), WAIT).answer());
+		assertArrayEquals(TICKET, cookies.stored(Key.minecraft("ticket"), WAIT));
 	}
 
 	@Test
 	void keepsTheLatestHeldCookiesWhicheverWayTheyArrive() {
 		TestProtocolChannel channel = new TestProtocolChannel(Set.of(CookiesChannel.ID));
 		Cookies cookies = new ChannelCookies(channel);
-		channel.answer(CookiesChannel.STORE, cookie -> new HeldCookies(3, Map.of("example:ticket", TICKET)));
+		channel.answer(CookiesChannel.STORE, cookie -> new HeldCookies(3, Map.of(Key.of("example", "ticket"), TICKET)));
 
-		cookies.store("example:ticket", TICKET);
+		cookies.store(Key.of("example", "ticket"), TICKET);
 		channel.publish(CookiesChannel.HELD, new HeldCookies(2, Map.of()));
 
-		assertArrayEquals(TICKET, cookies.stored().get("example:ticket"));
+		assertArrayEquals(TICKET, cookies.stored().get(Key.of("example", "ticket")));
 		channel.publish(CookiesChannel.HELD, new HeldCookies(4, Map.of()));
 		assertEquals(Map.of(), cookies.stored());
 	}
@@ -95,39 +96,39 @@ class ChannelCookiesTest {
 		Cookies cookies = new ChannelCookies(channel);
 		byte[] payload = TICKET.clone();
 
-		cookies.store("ticket", payload);
+		cookies.store(Key.minecraft("ticket"), payload);
 		payload[0] = 'X';
-		cookies.remove("example:ticket");
+		cookies.remove(Key.of("example", "ticket"));
 
 		assertEquals(List.of(CookiesChannel.STORE.id(), CookiesChannel.REMOVE.id()), channel.requests());
 		StoredCookie stored = (StoredCookie) channel.payloads().get(0);
-		assertEquals("minecraft:ticket", stored.key());
+		assertEquals(Key.minecraft("ticket"), stored.key());
 		assertArrayEquals(TICKET, stored.payload());
-		assertEquals(new CookieKey("example:ticket"), channel.payloads().get(1));
+		assertEquals(new CookieKey(Key.of("example", "ticket")), channel.payloads().get(1));
 	}
 
 	@Test
 	void returnsCopiesOfTheHeldPayloads() {
 		TestProtocolChannel channel = new TestProtocolChannel(Set.of(CookiesChannel.ID));
 		Cookies cookies = new ChannelCookies(channel);
-		channel.publish(CookiesChannel.HELD, new HeldCookies(1, Map.of("example:ticket", TICKET.clone())));
+		channel.publish(CookiesChannel.HELD, new HeldCookies(1, Map.of(Key.of("example", "ticket"), TICKET.clone())));
 
-		cookies.stored().get("example:ticket")[0] = 'X';
-		cookies.stored("example:ticket", WAIT)[1] = 'X';
+		cookies.stored().get(Key.of("example", "ticket"))[0] = 'X';
+		cookies.stored(Key.of("example", "ticket"), WAIT)[1] = 'X';
 
-		assertArrayEquals(TICKET, cookies.stored().get("example:ticket"));
+		assertArrayEquals(TICKET, cookies.stored().get(Key.of("example", "ticket")));
 	}
 
 	@Test
-	void refusesAnInvalidKeyOrAPayloadLargerThanACookieHolds() {
+	void refusesAPayloadLargerThanACookieHolds() {
 		TestProtocolChannel channel = new TestProtocolChannel(Set.of(CookiesChannel.ID));
 		channel.answer(CookiesChannel.STORE, cookie -> new HeldCookies(1, Map.of()));
 		Cookies cookies = new ChannelCookies(channel);
 
-		assertThrows(IllegalArgumentException.class, () -> cookies.store("Example:Ticket", TICKET));
-		assertThrows(IllegalArgumentException.class, () -> cookies.store("example:ticket", new byte[Cookies.MAX_PAYLOAD + 1]));
+		assertThrows(IllegalArgumentException.class,
+				() -> cookies.store(Key.of("example", "ticket"), new byte[Cookies.MAX_PAYLOAD + 1]));
 
-		cookies.store("example:ticket", new byte[Cookies.MAX_PAYLOAD]);
+		cookies.store(Key.of("example", "ticket"), new byte[Cookies.MAX_PAYLOAD]);
 		assertEquals(List.of(CookiesChannel.STORE.id()), channel.requests());
 	}
 
@@ -137,6 +138,6 @@ class ChannelCookiesTest {
 
 		assertEquals(Map.of(), cookies.stored());
 		assertEquals(List.of(), cookies.requests());
-		assertThrows(IllegalStateException.class, () -> cookies.stored("example:ticket", WAIT));
+		assertThrows(IllegalStateException.class, () -> cookies.stored(Key.of("example", "ticket"), WAIT));
 	}
 }

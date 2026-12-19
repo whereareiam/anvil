@@ -5,6 +5,7 @@ import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,10 +43,10 @@ public class CommandNode {
 	 */
 	boolean restricted;
 	/**
-	 * Vanilla ID of an argument's parser, {@code brigadier:} for the Brigadier types and {@code minecraft:} for the
+	 * Key of an argument's parser, {@code brigadier:} for the Brigadier types and {@code minecraft:} for the
 	 * others, such as {@code brigadier:string} or {@code minecraft:message}; {@code null} for other nodes.
 	 */
-	@Nullable String parser;
+	@Nullable Key parser;
 	/**
 	 * Mode of a {@code brigadier:string} argument, or {@code null} for other nodes.
 	 */
@@ -59,8 +60,8 @@ public class CommandNode {
 	 */
 	@Nullable Double max;
 	/**
-	 * Vanilla ID of the suggestions an argument offers, such as {@code minecraft:ask_server}, or {@code null} for
+	 * Key of the suggestions an argument offers, such as {@code minecraft:ask_server}, or {@code null} for
 	 * none.
 	 */
-	@Nullable String suggestions;
+	@Nullable Key suggestions;
 }

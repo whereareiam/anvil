@@ -6,6 +6,7 @@ import me.whereareiam.anvil.capability.sounds.model.HeardSound;
 import me.whereareiam.anvil.capability.sounds.model.SoundPosition;
 import me.whereareiam.anvil.capability.sounds.type.SoundCategory;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -19,9 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChannelSoundsTest {
 	private static final Duration TIMEOUT = Duration.ofSeconds(3);
-	private static final HeardSound LEVEL_UP = sound("minecraft:entity.player.levelup", 1F);
-	private static final HeardSound PLING = sound("minecraft:block.note_block.pling", 2F);
-	private static final HeardSound ALERT = sound("example:alert", 1F);
+	private static final HeardSound LEVEL_UP = sound(Key.minecraft("entity.player.levelup"), 1F);
+	private static final HeardSound PLING = sound(Key.minecraft("block.note_block.pling"), 2F);
+	private static final HeardSound ALERT = sound(Key.of("example", "alert"), 1F);
 
 	private final TestProtocolChannel channel = new TestProtocolChannel(Set.of(SoundsChannel.ID));
 	private final ChannelSounds sounds = new ChannelSounds(channel);
@@ -39,11 +40,11 @@ class ChannelSoundsTest {
 
 	@Test
 	void matchesAKeyWithTheMinecraftNamespaceWhenItHasNone() {
-		assertTrue(LEVEL_UP.is("entity.player.levelup"));
-		assertTrue(LEVEL_UP.is("minecraft:entity.player.levelup"));
-		assertTrue(ALERT.is("example:alert"));
-		assertFalse(ALERT.is("alert"));
-		assertFalse(LEVEL_UP.is("entity.player"));
+		assertTrue(LEVEL_UP.is(Key.minecraft("entity.player.levelup")));
+		assertTrue(LEVEL_UP.is(Key.minecraft("entity.player.levelup")));
+		assertTrue(ALERT.is(Key.of("example", "alert")));
+		assertFalse(ALERT.is(Key.minecraft("alert")));
+		assertFalse(LEVEL_UP.is(Key.minecraft("entity.player")));
 	}
 
 	@Test
@@ -52,15 +53,15 @@ class ChannelSoundsTest {
 		SoundWatch watch = sounds.watch();
 
 		assertEquals("Player did not hear a matching sound", assertThrows(IllegalStateException.class,
-				() -> watch.heard("block.note_block.pling", TIMEOUT)).getMessage());
+				() -> watch.heard(Key.minecraft("block.note_block.pling"), TIMEOUT)).getMessage());
 
 		channel.publish(SoundsChannel.HEARD, LEVEL_UP);
 		channel.publish(SoundsChannel.HEARD, PLING);
-		channel.publish(SoundsChannel.HEARD, sound("minecraft:block.note_block.pling", 0.5F));
-		assertEquals(List.of(LEVEL_UP, PLING, sound("minecraft:block.note_block.pling", 0.5F)), watch.unread());
-		assertEquals(PLING, watch.heard(sound -> sound.is("block.note_block.pling") && sound.pitch() > 1F, TIMEOUT));
-		assertEquals(sound("minecraft:block.note_block.pling", 0.5F), watch.heard("block.note_block.pling", TIMEOUT));
-		assertThrows(IllegalStateException.class, () -> watch.heard("block.note_block.pling", TIMEOUT));
+		channel.publish(SoundsChannel.HEARD, sound(Key.minecraft("block.note_block.pling"), 0.5F));
+		assertEquals(List.of(LEVEL_UP, PLING, sound(Key.minecraft("block.note_block.pling"), 0.5F)), watch.unread());
+		assertEquals(PLING, watch.heard(sound -> sound.is(Key.minecraft("block.note_block.pling")) && sound.pitch() > 1F, TIMEOUT));
+		assertEquals(sound(Key.minecraft("block.note_block.pling"), 0.5F), watch.heard(Key.minecraft("block.note_block.pling"), TIMEOUT));
+		assertThrows(IllegalStateException.class, () -> watch.heard(Key.minecraft("block.note_block.pling"), TIMEOUT));
 		assertEquals(List.of(), sounds.watch().unread());
 	}
 
@@ -68,14 +69,14 @@ class ChannelSoundsTest {
 	void expectsAMatchingSoundOnlySinceTheWatchStarted() {
 		channel.publish(SoundsChannel.HEARD, ALERT);
 		SoundWatch watch = sounds.watch();
-		Expectation alert = watch.expectHeard(sound -> sound.is("example:alert"));
+		Expectation alert = watch.expectHeard(sound -> sound.is(Key.of("example", "alert")));
 
 		assertFalse(alert.met());
 		assertEquals("hear a matching sound", alert.description());
 
 		channel.publish(SoundsChannel.HEARD, ALERT);
 		assertTrue(alert.met());
-		assertEquals(ALERT, watch.heard("example:alert", TIMEOUT));
+		assertEquals(ALERT, watch.heard(Key.of("example", "alert"), TIMEOUT));
 	}
 
 	@Test
@@ -83,18 +84,18 @@ class ChannelSoundsTest {
 		channel.publish(SoundsChannel.HEARD, ALERT);
 		SoundWatch watch = sounds.watch();
 
-		watch.neverHeard("example:alert", TIMEOUT);
+		watch.neverHeard(Key.of("example", "alert"), TIMEOUT);
 
 		channel.publish(SoundsChannel.HEARD, ALERT);
 		assertEquals("Player heard a sound it must not hear: example:alert", assertThrows(IllegalStateException.class,
-				() -> watch.neverHeard("example:alert", TIMEOUT)).getMessage());
+				() -> watch.neverHeard(Key.of("example", "alert"), TIMEOUT)).getMessage());
 
 		channel.publish(SoundsChannel.HEARD, LEVEL_UP);
-		watch.heard("entity.player.levelup", TIMEOUT);
-		watch.neverHeard("example:alert", TIMEOUT);
+		watch.heard(Key.minecraft("entity.player.levelup"), TIMEOUT);
+		watch.neverHeard(Key.of("example", "alert"), TIMEOUT);
 	}
 
-	private static HeardSound sound(String key, float pitch) {
+	private static HeardSound sound(Key key, float pitch) {
 		return HeardSound.builder()
 				.key(key)
 				.category(SoundCategory.MASTER)

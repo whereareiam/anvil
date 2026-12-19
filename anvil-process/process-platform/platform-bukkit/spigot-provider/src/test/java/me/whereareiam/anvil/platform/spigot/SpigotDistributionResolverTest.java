@@ -82,7 +82,7 @@ class SpigotDistributionResolverTest {
 		};
 		for (Distribution distribution : List.of(
 				Distribution.remote("1.21.11", "200"),
-				Distribution.remote("1.21.11", "latest"),
+				Distribution.latest("1.21.11"),
 				Distribution.builder().version("1.21.11").build(),
 				Distribution.pinned("1.21.11", "invalid"),
 				Distribution.pinned("../other", "a".repeat(64)))) {

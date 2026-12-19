@@ -9,6 +9,7 @@ import me.whereareiam.anvil.capability.inventory.model.ItemType;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import me.whereareiam.anvil.player.api.model.text.TextStyle;
@@ -26,7 +27,7 @@ class ChannelItemLocatorTest {
 	private static final Duration TIMEOUT = Duration.ofSeconds(3);
 	private static final InventoryItem BUY = InventoryItem.builder()
 			.slot(11)
-			.type(new ItemType("minecraft:emerald", 800))
+			.type(new ItemType(Key.minecraft("emerald"), 800))
 			.amount(1)
 			.display(ItemDisplay.builder()
 					.name(Text.literal("Buy").toBuilder().style(TextStyle.builder().color(TextColor.GREEN).build()).build())
@@ -37,7 +38,7 @@ class ChannelItemLocatorTest {
 			.build();
 	private static final InventoryItem SELL = InventoryItem.builder()
 			.slot(15)
-			.type(new ItemType("minecraft:emerald", 800))
+			.type(new ItemType(Key.minecraft("emerald"), 800))
 			.amount(1)
 			.display(ItemDisplay.builder()
 					.name(Text.literal("Sell"))
@@ -47,14 +48,14 @@ class ChannelItemLocatorTest {
 			.build();
 	private static final InventoryItem FILLER = InventoryItem.builder()
 			.slot(0)
-			.type(new ItemType("minecraft:gray_stained_glass_pane", 5))
+			.type(new ItemType(Key.minecraft("gray_stained_glass_pane"), 5))
 			.amount(1)
 			.build();
 	private static final InventorySnapshot SHOP = InventorySnapshot.builder()
 			.containerId(3)
 			.stateId(4)
 			.screen(1)
-			.menuType("minecraft:generic_9x3")
+			.menuType(Key.minecraft("generic_9x3"))
 			.title(Text.literal("Shop"))
 			.items(List.of(FILLER, BUY, SELL))
 			.build();
@@ -67,7 +68,7 @@ class ChannelItemLocatorTest {
 		channel.answer(InventoryChannel.CLICK, action -> null);
 		channel.publish(InventoryChannel.CHANGED, SHOP);
 
-		inventory.items().type("minecraft:emerald").named("Buy").loreContaining("64 coins").click(InventoryClick.LEFT);
+		inventory.items().type(Key.minecraft("emerald")).named("Buy").loreContaining("64 coins").click(InventoryClick.LEFT);
 
 		assertEquals(List.of(new InventoryAction(11, InventoryClick.LEFT, 0)), channel.payloads());
 	}
@@ -99,7 +100,7 @@ class ChannelItemLocatorTest {
 	void findsAnItemWithoutANameOfItsOwnOnlyByItsType() {
 		channel.publish(InventoryChannel.CHANGED, SHOP);
 
-		assertEquals(List.of(FILLER), inventory.items().type("minecraft:gray_stained_glass_pane").all());
+		assertEquals(List.of(FILLER), inventory.items().type(Key.minecraft("gray_stained_glass_pane")).all());
 		assertEquals(List.of(FILLER), inventory.items().matching("in the first slot", item -> item.slot() == 0).all());
 		assertEquals(3, inventory.items().count());
 	}
@@ -112,10 +113,10 @@ class ChannelItemLocatorTest {
 				.build());
 
 		IllegalStateException failure = assertThrows(IllegalStateException.class,
-				() -> inventory.items().type("minecraft:emerald").all());
+				() -> inventory.items().type(Key.minecraft("emerald")).all());
 
 		assertEquals("Cannot find an item of type minecraft:emerald: the player's items have no type, because Anvil ships"
-				+ " no item data for its protocol", failure.getMessage());
+				+ " no registry data for its protocol", failure.getMessage());
 		assertEquals(List.of(BUY.toBuilder().type(new ItemType(null, 800)).build()), inventory.items().named("Buy").all());
 	}
 
@@ -141,14 +142,14 @@ class ChannelItemLocatorTest {
 		channel.publish(InventoryChannel.CHANGED, SHOP);
 
 		IllegalStateException failure = assertThrows(IllegalStateException.class,
-				() -> inventory.items().type("minecraft:emerald").item(TIMEOUT));
-		inventory.items().type("minecraft:emerald").nth(1).click(InventoryClick.SHIFT_LEFT);
+				() -> inventory.items().type(Key.minecraft("emerald")).item(TIMEOUT));
+		inventory.items().type(Key.minecraft("emerald")).nth(1).click(InventoryClick.SHIFT_LEFT);
 
 		assertEquals("Player found 2 items of type minecraft:emerald on the player's screen, in the slots 11, 15; narrow"
 				+ " the locator, or pick one with first() or nth(int)", failure.getMessage());
-		assertEquals(BUY, inventory.items().type("minecraft:emerald").first().item(TIMEOUT));
+		assertEquals(BUY, inventory.items().type(Key.minecraft("emerald")).first().item(TIMEOUT));
 		assertEquals(List.of(new InventoryAction(15, InventoryClick.SHIFT_LEFT, 0)), channel.payloads());
-		assertTrue(inventory.items().type("minecraft:emerald").nth(2).all().isEmpty());
+		assertTrue(inventory.items().type(Key.minecraft("emerald")).nth(2).all().isEmpty());
 	}
 
 	@Test
@@ -163,7 +164,7 @@ class ChannelItemLocatorTest {
 	@Test
 	void namesItsConditionsAndPickInFailures() {
 		IllegalStateException failure = assertThrows(IllegalStateException.class, () -> inventory.items()
-				.type("minecraft:emerald")
+				.type(Key.minecraft("emerald"))
 				.lore("Click to buy")
 				.nth(1)
 				.item(TIMEOUT));

@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,13 +15,13 @@ import org.jetbrains.annotations.Nullable;
  * {@link LivingAttributes} holds those of every living entity; a kind of entity adds its own, as {@code Player} does.
  *
  * <pre>{@code
- * Attribute sneakingSpeed = Attribute.of("minecraft:sneaking_speed", "1.21", 0.3, 0.0, 1.0);
+ * Attribute sneakingSpeed = Attribute.of(Key.minecraft("sneaking_speed"), "1.21", 0.3, 0.0, 1.0);
  * }</pre>
  */
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Attribute {
-	private final @NotNull String key;
+	private final @NotNull Key key;
 	@Getter(AccessLevel.NONE)
 	private final @Nullable MinecraftVersion since;
 	private final double defaultValue;
@@ -38,7 +39,7 @@ public final class Attribute {
 	 * @return the attribute
 	 */
 	public static @NotNull Attribute of(
-			@NotNull String key,
+			@NotNull Key key,
 			@Nullable String since,
 			double defaultValue,
 			double min,
@@ -69,6 +70,6 @@ public final class Attribute {
 
 	@Override
 	public String toString() {
-		return key;
+		return key.toString();
 	}
 }

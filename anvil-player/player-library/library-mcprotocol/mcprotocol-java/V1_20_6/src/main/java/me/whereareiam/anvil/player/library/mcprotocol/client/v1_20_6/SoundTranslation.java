@@ -34,7 +34,7 @@ public abstract class SoundTranslation implements PacketTranslation<Packet> {
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ClientboundSoundPacket sound)
 			return ClientboundSound.builder()
-					.sound(key(sound.getSound().getName()))
+					.sound(me.whereareiam.anvil.player.api.model.Key.parse(key(sound.getSound().getName())))
 					.source(source(sound.getCategory()))
 					.position(new Vec3d(sound.getX(), sound.getY(), sound.getZ()))
 					.volume(sound.getVolume())
@@ -44,7 +44,7 @@ public abstract class SoundTranslation implements PacketTranslation<Packet> {
 		if (!(packet instanceof ClientboundSoundEntityPacket sound)) return null;
 
 		return ClientboundSoundEntity.builder()
-				.sound(key(sound.getSound().getName()))
+				.sound(me.whereareiam.anvil.player.api.model.Key.parse(key(sound.getSound().getName())))
 				.source(source(sound.getCategory()))
 				.entityId(new EntityId(sound.getEntityId()))
 				.volume(sound.getVolume())

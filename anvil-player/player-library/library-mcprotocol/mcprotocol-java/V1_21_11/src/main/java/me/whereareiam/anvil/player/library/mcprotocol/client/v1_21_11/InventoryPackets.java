@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.InventoryTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ValueTranslator;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerAction;
@@ -32,8 +33,12 @@ public final class InventoryPackets extends InventoryTranslation {
 	 * @param text translates the release's text components
 	 * @param items translates the release's item stacks
 	 */
-	public InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(text, items);
+	public InventoryPackets(
+			@NotNull ComponentTranslator text,
+			@NotNull ItemTranslator items,
+			@NotNull RegistryTranslator registries
+	) {
+		super(text, items, registries);
 	}
 
 	@Override

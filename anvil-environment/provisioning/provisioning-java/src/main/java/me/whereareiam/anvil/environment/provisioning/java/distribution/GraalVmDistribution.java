@@ -23,4 +23,8 @@ public final class GraalVmDistribution implements JavaDistributionDescriptor {
 				|| installation.virtualMachine().contains("GraalVM CE");
 	}
 
+	@Override
+	public boolean publishesEveryLts() {
+		return false;
+	}
 }

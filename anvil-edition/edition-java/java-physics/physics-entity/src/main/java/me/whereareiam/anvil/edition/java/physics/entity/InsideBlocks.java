@@ -89,7 +89,7 @@ final class InsideBlocks {
 	 * ({@code onInsideBubbleColumn}), which resets the fall distance.
 	 */
 	private void bubbleColumn(@NotNull BlockState state, int @NotNull [] block) {
-		boolean drag = "true".equals(state.property("drag").orElse("false"));
+		boolean drag = state.flag("drag");
 		Vector delta = body.deltaMovement();
 		if (state(new int[] {block[0], block[1] + 1, block[2]}).isAir()) {
 			body.deltaMovement(new Vector(delta.x, drag ? Math.max(-0.9, delta.y - 0.03) : Math.min(1.8, delta.y + 0.1),

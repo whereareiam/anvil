@@ -22,6 +22,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.move.Serverbound
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerRot;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import org.jetbrains.annotations.NotNull;
@@ -184,7 +185,7 @@ class ClientMovementTest {
 
 	@Test
 	void fallsToTheGroundAndReportsItAsTheVanillaClientDoes() {
-		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 		client.player.deliver(teleport(new Vec3d(8.5, 67.0, 8.5), 0.0F, 0.0F, Set.of()));
 		int sent = client.player.sent().size();
 
@@ -202,7 +203,7 @@ class ClientMovementTest {
 
 	@Test
 	void endsNoTickBefore1_21_2AndWalksWithTheHeldKeys() {
-		TestClient client = physics(new TestClient("1.20.6").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+		TestClient client = physics(new TestClient("1.20.6").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 2.5), 0.0F, 0.0F, Set.of()));
 		operations.call(MovementChannel.INPUT, MovementInput.builder().forward(true).build());
 
@@ -228,7 +229,7 @@ class ClientMovementTest {
 
 	@Test
 	void placesThePlayerWhereATestMovesItAndContinuesFromThere() {
-		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
 
 		operations.call(MovementChannel.MOVE, Position.builder().x(4.5).y(70.0).z(4.5).build());
@@ -241,7 +242,7 @@ class ClientMovementTest {
 
 	@Test
 	void turnsTheViewAtOnceWithoutPhysicsAndWithTheNextTickWithIt() {
-		TestClient client = bind(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone")).join();
+		TestClient client = bind(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"))).join();
 		client.send().player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
 		int sent = client.player.sent().size();
 
@@ -275,7 +276,7 @@ class ClientMovementTest {
 		TestClient client = bind(new TestClient("1.21.11").load(0, 0));
 		client.player.connect();
 		client.player.deliver(ClientboundLogin.builder()
-				.entityId(new EntityId(-39858984)).level("minecraft:overworld").dimension("minecraft:overworld")
+				.entityId(new EntityId(-39858984)).level(Key.minecraft("overworld")).dimension(Key.minecraft("overworld"))
 				.dimensionType(client.dimension).build());
 		client.send();
 		operations.call(MovementChannel.PHYSICS, true);
@@ -289,7 +290,7 @@ class ClientMovementTest {
 
 	@Test
 	void answersATeleportWithPhysicsOnAtOnceAndBeforeItsNextTick() {
-		TestClient client = physics(new TestClient("1.16.5").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+		TestClient client = physics(new TestClient("1.16.5").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
 		ticks(3);
 		int sent = client.player.sent().size();
@@ -302,7 +303,7 @@ class ClientMovementTest {
 
 	@Test
 	void holdsNoKeysAndSendsNoMovementWhileDeadUntilItRespawns() {
-		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 2.5), 0.0F, 0.0F, Set.of()));
 		operations.call(MovementChannel.INPUT, MovementInput.builder().forward(true).build());
 		client.player.deliver(new ClientboundSetHealth(0.0F, 20, 5.0F));
@@ -314,7 +315,7 @@ class ClientMovementTest {
 		List<?> ticked = client.player.sent().subList(sent, client.player.sent().size());
 		assertTrue(ticked.stream().allMatch(ServerboundClientTickEnd.class::isInstance), ticked.toString());
 
-		client.player.deliver(ClientboundRespawn.builder().dimension("minecraft:overworld").dimensionType(client.dimension)
+		client.player.deliver(ClientboundRespawn.builder().dimension(Key.minecraft("overworld")).dimensionType(client.dimension)
 				.build());
 		assertNull(state().position());
 		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 2.5), 0.0F, 0.0F, Set.of()));
@@ -326,7 +327,7 @@ class ClientMovementTest {
 	void tellsSneakingThroughTheHeldKeysOnlyWhereTheReleaseCarriesThem() {
 		for (boolean carried : List.of(true, false)) {
 			TestClient client = physics(new TestClient("1.21.11", type -> carried || type != ServerboundPlayerInput.class)
-					.load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+					.load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 			client.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));
 			operations.call(MovementChannel.INPUT, MovementInput.builder().sneak(true).build());
 
@@ -342,7 +343,7 @@ class ClientMovementTest {
 
 	@Test
 	void tellsTheServerTheFlightADoubleJumpStartsBeforeTheMovementOfThatTick() {
-		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone"));
+		TestClient client = physics(new TestClient("1.21.11").load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")));
 		client.player.deliver(ClientboundPlayerAbilities.builder().mayFly(true).flyingSpeed(0.05F).walkingSpeed(0.1F)
 				.build());
 		client.player.deliver(teleport(new Vec3d(8.5, 65.0, 8.5), 0.0F, 0.0F, Set.of()));

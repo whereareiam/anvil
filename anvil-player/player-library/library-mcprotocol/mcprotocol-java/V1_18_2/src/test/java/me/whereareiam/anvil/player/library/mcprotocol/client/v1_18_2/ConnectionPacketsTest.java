@@ -16,6 +16,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import org.junit.jupiter.api.Test;
 
@@ -44,11 +45,11 @@ class ConnectionPacketsTest {
 	void decodesTheJoinedLevelWithItsTypeNamedByTheLoginsRegistry() {
 		assertEquals(ClientboundLogin.builder()
 				.entityId(new EntityId(42))
-				.level("minecraft:overworld")
-				.level("minecraft:the_nether")
+				.level(Key.minecraft("overworld"))
+				.level(Key.minecraft("the_nether"))
 				.hardcore(true)
-				.dimension("minecraft:overworld")
-				.dimensionType(DimensionType.withEffects("minecraft:overworld", "minecraft:overworld", -64, 384))
+				.dimension(Key.minecraft("overworld"))
+				.dimensionType(DimensionType.withEffects(Key.minecraft("overworld"), Key.minecraft("overworld"), -64, 384))
 				.flat(true)
 				.build(), packets.decode(login(overworld())));
 	}
@@ -58,8 +59,8 @@ class ConnectionPacketsTest {
 		packets.decode(login(overworld()));
 
 		assertEquals(ClientboundRespawn.builder()
-				.dimension("example:arena")
-				.dimensionType(DimensionType.withEffects("minecraft:the_nether", "minecraft:the_nether", 0, 256)
+				.dimension(Key.of("example", "arena"))
+				.dimensionType(DimensionType.withEffects(Key.minecraft("the_nether"), Key.minecraft("the_nether"), 0, 256)
 						.toBuilder()
 						.fastLava(true)
 						.build())
@@ -74,7 +75,7 @@ class ConnectionPacketsTest {
 		plain.put(new ByteTag("ultrawarm", (byte) 0));
 		CompoundTag codec = codec(entry("example:plain", 2, plain));
 
-		assertEquals(DimensionType.withEffects("example:plain", "minecraft:overworld", 0, 256),
+		assertEquals(DimensionType.withEffects(Key.of("example", "plain"), Key.minecraft("overworld"), 0, 256),
 				((ClientboundLogin) packets.decode(new ClientboundLoginPacket(42, false, GameMode.SURVIVAL, GameMode.SURVIVAL,
 						1, new String[]{"example:plain"}, codec, plain, "example:plain", 0, 20, 10, 10, false, true, false,
 						false))).dimensionType());

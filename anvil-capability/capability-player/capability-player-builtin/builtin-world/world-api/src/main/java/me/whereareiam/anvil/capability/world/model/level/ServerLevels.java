@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.world.model.level;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class ServerLevels {
 	 */
 	boolean hardcore;
 	/**
-	 * The keys of every level the server has, with their namespaces, in the server's order.
+	 * The keys of every level the server has, in the server's order.
 	 */
-	@NotNull @Singular List<String> levels;
+	@NotNull @Singular List<Key> levels;
 }

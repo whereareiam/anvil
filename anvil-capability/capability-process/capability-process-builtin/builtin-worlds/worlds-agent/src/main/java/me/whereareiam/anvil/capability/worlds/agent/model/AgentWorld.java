@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.worlds.agent.model;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -17,9 +18,9 @@ public class AgentWorld {
 	 */
 	@NotNull String key;
 	/**
-	 * The name of the world's kind: {@code OVERWORLD}, {@code NETHER}, {@code END} or {@code CUSTOM}.
+	 * The world's kind.
 	 */
-	@NotNull String kind;
+	@NotNull AgentWorldKind kind;
 	/**
 	 * Where players arrive in the world.
 	 */

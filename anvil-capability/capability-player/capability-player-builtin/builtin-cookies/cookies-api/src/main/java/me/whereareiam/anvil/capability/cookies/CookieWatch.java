@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.cookies;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.cookies.model.CookieRequest;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -11,12 +12,12 @@ import java.util.List;
 /**
  * Follows the cookie requests the server makes from the moment the watch was created. Each wait continues after the
  * request the previous one found, so a key that is requested on every join is matched once per wait and never by a
- * request from before the watch. A key without a namespace means the {@code minecraft} namespace.
+ * request from before the watch.
  *
  * <pre>{@code
  * CookieWatch asked = cookies.watch();
  * session.rejoin();
- * CookieRequest request = asked.requested("example:ticket", Duration.ofSeconds(10));
+ * CookieRequest request = asked.requested(Key.of("example", "ticket"), Duration.ofSeconds(10));
  * assertNull(request.answer());
  * }</pre>
  */
@@ -27,7 +28,7 @@ public interface CookieWatch {
 	 * @param key cookie key
 	 * @return the request and the answer the player gave
 	 */
-	default @NotNull CookieRequest requested(@NotNull String key) {
+	default @NotNull CookieRequest requested(@NotNull Key key) {
 		return requested(key, SimulatedPlayer.DEFAULT_TIMEOUT);
 	}
 
@@ -40,7 +41,7 @@ public interface CookieWatch {
 	 * @throws IllegalArgumentException when the key is not a valid resource location
 	 * @throws IllegalStateException when the server does not ask for the key in time
 	 */
-	@NotNull CookieRequest requested(@NotNull String key, @NotNull Duration timeout);
+	@NotNull CookieRequest requested(@NotNull Key key, @NotNull Duration timeout);
 
 	/**
 	 * Expects that the server does not ask for a key for a duration. It fails as soon as the server has asked for it
@@ -52,17 +53,17 @@ public interface CookieWatch {
 	 * @throws IllegalArgumentException when the key is not a valid resource location
 	 * @throws IllegalStateException when the server asks for the key
 	 */
-	void neverRequested(@NotNull String key, @NotNull Duration duration);
+	void neverRequested(@NotNull Key key, @NotNull Duration duration);
 
 	/**
 	 * Expects the next request for a key, for {@link SimulatedPlayer#awaitFirst}. Once it is met,
-	 * {@link #requested(String, Duration)} for the same key returns the request at once.
+	 * {@link #requested(Key, Duration)} for the same key returns the request at once.
 	 *
 	 * @param key cookie key
 	 * @return expectation met once the server has asked for the key since the previous wait
 	 * @throws IllegalArgumentException when the key is not a valid resource location
 	 */
-	@NotNull Expectation expectRequested(@NotNull String key);
+	@NotNull Expectation expectRequested(@NotNull Key key);
 
 	/**
 	 * Returns the requests made since the previous wait, without waiting or moving the watch.

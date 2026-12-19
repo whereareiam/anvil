@@ -18,7 +18,7 @@ public interface OperationRegistry {
 	 * @param operation operation identity and request/response schemas
 	 * @param handler typed request handler; a {@link Void} request is supplied as {@code null}, a handler with a
 	 *                {@link Void} response returns {@code null}, and every other handler returns a value, which
-	 *                the worker checks through {@link OperationDescriptor#response(Object)}
+	 *                the worker checks through {@link OperationDescriptor#response}
 	 * @param <Q> request type
 	 * @param <R> response type
 	 */

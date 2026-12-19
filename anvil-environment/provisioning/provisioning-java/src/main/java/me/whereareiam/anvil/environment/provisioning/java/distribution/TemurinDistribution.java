@@ -22,4 +22,8 @@ public final class TemurinDistribution implements JavaDistributionDescriptor {
 		return installation.vendor().contains("Adoptium");
 	}
 
+	@Override
+	public boolean publishesEveryLts() {
+		return true;
+	}
 }

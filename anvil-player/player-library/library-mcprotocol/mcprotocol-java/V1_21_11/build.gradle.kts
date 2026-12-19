@@ -34,6 +34,7 @@ segment {
 }
 
 dependencies {
+	implementation(projects.anvilEdition.editionJava.javaData.dataRegistry)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolAdventure)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolApi)
 	implementation(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolNetty)

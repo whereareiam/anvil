@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * One block state of a protocol, identified by its global ID as chunk and block update packets carry it.
@@ -76,6 +77,31 @@ public class BlockState {
 	 */
 	public @NotNull Optional<String> property(@NotNull String name) {
 		return Optional.ofNullable(properties.get(name));
+	}
+
+	/**
+	 * Reads a boolean property of the state.
+	 *
+	 * @param name property name, such as {@code open}
+	 * @return whether the property is {@code true}; {@code false} when the block has no such property
+	 * @throws IllegalStateException when the property is not boolean
+	 */
+	public boolean flag(@NotNull String name) {
+		return block.property(name).map(property -> property.flag(properties.get(name))).orElse(false);
+	}
+
+	/**
+	 * Reads an integer property of the state.
+	 *
+	 * @param name property name, such as {@code distance}
+	 * @return the property's value, or empty when the block has no such property
+	 * @throws IllegalStateException when the property is not an integer property
+	 */
+	public @NotNull OptionalInt number(@NotNull String name) {
+		Optional<BlockProperty> property = block.property(name);
+		if (property.isEmpty()) return OptionalInt.empty();
+
+		return OptionalInt.of(property.get().number(properties.get(name)));
 	}
 
 	/**

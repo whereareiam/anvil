@@ -11,6 +11,7 @@ import me.whereareiam.anvil.engine.process.JoinedProcessGroup;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.planning.topology.LifetimeSplit;
+import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +31,7 @@ public final class ProcessLease {
 	 */
 	private final @NotNull PlatformPlan own;
 	private final @Nullable RetainedProcessSet set;
-	private final @NotNull RetainedProcesses<RetainedProcessSet> retained;
+	private final @NotNull RetainedProcesses<RetainedIdentity, RetainedProcessSet> retained;
 
 	/**
 	 * Takes a lease for a planned scenario, starting the processes that outlive it when none are idle.
@@ -43,7 +44,7 @@ public final class ProcessLease {
 	 */
 	public static @NotNull ProcessLease take(
 			@NotNull PlatformPlan scenario,
-			@NotNull RetainedProcesses<RetainedProcessSet> retained,
+			@NotNull RetainedProcesses<RetainedIdentity, RetainedProcessSet> retained,
 			@NotNull ProcessLauncher execution
 	) {
 		LifetimeSplit split = LifetimeSplit.of(scenario);

@@ -20,7 +20,7 @@ a family's API describes its services and extension points. The launcher binds t
 | `anvil-process/process-common`              | Distribution validation, effective Java/topology requirements, forwarding, and provider preparation/configuration                             |
 | `anvil-process/process-api`                     | Platform-provider contracts, version data, artifact sources, and configuration contracts                            |
 | `anvil-process/process-platform/platform-<name>` | One family per platform: its provider and, where it installs one, its platform agent assembly                |
-| `anvil-edition/edition-java`                | Java Edition, a family of its own that players, libraries and capabilities use: its protocol (`java-protocol`: the protocol `protocol-api`, its worker kit `protocol-worker`, which dispatches the protocol over a library's connection and offers extension tests a player that speaks it, and the JSON form of the protocol's values `protocol-json`, which the worker channel and packet recordings share), its data (`java-data`: the block data `data-block`, packet names `data-packet` and item registry keys `data-item` of every protocol, generated from pinned PrismarineJS minecraft-data) and its physics (`java-physics`: the vanilla client's geometry `physics-geometry` and the physics kit `physics-entity`, which moves entities and living entities over the world a client knows as the vanilla client of each version does and which Movement's player extends); each member publishes as `edition-java-<member>` |
+| `anvil-edition/edition-java`                | Java Edition, a family of its own that players, libraries and capabilities use: its protocol (`java-protocol`: the protocol `protocol-api`, its worker kit `protocol-worker`, which dispatches the protocol over a library's connection and offers extension tests a player that speaks it, and the JSON form of the protocol's values `protocol-json`, which the worker channel and packet recordings share), its data (`java-data`: the block data `data-block` and packet names `data-packet` of every protocol, generated from pinned PrismarineJS minecraft-data, and the registry keys `data-registry`, generated from the data reports of each protocol's pinned vanilla server) and its physics (`java-physics`: the vanilla client's geometry `physics-geometry` and the physics kit `physics-entity`, which moves entities and living entities over the world a client knows as the vanilla client of each version does and which Movement's player extends); each member publishes as `edition-java-<member>` |
 | `anvil-player/player-common/src`                            | Player registration, per-player library and release selection, authentication compatibility, and observations     |
 | `anvil-player/player-api`                   | Protocol library contracts, releases, players, protocol-owned channels and native worker contracts                 |
 | `anvil-player/player-worker`                | Worker runtime kit every library embeds: extension discovery and binding, session generations, and the protocols a player speaks, with the test player and operations extension tests bind to |
@@ -221,7 +221,7 @@ anvil-edition/edition-java/
   java-data/
     data-block         block data by global block state ID
     data-packet        packet names by connection state and ID
-    data-item          item registry keys by item ID
+    data-registry      registry keys by registry and numeric ID
   java-physics/
     physics-geometry   the vanilla client's vectors, boxes, axes and trigonometry
     physics-entity     entity and living entity movement over the world the client knows
@@ -278,7 +278,10 @@ not import another family's API through either a direct dependency or an API re-
 `anvil-environment` groups directories; it does not combine cache, execution, artifacts, Java, and
 workspaces into one API family. Cache operations remain in `cache-api`, HTTP acquisition in
 `artifact-api`, Java installation in `java-api`, and workspace lifecycle in `workspace-api`.
-The engine has no dependency on these APIs.
+The engine has no dependency on these APIs. One API belongs to `anvil-environment` itself:
+`environment-paths`, whose `PathConfinement` decides whether a path stays inside a root. The cache,
+Java and workspace implementations each declare it through `architecture.sharedApis` instead of
+checking `..` themselves.
 
 These families are the building blocks a workbench is assembled from. A workbench is the place a scenario's
 processes run: the host plans a scenario and orchestrates its processes through managed execution, and

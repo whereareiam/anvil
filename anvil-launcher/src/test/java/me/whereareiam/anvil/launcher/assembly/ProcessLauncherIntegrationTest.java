@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.launcher.assembly;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.api.model.EngineOptions;
@@ -111,7 +112,7 @@ class ProcessLauncherIntegrationTest {
 			@Override
 			public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
 				preparation.add("configure");
-				if (borrowed.get() != null) assertThrows(AgentException.class, () -> borrowed.get().request("during", null, Boolean.class));
+				if (borrowed.get() != null) assertThrows(AgentException.class, () -> borrowed.get().request(operation("during"), null));
 			}
 			@Override
 			public @NotNull Pattern readinessPattern() { return Pattern.compile("READY"); }
@@ -150,11 +151,11 @@ class ProcessLauncherIntegrationTest {
 				group.startAll();
 				var original = group.server("server");
 				borrowed.set(agents.require("server"));
-				borrowed.get().request("before", null, Boolean.class);
+				borrowed.get().request(operation("before"), null);
 				Files.writeString(asset, "second");
 				var replacement = group.restart("server");
 				assertSame(borrowed.get(), agents.require("server"));
-				borrowed.get().request("after", null, Boolean.class);
+				borrowed.get().request(operation("after"), null);
 				assertEquals(ProcessState.STOPPED, original.state());
 				assertEquals(ProcessState.READY, replacement.state());
 				assertEquals(original.address(), replacement.address());
@@ -373,12 +374,16 @@ class ProcessLauncherIntegrationTest {
 			}
 
 			@Override
-			public <T> T request(@NotNull String operation, Object args, @NotNull Class<T> response) {
-				calls.add(generation + ":" + operation);
-				return response.cast(true);
+			public <Q, R> R request(@NotNull AgentOperation<Q, R> operation, Q request) {
+				calls.add(generation + ":" + operation.name());
+				return operation.responseType().cast(true);
 			}
 			@Override
 			public void close() { calls.add(generation + ":close"); }
 		};
+	}
+
+	private static AgentOperation<Void, Boolean> operation(String name) {
+		return AgentOperation.<Void, Boolean>builder().name(name).requestType(Void.class).responseType(Boolean.class).build();
 	}
 }

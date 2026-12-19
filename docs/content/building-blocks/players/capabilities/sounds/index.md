@@ -16,6 +16,7 @@ uses `SimulatedPlayer alice`, `Messages messages` and these imports:
 import me.whereareiam.anvil.capability.sounds.SoundWatch;
 import me.whereareiam.anvil.capability.sounds.Sounds;
 import me.whereareiam.anvil.capability.sounds.model.HeardSound;
+import me.whereareiam.anvil.player.api.model.Key;
 import java.time.Duration;
 ```
 
@@ -24,13 +25,12 @@ Start the watch before the action, then wait for the sound by its key:
 ```java
 SoundWatch sounds = alice.capability(Sounds.class).watch();
 messages.command("example ping");
-HeardSound ping = sounds.heard("block.note_block.pling", Duration.ofSeconds(10));
+HeardSound ping = sounds.heard(Key.minecraft("block.note_block.pling"), Duration.ofSeconds(10));
 ```
 
-A key without a namespace means `minecraft`, so `block.note_block.pling` and
-`minecraft:block.note_block.pling` are the same sound, while a plugin's own sound keeps its namespace, such
-as `example:alert`. Any predicate on the `HeardSound` works too:
-`sounds.heard(sound -> sound.is("block.note_block.pling") && sound.pitch() > 1F, timeout)`.
+A vanilla sound is `Key.minecraft(...)`, while a plugin's own sound keeps its namespace, such as
+`Key.of("example", "alert")`. Any predicate on the `HeardSound` works too:
+`sounds.heard(sound -> sound.is(Key.minecraft("block.note_block.pling")) && sound.pitch() > 1F, timeout)`.
 
 ## Read a heard sound
 
@@ -52,7 +52,7 @@ from the server and are not recorded.
 previous wait, naming its key:
 
 ```java
-sounds.neverHeard("entity.villager.no", Duration.ofSeconds(2));
+sounds.neverHeard(Key.minecraft("entity.villager.no"), Duration.ofSeconds(2));
 ```
 
 It returns normally once the duration passes without one and does not move the watch.

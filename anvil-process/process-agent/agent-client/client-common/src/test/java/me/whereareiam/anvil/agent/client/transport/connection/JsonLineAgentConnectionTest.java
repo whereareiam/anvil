@@ -3,6 +3,7 @@ package me.whereareiam.anvil.agent.client.transport.connection;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import me.whereareiam.anvil.agent.api.exception.AgentException;
+import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
@@ -16,7 +17,6 @@ import java.io.InputStreamReader;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -58,8 +58,8 @@ class JsonLineAgentConnectionTest {
 				}
 			});
 			try (var connection = new JsonLineAgentConnection(server.getLocalPort(), "token")) {
-				assertEquals(expected, connection.request("player-events", AgentPlayerEventsRequest.builder().after(4).build(),
-						AgentPlayerEventsResponse.class));
+				assertEquals(expected, connection.request(AgentOperations.PLAYER_EVENTS,
+						AgentPlayerEventsRequest.builder().after(4).build()));
 			}
 			assertEquals("{\"after\":4}", remote.get(3, TimeUnit.SECONDS));
 		}
@@ -82,10 +82,10 @@ class JsonLineAgentConnectionTest {
 			});
 			try (var connection = new JsonLineAgentConnection(server.getLocalPort(), "token")) {
 				AgentException failure = assertThrows(AgentException.class,
-						() -> connection.request("ping", Map.of(), Map.class));
+						() -> connection.request(AgentOperations.PING, null));
 				assertTrue(failure.getMessage().contains("Mismatched response"));
 				assertFalse(connection.available());
-				assertThrows(AgentUnavailableException.class, () -> connection.request("ping", Map.of(), Map.class));
+				assertThrows(AgentUnavailableException.class, () -> connection.request(AgentOperations.PING, null));
 			}
 			remote.get(3, TimeUnit.SECONDS);
 		}
@@ -106,10 +106,10 @@ class JsonLineAgentConnectionTest {
 			try (var connection = new JsonLineAgentConnection(server.getLocalPort(), "token")) {
 				assertTrue(connection.available());
 				AgentException failure = assertThrows(AgentException.class,
-						() -> connection.request("ping", Map.of(), Map.class));
+						() -> connection.request(AgentOperations.PING, null));
 				assertFalse(failure instanceof AgentUnavailableException);
 				assertFalse(connection.available());
-				assertThrows(AgentUnavailableException.class, () -> connection.request("ping", Map.of(), Map.class));
+				assertThrows(AgentUnavailableException.class, () -> connection.request(AgentOperations.PING, null));
 			}
 			remote.get(3, TimeUnit.SECONDS);
 		}

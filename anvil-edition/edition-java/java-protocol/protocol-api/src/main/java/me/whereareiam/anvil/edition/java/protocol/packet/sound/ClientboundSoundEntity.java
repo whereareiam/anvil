@@ -6,6 +6,7 @@ import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -18,9 +19,9 @@ public class ClientboundSoundEntity implements ClientboundPacket {
 	/**
 	 * The sound's namespaced key, such as {@code minecraft:entity.player.levelup}, resolved from its registry ID when
 	 * the server referred to a built-in sound. Releases before Minecraft 1.19.3 send only a registry ID, and one the
-	 * loaded release does not know is kept as its decimal number.
+	 * loaded release does not know is kept as its decimal number, a path in the {@code minecraft} namespace.
 	 */
-	@NotNull String sound;
+	@NotNull Key sound;
 	/**
 	 * The volume slider the sound plays through.
 	 */

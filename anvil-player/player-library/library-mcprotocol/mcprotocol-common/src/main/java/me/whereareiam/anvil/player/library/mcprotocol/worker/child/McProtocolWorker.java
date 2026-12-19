@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerCapabilities;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerOptions;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerRequest;
 import me.whereareiam.anvil.player.library.mcprotocol.type.WorkerControlOperation;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.channel.WorkerControlChannel;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageWriter;
 import me.whereareiam.anvil.player.worker.WorkerExtensions;
@@ -25,16 +25,18 @@ import java.util.Map;
 /**
  * Owns worker players and sequential lifecycle dispatch; capability operations stay in their registry and
  * adapters in the worker's segments.
+ *
+ * @param <S> the native session type of the release's client
  */
 @RequiredArgsConstructor
-final class McProtocolWorker implements AutoCloseable {
-	private final @NotNull McProtocolClient<Object> client;
+final class McProtocolWorker<S> implements AutoCloseable {
+	private final @NotNull McProtocolClient<S> client;
 	private final @NotNull WorkerSegments segments;
-	private final @NotNull WorkerExtensions capabilities;
+	private final @NotNull WorkerExtensions<S> capabilities;
 	private final @NotNull WorkerMessageWriter responses;
 
 	private final WorkerMessageCodec codec = new WorkerMessageCodec();
-	private final Map<String, McProtocolPlayer> players = new LinkedHashMap<>();
+	private final Map<String, McProtocolPlayer<S>> players = new LinkedHashMap<>();
 	private boolean running = true;
 
 	void run(@NotNull InputStream input) throws IOException {
@@ -58,25 +60,27 @@ final class McProtocolWorker implements AutoCloseable {
 	}
 
 	private JsonNode execute(WorkerControlOperation operation, WorkerRequest request) {
-		if (operation == WorkerControlOperation.CREATE_PLAYER) return codec.payload(create(request));
-
-		switch (operation) {
-			case DESTROY_PLAYER -> destroy(request.player());
-			case SHUTDOWN -> running = false;
-			default -> throw new IllegalStateException("Unhandled control operation: " + operation);
-		}
-
-		return JsonNodeFactory.instance.objectNode();
+		return switch (operation) {
+			case CREATE_PLAYER -> codec.controlResponse(WorkerControlChannel.CREATE_PLAYER, create(request));
+			case DESTROY_PLAYER -> {
+				destroy(request.player());
+				yield codec.controlResponse(WorkerControlChannel.DESTROY_PLAYER, null);
+			}
+			case SHUTDOWN -> {
+				running = false;
+				yield codec.controlResponse(WorkerControlChannel.SHUTDOWN, null);
+			}
+		};
 	}
 
 	private WorkerPlayerCapabilities create(WorkerRequest request) {
 		String id = requirePlayerId(request.player());
 		if (players.containsKey(id)) throw new IllegalArgumentException("Player already exists: " + id);
 
-		WorkerPlayerOptions options = codec.decodePayload(request.arguments(), WorkerPlayerOptions.class);
+		WorkerPlayerOptions options = codec.openControlRequest(WorkerControlChannel.CREATE_PLAYER, request.arguments());
 		int port = options.connection().port();
 		if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid worker player options");
-		McProtocolPlayer player = new McProtocolPlayer(
+		McProtocolPlayer<S> player = new McProtocolPlayer<>(
 				id,
 				options,
 				client,
@@ -91,13 +95,13 @@ final class McProtocolWorker implements AutoCloseable {
 	}
 
 	private void destroy(@Nullable String id) {
-		McProtocolPlayer removed = players.remove(requirePlayerId(id));
+		McProtocolPlayer<S> removed = players.remove(requirePlayerId(id));
 		if (removed != null)
 			removed.close();
 	}
 
-	private McProtocolPlayer require(@Nullable String id) {
-		McProtocolPlayer player = players.get(requirePlayerId(id));
+	private McProtocolPlayer<S> require(@Nullable String id) {
+		McProtocolPlayer<S> player = players.get(requirePlayerId(id));
 		if (player == null) throw new IllegalArgumentException("Unknown worker player: " + id);
 		return player;
 	}
@@ -111,7 +115,7 @@ final class McProtocolWorker implements AutoCloseable {
 	public void close() {
 		running = false;
 		Throwable failure = null;
-		for (McProtocolPlayer player : players.values()) {
+		for (McProtocolPlayer<S> player : players.values()) {
 			try {
 				player.close();
 			} catch (RuntimeException | Error exception) {

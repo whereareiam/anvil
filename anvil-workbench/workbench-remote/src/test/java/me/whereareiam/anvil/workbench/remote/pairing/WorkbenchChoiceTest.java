@@ -2,6 +2,7 @@ package me.whereareiam.anvil.workbench.remote.pairing;
 
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
+import me.whereareiam.anvil.workbench.remote.pairing.model.WorkbenchTarget;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,11 +24,17 @@ class WorkbenchChoiceTest {
 		pairings.save(pairing("server"));
 
 		assertEquals(Optional.empty(), WorkbenchChoice.chosen(null, null, pairings));
-		pairings.setDefault("server");
+		pairings.setDefault(new WorkbenchTarget.Paired("server"));
 		assertEquals("server", WorkbenchChoice.chosen(null, null, pairings).orElseThrow().name());
 		assertEquals("workstation", WorkbenchChoice.chosen(null, "workstation", pairings).orElseThrow().name());
 		assertEquals("server", WorkbenchChoice.chosen("server", "workstation", pairings).orElseThrow().name());
 		assertEquals(Optional.empty(), WorkbenchChoice.chosen("local", "workstation", pairings));
+	}
+
+	@Test
+	void readsLocalAsThisMachineAndEveryOtherNameAsAPairedWorkbench() {
+		assertEquals(new WorkbenchTarget.Local(), WorkbenchTargetMapper.target("local"));
+		assertEquals(new WorkbenchTarget.Paired("workstation"), WorkbenchTargetMapper.target("workstation"));
 	}
 
 	@Test
@@ -41,12 +48,12 @@ class WorkbenchChoiceTest {
 	void keepsPairingsAndForgetsTheDefaultWithItsWorkbench() throws Exception {
 		Pairings pairings = new Pairings(temporary);
 		pairings.save(pairing("workstation"));
-		pairings.setDefault("workstation");
+		pairings.setDefault(new WorkbenchTarget.Paired("workstation"));
 
 		assertEquals(pairing("workstation"), new Pairings(temporary).find("workstation").orElseThrow());
 		assertTrue(pairings.remove("workstation"));
-		assertEquals(Optional.empty(), pairings.defaultName());
-		assertThrows(IllegalArgumentException.class, () -> pairings.setDefault("workstation"));
+		assertEquals(new WorkbenchTarget.Local(), pairings.defaultTarget());
+		assertThrows(IllegalArgumentException.class, () -> pairings.setDefault(new WorkbenchTarget.Paired("workstation")));
 	}
 
 	private static Pairing pairing(String name) {

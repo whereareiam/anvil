@@ -20,7 +20,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerCredent
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerCapabilities;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerOptions;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerProfile;
-import me.whereareiam.anvil.player.library.mcprotocol.type.WorkerControlOperation;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.channel.WorkerControlChannel;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +44,13 @@ import java.util.function.Consumer;
 final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 	private static final Duration OBSERVATION_INTERVAL = Duration.ofMillis(25);
 	private static final String OFFLINE_UUID_PREFIX = "OfflinePlayer:";
+	/**
+	 * The events whose payload names the profile a login granted, by their IDs on the worker channel.
+	 */
+	private static final Map<String, EventDescriptor<?>> PROFILE_EVENTS = Map.of(
+			PlayerConnectionEvent.GRANTED.id(), PlayerConnectionEvent.GRANTED,
+			PlayerConnectionEvent.CHANGED.id(), PlayerConnectionEvent.CHANGED
+	);
 
 	private final ProtocolWorkerProcess worker;
 	private final PlayerRequest request;
@@ -102,9 +109,7 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 						.build())
 				.build();
 
-		JsonNode installed = worker.control(WorkerControlOperation.CREATE_PLAYER, id, options);
-
-		return codec.decodePayload(installed, WorkerPlayerCapabilities.class);
+		return worker.control(WorkerControlChannel.CREATE_PLAYER, id, options);
 	}
 
 	/**
@@ -112,18 +117,18 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 	 * session reports its connection is already the new one. The profile arrives with the login success, before the
 	 * client enters the game, and again with the connection.
 	 */
-	void event(@NotNull String type, @NotNull JsonNode payload) {
-		if (type.equals(PlayerConnectionEvent.GRANTED.id())) {
-			PlayerProfile login = codec.open(payload, PlayerProfile.class);
-			granted = login;
-			if (login != null) grantedProfiles.addIfAbsent(login);
-		}
-		if (type.equals(PlayerConnectionEvent.CHANGED.id())) {
-			PlayerProfile login = codec.open(payload, PlayerConnectionEvent.class).granted();
-			granted = login;
-			if (login != null) grantedProfiles.addIfAbsent(login);
-		}
-		events.dispatch(type, payload);
+	void event(@NotNull String eventId, @NotNull JsonNode payload) {
+		EventDescriptor<?> event = PROFILE_EVENTS.get(eventId);
+		if (PlayerConnectionEvent.GRANTED.equals(event))
+			granted(codec.open(payload, PlayerConnectionEvent.GRANTED.payloadType()));
+		if (PlayerConnectionEvent.CHANGED.equals(event))
+			granted(codec.open(payload, PlayerConnectionEvent.CHANGED.payloadType()).granted());
+		events.dispatch(eventId, payload);
+	}
+
+	private void granted(@Nullable PlayerProfile login) {
+		granted = login;
+		if (login != null) grantedProfiles.addIfAbsent(login);
 	}
 
 	@Override
@@ -178,7 +183,7 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 		try (events) {
 			events.stop();
 			destroyed.set(true);
-			worker.control(WorkerControlOperation.DESTROY_PLAYER, id, Map.of());
+			worker.control(WorkerControlChannel.DESTROY_PLAYER, id, null);
 		} finally {
 			worker.unregister(id);
 		}
@@ -194,7 +199,7 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 					+ operation.requestType().getName() + " request");
 
 		ensureOpen();
-		JsonNode result = worker.request(operation.id(), id, arguments -> arguments.setAll(codec.envelope(request)));
+		JsonNode result = worker.request(operation.id(), id, arguments -> arguments.setAll(codec.request(operation, request)));
 
 		return codec.open(result, operation.responseType());
 	}

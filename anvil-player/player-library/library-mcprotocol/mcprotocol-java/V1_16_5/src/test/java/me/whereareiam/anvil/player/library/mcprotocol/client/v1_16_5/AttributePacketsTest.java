@@ -11,6 +11,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSn
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -32,11 +33,11 @@ class AttributePacketsTest {
 	@Test
 	void decodesEachAttributeWithItsModifiersInTheServersOrder() {
 		assertEquals(new ClientboundUpdateAttributes(new EntityId(7), List.of(
-				new AttributeSnapshot("minecraft:movement_speed", 0.1, List.of(
+				new AttributeSnapshot(Key.minecraft("movement_speed"), 0.1, List.of(
 						new AttributeModifier(SPRINTING.toString(), 0.3, AttributeOperation.ADD_MULTIPLIED_TOTAL),
 						new AttributeModifier(BOOTS.toString(), 2, AttributeOperation.ADD_VALUE),
 						new AttributeModifier(POTION.toString(), 0.2, AttributeOperation.ADD_MULTIPLIED_BASE))),
-				new AttributeSnapshot("minecraft:max_health", 20, List.of())
+				new AttributeSnapshot(Key.minecraft("max_health"), 20, List.of())
 		)), packets.decode(new ServerEntityPropertiesPacket(7, List.of(
 				new Attribute(AttributeType.GENERIC_MOVEMENT_SPEED, 0.1, List.of(
 						new com.github.steveice10.mc.protocol.data.game.entity.attribute.AttributeModifier(SPRINTING,
@@ -83,7 +84,8 @@ class AttributePacketsTest {
 	private String key(AttributeType type) {
 		return assertInstanceOf(ClientboundUpdateAttributes.class, packets.decode(
 				new ServerEntityPropertiesPacket(7, List.of(new Attribute(type, 0))))).attributes().getFirst()
-				.attribute();
+				.attribute()
+				.toString();
 	}
 
 	private static final class UnknownPacket implements ServerboundPacket {

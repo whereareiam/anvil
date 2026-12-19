@@ -45,7 +45,7 @@ class PresentationMetadataTest {
 		PresentationMetadata metadata = PresentationMetadata.builder()
 				.displayName("Player Registration")
 				.description("Registers a new player")
-				.category("Authentication")
+				.category(ScenarioCategory.of("Authentication"))
 				.tag("proxy")
 				.build();
 		MinecraftProcess server = server().toBuilder().metadata(metadata).build();

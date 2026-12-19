@@ -6,6 +6,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.EntityTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.RegistryTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,8 +15,8 @@ import org.jetbrains.annotations.Nullable;
  * the removal.
  */
 final class EntityPackets extends EntityTranslation {
-	EntityPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(EntityDataTable.LAYOUT, text, items);
+	EntityPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items, @NotNull RegistryTranslator registries) {
+		super(EntityDataTable.LAYOUT, text, items, registries);
 	}
 
 	@Override

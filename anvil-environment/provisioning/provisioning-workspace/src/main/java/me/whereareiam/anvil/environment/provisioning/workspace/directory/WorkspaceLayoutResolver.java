@@ -3,6 +3,7 @@ package me.whereareiam.anvil.environment.provisioning.workspace.directory;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.type.WorkspaceMode;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceLayout;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,7 +28,7 @@ public final class WorkspaceLayoutResolver {
 	 */
 	public @NotNull WorkspaceLayout resolve(@NotNull Path root, @NotNull AnvilScenario scenario) {
 		String runId = Instant.now().toEpochMilli() + "-" + UUID.randomUUID().toString().substring(0, 8);
-		Path scenarioDirectory = root.toAbsolutePath().normalize().resolve(safeName(scenario.name()));
+		Path scenarioDirectory = directory(root.toAbsolutePath().normalize(), scenario.name());
 		Path runDirectory = scenarioDirectory.resolve(runId);
 		var layout = WorkspaceLayout.builder().runDirectory(runDirectory);
 
@@ -35,7 +36,7 @@ public final class WorkspaceLayoutResolver {
 		Stream.concat(scenario.servers().stream(), scenario.proxies().stream()).forEach(process -> {
 			Path parent = process.workspace().mode() == WorkspaceMode.PERSISTENT
 					? scenarioDirectory.resolve("persistent") : runDirectory;
-			Path directory = parent.resolve(safeName(process.name()));
+			Path directory = directory(parent, process.name());
 			String previous = names.putIfAbsent(directory, process.name());
 			if (previous != null)
 				throw new ScenarioValidationException("Processes '" + previous + "' and '" + process.name()
@@ -44,7 +45,7 @@ public final class WorkspaceLayoutResolver {
 		});
 		// A container keeps no files of its own; its directory holds its console log for the run.
 		scenario.containers().forEach(container -> {
-			Path directory = runDirectory.resolve(safeName(container.name()));
+			Path directory = directory(runDirectory, container.name());
 			String previous = names.putIfAbsent(directory, container.name());
 			if (previous != null)
 				throw new ScenarioValidationException("Processes '" + previous + "' and '" + container.name()
@@ -55,11 +56,14 @@ public final class WorkspaceLayoutResolver {
 		return layout.build();
 	}
 
-	private @NotNull String safeName(@NotNull String value) {
-		String safe = value.replaceAll("[^A-Za-z0-9_.-]", "-");
-		if (safe.isBlank() || safe.equals(".") || safe.equals(".."))
-			throw new ScenarioValidationException("Unsafe scenario or process name: " + value);
+	/**
+	 * Resolves the directory a scenario or process name gets below its parent; a name that would leave or name the
+	 * parent itself, such as {@code ..}, is refused.
+	 */
+	private @NotNull Path directory(@NotNull Path parent, @NotNull String value) {
+		Path directory = parent.resolve(value.replaceAll("[^A-Za-z0-9_.-]", "-"));
+		if (!PathConfinement.below(parent, directory)) throw new ScenarioValidationException("Unsafe scenario or process name: " + value);
 
-		return safe;
+		return directory;
 	}
 }

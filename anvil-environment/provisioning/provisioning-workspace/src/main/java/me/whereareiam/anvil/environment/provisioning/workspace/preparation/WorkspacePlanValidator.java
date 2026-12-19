@@ -8,6 +8,7 @@ import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
 import me.whereareiam.anvil.api.model.workspace.WorkspaceCleanup;
 import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
 import me.whereareiam.anvil.api.type.CachePolicy;
+import me.whereareiam.anvil.environment.paths.PathConfinement;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 
 import java.nio.file.Path;
@@ -96,7 +97,7 @@ final class WorkspacePlanValidator {
 	}
 
 	private static boolean overlaps(Path first, Path second) {
-		return first.startsWith(second) || second.startsWith(first);
+		return PathConfinement.encloses(second, first) || PathConfinement.encloses(first, second);
 	}
 
 }

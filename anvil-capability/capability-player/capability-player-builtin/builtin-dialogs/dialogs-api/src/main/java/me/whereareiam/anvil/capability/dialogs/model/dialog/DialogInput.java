@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.dialogs.model.dialog;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,10 +26,10 @@ public class DialogInput {
 	 */
 	@NotNull String label;
 	/**
-	 * Value the input holds when the dialog opens, written as {@link me.whereareiam.anvil.capability.dialogs.Dialogs#press}
-	 * accepts it: the text, {@code true} or {@code false}, the selected option's ID, or the number.
+	 * Value the input holds when the dialog opens, of the kind the input's type holds, or {@code null} for an input of
+	 * a type Anvil does not know.
 	 */
-	@NotNull String initial;
+	@Nullable DialogInputValue initial;
 	/**
 	 * Longest text a text input accepts.
 	 */

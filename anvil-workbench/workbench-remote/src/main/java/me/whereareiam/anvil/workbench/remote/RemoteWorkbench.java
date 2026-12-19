@@ -110,7 +110,7 @@ public final class RemoteWorkbench implements Workbench {
 
 	@Override
 	public @NotNull WorkbenchFacts facts() {
-		return connection.call(new ReadFacts());
+		return connection.call(new ReadFacts()).facts();
 	}
 
 	@Override

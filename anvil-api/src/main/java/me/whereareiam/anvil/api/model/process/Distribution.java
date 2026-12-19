@@ -2,6 +2,7 @@ package me.whereareiam.anvil.api.model.process;
 
 import lombok.Builder;
 import lombok.Value;
+import me.whereareiam.anvil.api.type.BuildSelector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,12 +12,18 @@ import java.nio.file.Path;
  * Selects the executable distribution for a Minecraft server or proxy.
  * A distribution is resolved from its version and build or content checksum, supplied as a local
  * JAR, or obtained from a named build-tool artifact mapping.
+ *
+ * <pre>{@code
+ * Distribution.remote("1.21.11", "132");   // Paper build 132
+ * Distribution.latest("1.21.11");          // the newest Paper build, manual scenarios only
+ * Distribution.local(Path.of("server.jar"));
+ * }</pre>
  */
 @Value
 @Builder(toBuilder = true)
 public class Distribution {
 	@Nullable String version;
-	@Nullable String build;
+	@Nullable BuildSelector build;
 	@Nullable Path localJar;
 	@Nullable String artifactReference;
 	@Nullable String sha256;
@@ -25,11 +32,23 @@ public class Distribution {
 	 * Creates a pinned remote distribution.
 	 *
 	 * @param version platform or Minecraft version
-	 * @param build   immutable provider build identifier
+	 * @param build   immutable provider build identifier; {@link #latest(String)} selects the newest build instead
 	 * @return distribution selection
+	 * @throws IllegalArgumentException when the build identifier is blank
 	 */
 	public static @NotNull Distribution remote(@NotNull String version, @NotNull String build) {
-		return builder().version(version).build(build).build();
+		return builder().version(version).build(BuildSelector.build(build)).build();
+	}
+
+	/**
+	 * Selects the newest build the provider publishes for a version, found again whenever the scenario is
+	 * prepared. Only manual scenarios accept it, and only from providers that publish builds.
+	 *
+	 * @param version platform or Minecraft version
+	 * @return distribution selection tracking the latest build
+	 */
+	public static @NotNull Distribution latest(@NotNull String version) {
+		return builder().version(version).build(BuildSelector.latest()).build();
 	}
 
 	/**
@@ -85,9 +104,9 @@ public class Distribution {
 	/**
 	 * Returns whether this distribution intentionally tracks the provider's latest build.
 	 *
-	 * @return whether the build selector is {@code latest}
+	 * @return whether the build selector is {@link BuildSelector.Latest}
 	 */
 	public boolean isLatest() {
-		return "latest".equalsIgnoreCase(build);
+		return build instanceof BuildSelector.Latest;
 	}
 }

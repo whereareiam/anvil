@@ -12,6 +12,7 @@ import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
 import me.whereareiam.anvil.capability.world.model.level.Level;
 import me.whereareiam.anvil.capability.world.model.level.ServerLevels;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -60,7 +61,7 @@ final class ChannelWorld implements World {
 	}
 
 	@Override
-	public @NotNull Optional<String> dimension() {
+	public @NotNull Optional<Key> dimension() {
 		return level().map(Level::dimension);
 	}
 

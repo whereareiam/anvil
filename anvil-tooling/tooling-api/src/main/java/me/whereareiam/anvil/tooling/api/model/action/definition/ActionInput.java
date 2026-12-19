@@ -8,9 +8,7 @@ import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Declared scalar input; labels and defaults are optional.
@@ -74,20 +72,9 @@ public class ActionInput {
 		}
 		if (required && value.isBlank()) throw new IllegalArgumentException("Action input is required: " + name);
 		try {
-			switch (type) {
-				case TEXT -> { }
-				case INTEGER -> Long.parseLong(value);
-				case DECIMAL -> new BigDecimal(value);
-				case BOOLEAN -> {
-					if (!value.equalsIgnoreCase("true") && !value.equalsIgnoreCase("false")) throw new IllegalArgumentException();
-				}
-				case CHOICE -> {
-					if (!choices.contains(value)) throw new IllegalArgumentException();
-				}
-			}
+			type.check(value, choices);
 		} catch (IllegalArgumentException failure) {
-			throw new IllegalArgumentException("Invalid " + type.name().toLowerCase(Locale.ROOT)
-					+ " value for action input '" + name + "'", failure);
+			throw new IllegalArgumentException("Invalid " + type.word() + " value for action input '" + name + "'", failure);
 		}
 	}
 }

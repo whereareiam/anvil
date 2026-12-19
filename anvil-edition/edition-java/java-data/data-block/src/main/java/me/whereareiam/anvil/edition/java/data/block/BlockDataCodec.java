@@ -11,9 +11,11 @@ import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionSha
 import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement;
 import me.whereareiam.anvil.edition.java.data.block.model.movement.StuckSpeed;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
+import me.whereareiam.anvil.edition.java.data.block.type.BlockPropertyType;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import me.whereareiam.anvil.edition.java.data.block.type.MovementBehaviour;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.DataInputStream;
@@ -167,7 +169,7 @@ final class BlockDataCodec {
 	}
 
 	private static void writeBlock(DataOutputStream data, BlockType block) throws IOException {
-		data.writeUTF(block.name());
+		data.writeUTF(block.name().toString());
 		data.writeInt(block.minStateId());
 		data.writeInt(block.maxStateId());
 		data.writeInt(block.defaultStateId());
@@ -178,6 +180,7 @@ final class BlockDataCodec {
 		data.writeInt(block.properties().size());
 		for (BlockProperty property : block.properties()) {
 			data.writeUTF(property.name());
+			data.writeUTF(property.type().name());
 			data.writeInt(property.values().size());
 			for (String value : property.values())
 				data.writeUTF(value);
@@ -187,7 +190,7 @@ final class BlockDataCodec {
 	private static BlockType readBlock(DataInputStream data, int id) throws IOException {
 		BlockType.BlockTypeBuilder block = BlockType.builder()
 				.id(id)
-				.name(data.readUTF())
+				.name(Key.parse(data.readUTF()))
 				.minStateId(data.readInt())
 				.maxStateId(data.readInt())
 				.defaultStateId(data.readInt())
@@ -196,10 +199,11 @@ final class BlockDataCodec {
 				.movement(readMovement(data));
 		for (int count = data.readInt(), index = 0; index < count; index++) {
 			String name = data.readUTF();
+			BlockPropertyType type = BlockPropertyType.valueOf(data.readUTF());
 			List<String> values = new ArrayList<>();
 			for (int valueCount = data.readInt(); values.size() < valueCount; )
 				values.add(data.readUTF());
-			block.property(new BlockProperty(name, List.copyOf(values)));
+			block.property(new BlockProperty(name, type, List.copyOf(values)));
 		}
 
 		return block.build();

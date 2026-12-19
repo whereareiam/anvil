@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.dialogs.java;
 
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,13 +12,13 @@ import java.util.Map;
 /**
  * The custom actions one player's worker keeps, so their payloads never leave it: those of the dialog the server
  * shows the player and of the dialog registry its current connection sent, each under the handle the capability's
- * {@code DialogAction} carries and a click names. Handles are unique for the player, across its connections, so a
+ * custom action carries and a click names. Handles are unique for the player, across its connections, so a
  * click naming an action of a dialog or connection that is gone finds nothing. Methods synchronize on the instance,
  * since packets and clicks arrive on different threads.
  */
 final class ShownActions {
-	private final Map<Long, CustomAction> shown = new HashMap<>();
-	private final Map<Long, CustomAction> registry = new HashMap<>();
+	private final Map<Long, RetainedAction> shown = new HashMap<>();
+	private final Map<Long, RetainedAction> registry = new HashMap<>();
 	private long next;
 
 	/**
@@ -27,7 +28,7 @@ final class ShownActions {
 	 * @param payload the payload or additions the action declared, or {@code null} for none
 	 * @return the action's handle
 	 */
-	synchronized long retainShown(@NotNull String id, @Nullable NbtTag payload) {
+	synchronized long retainShown(@NotNull Key id, @Nullable NbtTag payload) {
 		return retain(shown, id, payload);
 	}
 
@@ -39,7 +40,7 @@ final class ShownActions {
 	 * @param payload the payload or additions the action declared, or {@code null} for none
 	 * @return the action's handle
 	 */
-	synchronized long retainRegistered(@NotNull String id, @Nullable NbtTag payload) {
+	synchronized long retainRegistered(@NotNull Key id, @Nullable NbtTag payload) {
 		return retain(registry, id, payload);
 	}
 
@@ -73,17 +74,17 @@ final class ShownActions {
 	 * @return the action
 	 * @throws IllegalStateException when the action is no longer kept
 	 */
-	synchronized @NotNull CustomAction find(long handle) {
-		CustomAction action = shown.containsKey(handle) ? shown.get(handle) : registry.get(handle);
+	synchronized @NotNull RetainedAction find(long handle) {
+		RetainedAction action = shown.containsKey(handle) ? shown.get(handle) : registry.get(handle);
 		if (action != null) return action;
 
 		throw new IllegalStateException("The pressed custom action " + handle
 				+ " is no longer shown: the server replaced or cleared its dialog, or the connection that showed it ended");
 	}
 
-	private long retain(Map<Long, CustomAction> actions, String id, @Nullable NbtTag payload) {
+	private long retain(Map<Long, RetainedAction> actions, Key id, @Nullable NbtTag payload) {
 		long handle = ++next;
-		actions.put(handle, new CustomAction(id, payload));
+		actions.put(handle, new RetainedAction(id, payload));
 
 		return handle;
 	}
@@ -92,8 +93,8 @@ final class ShownActions {
 	 * A kept custom action: its click ID and the payload or additions it declared, or {@code null} for none.
 	 */
 	@Value
-	static class CustomAction {
-		@NotNull String id;
+	static class RetainedAction {
+		@NotNull Key id;
 		@Nullable NbtTag payload;
 	}
 }

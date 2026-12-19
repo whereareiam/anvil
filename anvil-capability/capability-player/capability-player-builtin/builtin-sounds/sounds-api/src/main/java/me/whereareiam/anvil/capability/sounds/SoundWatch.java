@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.sounds;
 import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.sounds.model.HeardSound;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -12,12 +13,13 @@ import java.util.function.Predicate;
 /**
  * Follows the sounds a player hears from the moment the watch was created. Each wait continues after the sound the
  * previous one found, so a sound played again is matched once per wait and never by an occurrence from before the
- * watch. A key without a namespace means the {@code minecraft} namespace.
+ * watch.
  *
  * <pre>{@code
  * SoundWatch sounds = alice.capability(Sounds.class).watch();
  * messages.command("example announce");
- * HeardSound ping = sounds.heard(sound -> sound.is("block.note_block.pling") && sound.pitch() > 1F, timeout);
+ * HeardSound ping = sounds.heard(
+ *         sound -> sound.is(Key.minecraft("block.note_block.pling")) && sound.pitch() > 1F, timeout);
  * }</pre>
  */
 public interface SoundWatch {
@@ -27,7 +29,7 @@ public interface SoundWatch {
 	 * @param key sound key, such as {@code entity.player.levelup} or {@code myplugin:alert}
 	 * @return the matching sound
 	 */
-	default @NotNull HeardSound heard(@NotNull String key) {
+	default @NotNull HeardSound heard(@NotNull Key key) {
 		return heard(key, SimulatedPlayer.DEFAULT_TIMEOUT);
 	}
 
@@ -39,7 +41,7 @@ public interface SoundWatch {
 	 * @return the matching sound
 	 * @throws IllegalStateException when no such sound is heard in time
 	 */
-	default @NotNull HeardSound heard(@NotNull String key, @NotNull Duration timeout) {
+	default @NotNull HeardSound heard(@NotNull Key key, @NotNull Duration timeout) {
 		return heard(sound -> sound.is(key), timeout);
 	}
 
@@ -60,7 +62,7 @@ public interface SoundWatch {
 	 * @param duration how long no such sound may be heard
 	 * @throws IllegalStateException as soon as such a sound has been heard since the previous wait
 	 */
-	default void neverHeard(@NotNull String key, @NotNull Duration duration) {
+	default void neverHeard(@NotNull Key key, @NotNull Duration duration) {
 		neverHeard(sound -> sound.is(key), duration);
 	}
 

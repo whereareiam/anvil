@@ -92,8 +92,15 @@ class WorkerClasspathTest {
 			assertTrue(entries.contains(capability.toAbsolutePath()));
 			assertTrue(entries.size() > 1);
 		}
-		try (var remote = new URLClassLoader(new URL[]{URI.create("https://repository.example/remote.jar").toURL()}, null)) {
-			assertThrows(IllegalArgumentException.class, () -> WorkerClasspath.hostEntries(remote));
+		URL remoteJar = URI.create("https://repository.example/remote.jar").toURL();
+		try (var remote = new URLClassLoader(new URL[]{remoteJar}, null)) {
+			var refused = assertThrows(IllegalArgumentException.class, () -> WorkerClasspath.hostEntries(remote));
+			assertEquals("Worker classpath requires local file URLs: " + remoteJar, refused.getMessage());
+		}
+		URL jarEntry = URI.create("jar:" + capability.toUri() + "!/classes/").toURL();
+		try (var nested = new URLClassLoader(new URL[]{jarEntry}, null)) {
+			var refused = assertThrows(IllegalArgumentException.class, () -> WorkerClasspath.hostEntries(nested));
+			assertEquals("Worker classpath requires local file URLs: " + jarEntry, refused.getMessage());
 		}
 	}
 

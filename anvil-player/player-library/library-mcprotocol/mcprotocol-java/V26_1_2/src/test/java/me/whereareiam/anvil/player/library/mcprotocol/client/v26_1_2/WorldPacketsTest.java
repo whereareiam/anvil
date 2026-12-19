@@ -46,11 +46,11 @@ class WorldPacketsTest {
 				0, new ClockNetworkState(13000, 0.5F, 1),
 				1, new ClockNetworkState(40, 0, 0))));
 
-		assertEquals("minecraft:world_clock", registry.registry());
+		assertEquals(me.whereareiam.anvil.player.api.model.Key.minecraft("world_clock"), registry.registry());
 		assertEquals(ClientboundSetTime.builder()
 				.gameTime(500)
-				.clockUpdate("minecraft:overworld", new ClockState(13000, 0.5F, 1))
-				.clockUpdate("minecraft:the_end", new ClockState(40, 0, 0))
+				.clockUpdate(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), new ClockState(13000, 0.5F, 1))
+				.clockUpdate(me.whereareiam.anvil.player.api.model.Key.minecraft("the_end"), new ClockState(40, 0, 0))
 				.build(), time);
 		assertNull(time.dayTime());
 	}
@@ -74,10 +74,11 @@ class WorldPacketsTest {
 						.build())
 		)));
 
-		assertEquals(DimensionType.known("minecraft:overworld").toBuilder().defaultClock("minecraft:overworld").build(),
+		assertEquals(DimensionType.known(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld")).toBuilder()
+				.defaultClock(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld")).build(),
 				respawnInto(0).dimensionType());
 		assertNull(respawnInto(1).dimensionType().defaultClock());
-		assertEquals("example:slow", respawnInto(2).dimensionType().defaultClock());
+		assertEquals(me.whereareiam.anvil.player.api.model.Key.of("example", "slow"), respawnInto(2).dimensionType().defaultClock());
 	}
 
 	private ClientboundRespawn respawnInto(int type) {

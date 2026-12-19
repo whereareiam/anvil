@@ -30,9 +30,11 @@ public final class CookiePackets implements PacketTranslation<Packet> {
 
 	@Override
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
-		if (packet instanceof ClientboundCookieRequestPacket request) return new ClientboundCookieRequest(request.getKey().asString());
+		if (packet instanceof ClientboundCookieRequestPacket request)
+			return new ClientboundCookieRequest(me.whereareiam.anvil.player.api.model.Key.parse(request.getKey().asString()));
 		if (packet instanceof ClientboundStoreCookiePacket store)
-			return new ClientboundStoreCookie(store.getKey().asString(), store.getPayload());
+			return new ClientboundStoreCookie(me.whereareiam.anvil.player.api.model.Key.parse(store.getKey().asString()),
+					store.getPayload());
 
 		return null;
 	}
@@ -41,6 +43,6 @@ public final class CookiePackets implements PacketTranslation<Packet> {
 	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
 		if (!(packet instanceof ServerboundCookieResponse response)) return null;
 
-		return new ServerboundCookieResponsePacket(Key.key(response.key()), response.payload());
+		return new ServerboundCookieResponsePacket(Key.key(response.key().toString()), response.payload());
 	}
 }

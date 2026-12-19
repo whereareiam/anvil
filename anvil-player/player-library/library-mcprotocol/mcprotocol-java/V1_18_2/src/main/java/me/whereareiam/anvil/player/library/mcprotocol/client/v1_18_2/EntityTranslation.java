@@ -2,6 +2,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.EntityMetadata;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.ItemStack;
+import com.github.steveice10.mc.protocol.data.game.entity.metadata.type.BooleanEntityMetadata;
+import com.github.steveice10.mc.protocol.data.game.entity.metadata.type.ByteEntityMetadata;
 import com.github.steveice10.mc.protocol.data.game.entity.type.EntityType;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
@@ -72,6 +74,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 
 	private final @NotNull ComponentTranslator text;
 	private final @NotNull ItemTranslator items;
+	private final @NotNull RegistryTranslator registries;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -159,7 +162,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		return ClientboundAddEntity.builder()
 				.entityId(new EntityId(entityId))
 				.uniqueId(uniqueId)
-				.type(ValueTranslator.entityType(type))
+				.type(registries.entityType(type))
 				.position(position)
 				.yaw(yaw)
 				.pitch(pitch)
@@ -184,7 +187,7 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		List<EntityDataValue> values = new ArrayList<>();
 		for (EntityMetadata<?, ?> entry : metadata) {
 			EntityDataField field = layout.field(type, entry.getId());
-			EntityDataValue value = field == null ? null : value(field, entry.getValue());
+			EntityDataValue value = field == null ? null : value(field, entry);
 			if (value != null) values.add(value);
 		}
 
@@ -195,15 +198,25 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 	 * Reads the value an index carries; a value of another kind than the table names, which only a server of another
 	 * release sends, is left out. A release without displays names no index that carries a display's text.
 	 */
-	private @Nullable EntityDataValue value(EntityDataField field, @Nullable Object value) {
+	private @Nullable EntityDataValue value(EntityDataField field, EntityMetadata<?, ?> entry) {
 		return switch (field) {
-			case SHARED_FLAGS -> value instanceof Byte flags ? SharedFlags.of(flags) : null;
-			case CUSTOM_NAME -> value instanceof Optional<?> name ? customName(name) : null;
-			case CUSTOM_NAME_VISIBLE -> value instanceof Boolean visible ? new CustomNameVisible(visible) : null;
-			case SHOWN_ITEM -> value == null || value instanceof ItemStack
-					? new ShownItem(items.item((ItemStack) value))
+			case SHARED_FLAGS -> entry instanceof ByteEntityMetadata flags ? SharedFlags.of(flags.getPrimitiveValue()) : null;
+			case CUSTOM_NAME -> entry.getValue() instanceof Optional<?> name ? customName(name) : null;
+			case CUSTOM_NAME_VISIBLE -> entry instanceof BooleanEntityMetadata visible
+					? new CustomNameVisible(visible.getPrimitiveValue())
 					: null;
-			case DISPLAY_TEXT -> value instanceof Component component ? new DisplayText(text.translate(component).plain()) : null;
+			case SHOWN_ITEM -> shownItem(entry);
+			case DISPLAY_TEXT -> entry.getValue() instanceof Component component
+					? new DisplayText(text.translate(component).plain())
+					: null;
+		};
+	}
+
+	private @Nullable ShownItem shownItem(EntityMetadata<?, ?> entry) {
+		return switch (entry.getValue()) {
+			case null -> new ShownItem(items.item(null));
+			case ItemStack stack -> new ShownItem(items.item(stack));
+			default -> null;
 		};
 	}
 

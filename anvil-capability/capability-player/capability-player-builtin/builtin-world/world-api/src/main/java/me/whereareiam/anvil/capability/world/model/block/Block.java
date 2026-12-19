@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Value;
 import me.whereareiam.anvil.capability.world.exception.UnknownBlockNameException;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,7 +18,7 @@ import java.util.Optional;
  *
  * <pre>{@code
  * Block door = world.blocks().block(new BlockPosition(12, 64, -3)).orElseThrow();
- * assertEquals("minecraft:oak_door", door.name());
+ * assertEquals(Key.minecraft("oak_door"), door.name());
  * assertEquals(Optional.of("true"), door.property("open"));
  * }</pre>
  */
@@ -60,12 +61,12 @@ public class Block {
 	}
 
 	/**
-	 * Returns the block's name with its namespace.
+	 * Returns the block's key.
 	 *
-	 * @return the name, such as {@code minecraft:stone}
+	 * @return the key, such as {@code minecraft:stone}
 	 * @throws UnknownBlockNameException when Anvil cannot name the state
 	 */
-	public @NotNull String name() {
+	public @NotNull Key name() {
 		return requireIdentity().name();
 	}
 

@@ -40,25 +40,29 @@ class ConnectionPacketsTest {
 
 	@Test
 	void recordsTheLevelOfEachRespawnForTheConnectionsOtherTranslations() {
-		synchronize(new RegistryEntry("minecraft:overworld", null), new RegistryEntry("minecraft:the_nether", null));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), null),
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"), null));
 
 		ClientboundRespawn respawn = respawnInto(1);
 
-		assertEquals(Optional.of(new Level("minecraft:overworld", respawn.dimensionType())), level.current());
+		assertEquals(Optional.of(new Level(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), respawn.dimensionType())),
+				level.current());
 	}
 
 	@Test
 	void namesTheJoinedLevelsTypeByItsIdInTheRegistryTheConfigurationSynchronized() {
-		synchronize(new RegistryEntry("minecraft:overworld", null), new RegistryEntry("example:void",
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), null),
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "void"),
 				described(0, 128).with("effects", new NbtString("minecraft:the_end"))));
 
 		assertEquals(ClientboundLogin.builder()
 				.entityId(new EntityId(42))
-				.level("minecraft:overworld")
-				.level("minecraft:arena")
+				.level(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"))
+				.level(me.whereareiam.anvil.player.api.model.Key.minecraft("arena"))
 				.hardcore(true)
-				.dimension("minecraft:arena")
-				.dimensionType(DimensionType.withEffects("example:void", "minecraft:the_end", 0, 128))
+				.dimension(me.whereareiam.anvil.player.api.model.Key.minecraft("arena"))
+				.dimensionType(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.of("example", "void"),
+						me.whereareiam.anvil.player.api.model.Key.minecraft("the_end"), 0, 128))
 				.flat(true)
 				.showDeathScreen(false)
 				.build(), packets.decode(new ClientboundLoginPacket(42, true,
@@ -68,7 +72,7 @@ class ConnectionPacketsTest {
 
 	@Test
 	void namesTheGameModeOfEachLoginAndRespawn() {
-		synchronize(new RegistryEntry("minecraft:overworld", null));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), null));
 
 		ClientboundLogin login = (ClientboundLogin) packets.decode(new ClientboundLoginPacket(42, false,
 				new Key[]{Key.key("minecraft", "overworld")}, 20, 10, 10, false, true, false,
@@ -86,43 +90,50 @@ class ConnectionPacketsTest {
 
 	@Test
 	void takesAVanillaTypeWithoutDescriptionFromTheClientsOwnDataPack() {
-		synchronize(new RegistryEntry("minecraft:overworld", null), new RegistryEntry("minecraft:the_nether", null));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), null),
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"), null));
 
 		assertEquals(ClientboundRespawn.builder()
-				.dimension("minecraft:the_nether")
-				.dimensionType(DimensionType.withEffects("minecraft:the_nether", "minecraft:the_nether", 0, 256)
+				.dimension(me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"))
+				.dimensionType(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"),
+						me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"), 0, 256)
 						.toBuilder()
 						.fastLava(true)
 						.build())
 				.debug(true)
 				.build(), packets.decode(new ClientboundRespawnPacket(spawnIn(Key.key("minecraft", "the_nether"), 1, true,
 				false), false, false)));
-		assertEquals(DimensionType.withEffects("minecraft:overworld", "minecraft:overworld", -64, 384), respawnInto(0)
+		assertEquals(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"),
+				me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), -64, 384), respawnInto(0)
 				.dimensionType());
 	}
 
 	@Test
 	void takesTheOverworldsEffectsForADescriptionThatNamesNone() {
-		synchronize(new RegistryEntry("example:plain", described(-16, 64)));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "plain"), described(-16, 64)));
 
-		assertEquals(DimensionType.withEffects("example:plain", "minecraft:overworld", -16, 64),
+		assertEquals(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.of("example", "plain"),
+				me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), -16, 64),
 				respawnInto(0).dimensionType());
 	}
 
 	@Test
 	void leavesTheSkyAndShadingOfAModsEffectsUnknown() {
-		synchronize(new RegistryEntry("example:modded",
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "modded"),
 				described(0, 256).with("effects", new NbtString("example:fog"))));
 
-		assertEquals(DimensionType.builder().key("example:modded").minY(0).height(256).build(),
+		assertEquals(DimensionType.builder().key(me.whereareiam.anvil.player.api.model.Key.of("example",
+				"modded")).minY(0).height(256).build(),
 				respawnInto(0).dimensionType());
 	}
 
 	@Test
 	void readsFastLavaFromTheUltrawarmFlagOfADescriptionAndNotFromAnAttributeThisReleaseLacks() {
 		NbtCompound attribute = NbtCompound.EMPTY.with("minecraft:gameplay/fast_lava", NbtByte.of(true));
-		synchronize(new RegistryEntry("example:hot", described(0, 256).with("ultrawarm", NbtByte.of(true))),
-				new RegistryEntry("example:attributed", described(0, 256).with("attributes", attribute)));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "hot"),
+				described(0, 256).with("ultrawarm", NbtByte.of(true))),
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "attributed"),
+						described(0, 256).with("attributes", attribute)));
 
 		assertTrue(respawnInto(0).dimensionType().fastLava());
 		assertFalse(respawnInto(1).dimensionType().fastLava());
@@ -130,7 +141,8 @@ class ConnectionPacketsTest {
 
 	@Test
 	void refusesADescriptionWithoutItsUltrawarmFlag() {
-		synchronize(new RegistryEntry("example:unflagged", NbtCompound.EMPTY.with("min_y", new NbtInt(0))
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "unflagged"),
+				NbtCompound.EMPTY.with("min_y", new NbtInt(0))
 				.with("height", new NbtInt(256))));
 
 		assertThrows(IllegalStateException.class, () -> respawnInto(0));
@@ -138,22 +150,23 @@ class ConnectionPacketsTest {
 
 	@Test
 	void refusesATypeTheConfigurationDidNotList() {
-		registries.record(new ClientboundRegistryData("minecraft:dialog", List.of(
-				new RegistryEntry("example:menu", NbtCompound.EMPTY))));
+		registries.record(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dialog"), List.of(
+				new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "menu"), NbtCompound.EMPTY))));
 
 		assertThrows(IllegalStateException.class, () -> respawnInto(0));
 	}
 
 	@Test
 	void refusesATypeNoVanillaClientKnowsSentWithoutItsDescription() {
-		synchronize(new RegistryEntry("example:modded", null));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "modded"), null));
 
 		assertThrows(IllegalStateException.class, () -> respawnInto(0));
 	}
 
 	@Test
 	void refusesADescriptionWithoutBlockHeights() {
-		synchronize(new RegistryEntry("example:flat", NbtCompound.EMPTY.with("height", new NbtInt(256))));
+		synchronize(new RegistryEntry(me.whereareiam.anvil.player.api.model.Key.of("example", "flat"),
+				NbtCompound.EMPTY.with("height", new NbtInt(256))));
 
 		assertThrows(IllegalStateException.class, () -> respawnInto(0));
 	}
@@ -172,7 +185,8 @@ class ConnectionPacketsTest {
 	}
 
 	private void synchronize(RegistryEntry... types) {
-		registries.record(new ClientboundRegistryData("minecraft:dimension_type", List.of(types)));
+		registries.record(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dimension_type"),
+				List.of(types)));
 	}
 
 	private ClientboundRespawn respawnInto(int type) {

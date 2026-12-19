@@ -2,7 +2,9 @@ package me.whereareiam.anvil.edition.java.data.block.model;
 
 import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
+import me.whereareiam.anvil.edition.java.data.block.type.BlockPropertyType;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BlockTypeTest {
 	private final BlockType step = BlockType.builder()
-			.id(1).name("minecraft:step").minStateId(10).maxStateId(15).defaultStateId(13)
-			.property(new BlockProperty("half", List.of("top", "bottom", "middle")))
-			.property(new BlockProperty("waterlogged", List.of("true", "false")))
+			.id(1).name(Key.minecraft("step")).minStateId(10).maxStateId(15).defaultStateId(13)
+			.property(new BlockProperty("half", BlockPropertyType.ENUM, List.of("top", "bottom", "middle")))
+			.property(new BlockProperty("waterlogged", BlockPropertyType.BOOL, List.of("true", "false")))
 			.kind(BlockKind.OTHER).collision(CollisionKind.FIXED)
 			.movement(BlockMovement.builder().friction(0.6F).speedFactor(1.0F).jumpFactor(1.0F).build())
 			.build();

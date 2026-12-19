@@ -175,7 +175,9 @@ types.
 
 `OperationRegistry` registers a typed handler for an `OperationDescriptor`. Every library's worker runs extensions
 through the worker kits: `player-worker`'s `WorkerExtensions` enforces binding-time registration,
-unique namespaced operation IDs, unavailability and cleanup, `NativeSessionBindings` follows session generations,
+unique namespaced operation IDs, unavailability and cleanup, and installs an extension whose session type is
+`NoNativeSession` for every library and one naming a session class only where it fits, `ConnectionBindings` follows a
+player's connections and `NativeSessionBindings` its session generations,
 and Java Edition's `protocol-worker`'s `JavaPacketDispatcher` is the player's `JavaProtocol` over the library's
 `JavaConnection`, which keeps the player's `JavaWorld` from the packets it delivers and tells the library through
 `wants` which costly packets to decode. The MCProtocol worker adds only its client, segments and transport: `WorkerMessageCodec` owns

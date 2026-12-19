@@ -16,6 +16,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Versioned JSON-lines protocol. A serialized command worker owns mutations while snapshots
@@ -29,7 +30,7 @@ public final class ToolingProtocol {
 	private final ToolingOperationRegistry operations;
 	private final ExecutorService commands = Executors.newSingleThreadExecutor();
 	private final ScheduledExecutorService events = Executors.newSingleThreadScheduledExecutor();
-	private final Object dispatch = new Object();
+	private final ReentrantLock dispatch = new ReentrantLock();
 	private final AtomicBoolean closed = new AtomicBoolean();
 	private long cancellation;
 	private @Nullable Thread executing;
@@ -81,13 +82,16 @@ public final class ToolingProtocol {
 
 				var operation = operations.find(request.operation());
 				long generation;
-				synchronized (dispatch) {
+				dispatch.lock();
+				try {
 					if (operation != null && operation.cancelsPending()) {
 						cancellation++;
 						if (executing != null && activeOperation != null && activeOperation.cancellable())
 							executing.interrupt();
 					}
 					generation = cancellation;
+				} finally {
+					dispatch.unlock();
 				}
 				commands.execute(() -> execute(request, operation, generation));
 				writer.queued(request.id());
@@ -110,20 +114,25 @@ public final class ToolingProtocol {
 		String id = request.id();
 		try {
 			if (operation == null) throw new IllegalArgumentException("Unknown tooling operation: " + request.operation());
-			synchronized (dispatch) {
+			dispatch.lock();
+			try {
 				if (operation.cancellable() && generation != cancellation)
 					throw new CancellationException("Request was cancelled before execution");
 				executing = Thread.currentThread();
 				activeOperation = operation;
+			} finally {
+				dispatch.unlock();
 			}
-			Object result = operation.execute(request, reader);
-			writer.success(id, result);
+			writer.success(id, operation.execute(request, reader));
 		} catch (IOException | RuntimeException | Error failure) {
 			writer.failure(id, failure);
 		} finally {
-			synchronized (dispatch) {
+			dispatch.lock();
+			try {
 				executing = null;
 				activeOperation = null;
+			} finally {
+				dispatch.unlock();
 			}
 		}
 	}

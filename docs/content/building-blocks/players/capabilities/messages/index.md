@@ -54,7 +54,7 @@ Three of its rules catch tests that send chat:
   ```java
   DimensionWatch dimensions = player.capability(World.class).watch();
   console.sendCommand("execute in minecraft:the_nether run tp " + player.name() + " 0 120 0");
-  dimensions.entered("minecraft:the_nether");
+  dimensions.entered(Key.minecraft("the_nether"));
   messages.command("spawn");
   ```
 

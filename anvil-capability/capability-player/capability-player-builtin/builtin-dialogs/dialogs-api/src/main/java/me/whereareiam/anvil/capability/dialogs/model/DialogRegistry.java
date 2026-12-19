@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.dialogs.model;
 import lombok.Value;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.RegistryDialog;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +48,7 @@ public class DialogRegistry {
 	 * @param name registry name, such as {@code example:rules}
 	 * @return the dialog, or {@code null} when the registry has no data for it
 	 */
-	public @Nullable Dialog find(@NotNull String name) {
+	public @Nullable Dialog find(@NotNull Key name) {
 		for (int id = 0; id < dialogs.size(); id++) {
 			RegistryDialog entry = dialogs.get(id);
 			if (entry.name().equals(name) && entry.dialog() != null)

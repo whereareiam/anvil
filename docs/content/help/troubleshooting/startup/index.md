@@ -18,7 +18,7 @@ out, inspect its `anvil-console.log` before raising the readiness deadline.
 | Local or named server has no native version           | Set the server declaration's `minecraftVersion`                                               |
 | Mutable distribution rejected                         | Select an explicit provider build or content checksum for automated runs                      |
 | Checksum mismatch                                     | Check the chosen source and expected pin; do not replace the pin merely to silence validation |
-| Artifact resolves to zero or multiple files           | Register the exact producer output and check transitive artifact notation                     |
+| Artifact resolves to zero or multiple files           | Register the exact producer output and check the artifact's registration                  |
 | Two processes resolve to the same workspace directory | Choose distinct directory-safe names: `server/a` and `server?a` both become `server-a`        |
 | Offline artifact/metadata is missing                  | Prepare the exact inputs with downloads enabled, then retry offline                           |
 

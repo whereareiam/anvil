@@ -1,16 +1,16 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 
+import com.github.steveice10.mc.protocol.data.MagicValues;
 import com.github.steveice10.mc.protocol.data.game.command.CommandNode;
-import com.github.steveice10.mc.protocol.data.game.command.SuggestionType;
-import net.kyori.adventure.key.Key;
+import com.github.steveice10.mc.protocol.data.game.command.CommandParser;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
-
 /**
- * Commands of the MCProtocolLib 1.18.2 release, which marks a node without a redirect with a negative index and names
- * a node's suggestions by a constant, whose key is its lowercase name in the {@code minecraft} namespace.
+ * Commands of the MCProtocolLib 1.18.2 release, which marks a node without a redirect with a negative index. The wire
+ * names a node's parser and suggestions by their keys, which the library reads into its constants through its
+ * {@link MagicValues} table and gives back through the same table.
  */
 final class CommandPackets extends CommandTranslation {
 	@Override
@@ -19,10 +19,16 @@ final class CommandPackets extends CommandTranslation {
 	}
 
 	@Override
-	protected @Nullable String suggestions(@NotNull CommandNode node) {
-		SuggestionType suggestions = node.getSuggestionType();
-		if (suggestions == null) return null;
+	protected @Nullable Key parser(@Nullable CommandParser parser) {
+		return key(parser);
+	}
 
-		return Key.key(Key.MINECRAFT_NAMESPACE, suggestions.name().toLowerCase(Locale.ROOT)).asString();
+	@Override
+	protected @Nullable Key suggestions(@NotNull CommandNode node) {
+		return key(node.getSuggestionType());
+	}
+
+	private static @Nullable Key key(@Nullable Enum<?> constant) {
+		return constant == null ? null : Key.parse(MagicValues.value(String.class, constant));
 	}
 }

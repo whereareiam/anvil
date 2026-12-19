@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.api.model.text;
 
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.click.RunCommandClick;
 import me.whereareiam.anvil.player.api.model.text.content.KeybindContent;
 import me.whereareiam.anvil.player.api.model.text.content.LiteralContent;
@@ -61,7 +62,7 @@ class TextTest {
 		Text message = Text.builder()
 				.content(new KeybindContent("key.jump"))
 				.child(Text.builder().content(new ScoreContent("Alice", "kills")).build())
-				.child(Text.builder().content(new SpriteContent("minecraft:blocks", "minecraft:block/stone")).build())
+				.child(Text.builder().content(new SpriteContent(Key.minecraft("blocks"), Key.minecraft("block/stone"))).build())
 				.build();
 
 		assertEquals("key.jump", message.plain());

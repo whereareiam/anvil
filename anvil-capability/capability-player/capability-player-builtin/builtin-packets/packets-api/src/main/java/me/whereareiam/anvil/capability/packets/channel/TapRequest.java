@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.capability.packets.channel;
 
 import lombok.Value;
+import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
 /**
  * A tap the host asks the player's worker to open, under an ID the host chose, which the worker's
- * {@link TappedFrame}s name and {@link PacketsChannel#UNTAP} closes. Packet classes cross as their kinds in the
- * protocol's {@code ClientboundPackets} catalog.
+ * {@link TappedFrame}s name and {@link PacketsChannel#UNTAP} closes.
  */
 @Value
 public class TapRequest {
@@ -21,9 +21,9 @@ public class TapRequest {
 	 */
 	boolean every;
 	/**
-	 * The kinds of the packet values the tap takes.
+	 * The classes of the packet values the tap takes.
 	 */
-	@NotNull Set<String> kinds;
+	@NotNull Set<Class<? extends ClientboundPacket>> types;
 	/**
 	 * The minecraft-data names of the packets the tap takes.
 	 */

@@ -1,0 +1,8 @@
+Anvil's registry data (me/whereareiam/anvil/edition/java/data/registry/registries-<protocol>.dat) holds the
+registry keys and numeric IDs of Minecraft: Java Edition registries: entity types, mob effects, menus, command
+argument types, items and sound events. It is generated from the data reports of the vanilla Minecraft server
+(java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports, reports/registries.json), whose JAR
+registry-data.toml pins by the SHA-1 Mojang's version manifest names. Only the keys and IDs are kept; no part of
+the server, its libraries, the client, mappings or decompiled sources is part of Anvil.
+
+Minecraft is a trademark of Mojang Synergies AB. Anvil is not affiliated with Mojang or Microsoft.

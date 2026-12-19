@@ -3,6 +3,10 @@ package me.whereareiam.anvil.capability.dialogs.java;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.ChoiceValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.NumberValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.TextValue;
+import me.whereareiam.anvil.capability.dialogs.model.input.ToggleValue;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtFloat;
@@ -16,14 +20,10 @@ import java.util.List;
 /**
  * Builds the payload of a custom click as the client does: the compound the action declared, or an empty one when it
  * declared none, with the value of each input put in under the input's key, replacing a declared entry with the same
- * key. The capability holds each value as the text {@code DialogInput#initial()} writes; it is turned into a tag
- * here.
+ * key, as the tag its kind writes.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class ClickPayload {
-	private static final String CHECKED = "true";
-	private static final String UNCHECKED = "false";
-
 	/**
 	 * Builds a click's payload.
 	 *
@@ -31,8 +31,7 @@ final class ClickPayload {
 	 * @param values the input values in input order, empty for a static custom click
 	 * @return the payload: a text or option as a string tag, a checkbox as a byte tag of {@code 1} or {@code 0} and a
 	 * slider as a float tag
-	 * @throws IllegalArgumentException when the declared payload is not a compound or a value does not fit its input's
-	 *                                  type
+	 * @throws IllegalArgumentException when the declared payload is not a compound
 	 */
 	static @NotNull NbtCompound of(@Nullable NbtTag declared, @NotNull List<DialogValue> values) {
 		NbtCompound payload = declared == null ? NbtCompound.EMPTY : compound(declared);
@@ -48,38 +47,11 @@ final class ClickPayload {
 	}
 
 	private static NbtTag tag(DialogValue value) {
-		return switch (value.type()) {
-			case TEXT, SINGLE_OPTION -> new NbtString(value.value());
-			case BOOLEAN -> NbtByte.of(checkbox(value));
-			case NUMBER_RANGE -> new NbtFloat(slider(value));
-			case OTHER ->
-					throw new IllegalArgumentException("Input " + value.key() + " has a type Anvil does not know");
+		return switch (value.value()) {
+			case TextValue text -> new NbtString(text.text());
+			case ChoiceValue choice -> new NbtString(choice.option());
+			case ToggleValue toggle -> NbtByte.of(toggle.checked());
+			case NumberValue number -> new NbtFloat(number.number());
 		};
-	}
-
-	/**
-	 * Parses a checkbox's value, which is {@code true} or {@code false}.
-	 *
-	 * @throws IllegalArgumentException for any other text
-	 */
-	private static boolean checkbox(DialogValue value) {
-		if (value.value().equals(CHECKED)) return true;
-		if (value.value().equals(UNCHECKED)) return false;
-
-		throw new IllegalArgumentException("Input " + value.key() + " holds true or false, not " + value.value());
-	}
-
-	/**
-	 * Parses a slider's value, a decimal number such as {@code 2.5} or {@code 3}.
-	 *
-	 * @throws IllegalArgumentException when the text is no number
-	 */
-	private static float slider(DialogValue value) {
-		try {
-			return Float.parseFloat(value.value());
-		} catch (NumberFormatException failure) {
-			throw new IllegalArgumentException("Input " + value.key() + " holds a number, not " + value.value(),
-					failure);
-		}
 	}
 }

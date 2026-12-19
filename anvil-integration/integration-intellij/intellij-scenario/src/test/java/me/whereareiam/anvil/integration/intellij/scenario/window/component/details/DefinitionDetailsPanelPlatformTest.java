@@ -20,6 +20,7 @@ import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.text.View;
 
+import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
@@ -210,7 +211,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 						.name("velocity-paper-1.21.11")
 						.displayName("Velocity with Paper 1.21.11")
 						.description("A Velocity proxy wired to separate lobby and game servers.")
-						.category("Proxy networks")
+						.category(ScenarioCategory.of("Proxy networks"))
 						.build();
 		details.showEnvironment(
 				scenario,

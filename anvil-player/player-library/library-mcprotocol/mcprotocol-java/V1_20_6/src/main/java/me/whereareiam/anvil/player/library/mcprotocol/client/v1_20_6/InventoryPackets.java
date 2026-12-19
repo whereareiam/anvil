@@ -29,8 +29,12 @@ public final class InventoryPackets extends InventoryTranslation {
 	 * @param text translates the release's text components
 	 * @param items translates the release's item stacks
 	 */
-	public InventoryPackets(@NotNull ComponentTranslator text, @NotNull ItemTranslator items) {
-		super(text, items);
+	public InventoryPackets(
+			@NotNull ComponentTranslator text,
+			@NotNull ItemTranslator items,
+			@NotNull RegistryTranslator registries
+	) {
+		super(text, items, registries);
 	}
 
 	/**

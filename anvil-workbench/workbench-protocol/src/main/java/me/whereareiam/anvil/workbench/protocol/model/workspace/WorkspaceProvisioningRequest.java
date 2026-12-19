@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.workbench.protocol.model.workspace;
 
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 
 /**
@@ -7,7 +8,7 @@ import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
  *
  * @param <R> type of the workbench's answer
  */
-public sealed interface WorkspaceProvisioningRequest<R> extends WorkbenchRequest<R>
+public sealed interface WorkspaceProvisioningRequest<R extends WorkbenchAnswer> extends WorkbenchRequest<R>
 		permits LayoutWorkspaces, PrepareWorkspace, RefreshWorkspace, FinishWorkspace, RecreateRunDirectory, FinishRunDirectory,
 		DeleteRunDirectory {
 }

@@ -28,6 +28,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundForgetLevelChunk;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 
@@ -65,7 +66,7 @@ final class EchoServer {
 			ClientboundBlockUpdate.class,
 			ClientboundSectionBlocksUpdate.class
 	);
-	private static final String OVERWORLD = "minecraft:overworld";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
 	/**
 	 * The global ID of stone's state in every release since Minecraft 1.13.
 	 */

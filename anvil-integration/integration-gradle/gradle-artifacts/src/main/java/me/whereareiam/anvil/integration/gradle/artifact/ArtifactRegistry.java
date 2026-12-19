@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.integration.gradle.artifact;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.gradle.artifact.type.ArtifactNotation;
 import org.gradle.api.Named;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Configuration;
@@ -27,7 +28,14 @@ public final class ArtifactRegistry {
 	private final @NotNull Map<String, FileCollection> artifacts = new LinkedHashMap<>();
 	private final @NotNull List<BiConsumer<String, FileCollection>> listeners = new ArrayList<>();
 
-	public void register(@NotNull String name, Object notation) {
+	/**
+	 * Registers one named artifact and tells every listener of it.
+	 *
+	 * @param name the artifact's name, of letters, digits, {@code .}, {@code _} and {@code -}
+	 * @param notation what the artifact is built from
+	 * @throws IllegalArgumentException when the name has other characters or is registered already
+	 */
+	public void register(@NotNull String name, @NotNull ArtifactNotation notation) {
 		Objects.requireNonNull(name, "name");
 		if (!name.matches("[A-Za-z0-9_.-]+"))
 			throw new IllegalArgumentException("Anvil artifact names may contain only letters, digits, '.', '_' and '-'");
@@ -35,11 +43,11 @@ public final class ArtifactRegistry {
 		if (artifacts.containsKey(name)) throw new IllegalArgumentException("Duplicate Anvil artifact: " + name);
 
 		FileCollection files = switch (notation) {
-			case Project producer -> jar(project.getDependencies().project(Map.of("path", producer.getPath())));
-			case Dependency dependency -> jar(dependency);
-			case CharSequence value when value.toString().chars().filter(character -> character == ':').count() >= 2 ->
-					jar(project.getDependencies().create(value.toString()));
-			case null, default -> project.files(notation);
+			case ArtifactNotation.ProjectArtifact producer ->
+					jar(project.getDependencies().project(Map.of("path", producer.getProject().getPath())));
+			case ArtifactNotation.DependencyArtifact dependency -> jar(dependency.getDependency());
+			case ArtifactNotation.Coordinate coordinate -> jar(project.getDependencies().create(coordinate.getCoordinate()));
+			case ArtifactNotation.Files given -> given.getFiles();
 		};
 
 		artifacts.put(name, files);
@@ -66,6 +74,11 @@ public final class ArtifactRegistry {
 		return project.getObjects().named(type, name);
 	}
 
+	/**
+	 * Tells a listener of every artifact registered so far and of each one registered later.
+	 *
+	 * @param listener receives each artifact's name and files
+	 */
 	public void onRegistered(@NotNull BiConsumer<String, FileCollection> listener) {
 		listeners.add(listener);
 		artifacts.forEach(listener);

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.movement.java.physics.player;
 
 import me.whereareiam.anvil.capability.movement.java.physics.TestClient;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -40,7 +41,7 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.16.5", "1.20.6", "1.21.11"})
 	void landsOnAFullBlockAndKeepsPressingIntoIt(@NotNull String version) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone").send();
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		PlayerSimulation player = client.simulation(8.5, 68.0, 8.5);
 
 		for (int tick = 0; tick < 40; tick++) player.tick(MovementInput.NONE);
@@ -53,16 +54,16 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.1", "1.21.11"})
 	void walksOnStoneAtVanillasWalkingSpeed(@NotNull String version) {
-		assertWalksAtTheFrictionsSpeed(version, "minecraft:stone", 0.6F);
+		assertWalksAtTheFrictionsSpeed(version, Key.minecraft("stone"), 0.6F);
 	}
 
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void slidesFasterOnIce(@NotNull String version) {
-		assertWalksAtTheFrictionsSpeed(version, "minecraft:ice", 0.98F);
+		assertWalksAtTheFrictionsSpeed(version, Key.minecraft("ice"), 0.98F);
 	}
 
-	private static void assertWalksAtTheFrictionsSpeed(@NotNull String version, @NotNull String block, float friction) {
+	private static void assertWalksAtTheFrictionsSpeed(@NotNull String version, @NotNull Key block, float friction) {
 		TestClient client = new TestClient(version).join().load(0, 0).load(0, 1).load(0, 2)
 				.floor(0, 15, 64, 0, 47, block).send();
 		PlayerSimulation player = client.simulation(8.5, 65.0, 2.5);
@@ -88,8 +89,8 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void stepsUpOntoASlab(@NotNull String version) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone")
-				.floor(0, 15, 65, 6, 15, "minecraft:stone_slab").send();
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"))
+				.floor(0, 15, 65, 6, 15, Key.minecraft("stone_slab")).send();
 		PlayerSimulation player = client.simulation(8.5, 65.0, 2.5);
 		settle(player);
 
@@ -102,7 +103,7 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.18.2", "1.20.6", "1.21.11"})
 	void stopsAtTheEdgeWhileSneaking(@NotNull String version) {
-		PlayerSimulation player = new TestClient(version).join().load(0, 0).set(8, 64, 8, "minecraft:stone").send()
+		PlayerSimulation player = new TestClient(version).join().load(0, 0).set(8, 64, 8, Key.minecraft("stone")).send()
 				.simulation(8.5, 65.0, 8.5);
 		settle(player);
 
@@ -118,7 +119,7 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void walksOffTheEdgeWithoutSneaking(@NotNull String version) {
-		PlayerSimulation player = new TestClient(version).join().load(0, 0).set(8, 64, 8, "minecraft:stone").send()
+		PlayerSimulation player = new TestClient(version).join().load(0, 0).set(8, 64, 8, Key.minecraft("stone")).send()
 				.simulation(8.5, 65.0, 8.5);
 		settle(player);
 
@@ -130,7 +131,7 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.16.5", "1.21.11"})
 	void jumpsWithTheJumpPowerAndWaitsBeforeJumpingAgain(@NotNull String version) {
-		PlayerSimulation player = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone")
+		PlayerSimulation player = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"))
 				.send().simulation(8.5, 65.0, 8.5);
 		settle(player);
 
@@ -150,7 +151,7 @@ class PlayerSimulationTest {
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void bouncesOnSlime(@NotNull String version) {
 		PlayerSimulation player = new TestClient(version).join().load(0, 0)
-				.floor(0, 15, 64, 0, 15, "minecraft:slime_block").send().simulation(8.5, 70.0, 8.5);
+				.floor(0, 15, 64, 0, 15, Key.minecraft("slime_block")).send().simulation(8.5, 70.0, 8.5);
 		double fastest = 0.0;
 		boolean bounced = false;
 		for (int tick = 0; tick < 40 && !bounced; tick++) {
@@ -166,8 +167,8 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void sinksSlowlyThroughCobwebs(@NotNull String version) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone");
-		for (int y = 65; y < 70; y++) client.set(8, y, 8, "minecraft:cobweb");
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"));
+		for (int y = 65; y < 70; y++) client.set(8, y, 8, Key.minecraft("cobweb"));
 		PlayerSimulation player = client.send().simulation(8.5, 69.0, 8.5);
 
 		for (int tick = 0; tick < 20; tick++) player.tick(MovementInput.NONE);
@@ -178,9 +179,9 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void climbsALadderWhileJumping(@NotNull String version) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, "minecraft:stone")
-				.floor(0, 15, 65, 10, 15, "minecraft:stone");
-		for (int y = 65; y < 75; y++) client.set(8, y, 9, "minecraft:ladder");
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"))
+				.floor(0, 15, 65, 10, 15, Key.minecraft("stone"));
+		for (int y = 65; y < 75; y++) client.set(8, y, 9, Key.minecraft("ladder"));
 		PlayerSimulation player = client.send().simulation(8.5, 65.0, 9.5);
 		settle(player);
 
@@ -192,8 +193,8 @@ class PlayerSimulationTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void swimsUpInWaterWhileJumping(@NotNull String version) {
-		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 60, 0, 15, "minecraft:stone");
-		for (int y = 61; y < 66; y++) client.floor(0, 15, y, 0, 15, "minecraft:water");
+		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 60, 0, 15, Key.minecraft("stone"));
+		for (int y = 61; y < 66; y++) client.floor(0, 15, y, 0, 15, Key.minecraft("water"));
 		PlayerSimulation player = client.send().simulation(8.5, 61.0, 8.5);
 
 		for (int tick = 0; tick < 5; tick++) player.tick(MovementInput.NONE);
@@ -208,7 +209,7 @@ class PlayerSimulationTest {
 	@ValueSource(strings = {"1.20.6", "1.21.11"})
 	void sprintsFasterAndBoostsItsJump(@NotNull String version) {
 		TestClient client = new TestClient(version).join().load(0, 0).load(0, 1).load(0, 2)
-				.floor(0, 15, 64, 0, 47, "minecraft:stone").send();
+				.floor(0, 15, 64, 0, 47, Key.minecraft("stone")).send();
 		PlayerSimulation walker = client.simulation(4.5, 65.0, 2.5);
 		PlayerSimulation sprinter = client.simulation(12.5, 65.0, 2.5);
 		settle(walker);

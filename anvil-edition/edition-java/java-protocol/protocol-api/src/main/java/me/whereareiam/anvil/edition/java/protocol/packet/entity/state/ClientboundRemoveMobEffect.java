@@ -4,6 +4,7 @@ import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -19,5 +20,5 @@ public class ClientboundRemoveMobEffect implements ClientboundPacket {
 	/**
 	 * The effect's key with its namespace, such as {@code minecraft:speed}.
 	 */
-	@NotNull String effect;
+	@NotNull Key effect;
 }

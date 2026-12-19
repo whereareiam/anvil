@@ -1,26 +1,28 @@
 package me.whereareiam.anvil.integration.junit;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioRequirementsException;
 import me.whereareiam.anvil.engine.config.EngineProperties;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.opentest4j.TestAbortedException;
 
-import java.util.Locale;
-
 /**
  * What a test run does with a test whose scenario the workbench refused for unmet requirements, chosen through
  * {@link EngineProperties#REQUIREMENTS_PROPERTY}.
  */
+@RequiredArgsConstructor
 enum RequirementMode {
 	/**
 	 * Skips the test with the unmet requirements, as a test lacking accounts is skipped.
 	 */
-	SKIP,
+	SKIP("skip"),
 	/**
 	 * Fails the test, for runs that must not pass with tests left out.
 	 */
-	STRICT;
+	STRICT("strict");
+
+	private final String word;
 
 	/**
 	 * Reads the mode of this test run; unset means {@link #SKIP}.
@@ -31,12 +33,11 @@ enum RequirementMode {
 		String value = System.getProperty(EngineProperties.REQUIREMENTS_PROPERTY);
 		if (value == null) return SKIP;
 
-		try {
-			return valueOf(value.trim().toUpperCase(Locale.ROOT));
-		} catch (IllegalArgumentException unknown) {
-			throw new ExtensionConfigurationException(EngineProperties.REQUIREMENTS_PROPERTY + " must be 'skip' or 'strict', not '"
-					+ value + "'", unknown);
-		}
+		for (RequirementMode mode : values())
+			if (mode.word.equalsIgnoreCase(value.trim())) return mode;
+
+		throw new ExtensionConfigurationException(EngineProperties.REQUIREMENTS_PROPERTY + " must be 'skip' or 'strict', not '"
+				+ value + "'");
 	}
 
 	/**

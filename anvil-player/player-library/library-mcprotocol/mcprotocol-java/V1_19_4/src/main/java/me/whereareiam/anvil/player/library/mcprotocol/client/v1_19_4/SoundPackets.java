@@ -8,6 +8,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.SoundTranslation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +23,7 @@ public final class SoundPackets extends SoundTranslation {
 	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (packet instanceof ClientboundSoundPacket sound)
 			return ClientboundSound.builder()
-					.sound(key(sound.getSound().getName()))
+					.sound(Key.parse(key(sound.getSound().getName())))
 					.source(source(sound.getCategory()))
 					.position(new Vec3d(sound.getX(), sound.getY(), sound.getZ()))
 					.volume(sound.getVolume())
@@ -32,7 +33,7 @@ public final class SoundPackets extends SoundTranslation {
 		if (!(packet instanceof ClientboundSoundEntityPacket sound)) return null;
 
 		return ClientboundSoundEntity.builder()
-				.sound(key(sound.getSound().getName()))
+				.sound(Key.parse(key(sound.getSound().getName())))
 				.source(source(sound.getCategory()))
 				.entityId(new EntityId(sound.getEntityId()))
 				.volume(sound.getVolume())

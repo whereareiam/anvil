@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.entities;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Predicate;
@@ -45,14 +46,13 @@ public final class EntityQuery implements Predicate<SeenEntity> {
 	}
 
 	/**
-	 * Matches an entity of a type. A type without a namespace is in {@code minecraft}.
+	 * Matches an entity of a type.
 	 *
-	 * @param type the type, such as {@code text_display} or {@code minecraft:armor_stand}
+	 * @param type the type, such as {@code Key.minecraft("armor_stand")}
 	 * @return the query
 	 */
-	public static @NotNull EntityQuery ofType(@NotNull String type) {
-		String namespaced = type.indexOf(':') < 0 ? "minecraft:" + type : type;
-		return matching("of type " + namespaced, entity -> entity.type().equals(namespaced));
+	public static @NotNull EntityQuery ofType(@NotNull Key type) {
+		return matching("of type " + type, entity -> entity.type().equals(type));
 	}
 
 	/**

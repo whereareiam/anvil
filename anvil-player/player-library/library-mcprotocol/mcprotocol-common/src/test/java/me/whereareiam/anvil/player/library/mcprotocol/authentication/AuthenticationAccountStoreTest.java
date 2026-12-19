@@ -2,6 +2,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.authentication;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,10 +33,18 @@ class AuthenticationAccountStoreTest {
 		assertEquals(false, Files.exists(account));
 	}
 
-	@Test
-	void rejectsPathTraversalAccountNames() {
+	@ParameterizedTest
+	@ValueSource(strings = {"../credentials", "..", "."})
+	void rejectsAccountNamesThatLeaveTheAccountsDirectory(String accountId) {
 		AuthenticationAccountStore store = new AuthenticationAccountStore(temporary);
-		assertThrows(IllegalArgumentException.class, () -> store.accountFile("../credentials"));
+		var refused = assertThrows(IllegalArgumentException.class, () -> store.accountFile(accountId));
+		assertEquals("Account ID must match [A-Za-z0-9_.-]+", refused.getMessage());
+	}
+
+	@Test
+	void acceptsAccountNamesWithDotsThatStayInTheAccountsDirectory() {
+		AuthenticationAccountStore store = new AuthenticationAccountStore(temporary);
+		assertEquals(temporary.resolve("...dev.json"), store.accountFile("...dev"));
 	}
 
 	@Test

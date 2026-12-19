@@ -2,7 +2,7 @@ package me.whereareiam.anvil.tooling.launcher;
 
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineDefaults;
-import me.whereareiam.anvil.engine.config.EngineProperties;
+import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import me.whereareiam.anvil.player.api.library.ProtocolAuthentication;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
@@ -39,7 +39,7 @@ public final class AnvilAuthentication {
 	 */
 	public static void main(@NotNull String[] arguments) {
 		List<String> options = Arrays.asList(arguments);
-		EngineOptions defaults = EngineDefaults.resolve(EngineProperties.fromSystemProperties());
+		EngineOptions defaults = EngineDefaults.resolve(EnginePropertiesMapper.fromSystemProperties());
 		String accountId = required(arguments, "--account-id");
 		String accounts = optional(arguments, "--accounts-dir");
 		String library = optional(arguments, "--library");

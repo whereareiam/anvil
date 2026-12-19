@@ -32,14 +32,14 @@ class ProcessDeclarationValidatorTest {
 
 	@Test
 	void acceptsPinnedDirectScenario() {
-		assertDoesNotThrow(() -> validator.validate(direct("1"), providers));
+		assertDoesNotThrow(() -> validator.validate(direct(Distribution.remote("1.21.11", "1")), providers));
 	}
 
 	@Test
 	void delegatesChecksumSelectionValidationToTheOwningProvider() {
-		var server = server("server", "1").toBuilder()
+		var server = server("server", Distribution.remote("1.21.11", "1")).toBuilder()
 				.distribution(Distribution.pinned("1.21.11", "a".repeat(64))).build();
-		var scenario = direct("1").toBuilder().clearServers().server(server).build();
+		var scenario = direct(Distribution.remote("1.21.11", "1")).toBuilder().clearServers().server(server).build();
 		assertThrows(ScenarioValidationException.class, () -> validator.validate(scenario, providers));
 		AtomicBoolean validated = new AtomicBoolean();
 		PlatformProvider supplier = new StubProvider("server", MinecraftServer.class) {
@@ -54,7 +54,7 @@ class ProcessDeclarationValidatorTest {
 
 	@Test
 	void rejectsPlatformConfigurationMismatch() {
-		MinecraftServer server = server("server", "1").toBuilder().platform("proxy").build();
+		MinecraftServer server = server("server", Distribution.remote("1.21.11", "1")).toBuilder().platform("proxy").build();
 		AnvilScenario scenario = AnvilScenario.builder()
 				.name("mismatch")
 				.entrypoint(server.name())
@@ -66,7 +66,7 @@ class ProcessDeclarationValidatorTest {
 
 	@Test
 	void requiresNativeVersionForLocalAndArtifactServers() {
-		MinecraftServer local = server("server", "1").toBuilder()
+		MinecraftServer local = server("server", Distribution.remote("1.21.11", "1")).toBuilder()
 				.distribution(Distribution.local(Path.of("server.jar")))
 				.minecraftVersion(null)
 				.build();
@@ -97,12 +97,12 @@ class ProcessDeclarationValidatorTest {
 
 	@Test
 	void rejectsMovingBuildsForAutomatedScenarios() {
-		assertThrows(ScenarioValidationException.class, () -> validator.validate(direct("latest"), providers));
-		assertDoesNotThrow(() -> validator.validate(direct("latest").toBuilder().manual(true).build(), providers));
+		assertThrows(ScenarioValidationException.class, () -> validator.validate(direct(Distribution.latest("1.21.11")), providers));
+		assertDoesNotThrow(() -> validator.validate(direct(Distribution.latest("1.21.11")).toBuilder().manual(true).build(), providers));
 	}
 
-	private AnvilScenario direct(String build) {
-		MinecraftServer server = server("server", build);
+	private AnvilScenario direct(Distribution distribution) {
+		MinecraftServer server = server("server", distribution);
 		return AnvilScenario.builder()
 				.name("direct")
 				.entrypoint(server.name())
@@ -110,11 +110,11 @@ class ProcessDeclarationValidatorTest {
 				.build();
 	}
 
-	private MinecraftServer server(String name, String build) {
+	private MinecraftServer server(String name, Distribution distribution) {
 		return MinecraftServer.builder()
 				.name(name)
 				.platform("server")
-				.distribution(Distribution.remote("1.21.11", build))
+				.distribution(distribution)
 				.build();
 	}
 

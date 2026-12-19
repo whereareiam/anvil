@@ -4,6 +4,8 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
+import me.whereareiam.anvil.capability.dialogs.type.DialogType;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,10 +25,16 @@ import java.util.List;
 @Builder(toBuilder = true)
 public class Dialog {
 	/**
-	 * Dialog type ID, such as {@code minecraft:multi_action} or {@code minecraft:notice}, or empty for a dialog
-	 * shown by registry ID.
+	 * The dialog's type, such as {@link DialogType#NOTICE}, or {@code null} for a dialog shown by registry ID that Anvil
+	 * has not resolved.
 	 */
-	@NotNull String type;
+	@Nullable DialogType type;
+	/**
+	 * Key of the dialog's type as the server named it, such as {@code minecraft:notice}, which tells a
+	 * {@link DialogType#OTHER} type apart, or {@code null} for a dialog shown by registry ID that Anvil has not
+	 * resolved.
+	 */
+	@Nullable Key typeKey;
 	/**
 	 * Registry ID of a dialog the server referred to instead of sending it, or {@code null} for a dialog sent whole.
 	 */
@@ -35,7 +43,7 @@ public class Dialog {
 	 * Registry name of a dialog that comes from the dialog registry, such as {@code example:rules}, or {@code null}
 	 * for a dialog sent whole or one Anvil could not find in the registry.
 	 */
-	@Nullable String registryName;
+	@Nullable Key registryName;
 	@NotNull String title;
 	/**
 	 * Title a dialog-list dialog shows on the button that opens this dialog; the title when the dialog has none.

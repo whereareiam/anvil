@@ -3,6 +3,7 @@ package me.whereareiam.anvil.platform.neoforge;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.type.BuildSelector;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
@@ -51,11 +52,11 @@ class NeoForgePlatformProviderTest {
 	void refusesSelectorsThatDoNotNameOneReleaseOfTheMinecraftVersion() {
 		assertEquals("NeoForge release 21.11.45 is not a release for Minecraft 1.21.1, whose releases start with 21.1.",
 				refusal(Distribution.remote("1.21.1", "21.11.45")));
-		assertTrue(refusal(Distribution.remote("1.21.1", "latest")).startsWith("NeoForge requires an exact NeoForge release"));
+		assertTrue(refusal(Distribution.latest("1.21.1")).startsWith("NeoForge requires an exact NeoForge release"));
 		assertTrue(refusal(Distribution.pinned("1.21.1", CHECKSUM)).startsWith("NeoForge requires an exact NeoForge release"));
 		assertEquals("NeoForge requires an exact numeric Minecraft version", refusal(Distribution.remote("latest", "21.1.256")));
 		assertEquals("NeoForge installer pin must be a 64-digit SHA-256",
-				refusal(Distribution.builder().version("1.21.1").build("21.1.256").sha256("abc").build()));
+				refusal(Distribution.builder().version("1.21.1").build(BuildSelector.build("21.1.256")).sha256("abc").build()));
 	}
 
 	@Test

@@ -18,8 +18,9 @@ import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
-import me.whereareiam.anvil.player.worker.NativeSessionBindings;
+import me.whereareiam.anvil.player.worker.ConnectionBindings;
 import me.whereareiam.anvil.player.worker.WorkerExtensions;
 import me.whereareiam.anvil.player.worker.WorkerOperation;
 import me.whereareiam.anvil.player.worker.WorkerProtocols;
@@ -37,33 +38,34 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * One player of the in-process library. It is both the host's {@link ProtocolPlayer} and the worker extensions'
  * {@link PlayerBindingContext}: its channel calls the extensions' operations directly and hands their events to the
- * host's listeners, without a transport between them.
+ * host's listeners, without a transport between them. It has no native sessions: its connections are the echo
+ * server's, which it follows through {@link ConnectionBindings}.
  */
-final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<Object> {
+final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<NoNativeSession> {
 	private static final Duration POLL_INTERVAL = Duration.ofMillis(10);
 
 	private final PlayerRequest request;
 	private final ProtocolRelease release;
-	private final WorkerExtensions extensions;
+	private final WorkerExtensions<NoNativeSession> extensions;
 	private final PlayerProfile profile;
-	private final NativeSessionBindings sessions = new NativeSessionBindings();
+	private final ConnectionBindings connections = new ConnectionBindings();
 	private final JavaPacketDispatcher protocol;
 	private final EchoServer server = new EchoServer();
 	private final WorkerProtocols protocols;
 	private final Map<String, List<Consumer<Object>>> listeners = new ConcurrentHashMap<>();
-	private final WorkerExtensions.PlayerBindings bindings;
+	private final WorkerExtensions<NoNativeSession>.PlayerBindings bindings;
 
-	private volatile @Nullable Object session;
+	private volatile boolean connected;
 	private volatile @Nullable PlayerProfile granted;
 	private volatile @NotNull ViewRotation rotation = new ViewRotation(0, 0);
 	private volatile boolean destroyed;
 
-	JavaFixturePlayer(PlayerRequest request, ProtocolRelease release, WorkerExtensions extensions) {
+	JavaFixturePlayer(PlayerRequest request, ProtocolRelease release, WorkerExtensions<NoNativeSession> extensions) {
 		this.request = request;
 		this.release = release;
 		this.extensions = extensions;
@@ -124,11 +126,10 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<Ob
 
 	@Override
 	public synchronized void connect() {
-		if (session != null) return;
+		if (connected) return;
 
-		Object opened = new Object();
-		session = opened;
-		sessions.attach(opened);
+		connected = true;
+		connections.start();
 		granted = profile;
 		emit(PlayerConnectionEvent.CHANGED, new PlayerConnectionEvent(true, null, null, profile));
 		server.join().forEach(protocol::deliver);
@@ -136,12 +137,11 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<Ob
 
 	@Override
 	public synchronized void disconnect() {
-		Object current = session;
-		if (current == null) return;
+		if (!connected) return;
 
-		session = null;
+		connected = false;
 		granted = null;
-		sessions.end(current);
+		connections.end();
 		protocol.disconnected();
 		var ended = new PlayerConnectionEvent(false, "Disconnected by Anvil", DisconnectCause.CLIENT, null);
 		emit(PlayerConnectionEvent.CHANGED, ended);
@@ -154,21 +154,8 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<Ob
 	}
 
 	@Override
-	public @NotNull Object nativeSession() {
-		Object current = session;
-		if (current == null) throw new IllegalStateException("Player '" + name() + "' is not connected");
-
-		return current;
-	}
-
-	@Override
-	public boolean isCurrentNativeSession(@NotNull Object nativeSession) {
-		return session == nativeSession;
-	}
-
-	@Override
-	public @NotNull Subscription bindNativeSession(@NotNull Function<Object, Subscription> listener) {
-		return sessions.register(listener);
+	public @NotNull Subscription bindConnection(@NotNull Supplier<Subscription> listener) {
+		return connections.register(listener);
 	}
 
 	@Override
@@ -208,7 +195,7 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<Ob
 		disconnect();
 		destroyed = true;
 		emit(PlayerConnectionEvent.DESTROYED, null);
-		try (sessions; bindings) {
+		try (connections; bindings) {
 			listeners.clear();
 		}
 	}
@@ -223,7 +210,7 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext<Ob
 				throw new ProtocolUnavailableException("the loaded " + JavaFixtureLibraryProvider.ID
 						+ " release cannot send " + packet.getClass().getName());
 
-			nativeSession();
+			if (!connected) throw new IllegalStateException("Player '" + name() + "' is not connected");
 			server.answer(name(), packet).forEach(protocol::deliver);
 		}
 

@@ -106,7 +106,7 @@ public final class ScenarioTreeModel {
 				.append(scenario.name());
 
 		if (scenario.description() != null) text.append(' ').append(scenario.description());
-		if (scenario.category() != null) text.append(' ').append(scenario.category());
+		if (scenario.category() != null) text.append(' ').append(scenario.category().name());
 
 		text.append(' ').append(String.join(" ", scenario.tags()));
 		for (ProcessDefinition process : scenario.processes()) {

@@ -2,7 +2,6 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v26_3;
 
 import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundEntityPositionSync;
@@ -10,10 +9,13 @@ import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.Clientbound
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundTeleportEntity;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
 import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.ComponentItemTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.TextTranslator;
 import net.kyori.adventure.text.Component;
 import org.cloudburstmc.math.vector.Vector3d;
+import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.metadata.MetadataTypes;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.metadata.type.ObjectEntityMetadata;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PositionElement;
@@ -32,12 +34,15 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class EntityPacketsTest {
-	private final EntityPackets packets = new EntityPackets(new TextTranslator(), new ComponentItemTranslator(new TextTranslator()));
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final EntityPackets packets =
+			new EntityPackets(new TextTranslator(), new ComponentItemTranslator(new TextTranslator()), REGISTRIES);
 
 	@Test
 	void decodesASpawnAndTheDataOfADisplayWithThe1_21_11Layout() {
 		assertEquals(ClientboundAddEntity.builder().entityId(new EntityId(8)).uniqueId(new UUID(0, 8))
-						.type(EntityTypeKey.minecraft("text_display")).position(new Vec3d(0, 66, 0)).build(),
+						.type(Key.minecraft("text_display")).position(new Vec3d(0, 66, 0)).build(),
 				packets.decode(new ClientboundAddEntityPacket(8, new UUID(0, 8), EntityType.TEXT_DISPLAY, 0, 66, 0, 0,
 						0, 0)));
 

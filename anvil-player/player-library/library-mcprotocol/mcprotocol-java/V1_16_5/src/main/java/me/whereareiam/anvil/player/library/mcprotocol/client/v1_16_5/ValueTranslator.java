@@ -1,46 +1,21 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5;
 
 import com.github.steveice10.mc.protocol.data.game.entity.player.Hand;
-import com.github.steveice10.mc.protocol.data.game.entity.type.EntityType;
 import com.github.steveice10.mc.protocol.data.game.world.block.BlockFace;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityTypeKey;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.Direction;
 import me.whereareiam.anvil.edition.java.protocol.type.interaction.InteractionHand;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Translates the values that several areas of the protocol share between the Java Edition protocol and the
- * MCProtocolLib releases from 1.16.5 until 1.17.1, which keep them unchanged: hands, block faces and the registry keys
- * of entity types. The translations of this segment and of the segments extending it use it instead of
- * translating these values on their own.
+ * MCProtocolLib releases from 1.16.5 until 1.17.1, which keep them unchanged: hands and block faces. The
+ * translations of this segment and of the segments extending it use it instead of translating these values on their
+ * own.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ValueTranslator {
-
-	/**
-	 * The entity types whose constants these releases name differently from the game's registry: thrown items, primed
-	 * TNT and the minecarts that carry something.
-	 */
-	private static final Map<EntityType, String> REGISTRY_NAMES = Map.ofEntries(
-			Map.entry(EntityType.THROWN_EGG, "egg"),
-			Map.entry(EntityType.THROWN_ENDERPEARL, "ender_pearl"),
-			Map.entry(EntityType.THROWN_EXP_BOTTLE, "experience_bottle"),
-			Map.entry(EntityType.THROWN_POTION, "potion"),
-			Map.entry(EntityType.PRIMED_TNT, "tnt"),
-			Map.entry(EntityType.MINECART_CHEST, "chest_minecart"),
-			Map.entry(EntityType.MINECART_COMMAND_BLOCK, "command_block_minecart"),
-			Map.entry(EntityType.MINECART_FURNACE, "furnace_minecart"),
-			Map.entry(EntityType.MINECART_HOPPER, "hopper_minecart"),
-			Map.entry(EntityType.MINECART_SPAWNER, "spawner_minecart"),
-			Map.entry(EntityType.MINECART_TNT, "tnt_minecart")
-	);
-
 	/**
 	 * Translates a hand to the library's.
 	 *
@@ -69,16 +44,5 @@ public final class ValueTranslator {
 			case WEST -> BlockFace.WEST;
 			case EAST -> BlockFace.EAST;
 		};
-	}
-
-	/**
-	 * Returns the registry key of the library's entity type, which the library names as the game's registry does but
-	 * for the types it names after older names.
-	 *
-	 * @param type the library's entity type
-	 * @return the type's key in the {@code minecraft} namespace
-	 */
-	public static @NotNull EntityTypeKey entityType(@NotNull EntityType type) {
-		return EntityTypeKey.minecraft(REGISTRY_NAMES.getOrDefault(type, type.name().toLowerCase(Locale.ROOT)));
 	}
 }

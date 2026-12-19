@@ -34,11 +34,12 @@ public class OperationDescriptor<Q, R> {
 	 * Checks a handler's answer against the response schema, as every worker does before it sends the answer.
 	 *
 	 * @param response what the operation's handler returned
-	 * @return the answer as the response type, {@code null} only for a {@link Void} response
+	 * @return the answer, {@code null} only for a {@link Void} response
 	 * @throws IllegalStateException when the handler answered {@code null} for a response other than {@link Void}
-	 * @throws ClassCastException when the answer is not of the response type
+	 * @throws ClassCastException when the answer is not of the response type, which a handler that escaped the
+	 *                            compiler's checks of {@code R} can return
 	 */
-	public @Nullable R response(@Nullable Object response) {
+	public @Nullable R response(@Nullable R response) {
 		if (response == null && responseType != Void.class)
 			throw new IllegalStateException("Operation '" + id + "' answered no " + responseType.getName());
 

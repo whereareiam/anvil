@@ -8,7 +8,7 @@ architecture {
 		projects.anvilCapability.capabilityPlayer.capabilityPlayerApi.path,
 	)
 	dependsOnApis = setOf(
-		projects.anvilEdition.editionJava.javaData.dataItem.path,
+		projects.anvilEdition.editionJava.javaData.dataRegistry.path,
 		projects.anvilEdition.editionJava.javaProtocol.protocolApi.path,
 		projects.anvilPlayer.playerApi.path,
 	)

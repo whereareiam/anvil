@@ -34,19 +34,26 @@ final class ArgumentReader {
 
 	private void readArgument(CommandTreeNode node) {
 		switch (node.parser()) {
-			case "brigadier:bool" -> {
-				String value = readString();
-				if (!value.equals("true") && !value.equals("false")) throw new IllegalArgumentException("Not a boolean");
-			}
-			case "brigadier:integer", "brigadier:long" -> range(node, readNumber(true));
-			case "brigadier:float", "brigadier:double" -> range(node, readNumber(false));
-			case "brigadier:string" -> readStringArgument(node.stringMode());
-			case "minecraft:message" -> cursor = input.length();
-			case "minecraft:block_pos", "minecraft:vec3" -> readWords(3);
-			case "minecraft:column_pos", "minecraft:vec2", "minecraft:rotation" -> readWords(2);
-			case "minecraft:entity", "minecraft:game_profile", "minecraft:score_holder" -> readTarget();
-			case null, default -> readWord();
+			case BOOL -> readBoolean();
+			case INTEGER, LONG -> range(node, readNumber(true));
+			case FLOAT, DOUBLE -> range(node, readNumber(false));
+			case STRING -> readStringArgument(node.stringMode());
+			case MESSAGE -> cursor = input.length();
+			case BLOCK_POS, VEC3 -> readWords(3);
+			case COLUMN_POS, VEC2, ROTATION -> readWords(2);
+			case ENTITY, GAME_PROFILE, SCORE_HOLDER -> readTarget();
+			case OTHER -> readWord();
+			case null -> readWord();
 		}
+	}
+
+	/**
+	 * Reads a boolean as Brigadier's string reader does: the word {@code true} or {@code false}.
+	 */
+	private void readBoolean() {
+		String value = readString();
+		if (!value.equals(Boolean.toString(true)) && !value.equals(Boolean.toString(false)))
+			throw new IllegalArgumentException("Not a boolean");
 	}
 
 	private void readStringArgument(@Nullable StringArgumentMode mode) {

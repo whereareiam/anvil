@@ -14,6 +14,8 @@ import me.whereareiam.anvil.edition.java.protocol.type.player.ClientCommandActio
 import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.api.worker.WorkerExtension;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -31,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JavaVitalsExtensionTest {
 	private static final int PLAYER = 7;
-	private static final String OVERWORLD = "minecraft:overworld";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
 	private static final String KILLED = "death.attack.genericKill Alice";
 	private static final ServerboundClientCommand RESPAWN =
 			new ServerboundClientCommand(ClientCommandAction.PERFORM_RESPAWN);
@@ -50,7 +52,7 @@ class JavaVitalsExtensionTest {
 
 		assertEquals("me.whereareiam.anvil.vitals", discovered.id());
 		assertEquals(Optional.empty(), discovered.libraryId());
-		assertEquals(Object.class, discovered.nativeSessionType());
+		assertEquals(NoNativeSession.class, discovered.nativeSessionType());
 	}
 
 	@Test

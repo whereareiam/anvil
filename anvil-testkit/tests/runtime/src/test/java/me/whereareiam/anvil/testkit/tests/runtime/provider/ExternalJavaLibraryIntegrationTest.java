@@ -19,6 +19,7 @@ import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
 import me.whereareiam.anvil.player.api.model.GameConnection;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
@@ -68,7 +69,7 @@ class ExternalJavaLibraryIntegrationTest {
 			assertEquals(Optional.empty(), blocks.block(floor));
 			session.connect();
 			session.connected();
-			assertEquals("minecraft:stone", blocks.until(floor, BlockQuery.named("stone")).name());
+			assertEquals(Key.minecraft("stone"), blocks.until(floor, BlockQuery.named(Key.minecraft("stone"))).name());
 			assertEquals(Set.of(new ChunkPosition(0, 0)), blocks.loadedChunks());
 			Movement movement = alice.capability(Movement.class);
 			assertFalse(movement.physics().enabled(), "Movement binds on the physics kit");

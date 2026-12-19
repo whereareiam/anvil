@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
 import me.whereareiam.anvil.edition.java.protocol.model.world.ClockState;
 import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.WorldTranslation;
 import org.geysermc.mcprotocollib.protocol.data.game.level.ClockNetworkState;
@@ -20,7 +21,7 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 public final class WorldPackets extends WorldTranslation {
-	private static final String WORLD_CLOCKS = "minecraft:world_clock";
+	private static final Key WORLD_CLOCKS = Key.minecraft("world_clock");
 
 	private final @NotNull SynchronizedRegistries registries;
 
@@ -36,7 +37,7 @@ public final class WorldPackets extends WorldTranslation {
 		return translated.build();
 	}
 
-	private @NotNull String clock(int id) {
+	private @NotNull Key clock(int id) {
 		RegistryEntry clock = registries.entry(WORLD_CLOCKS, id);
 		if (clock == null)
 			throw new IllegalStateException("The server sent the world clock " + id + ", which its configuration did not list");

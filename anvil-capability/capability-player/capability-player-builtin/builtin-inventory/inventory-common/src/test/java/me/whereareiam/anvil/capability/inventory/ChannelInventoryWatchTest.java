@@ -9,6 +9,7 @@ import me.whereareiam.anvil.capability.inventory.model.ItemType;
 import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.junit.jupiter.api.Test;
 
@@ -25,13 +26,13 @@ class ChannelInventoryWatchTest {
 	private static final Duration TIMEOUT = Duration.ofSeconds(3);
 	private static final InventoryItem BUY = InventoryItem.builder()
 			.slot(11)
-			.type(new ItemType("minecraft:emerald", 800))
+			.type(new ItemType(Key.minecraft("emerald"), 800))
 			.amount(1)
 			.display(ItemDisplay.builder().name(Text.literal("Buy")).nameSource(ItemNameSource.CUSTOM).build())
 			.build();
 	private static final InventoryItem YES = InventoryItem.builder()
 			.slot(2)
-			.type(new ItemType("minecraft:lime_wool", 900))
+			.type(new ItemType(Key.minecraft("lime_wool"), 900))
 			.amount(1)
 			.display(ItemDisplay.builder().name(Text.literal("Yes")).nameSource(ItemNameSource.CUSTOM).build())
 			.build();
@@ -51,7 +52,7 @@ class ChannelInventoryWatchTest {
 		assertEquals("Player did not see a screen titled 'Shop'", failure.getMessage());
 		assertEquals(screen(2, "Shop", BUY), shop.snapshot());
 		assertEquals("Shop", shop.title().plain());
-		assertEquals("minecraft:generic_9x3", shop.menuType());
+		assertEquals(Key.minecraft("generic_9x3"), shop.menuType());
 	}
 
 	@Test
@@ -122,7 +123,7 @@ class ChannelInventoryWatchTest {
 				.containerId(screen + 1)
 				.stateId(1)
 				.screen(screen)
-				.menuType("minecraft:generic_9x3")
+				.menuType(Key.minecraft("generic_9x3"))
 				.title(Text.literal(title))
 				.items(List.of(items))
 				.build();

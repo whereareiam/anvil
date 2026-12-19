@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
@@ -7,10 +9,9 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
-import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.network.packet.Packet;
-import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandType;
 import org.geysermc.mcprotocollib.protocol.data.game.command.properties.CommandProperties;
 import org.geysermc.mcprotocollib.protocol.data.game.command.properties.DoubleProperties;
@@ -24,28 +25,17 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
  * Commands of the MCProtocolLib releases from 1.20.5 on, whose trees keep their shape; each release's
- * {@code CommandPackets} tells whether a node needs permissions, which Minecraft 1.21.6 added. A parser's ID is its
- * vanilla registry key, which the library's constant names: in the {@code brigadier} namespace for the Brigadier types
- * and in the {@code minecraft} namespace for the others.
+ * {@code CommandPackets} tells whether a node needs permissions, which Minecraft 1.21.6 added. The wire numbers a
+ * parser in the game's argument type registry, which the registry data of the release's protocol names
+ * ({@link RegistryTranslator}), and names a node's suggestions by their key, which the library hands over.
  */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class CommandTranslation implements PacketTranslation<Packet> {
-	/**
-	 * Namespace of the parsers Brigadier itself defines.
-	 */
-	private static final String BRIGADIER_NAMESPACE = "brigadier";
-	private static final Set<CommandParser> BRIGADIER = Set.of(
-			CommandParser.BOOL,
-			CommandParser.FLOAT,
-			CommandParser.DOUBLE,
-			CommandParser.INTEGER,
-			CommandParser.LONG,
-			CommandParser.STRING
-	);
+	private final @NotNull RegistryTranslator registries;
 
 	@Override
 	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
@@ -84,7 +74,7 @@ public abstract class CommandTranslation implements PacketTranslation<Packet> {
 				.redirect(node.getRedirectIndex().isPresent() ? node.getRedirectIndex().getAsInt() : null)
 				.executable(node.isExecutable())
 				.restricted(restricted(node))
-				.parser(parser(node.getParser()))
+				.parser(node.getParser() == null ? null : registries.parser(node.getParser()))
 				.suggestions(suggestions(node.getSuggestionType()));
 		for (int child : node.getChildIndices()) builder.child(child);
 		properties(builder, node.getProperties());
@@ -92,15 +82,11 @@ public abstract class CommandTranslation implements PacketTranslation<Packet> {
 		return builder.build();
 	}
 
-	private static @Nullable String parser(@Nullable CommandParser parser) {
-		if (parser == null) return null;
-
-		String namespace = BRIGADIER.contains(parser) ? BRIGADIER_NAMESPACE : Key.MINECRAFT_NAMESPACE;
-		return Key.key(namespace, parser.name().toLowerCase(Locale.ROOT)).asString();
-	}
-
-	private static @Nullable String suggestions(@Nullable Key suggestions) {
-		return suggestions == null ? null : suggestions.asString();
+	/**
+	 * Reads the key of the suggestions, which the library hands as its own key.
+	 */
+	private static @Nullable Key suggestions(net.kyori.adventure.key.@Nullable Key suggestions) {
+		return suggestions == null ? null : Key.parse(suggestions.asString());
 	}
 
 	private static void properties(CommandNode.CommandNodeBuilder builder, CommandProperties properties) {

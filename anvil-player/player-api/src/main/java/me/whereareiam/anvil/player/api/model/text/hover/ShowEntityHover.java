@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.api.model.text.hover;
 
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +16,7 @@ public class ShowEntityHover implements TextHover {
 	/**
 	 * The entity type's key, such as {@code minecraft:zombie}.
 	 */
-	@NotNull String type;
+	@NotNull Key type;
 	/**
 	 * The entity's identity.
 	 */

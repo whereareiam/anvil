@@ -9,7 +9,10 @@ import me.whereareiam.anvil.capability.worlds.agent.model.AgentLocation;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentPlacement;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorld;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
+import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldKey;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
+import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.Server;
@@ -92,8 +95,8 @@ final class BukkitWorlds implements ServerWorlds, Listener {
 
 		WorldCreator creator = new WorldCreator(name(key)).environment(environment(creation.kind()));
 		if (creation.seed() != null) creator.seed(creation.seed());
-		if (creation.generator().equals("FLAT")) creator.type(WorldType.FLAT);
-		if (creation.generator().equals("EMPTY")) creator.generator(new EmptyGenerator());
+		if (creation.generator() == AgentWorldGenerator.FLAT) creator.type(WorldType.FLAT);
+		if (creation.generator() == AgentWorldGenerator.EMPTY) creator.generator(new EmptyGenerator());
 
 		World world = server.createWorld(creator);
 		if (world == null) throw new IllegalStateException("The server did not create the world " + key);
@@ -244,37 +247,35 @@ final class BukkitWorlds implements ServerWorlds, Listener {
 	 * Names a world by its key's path, which Bukkit names it by in the {@code minecraft} namespace.
 	 */
 	private static @NotNull String name(@NotNull String key) {
-		int colon = key.indexOf(':');
-		String namespace = key.substring(0, colon);
-		String path = key.substring(colon + 1);
-		if (!namespace.equals("minecraft") || path.contains("/"))
+		AgentWorldKey parsed = AgentWorldKey.of(key);
+		if (!parsed.vanilla() || parsed.path().contains("/"))
 			throw new UnsupportedOperationException("Bukkit creates a world under a plain name, which it names in the "
 					+ "minecraft namespace, so it cannot create " + key);
 
-		return path;
+		return parsed.path();
 	}
 
-	private static World.@NotNull Environment environment(@NotNull String kind) {
+	private static World.@NotNull Environment environment(@NotNull AgentWorldKind kind) {
 		switch (kind) {
-			case "NETHER":
+			case NETHER:
 				return World.Environment.NETHER;
-			case "END":
+			case END:
 				return World.Environment.THE_END;
 			default:
 				return World.Environment.NORMAL;
 		}
 	}
 
-	private static @NotNull String kind(@NotNull World world) {
+	private static @NotNull AgentWorldKind kind(@NotNull World world) {
 		switch (world.getEnvironment()) {
 			case NORMAL:
-				return "OVERWORLD";
+				return AgentWorldKind.OVERWORLD;
 			case NETHER:
-				return "NETHER";
+				return AgentWorldKind.NETHER;
 			case THE_END:
-				return "END";
+				return AgentWorldKind.END;
 			default:
-				return "CUSTOM";
+				return AgentWorldKind.CUSTOM;
 		}
 	}
 

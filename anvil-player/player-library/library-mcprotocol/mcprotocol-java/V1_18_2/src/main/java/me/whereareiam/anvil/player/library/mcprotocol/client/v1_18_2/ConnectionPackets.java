@@ -17,11 +17,13 @@ import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -58,10 +60,10 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 			types = types(login.getDimensionCodec());
 			return entered(ClientboundLogin.builder()
 					.entityId(new EntityId(login.getEntityId()))
-					.levels(List.of(login.getWorldNames()))
+					.levels(Arrays.stream(login.getWorldNames()).map(Key::parse).toList())
 					.hardcore(login.isHardcore())
 					.gameMode(ValueTranslator.gameMode(login.getGameMode()))
-					.dimension(login.getWorldName())
+					.dimension(Key.parse(login.getWorldName()))
 					.dimensionType(type(login.getDimension()))
 					.debug(login.isDebug())
 					.flat(login.isFlat())
@@ -70,7 +72,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 		}
 		if (packet instanceof ClientboundRespawnPacket respawn)
 			return entered(ClientboundRespawn.builder()
-					.dimension(respawn.getWorldName())
+					.dimension(Key.parse(respawn.getWorldName()))
 					.dimensionType(type(respawn.getDimension()))
 					.gameMode(ValueTranslator.gameMode(respawn.getGamemode()))
 					.debug(respawn.isDebug())
@@ -106,7 +108,7 @@ public final class ConnectionPackets implements PacketTranslation<Packet> {
 		String effects = described == null ? DEFAULT_EFFECTS : described.getValue();
 		for (Map.Entry<String, CompoundTag> type : types.entrySet())
 			if (type.getValue().getValue().equals(description.getValue()))
-				return DimensionType.withEffects(type.getKey(), effects, height(description, MIN_Y),
+				return DimensionType.withEffects(Key.parse(type.getKey()), Key.parse(effects), height(description, MIN_Y),
 								height(description, HEIGHT))
 						.toBuilder()
 						.fastLava(ultrawarm(description))

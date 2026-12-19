@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5;
 
+import com.github.steveice10.mc.protocol.MinecraftConstants;
 import com.github.steveice10.mc.protocol.data.game.entity.Effect;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerKeepAlivePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.ServerEntityEffectPacket;
@@ -8,6 +9,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundRemoveMobEffect;
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateMobEffect;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -19,21 +21,23 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class EffectPacketsTest {
-	private final EffectPackets packets = new EffectPackets();
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftConstants.PROTOCOL_VERSION);
+
+	private final EffectPackets packets = new EffectPackets(REGISTRIES);
 
 	@Test
 	void decodesAnEffectByItsVanillaKey() {
-		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect("minecraft:speed").amplifier(1)
+		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect(Key.minecraft("speed")).amplifier(1)
 						.duration(600).build(),
 				packets.decode(new ServerEntityEffectPacket(7, Effect.FASTER_MOVEMENT, 1, 600, false, true)));
-		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect("minecraft:haste").amplifier(0)
+		assertEquals(ClientboundUpdateMobEffect.builder().entityId(new EntityId(7)).effect(Key.minecraft("haste")).amplifier(0)
 						.duration(200).build(),
 				packets.decode(new ServerEntityEffectPacket(7, Effect.FASTER_DIG, 0, 200, true, false)));
 	}
 
 	@Test
 	void decodesTheRemovalOfAnEffectByItsVanillaKey() {
-		assertEquals(new ClientboundRemoveMobEffect(new EntityId(7), "minecraft:jump_boost"),
+		assertEquals(new ClientboundRemoveMobEffect(new EntityId(7), Key.minecraft("jump_boost")),
 				packets.decode(new ServerEntityRemoveEffectPacket(7, Effect.JUMP)));
 	}
 
@@ -65,7 +69,7 @@ class EffectPacketsTest {
 
 	private String key(Effect effect) {
 		return assertInstanceOf(ClientboundRemoveMobEffect.class,
-				packets.decode(new ServerEntityRemoveEffectPacket(7, effect))).effect();
+				packets.decode(new ServerEntityRemoveEffectPacket(7, effect))).effect().toString();
 	}
 
 	private static final class UnknownPacket implements ServerboundPacket {

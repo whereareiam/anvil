@@ -1,24 +1,41 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.capability.dialogs.model.action.ChangePageAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.CopyToClipboardAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.CustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicCustomAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.DynamicRunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.OpenUrlAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.RunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowRegistryDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.SuggestCommandAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.UnknownAction;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogOption;
-import me.whereareiam.anvil.capability.dialogs.type.DialogActionType;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
+import me.whereareiam.anvil.capability.dialogs.type.DialogType;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtList;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtNumber;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Reads a dialog from the NBT the vanilla dialog codec writes, as Minecraft 1.21.6 introduced it, into the dialogs
@@ -32,13 +49,11 @@ import java.util.List;
  * registry is labelled with its registry name, and a dialog tag lists nothing. A confirmation's buttons are
  * {@code yes} and {@code no}; every other kind, including one this Anvil version does not know, has its
  * {@code actions} followed by its {@code exit_action}. An action or after-action of an unknown type reads as
- * {@link DialogActionType#OTHER} or {@link DialogAfterAction#OTHER}, and an input of an unknown type as
+ * an {@link UnknownAction} or {@link DialogAfterAction#OTHER}, and an input of an unknown type as
  * {@link DialogInputType#OTHER}.</p>
  */
 @RequiredArgsConstructor
 final class DialogReader {
-	private static final String NAMESPACE_SEPARATOR = ":";
-	private static final String DEFAULT_NAMESPACE = "minecraft" + NAMESPACE_SEPARATOR;
 	private static final String TAG_PREFIX = "#";
 	private static final String DEFAULT_BUTTON = "gui.ok";
 	private static final int TEXT_MAX_LENGTH = 32;
@@ -61,24 +76,10 @@ final class DialogReader {
 	private static final String CONTENTS = "contents";
 	private static final String DESCRIPTION = "description";
 
-	// Dialog types.
-	private static final String NOTICE = "minecraft:notice";
-	private static final String CONFIRMATION = "minecraft:confirmation";
-	private static final String DIALOG_LIST = "minecraft:dialog_list";
-
 	// Body types.
-	private static final String ITEM = "minecraft:item";
+	private static final Key ITEM = Key.minecraft("item");
 
-	// Action types and their fields.
-	private static final String RUN_COMMAND = "minecraft:run_command";
-	private static final String SUGGEST_COMMAND = "minecraft:suggest_command";
-	private static final String OPEN_URL = "minecraft:open_url";
-	private static final String COPY_TO_CLIPBOARD = "minecraft:copy_to_clipboard";
-	private static final String CHANGE_PAGE = "minecraft:change_page";
-	private static final String SHOW_DIALOG = "minecraft:show_dialog";
-	private static final String CUSTOM = "minecraft:custom";
-	private static final String DYNAMIC_RUN_COMMAND = "minecraft:dynamic/run_command";
-	private static final String DYNAMIC_CUSTOM = "minecraft:dynamic/custom";
+	// Action fields.
 	private static final String COMMAND = "command";
 	private static final String URL = "url";
 	private static final String VALUE = "value";
@@ -94,11 +95,7 @@ final class DialogReader {
 	private static final String NONE = "none";
 	private static final String WAIT_FOR_RESPONSE = "wait_for_response";
 
-	// Input types and their fields.
-	private static final String TEXT_INPUT = "minecraft:text";
-	private static final String BOOLEAN_INPUT = "minecraft:boolean";
-	private static final String SINGLE_OPTION_INPUT = "minecraft:single_option";
-	private static final String NUMBER_RANGE_INPUT = "minecraft:number_range";
+	// Input fields.
 	private static final String KEY = "key";
 	private static final String INITIAL = "initial";
 	private static final String MAX_LENGTH = "max_length";
@@ -110,7 +107,42 @@ final class DialogReader {
 	private static final String END = "end";
 	private static final String STEP = "step";
 
+	private static final Map<Key, DialogInputType> INPUT_TYPES = Map.of(
+			Key.minecraft("text"), DialogInputType.TEXT,
+			Key.minecraft("boolean"), DialogInputType.BOOLEAN,
+			Key.minecraft("single_option"), DialogInputType.SINGLE_OPTION,
+			Key.minecraft("number_range"), DialogInputType.NUMBER_RANGE
+	);
+
 	private final @NotNull Retention retention;
+
+	/**
+	 * The types of the actions Minecraft's dialogs run, by the key the codec names each by.
+	 */
+	private enum ActionType {
+		RUN_COMMAND("run_command"),
+		SUGGEST_COMMAND("suggest_command"),
+		OPEN_URL("open_url"),
+		COPY_TO_CLIPBOARD("copy_to_clipboard"),
+		CHANGE_PAGE("change_page"),
+		SHOW_DIALOG("show_dialog"),
+		CUSTOM("custom"),
+		DYNAMIC_RUN_COMMAND("dynamic/run_command"),
+		DYNAMIC_CUSTOM("dynamic/custom");
+
+		private static final Map<Key, ActionType> BY_KEY = Arrays.stream(values())
+				.collect(Collectors.toUnmodifiableMap(type -> type.key, Function.identity()));
+
+		private final Key key;
+
+		ActionType(String path) {
+			this.key = Key.minecraft(path);
+		}
+
+		static @Nullable ActionType of(Key key) {
+			return BY_KEY.get(key);
+		}
+	}
 
 	/**
 	 * Keeps the custom actions a reader reads.
@@ -124,7 +156,7 @@ final class DialogReader {
 		 * @param payload the payload or additions the action declared, or {@code null} for none
 		 * @return the handle the capability's action carries
 		 */
-		long retain(@NotNull String id, @Nullable NbtTag payload);
+		long retain(@NotNull Key id, @Nullable NbtTag payload);
 	}
 
 	/**
@@ -134,13 +166,15 @@ final class DialogReader {
 	 * @return the capability's dialog
 	 */
 	@NotNull Dialog read(@NotNull NbtCompound dialog) {
-		String type = id(string(dialog, TYPE, ""));
+		Key typeKey = key(dialog, TYPE);
+		DialogType type = DialogType.of(typeKey);
 		String title = ComponentText.plain(dialog.get(TITLE));
 		String externalTitle = dialog.contains(EXTERNAL_TITLE)
 				? ComponentText.plain(dialog.get(EXTERNAL_TITLE))
 				: title;
 		Dialog.DialogBuilder builder = Dialog.builder()
 				.type(type)
+				.typeKey(typeKey)
 				.title(title)
 				.externalTitle(externalTitle)
 				.closeWithEscape(bool(dialog, CAN_CLOSE_WITH_ESCAPE, true))
@@ -153,7 +187,7 @@ final class DialogReader {
 		return builder.build();
 	}
 
-	private List<DialogButton> buttons(String type, NbtCompound dialog) {
+	private List<DialogButton> buttons(DialogType type, NbtCompound dialog) {
 		List<DialogButton> buttons = new ArrayList<>();
 		switch (type) {
 			case NOTICE -> buttons.add(dialog.compound(ACTION)
@@ -167,7 +201,7 @@ final class DialogReader {
 				buttons.addAll(listed(dialog.get(DIALOGS)));
 				dialog.compound(EXIT_ACTION).ifPresent(exit -> buttons.add(button(exit, true)));
 			}
-			default -> {
+			case MULTI_ACTION, SERVER_LINKS, OTHER -> {
 				for (NbtCompound action : compounds(dialog.get(ACTIONS))) buttons.add(button(action, false));
 				dialog.compound(EXIT_ACTION).ifPresent(exit -> buttons.add(button(exit, true)));
 			}
@@ -186,14 +220,15 @@ final class DialogReader {
 
 		for (NbtTag entry : entries(dialogs)) {
 			if (entry instanceof NbtString name) {
-				String registryName = id(name.value());
-				buttons.add(new DialogButton(registryName, DialogAction.show(registryName, null), false));
+				Key registryName = Key.parse(name.value());
+				buttons.add(new DialogButton(registryName.toString(), new ShowRegistryDialogAction(registryName, null),
+						false));
 				continue;
 			}
 			if (!(entry instanceof NbtCompound inline)) continue;
 
 			Dialog listed = read(inline);
-			buttons.add(new DialogButton(listed.externalTitle(), DialogAction.show("", listed), false));
+			buttons.add(new DialogButton(listed.externalTitle(), new ShowDialogAction(listed), false));
 		}
 
 		return buttons;
@@ -215,49 +250,42 @@ final class DialogReader {
 	}
 
 	private DialogAction action(NbtCompound action) {
-		String type = id(string(action, TYPE, ""));
+		Key key = key(action, TYPE);
+		ActionType type = ActionType.of(key);
+		if (type == null) return new UnknownAction(key);
+
 		return switch (type) {
-			case RUN_COMMAND -> carrying(DialogActionType.RUN_COMMAND, action, COMMAND);
-			case SUGGEST_COMMAND -> carrying(DialogActionType.SUGGEST_COMMAND, action, COMMAND);
-			case OPEN_URL -> carrying(DialogActionType.OPEN_URL, action, URL);
-			case COPY_TO_CLIPBOARD -> carrying(DialogActionType.COPY_TO_CLIPBOARD, action, VALUE);
-			case CHANGE_PAGE ->
-					DialogAction.of(DialogActionType.CHANGE_PAGE, Integer.toString(integer(action, PAGE, 0)));
-			case SHOW_DIALOG -> show(action.get(DIALOG));
-			case CUSTOM -> custom(DialogActionType.CUSTOM, action, PAYLOAD);
-			case DYNAMIC_RUN_COMMAND -> carrying(DialogActionType.DYNAMIC_RUN_COMMAND, action, TEMPLATE);
-			case DYNAMIC_CUSTOM -> custom(DialogActionType.DYNAMIC_CUSTOM, action, ADDITIONS);
-			default -> DialogAction.of(DialogActionType.OTHER, type);
+			case RUN_COMMAND -> new RunCommandAction(string(action, COMMAND, ""));
+			case SUGGEST_COMMAND -> new SuggestCommandAction(string(action, COMMAND, ""));
+			case OPEN_URL -> new OpenUrlAction(string(action, URL, ""));
+			case COPY_TO_CLIPBOARD -> new CopyToClipboardAction(string(action, VALUE, ""));
+			case CHANGE_PAGE -> new ChangePageAction(integer(action, PAGE, 0));
+			case SHOW_DIALOG -> show(key, action.get(DIALOG));
+			case CUSTOM -> {
+				Key id = key(action, ID);
+				yield new CustomAction(id, retention.retain(id, action.get(PAYLOAD)));
+			}
+			case DYNAMIC_RUN_COMMAND -> new DynamicRunCommandAction(string(action, TEMPLATE, ""));
+			case DYNAMIC_CUSTOM -> {
+				Key id = key(action, ID);
+				yield new DynamicCustomAction(id, retention.retain(id, action.get(ADDITIONS)));
+			}
 		};
 	}
 
 	/**
-	 * Reads an action whose value is the string in one of its fields.
+	 * Reads the dialog a show-dialog action opens: the dialog itself, or its registry name. An action naming neither
+	 * cannot be pressed and reads as unknown.
 	 */
-	private static DialogAction carrying(DialogActionType type, NbtCompound action, String field) {
-		return DialogAction.of(type, string(action, field, ""));
-	}
+	private DialogAction show(Key type, @Nullable NbtTag dialog) {
+		if (dialog instanceof NbtCompound inline) return new ShowDialogAction(read(inline));
+		if (dialog instanceof NbtString name) return new ShowRegistryDialogAction(Key.parse(name.value()), null);
 
-	/**
-	 * Reads a custom action, keeping its ID and the payload or additions in the given field.
-	 */
-	private DialogAction custom(DialogActionType type, NbtCompound action, String payloadField) {
-		String id = string(action, ID, "");
-		return DialogAction.custom(type, id, retention.retain(id, action.get(payloadField)));
-	}
-
-	/**
-	 * Reads the dialog a show-dialog action opens: the dialog itself, or its registry name.
-	 */
-	private DialogAction show(@Nullable NbtTag dialog) {
-		if (dialog instanceof NbtCompound inline) return DialogAction.show("", read(inline));
-		if (dialog instanceof NbtString name) return DialogAction.show(id(name.value()), null);
-
-		return DialogAction.show("", null);
+		return new UnknownAction(type);
 	}
 
 	private static String body(NbtCompound body) {
-		if (!id(string(body, TYPE, "")).equals(ITEM)) return ComponentText.plain(body.get(CONTENTS));
+		if (!key(body, TYPE).equals(ITEM)) return ComponentText.plain(body.get(CONTENTS));
 
 		NbtTag description = body.get(DESCRIPTION);
 		if (description == null) return "";
@@ -279,33 +307,32 @@ final class DialogReader {
 				.key(string(input, KEY, ""))
 				.label(ComponentText.plain(input.get(LABEL)));
 
-		switch (id(string(input, TYPE, ""))) {
-			case TEXT_INPUT -> builder.type(DialogInputType.TEXT)
-					.initial(string(input, INITIAL, ""))
+		DialogInputType type = INPUT_TYPES.getOrDefault(key(input, TYPE), DialogInputType.OTHER);
+		builder.type(type);
+		switch (type) {
+			case TEXT -> builder.initial(DialogInputValue.text(string(input, INITIAL, "")))
 					.maxLength(integer(input, MAX_LENGTH, TEXT_MAX_LENGTH));
-			case BOOLEAN_INPUT -> builder.type(DialogInputType.BOOLEAN)
-					.initial(Boolean.toString(bool(input, INITIAL, false)))
-					.onTrue(string(input, ON_TRUE, Boolean.TRUE.toString()))
-					.onFalse(string(input, ON_FALSE, Boolean.FALSE.toString()));
-			case SINGLE_OPTION_INPUT -> {
+			case BOOLEAN -> builder.initial(DialogInputValue.toggle(bool(input, INITIAL, false)))
+					.onTrue(string(input, ON_TRUE, Boolean.toString(true)))
+					.onFalse(string(input, ON_FALSE, Boolean.toString(false)));
+			case SINGLE_OPTION -> {
 				List<DialogOption> options = options(input.get(OPTIONS));
-				builder.type(DialogInputType.SINGLE_OPTION).options(options).initial(options.stream()
+				builder.options(options).initial(options.stream()
 						.filter(DialogOption::initial)
 						.findFirst()
 						.or(() -> options.stream().findFirst())
-						.map(DialogOption::id)
-						.orElse(""));
+						.map(option -> DialogInputValue.choice(option.id()))
+						.orElse(null));
 			}
-			case NUMBER_RANGE_INPUT -> {
+			case NUMBER_RANGE -> {
 				float start = decimal(input, START, 0);
 				float end = decimal(input, END, 0);
-				builder.type(DialogInputType.NUMBER_RANGE)
-						.start(start)
+				builder.start(start)
 						.end(end)
 						.step(input.number(STEP).map(step -> step.number().floatValue()).orElse(null))
-						.initial(number(decimal(input, INITIAL, (start + end) / 2)));
+						.initial(DialogInputValue.number(decimal(input, INITIAL, (start + end) / 2)));
 			}
-			default -> builder.type(DialogInputType.OTHER).initial("");
+			case OTHER -> builder.initial(null);
 		}
 
 		return builder.build();
@@ -365,16 +392,10 @@ final class DialogReader {
 		return compound.number(key).map(value -> value.number().floatValue()).orElse(fallback);
 	}
 
-	private static String id(String id) {
-		return id.contains(NAMESPACE_SEPARATOR) ? id : DEFAULT_NAMESPACE + id;
-	}
-
 	/**
-	 * Writes a slider's number as the capability holds it, without a fraction when it is whole.
+	 * Reads a key, which the codec writes without its namespace when it is {@code minecraft}.
 	 */
-	private static String number(float value) {
-		if (value == Math.rint(value) && !Float.isInfinite(value)) return Long.toString((long) value);
-
-		return Float.toString(value);
+	private static Key key(NbtCompound compound, String field) {
+		return Key.parse(string(compound, field, ""));
 	}
 }

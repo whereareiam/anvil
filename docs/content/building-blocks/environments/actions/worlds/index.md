@@ -30,6 +30,7 @@ import me.whereareiam.anvil.capability.world.World;
 import me.whereareiam.anvil.capability.worlds.WorldChangeWatch;
 import me.whereareiam.anvil.capability.worlds.Worlds;
 import me.whereareiam.anvil.capability.worlds.model.WorldLocation;
+import me.whereareiam.anvil.player.api.model.Key;
 import java.time.Duration;
 ```
 
@@ -43,7 +44,7 @@ worlds.send(alice, WorldLocation.builder()
 		.build());
 
 changes.changed(alice, "minecraft:the_nether", Duration.ofSeconds(10));
-alice.capability(World.class).dimensions().entered("minecraft:the_nether", Duration.ofSeconds(10));
+alice.capability(World.class).dimensions().entered(Key.minecraft("the_nether"), Duration.ofSeconds(10));
 ```
 
 `send(player, world)` moves the player to the world's spawn, and `send(player, location)` to an exact

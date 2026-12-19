@@ -9,6 +9,7 @@ import me.whereareiam.anvil.capability.world.model.environment.WorldTime;
 import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
 import me.whereareiam.anvil.capability.world.model.level.Level;
 import me.whereareiam.anvil.capability.world.model.level.ServerLevels;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -30,8 +31,8 @@ import java.util.Optional;
  * World world = alice.capability(World.class);
  * DimensionWatch dimensions = world.dimensions();
  * lobby.capability(Worlds.class).send(alice, "minecraft:the_nether");
- * dimensions.entered("minecraft:the_nether");
- * assertEquals(Optional.of("minecraft:the_nether"), world.dimension());
+ * dimensions.entered(Key.minecraft("the_nether"));
+ * assertEquals(Optional.of(Key.minecraft("the_nether")), world.dimension());
  *
  * lobby.console().sendCommand("weather rain");
  * world.states().until(state -> state.weatherType() == WeatherType.RAIN);
@@ -43,7 +44,7 @@ public interface World extends PlayerCapability {
 	 *
 	 * @return key of the player's level, or empty while the player is not connected or has not joined a level yet
 	 */
-	@NotNull Optional<String> dimension();
+	@NotNull Optional<Key> dimension();
 
 	/**
 	 * Returns what the client was told about the level it is in now, without waiting.
@@ -64,7 +65,7 @@ public interface World extends PlayerCapability {
 	 *
 	 * <pre>{@code
 	 * ServerLevels server = world.server().orElseThrow();
-	 * assertTrue(server.levels().contains("minecraft:arena"));
+	 * assertTrue(server.levels().contains(Key.minecraft("arena")));
 	 * }</pre>
 	 *
 	 * @return the server's worlds, or empty while the player is not connected or has not joined a level yet

@@ -3,6 +3,7 @@ package me.whereareiam.anvil.platform.neoforge;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
+import me.whereareiam.anvil.api.type.BuildSelector;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
@@ -36,11 +37,7 @@ final class NeoForgeDistributionResolver {
 		if (version == null || !version.matches("[0-9]+(?:\\.[0-9]+){1,2}"))
 			throw new PlatformException("NeoForge requires an exact numeric Minecraft version");
 
-		String release = distribution.build();
-		if (release == null || release.isBlank() || distribution.isLatest())
-			throw new PlatformException("NeoForge requires an exact NeoForge release as its build, "
-					+ "such as Distribution.remote(\"1.21.11\", \"21.11.45\")");
-
+		String release = release(distribution);
 		String prefix = releasePrefix(MinecraftVersion.parse(version));
 		if (!release.startsWith(prefix))
 			throw new PlatformException("NeoForge release " + release + " is not a release for Minecraft " + version
@@ -61,7 +58,7 @@ final class NeoForgeDistributionResolver {
 		Distribution distribution = server.distribution();
 		String description = distribution.isLocal()
 				? "local NeoForge installer"
-				: "NeoForge " + distribution.build() + " for Minecraft " + distribution.version();
+				: "NeoForge " + release(distribution) + " for Minecraft " + distribution.version();
 
 		return ResolvedDistribution.builder().jar(installation.serverJar()).description(description).build();
 	}
@@ -74,14 +71,14 @@ final class NeoForgeDistributionResolver {
 		Path root = context.cacheDirectory().resolve("distributions/neoforge");
 		if (distribution.isLocal()) return new NeoForgeInstallation(root.resolve("local").resolve(sha256(localInstaller(distribution))));
 
-		return new NeoForgeInstallation(root.resolve(distribution.build()));
+		return new NeoForgeInstallation(root.resolve(release(distribution)));
 	}
 
 	private Path installer(MinecraftServer server, PlatformContext context) throws IOException {
 		Distribution distribution = server.distribution();
 		if (distribution.isLocal()) return localInstaller(distribution);
 
-		String release = distribution.build();
+		String release = release(distribution);
 		URI source = URI.create(REPOSITORY + release + "/neoforge-" + release + "-installer.jar");
 		String checksum = distribution.sha256();
 		if (checksum == null)
@@ -91,6 +88,13 @@ final class NeoForgeDistributionResolver {
 		Path destination = installation(server, context).directory().resolve("neoforge-" + release + "-installer.jar");
 
 		return context.artifactSource().obtain(source, destination, checksum.toLowerCase(Locale.ROOT));
+	}
+
+	private String release(Distribution distribution) {
+		if (distribution.build() instanceof BuildSelector.Build release) return release.id();
+
+		throw new PlatformException("NeoForge requires an exact NeoForge release as its build, "
+				+ "such as Distribution.remote(\"1.21.11\", \"21.11.45\")");
 	}
 
 	private Path localInstaller(Distribution distribution) {
@@ -105,10 +109,9 @@ final class NeoForgeDistributionResolver {
 	 * {@code 1.21} is {@code 21.0.x}. From Minecraft 26 on they keep the whole version, {@code 26.1.2.x}.
 	 */
 	private String releasePrefix(MinecraftVersion version) {
-		String[] parts = version.toString().split("\\.");
-		if (parts[0].equals("1")) return parts[1] + "." + (parts.length > 2 ? parts[2] : "0") + ".";
+		if (version.component(0) == 1) return version.component(1) + "." + version.component(2) + ".";
 
-		return parts[0] + "." + parts[1] + "." + (parts.length > 2 ? parts[2] : "0") + ".";
+		return version.component(0) + "." + version.component(1) + "." + version.component(2) + ".";
 	}
 
 	private String sha256(Path file) throws IOException {

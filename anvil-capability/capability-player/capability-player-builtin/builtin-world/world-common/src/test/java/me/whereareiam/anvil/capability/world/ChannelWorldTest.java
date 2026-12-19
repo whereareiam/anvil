@@ -15,6 +15,7 @@ import me.whereareiam.anvil.capability.world.type.Environment;
 import me.whereareiam.anvil.capability.world.type.LevelGeneration;
 import me.whereareiam.anvil.capability.world.type.WeatherType;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -29,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChannelWorldTest {
 	private static final Duration TIMEOUT = Duration.ofSeconds(3);
-	private static final String OVERWORLD = "minecraft:overworld";
-	private static final String NETHER = "minecraft:the_nether";
+	private static final Key OVERWORLD = Key.minecraft("overworld");
+	private static final Key NETHER = Key.minecraft("the_nether");
 
 	private final TestProtocolChannel channel = new TestProtocolChannel(Set.of(WorldChannel.ID));
 	private final ChannelWorld world = new ChannelWorld(channel);
@@ -84,7 +85,7 @@ class ChannelWorldTest {
 				() -> dimensions.entered(OVERWORLD, TIMEOUT)).getMessage());
 
 		channel.publish(WorldChannel.DIMENSION, change(OVERWORLD, NETHER));
-		assertEquals(change(OVERWORLD, NETHER), dimensions.entered("the_nether", TIMEOUT));
+		assertEquals(change(OVERWORLD, NETHER), dimensions.entered(Key.minecraft("the_nether"), TIMEOUT));
 		assertEquals(List.of(), dimensions.unread());
 	}
 
@@ -198,11 +199,11 @@ class ChannelWorldTest {
 				.build();
 	}
 
-	private static DimensionChange change(String from, String to) {
+	private static DimensionChange change(Key from, Key to) {
 		return new DimensionChange(from, to, level(to));
 	}
 
-	private static Level level(String dimension) {
+	private static Level level(Key dimension) {
 		return new Level(dimension, new DimensionType(dimension, Environment.OVERWORLD, -64, 384),
 				LevelGeneration.NORMAL);
 	}

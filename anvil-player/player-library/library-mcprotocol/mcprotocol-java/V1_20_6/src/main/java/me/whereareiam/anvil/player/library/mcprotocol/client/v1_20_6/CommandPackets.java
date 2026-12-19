@@ -8,6 +8,15 @@ import org.jetbrains.annotations.NotNull;
  * 1.21.6 added.
  */
 public final class CommandPackets extends CommandTranslation {
+	/**
+	 * Creates the translation of the release's commands.
+	 *
+	 * @param registries names the parsers by their IDs
+	 */
+	public CommandPackets(@NotNull RegistryTranslator registries) {
+		super(registries);
+	}
+
 	@Override
 	protected boolean restricted(@NotNull CommandNode node) {
 		return false;

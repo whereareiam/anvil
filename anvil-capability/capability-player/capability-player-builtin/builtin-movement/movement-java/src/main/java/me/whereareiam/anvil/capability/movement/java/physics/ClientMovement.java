@@ -27,6 +27,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.player.move.Serverbound
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -45,7 +46,7 @@ import java.util.List;
  * the player at, as {@code handleMovePlayer} does.
  */
 public final class ClientMovement implements WorkerBinding {
-	private final @NotNull PlayerBindingContext<Object> player;
+	private final @NotNull PlayerBindingContext<NoNativeSession> player;
 	private final @NotNull JavaProtocol protocol;
 	private final @NotNull JavaWorld world;
 	private final @NotNull MovementRules rules;
@@ -59,7 +60,7 @@ public final class ClientMovement implements WorkerBinding {
 	private @NotNull MovementInput input = MovementInput.NONE;
 	private @Nullable BlockReader reader;
 
-	private ClientMovement(@NotNull PlayerBindingContext<Object> player, @NotNull Duration period) {
+	private ClientMovement(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull Duration period) {
 		this.player = player;
 		this.protocol = player.protocol(JavaProtocol.class);
 		this.world = protocol.world();
@@ -90,14 +91,14 @@ public final class ClientMovement implements WorkerBinding {
 	 * @throws ProtocolUnavailableException when the player does not speak the Java Edition protocol
 	 */
 	public static @NotNull ClientMovement bind(
-			@NotNull PlayerBindingContext<Object> player,
+			@NotNull PlayerBindingContext<NoNativeSession> player,
 			@NotNull OperationRegistry operations
 	) {
 		return bind(player, operations, TickLoop.PERIOD);
 	}
 
 	static @NotNull ClientMovement bind(
-			@NotNull PlayerBindingContext<Object> player,
+			@NotNull PlayerBindingContext<NoNativeSession> player,
 			@NotNull OperationRegistry operations,
 			@NotNull Duration period
 	) {

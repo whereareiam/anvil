@@ -13,6 +13,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -70,12 +71,12 @@ public final class TestClient {
 		return this;
 	}
 
-	public @NotNull TestClient set(int x, int y, int z, @NotNull String block, @NotNull Map<String, String> properties) {
+	public @NotNull TestClient set(int x, int y, int z, @NotNull Key block, @NotNull Map<String, String> properties) {
 		world.set(x, y, z, block, properties);
 		return this;
 	}
 
-	public @NotNull TestClient set(int x, int y, int z, @NotNull String block) {
+	public @NotNull TestClient set(int x, int y, int z, @NotNull Key block) {
 		world.set(x, y, z, block);
 		return this;
 	}
@@ -85,7 +86,7 @@ public final class TestClient {
 		return this;
 	}
 
-	public @NotNull TestClient floor(int fromX, int toX, int y, int fromZ, int toZ, @NotNull String block) {
+	public @NotNull TestClient floor(int fromX, int toX, int y, int fromZ, int toZ, @NotNull Key block) {
 		world.floor(fromX, toX, y, fromZ, toZ, block);
 		return this;
 	}

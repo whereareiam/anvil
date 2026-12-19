@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.type.world.CardinalLight;
 import me.whereareiam.anvil.edition.java.protocol.type.world.Skybox;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +19,7 @@ import java.util.Map;
  *
  * <pre>{@code
  * DimensionType nether = DimensionType.builder()
- *         .key("minecraft:the_nether")
+ *         .key(Key.minecraft("the_nether"))
  *         .skybox(Skybox.NONE)
  *         .cardinalLight(CardinalLight.NETHER)
  *         .minY(0)
@@ -29,30 +30,33 @@ import java.util.Map;
 @Value
 @Builder(toBuilder = true)
 public class DimensionType {
-	private static final Map<String, Effects> VANILLA_EFFECTS = Map.of(
-			"minecraft:overworld", new Effects(Skybox.OVERWORLD, CardinalLight.DEFAULT),
-			"minecraft:the_nether", new Effects(Skybox.NONE, CardinalLight.NETHER),
-			"minecraft:the_end", new Effects(Skybox.END, CardinalLight.DEFAULT)
+	private static final Key OVERWORLD = Key.minecraft("overworld");
+	private static final Key NETHER = Key.minecraft("the_nether");
+	private static final Key END = Key.minecraft("the_end");
+	private static final Map<Key, Effects> VANILLA_EFFECTS = Map.of(
+			OVERWORLD, new Effects(Skybox.OVERWORLD, CardinalLight.DEFAULT),
+			NETHER, new Effects(Skybox.NONE, CardinalLight.NETHER),
+			END, new Effects(Skybox.END, CardinalLight.DEFAULT)
 	);
 
 	/**
 	 * The block heights of every vanilla type from Minecraft 1.20.5 on, the first release whose server may leave a
 	 * type's description to the client's own data pack, until Minecraft 26.3.
 	 */
-	private static final Map<String, DimensionType> VANILLA = Map.of(
-			"minecraft:overworld", withEffects("minecraft:overworld", "minecraft:overworld", -64, 384),
-			"minecraft:overworld_caves", withEffects("minecraft:overworld_caves", "minecraft:overworld", -64, 384),
-			"minecraft:the_nether", withEffects("minecraft:the_nether", "minecraft:the_nether", 0, 256).toBuilder()
+	private static final Map<Key, DimensionType> VANILLA = Map.of(
+			OVERWORLD, withEffects(OVERWORLD, OVERWORLD, -64, 384),
+			Key.minecraft("overworld_caves"), withEffects(Key.minecraft("overworld_caves"), OVERWORLD, -64, 384),
+			NETHER, withEffects(NETHER, NETHER, 0, 256).toBuilder()
 					.fastLava(true)
 					.build(),
-			"minecraft:the_end", withEffects("minecraft:the_end", "minecraft:the_end", 0, 256)
+			END, withEffects(END, END, 0, 256)
 	);
 
 	/**
 	 * The type's key in the {@code minecraft:dimension_type} registry, with its namespace, such as
 	 * {@code minecraft:the_nether} or a data pack's {@code example:void}.
 	 */
-	@NotNull String key;
+	@NotNull Key key;
 	/**
 	 * The sky the client draws, or {@code null} when the type has a mod's own effects.
 	 */
@@ -66,7 +70,7 @@ public class DimensionType {
 	 * {@code null} before Minecraft 26.1, which has no world clocks, and for a type without a clock, such as the
 	 * nether's.
 	 */
-	@Nullable String defaultClock;
+	@Nullable Key defaultClock;
 	/**
 	 * The lowest block height of a level of the type, such as {@code -64} for the overworld from Minecraft 1.18 on.
 	 */
@@ -98,8 +102,8 @@ public class DimensionType {
 	 * {@link #toBuilder()} changes for an {@code ultrawarm} type
 	 */
 	public static @NotNull DimensionType withEffects(
-			@NotNull String key,
-			@NotNull String effects,
+			@NotNull Key key,
+			@NotNull Key effects,
 			int minY,
 			int height
 	) {
@@ -121,7 +125,7 @@ public class DimensionType {
 	 * @return the type without a world clock, with fast lava for the nether alone, or {@code null} when no vanilla type
 	 * has that key
 	 */
-	public static @Nullable DimensionType known(@NotNull String key) {
+	public static @Nullable DimensionType known(@NotNull Key key) {
 		return VANILLA.get(key);
 	}
 

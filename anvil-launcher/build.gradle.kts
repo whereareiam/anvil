@@ -80,8 +80,10 @@ dependencies {
     embedded(libs.slf4j.api)
     embedded(libs.slf4j.simple)
 
-    // The embedded local workbench opens its cache through this API; the launcher itself names none of it.
+    // The embedded local workbench opens its cache through this API, and its cache and provisioning confine paths
+    // through environment-paths; the launcher itself names none of them.
     runtimeOnly(projects.anvilEnvironment.cache.cacheApi)
+    runtimeOnly(projects.anvilEnvironment.environmentPaths)
 
     testImplementation(projects.anvilCapability.capabilityCommon)
     testImplementation(projects.anvilCapability.capabilityDefault)

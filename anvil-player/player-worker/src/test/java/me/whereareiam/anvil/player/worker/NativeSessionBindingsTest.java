@@ -15,13 +15,12 @@ class NativeSessionBindingsTest {
 	@Test
 	void reattachesOncePerGenerationAndDetachesOnUnsubscribe() {
 		List<String> events = new ArrayList<>();
-		Object first = session();
-		Object second = session();
-		try (var bindings = new NativeSessionBindings()) {
+		Session first = new Session("first");
+		Session second = new Session("second");
+		try (var bindings = new NativeSessionBindings<Session>()) {
 			var subscription = bindings.register(nativeSession -> {
-				String generation = nativeSession == first ? "first" : "second";
-				events.add("attach " + generation);
-				return () -> events.add("close " + generation);
+				events.add("attach " + nativeSession.name());
+				return () -> events.add("close " + nativeSession.name());
 			});
 			assertTrue(events.isEmpty());
 			bindings.attach(first);
@@ -37,13 +36,12 @@ class NativeSessionBindingsTest {
 	@Test
 	void endsTheGenerationOfASessionWhoseConnectionEndedAndBindsTheNextSessionAgain() {
 		List<String> events = new ArrayList<>();
-		Object first = session();
-		Object second = session();
-		try (var bindings = new NativeSessionBindings()) {
+		Session first = new Session("first");
+		Session second = new Session("second");
+		try (var bindings = new NativeSessionBindings<Session>()) {
 			bindings.register(nativeSession -> {
-				String generation = nativeSession == first ? "first" : "second";
-				events.add("attach " + generation);
-				return () -> events.add("close " + generation);
+				events.add("attach " + nativeSession.name());
+				return () -> events.add("close " + nativeSession.name());
 			});
 			bindings.attach(first);
 			bindings.end(first);
@@ -59,14 +57,14 @@ class NativeSessionBindingsTest {
 	@Test
 	void closesAllRegistrationsDespiteOneCleanupFailure() {
 		List<String> closed = new ArrayList<>();
-		var bindings = new NativeSessionBindings();
+		var bindings = new NativeSessionBindings<Session>();
 		bindings.register(ignored -> () -> closed.add("first"));
 		bindings.register(ignored -> () -> { closed.add("second"); throw new IllegalStateException("cleanup"); });
-		bindings.attach(session());
+		bindings.attach(new Session("only"));
 		assertEquals("cleanup", assertThrows(IllegalStateException.class, bindings::close).getMessage());
 		assertEquals(List.of("second", "first"), closed);
 		bindings.close();
-		assertThrows(IllegalStateException.class, () -> bindings.attach(session()));
+		assertThrows(IllegalStateException.class, () -> bindings.attach(new Session("only")));
 	}
 
 	@Test
@@ -74,17 +72,37 @@ class NativeSessionBindingsTest {
 		List<String> closed = new ArrayList<>();
 		AssertionError failure = new AssertionError("attach failed");
 		LinkageError cleanup = new LinkageError("cleanup failed");
-		try (var bindings = new NativeSessionBindings()) {
+		try (var bindings = new NativeSessionBindings<Session>()) {
 			bindings.register(ignored -> () -> closed.add("first"));
 			bindings.register(ignored -> () -> { closed.add("second"); throw cleanup; });
 			bindings.register(ignored -> { throw failure; });
-			assertSame(failure, assertThrows(AssertionError.class, () -> bindings.attach(session())));
+			assertSame(failure, assertThrows(AssertionError.class, () -> bindings.attach(new Session("only"))));
 			assertEquals(List.of("second", "first"), closed);
 			assertArrayEquals(new Throwable[]{cleanup}, failure.getSuppressed());
 		}
 	}
 
-	private Object session() {
-		return new Object();
+	@Test
+	void runsConnectionListenersForEverySessionWithoutHandingItOut() {
+		List<String> events = new ArrayList<>();
+		Session first = new Session("first");
+		try (var bindings = new NativeSessionBindings<Session>()) {
+			bindings.registerConnection(() -> {
+				events.add("opened");
+				return () -> events.add("ended");
+			});
+			bindings.attach(first);
+			bindings.end(first);
+			bindings.attach(new Session("second"));
+
+			assertEquals(List.of("opened", "ended", "opened"), events);
+		}
+		assertEquals(List.of("opened", "ended", "opened", "ended"), events);
+	}
+
+	/**
+	 * A native session, known by identity as a library's sessions are.
+	 */
+	private record Session(String name) {
 	}
 }

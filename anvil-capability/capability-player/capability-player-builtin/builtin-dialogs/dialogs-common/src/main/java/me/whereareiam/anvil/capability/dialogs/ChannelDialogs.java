@@ -7,19 +7,22 @@ import me.whereareiam.anvil.capability.commands.Commands;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.dialogs.channel.DialogsChannel;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
+import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.action.ShowRegistryDialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogAction;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
+import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.ConfirmScreen;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.DialogScreen;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.Screen;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.WaitingScreen;
 import me.whereareiam.anvil.capability.dialogs.screen.DialogPress;
-import me.whereareiam.anvil.capability.dialogs.type.DialogActionType;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -116,7 +119,7 @@ final class ChannelDialogs implements Dialogs {
 	}
 
 	@Override
-	public void press(@NotNull String button, @NotNull Map<String, String> inputs) {
+	public void press(@NotNull String button, @NotNull Map<String, DialogInputValue> inputs) {
 		DialogScreen open;
 		DialogButton pressed;
 		Screen next;
@@ -188,10 +191,16 @@ final class ChannelDialogs implements Dialogs {
 	 * the button leads to before the server can answer what it sends, so the screens change before anything is sent;
 	 * requests to the worker run outside the lock that events take.
 	 */
-	private void run(DialogScreen open, @Nullable DialogAction action, Map<String, String> inputs, @Nullable Screen next) {
+	private void run(
+			DialogScreen open,
+			@Nullable DialogAction action,
+			Map<String, DialogInputValue> inputs,
+			@Nullable Screen next
+	) {
 		DialogClick click = DialogPress.click(action, open.dialog().inputs(), inputs);
-		if (action != null && action.type() == DialogActionType.SHOW_DIALOG) {
-			Dialog nested = nested(action).toBuilder().configuration(open.dialog().configuration()).build();
+		Dialog opened = opened(action);
+		if (opened != null) {
+			Dialog nested = opened.toBuilder().configuration(open.dialog().configuration()).build();
 			synchronized (screens) {
 				still(open);
 				open(nested, next);
@@ -231,12 +240,17 @@ final class ChannelDialogs implements Dialogs {
 				+ "' while its button was pressed");
 	}
 
-	private Dialog nested(DialogAction action) {
-		if (action.dialog() != null) return action.dialog();
+	/**
+	 * Finds the dialog an action opens, or {@code null} for an action that opens none.
+	 */
+	private @Nullable Dialog opened(@Nullable DialogAction action) {
+		if (action instanceof ShowDialogAction show) return show.dialog();
+		if (!(action instanceof ShowRegistryDialogAction show)) return null;
+		if (show.dialog() != null) return show.dialog();
 
-		Dialog found = registry.find(action.value());
+		Dialog found = registry.find(show.name());
 		if (found == null)
-			throw new IllegalArgumentException("The button opens the registry dialog " + action.value()
+			throw new IllegalArgumentException("The button opens the registry dialog " + show.name()
 					+ ", which the server did not send");
 
 		return found;
@@ -261,26 +275,28 @@ final class ChannelDialogs implements Dialogs {
 		if (resolved.buttons().stream().noneMatch(button -> unresolved(button.action()))) return resolved;
 
 		Dialog.DialogBuilder builder = resolved.toBuilder().clearButtons();
-		for (DialogButton button : resolved.buttons()) {
-			DialogAction action = button.action();
-			Dialog target = unresolved(action) ? known.find(action.value()) : null;
-			if (target == null) {
-				builder.button(button);
-				continue;
-			}
-
-			String label = button.label().equals(action.value()) ? target.externalTitle() : button.label();
-			builder.button(new DialogButton(label, DialogAction.show(action.value(), target), button.exit()));
-		}
+		for (DialogButton button : resolved.buttons())
+			builder.button(resolved(button, known));
 
 		return builder.build();
 	}
 
+	/**
+	 * Resolves the registry dialog a button opens, labelling a dialog-list button with the dialog's external title.
+	 */
+	private static DialogButton resolved(DialogButton button, DialogRegistry known) {
+		if (!(button.action() instanceof ShowRegistryDialogAction show) || show.dialog() != null) return button;
+
+		Dialog target = known.find(show.name());
+		if (target == null) return button;
+
+		String label = button.label().equals(show.name().toString()) ? target.externalTitle() : button.label();
+
+		return new DialogButton(label, new ShowRegistryDialogAction(show.name(), target), button.exit());
+	}
+
 	private static boolean unresolved(@Nullable DialogAction action) {
-		return action != null
-				&& action.type() == DialogActionType.SHOW_DIALOG
-				&& action.dialog() == null
-				&& !action.value().isEmpty();
+		return action instanceof ShowRegistryDialogAction show && show.dialog() == null;
 	}
 
 	private DialogScreen openDialog() {

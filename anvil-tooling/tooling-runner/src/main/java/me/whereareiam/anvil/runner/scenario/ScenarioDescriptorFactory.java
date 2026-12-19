@@ -88,7 +88,7 @@ public final class ScenarioDescriptorFactory {
 				.platform(process.platform())
 				.distribution(distribution(distribution))
 				.distributionVersion(distribution.version())
-				.distributionBuild(distribution.build())
+				.distributionBuild(distribution.build() == null ? null : distribution.build().toString())
 				.memoryMegabytes(process.memoryMegabytes())
 				.onlineMode(process.onlineMode())
 				.javaRequirement(javaSelection(process.javaSelection(), scenario.javaSelection()));

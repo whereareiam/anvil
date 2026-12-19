@@ -64,7 +64,7 @@ class JavaPacketsExtensionTest {
 
 	@Test
 	void sendsTheFramesATapTakesByClassWithoutTheirBytes() {
-		operations.call(PacketsChannel.TAP, new TapRequest(1, false, Set.of("ClientboundSystemChat"), Set.of(), false));
+		operations.call(PacketsChannel.TAP, new TapRequest(1, false, Set.of(ClientboundSystemChat.class), Set.of(), false));
 
 		player.deliver(ConnectionState.PLAY, BLOCK_CHANGE, new byte[]{1}, null);
 		player.deliver(ConnectionState.PLAY, SYSTEM_CHAT, new byte[]{2}, WELCOME);
@@ -92,7 +92,7 @@ class JavaPacketsExtensionTest {
 
 	@Test
 	void sendsAFrameOnceForEveryTapThatTakesItWithItsBytesWhenOneNeedsThem() {
-		operations.call(PacketsChannel.TAP, new TapRequest(1, false, Set.of("ClientboundSystemChat"), Set.of(), false));
+		operations.call(PacketsChannel.TAP, new TapRequest(1, false, Set.of(ClientboundSystemChat.class), Set.of(), false));
 		operations.call(PacketsChannel.TAP, every(2, true));
 
 		player.deliver(ConnectionState.PLAY, SYSTEM_CHAT, new byte[]{2, 3}, WELCOME);
@@ -120,7 +120,7 @@ class JavaPacketsExtensionTest {
 	@Test
 	void wantsACostlyPacketWhileATapNamesItsClassAndSendsItsValueOnlyThen() {
 		operations.call(PacketsChannel.TAP, every(1, true));
-		operations.call(PacketsChannel.TAP, new TapRequest(2, false, Set.of("ClientboundLevelChunkWithLight"), Set.of(),
+		operations.call(PacketsChannel.TAP, new TapRequest(2, false, Set.of(ClientboundLevelChunkWithLight.class), Set.of(),
 				false));
 		assertTrue(player.protocol().wants(ClientboundLevelChunkWithLight.class));
 
@@ -153,12 +153,6 @@ class JavaPacketsExtensionTest {
 		assertThrows(IllegalArgumentException.class, () -> unnamedOperations.call(PacketsChannel.TAP,
 				new TapRequest(1, false, Set.of(), Set.of("system_chat"), false)));
 		assertEquals(777, unnamedOperations.call(PacketsChannel.TAP, every(2, true)));
-	}
-
-	@Test
-	void refusesAKindTheProtocolHasNoPacketOf() {
-		assertThrows(IllegalArgumentException.class, () -> operations.call(PacketsChannel.TAP,
-				new TapRequest(1, false, Set.of("ClientboundTeleport"), Set.of(), false)));
 	}
 
 	@Test

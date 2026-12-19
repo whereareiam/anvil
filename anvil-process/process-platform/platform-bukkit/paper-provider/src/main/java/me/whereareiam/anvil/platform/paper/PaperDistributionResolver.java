@@ -3,6 +3,7 @@ package me.whereareiam.anvil.platform.paper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
+import me.whereareiam.anvil.api.type.BuildSelector;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
@@ -28,7 +29,8 @@ final class PaperDistributionResolver {
 		}
 
 		String version = required(distribution.version(), "Paper version");
-		String build = required(distribution.build(), "Paper build");
+		BuildSelector build = distribution.build();
+		if (build == null) throw new PlatformException("Paper build is required for a remote distribution");
 
 		URI metadata = URI.create("https://fill.papermc.io/v3/projects/paper/versions/" + version + "/builds");
 		JsonNode selected = selectBuild(mapper.readTree(context.artifactSource().read(metadata)), build);
@@ -47,13 +49,20 @@ final class PaperDistributionResolver {
 				.description("Paper " + version + " build " + selected.path("id").asText()).build();
 	}
 
-	private JsonNode selectBuild(JsonNode builds, String requested) {
+	private JsonNode selectBuild(JsonNode builds, BuildSelector requested) {
 		if (builds == null || !builds.isArray()) throw new PlatformException("Invalid PaperMC Fill build response for Paper");
 
 		for (JsonNode build : builds)
-			if (requested.equals("latest") || requested.equals(build.path("id").asText())) return build;
+			if (selects(requested, build)) return build;
 
 		throw new PlatformException("Paper build " + requested + " was not found");
+	}
+
+	private boolean selects(BuildSelector requested, JsonNode build) {
+		return switch (requested) {
+			case BuildSelector.Latest latest -> true;
+			case BuildSelector.Build pinned -> pinned.id().equals(build.path("id").asText());
+		};
 	}
 
 	private String required(String value, String label) {

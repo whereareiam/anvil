@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.inventory;
 
 import me.whereareiam.anvil.capability.inventory.model.InventorySnapshot;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,7 +28,7 @@ public interface Screen {
 	 *
 	 * @return the menu type, such as {@code minecraft:generic_9x3}
 	 */
-	@NotNull String menuType();
+	@NotNull Key menuType();
 
 	/**
 	 * Returns the screen's latest state, without waiting; once the screen closed, its last state.

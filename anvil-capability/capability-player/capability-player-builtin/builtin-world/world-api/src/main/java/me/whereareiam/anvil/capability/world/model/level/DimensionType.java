@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.world.model.level;
 
 import lombok.Value;
 import me.whereareiam.anvil.capability.world.type.Environment;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -11,9 +12,9 @@ import org.jetbrains.annotations.NotNull;
 @Value
 public class DimensionType {
 	/**
-	 * The type's key, with its namespace, such as {@code minecraft:the_nether} or a data pack's {@code example:void}.
+	 * The type's key, such as {@code minecraft:the_nether} or a data pack's {@code example:void}.
 	 */
-	@NotNull String key;
+	@NotNull Key key;
 	/**
 	 * How the client renders a level of the type, by the type's sky and shading of block faces.
 	 */

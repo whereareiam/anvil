@@ -21,6 +21,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowD
 import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ServerboundCustomClickAction;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
+import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -44,9 +46,9 @@ import java.util.List;
  * values. Releases before Minecraft 1.21.6 have no dialogs, so
  * the worker reports the capability unavailable for them.
  */
-public final class JavaDialogsExtension implements WorkerExtension<Object> {
+public final class JavaDialogsExtension implements WorkerExtension<NoNativeSession> {
 	private static final String FEATURE = "dialogs";
-	private static final String DIALOG_REGISTRY = "minecraft:dialog";
+	private static final Key DIALOG_REGISTRY = Key.minecraft("dialog");
 	private static final List<Class<? extends JavaPacket>> PACKETS = List.of(
 			ClientboundShowDialog.class,
 			ClientboundClearDialog.class,
@@ -64,8 +66,8 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	/**
@@ -75,7 +77,7 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 	 * has no dialogs
 	 */
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<Object> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		protocol.require(FEATURE, PACKETS);
 
@@ -120,7 +122,7 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 	/**
 	 * Closes every screen as the client does, which releases the shown dialog's actions.
 	 */
-	private static void reset(PlayerBindingContext<Object> player, ShownActions actions) {
+	private static void reset(PlayerBindingContext<NoNativeSession> player, ShownActions actions) {
 		actions.releaseShown();
 		player.emit(DialogsChannel.RESET, null);
 	}
@@ -135,7 +137,7 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 		if (click.command() != null) return new ServerboundChatCommand(click.command());
 		if (click.action() == null) throw new IllegalArgumentException("A click is a command or names a custom action");
 
-		ShownActions.CustomAction action = actions.find(click.action());
+		ShownActions.RetainedAction action = actions.find(click.action());
 
 		return new ServerboundCustomClickAction(action.id(), ClickPayload.of(action.payload(), click.values()));
 	}
@@ -154,13 +156,13 @@ public final class JavaDialogsExtension implements WorkerExtension<Object> {
 
 	private static Dialog.DialogBuilder reference(@Nullable Integer registryId) {
 		return Dialog.builder()
-				.type("")
 				.registryId(registryId)
 				.title("")
 				.externalTitle("")
 				.closeWithEscape(true)
 				.afterAction(DialogAfterAction.CLOSE);
 	}
+
 	/**
 	 * Reads the dialog registry, keeping its order, so registry IDs still index it. A dialog the server sent without
 	 * its data is one of the client's own data pack, which the client takes from {@link KnownDialogs}.

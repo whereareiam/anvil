@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol.model.execution;
 
 import lombok.Value;
+import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,7 +14,7 @@ import java.util.Map;
  * A process the workbench prepared, with the addresses execution assigned it.
  */
 @Value
-public class PreparedTarget {
+public class PreparedTarget implements WorkbenchAnswer {
 	/**
 	 * Handle of the target.
 	 */

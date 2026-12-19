@@ -5,7 +5,9 @@ import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
 import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import net.kyori.adventure.key.Key;
+import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandType;
 import org.geysermc.mcprotocollib.protocol.data.game.command.properties.CommandProperties;
@@ -24,7 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CommandPacketsTest {
-	private final CommandPackets packets = new CommandPackets();
+	private static final RegistryTranslator REGISTRIES = new RegistryTranslator(MinecraftCodec.CODEC.getProtocolVersion());
+
+	private final CommandPackets packets = new CommandPackets(REGISTRIES);
 
 	@Test
 	void decodesTheCommandTreeWithVanillaIdsAndThePermissionFlag() {
@@ -49,14 +53,14 @@ class CommandPacketsTest {
 				.name("amount")
 				.redirect(0)
 				.executable(true)
-				.parser("brigadier:integer")
+				.parser(me.whereareiam.anvil.player.api.model.Key.of("brigadier", "integer"))
 				.min(1D)
 				.max(64D)
-				.suggestions("minecraft:ask_server")
+				.suggestions(me.whereareiam.anvil.player.api.model.Key.minecraft("ask_server"))
 				.build(), tree.nodes().get(2));
 		assertEquals(StringArgumentMode.GREEDY_PHRASE, tree.nodes().get(3).stringMode());
-		assertEquals("brigadier:string", tree.nodes().get(3).parser());
-		assertEquals("minecraft:message", tree.nodes().get(4).parser());
+		assertEquals(me.whereareiam.anvil.player.api.model.Key.of("brigadier", "string"), tree.nodes().get(3).parser());
+		assertEquals(me.whereareiam.anvil.player.api.model.Key.minecraft("message"), tree.nodes().get(4).parser());
 	}
 
 	@Test

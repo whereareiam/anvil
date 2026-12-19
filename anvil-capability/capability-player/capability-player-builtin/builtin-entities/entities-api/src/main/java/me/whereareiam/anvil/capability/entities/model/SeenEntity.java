@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.entities.model;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,9 +32,9 @@ public class SeenEntity {
 	 */
 	@Nullable UUID uniqueId;
 	/**
-	 * Entity type with its namespace, such as {@code minecraft:armor_stand} or {@code minecraft:text_display}.
+	 * Entity type, such as {@code minecraft:armor_stand} or {@code minecraft:text_display}.
 	 */
-	@NotNull String type;
+	@NotNull Key type;
 	/**
 	 * East-west coordinate where the client last knew the entity, in blocks.
 	 */

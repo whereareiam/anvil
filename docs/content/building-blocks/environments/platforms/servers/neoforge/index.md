@@ -27,7 +27,7 @@ MinecraftServer server = MinecraftServer.builder()
 Add `server` to the scenario and use its name as the entrypoint. The release must belong to the
 Minecraft version: NeoForge drops Minecraft's leading `1.`, so releases for `1.21.1` start with
 `21.1.` and releases for `1.21.11` with `21.11.`; from Minecraft `26.1` on they keep the whole
-version, such as `26.1.2.114`. A release of another version, a missing release, and `latest` are
+version, such as `26.1.2.114`. A release of another version, a missing release, and `Distribution.latest` are
 refused before anything is downloaded.
 
 Anvil downloads the installer from the NeoForged Maven repository and verifies it against the
@@ -36,7 +36,7 @@ SHA-256 that repository publishes for the release. To pin the installer yourself
 ```java
 Distribution pinned = Distribution.builder()
 		.version("1.21.1")
-		.build("21.1.256")
+		.build(BuildSelector.build("21.1.256"))
 		.sha256("<64-digit SHA-256 of neoforge-21.1.256-installer.jar>")
 		.build();
 ```

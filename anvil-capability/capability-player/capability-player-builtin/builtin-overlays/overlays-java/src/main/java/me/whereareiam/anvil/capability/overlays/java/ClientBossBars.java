@@ -16,6 +16,7 @@ import me.whereareiam.anvil.edition.java.protocol.model.overlay.BossEventUpdateS
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundBossEvent;
 import me.whereareiam.anvil.edition.java.protocol.type.overlay.BossEventColor;
 import me.whereareiam.anvil.edition.java.protocol.type.overlay.BossEventOverlay;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,7 +38,7 @@ import java.util.function.UnaryOperator;
  */
 @RequiredArgsConstructor
 final class ClientBossBars {
-	private final @NotNull PlayerBindingContext<Object> player;
+	private final @NotNull PlayerBindingContext<NoNativeSession> player;
 	private final Map<UUID, BossBar> bars = new LinkedHashMap<>();
 
 	/**

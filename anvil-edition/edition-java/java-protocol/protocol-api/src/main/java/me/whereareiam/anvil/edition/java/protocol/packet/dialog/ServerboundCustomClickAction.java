@@ -3,6 +3,7 @@ package me.whereareiam.anvil.edition.java.protocol.packet.dialog;
 import lombok.Value;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,7 +16,7 @@ public class ServerboundCustomClickAction implements ServerboundPacket {
 	/**
 	 * The click's ID with its namespace, such as {@code example:submit}.
 	 */
-	@NotNull String id;
+	@NotNull Key id;
 	/**
 	 * The payload the server receives, or {@code null} to send none. For a dynamic custom click the client sends the
 	 * action's additions with the value of each input put in under the input's key.

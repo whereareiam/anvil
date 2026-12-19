@@ -200,7 +200,8 @@ class McProtocolClientAdapterTest {
 			ClientboundRespawn respawn = assertInstanceOf(ClientboundRespawn.class, packets.decode(
 					new ClientboundRespawnPacket(new PlayerSpawnInfo(0, Key.key("minecraft:overworld"), 0,
 							GameMode.SURVIVAL, GameMode.SURVIVAL, false, false, null, 0, 63), false, false)));
-			assertEquals(DimensionType.withEffects("minecraft:overworld", "minecraft:overworld", -64, 32),
+			assertEquals(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"),
+					me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), -64, 32),
 					respawn.dimensionType());
 		}
 
@@ -229,8 +230,8 @@ class McProtocolClientAdapterTest {
 		@Test
 		void decodesTheAttributesTheReleaseAddedByTheirKeys() {
 			assertEquals(new ClientboundUpdateAttributes(new EntityId(7), List.of(
-					new AttributeSnapshot("minecraft:bounciness", 0.5, List.of()),
-					new AttributeSnapshot("minecraft:friction_modifier", 1, List.of())
+					new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("bounciness"), 0.5, List.of()),
+					new AttributeSnapshot(me.whereareiam.anvil.player.api.model.Key.minecraft("friction_modifier"), 1, List.of())
 			)), packets.decode(new ClientboundUpdateAttributesPacket(7, List.of(
 					new Attribute(AttributeType.Builtin.BOUNCINESS, 0.5, List.of()),
 					new Attribute(AttributeType.Builtin.FRICTION_MODIFIER, 1, List.of())
@@ -255,9 +256,11 @@ class McProtocolClientAdapterTest {
 							.build())
 			)));
 
-			assertEquals(DimensionType.known("minecraft:the_end").toBuilder().defaultClock("minecraft:the_end").build(),
+			assertEquals(DimensionType.known(me.whereareiam.anvil.player.api.model.Key.minecraft("the_end")).toBuilder()
+					.defaultClock(me.whereareiam.anvil.player.api.model.Key.minecraft("the_end")).build(),
 					respawnInto(0).dimensionType());
-			assertEquals(DimensionType.withEffects("example:void", "minecraft:the_nether", 0, 128),
+			assertEquals(DimensionType.withEffects(me.whereareiam.anvil.player.api.model.Key.of("example", "void"),
+					me.whereareiam.anvil.player.api.model.Key.minecraft("the_nether"), 0, 128),
 					respawnInto(1).dimensionType());
 		}
 
@@ -274,9 +277,9 @@ class McProtocolClientAdapterTest {
 							.build())
 			)));
 
-			assertEquals("minecraft:overworld", respawnInto(0).dimensionType().defaultClock());
+			assertEquals(me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"), respawnInto(0).dimensionType().defaultClock());
 			assertNull(respawnInto(1).dimensionType().defaultClock());
-			assertEquals("example:slow", respawnInto(2).dimensionType().defaultClock());
+			assertEquals(me.whereareiam.anvil.player.api.model.Key.of("example", "slow"), respawnInto(2).dimensionType().defaultClock());
 		}
 
 		@Test

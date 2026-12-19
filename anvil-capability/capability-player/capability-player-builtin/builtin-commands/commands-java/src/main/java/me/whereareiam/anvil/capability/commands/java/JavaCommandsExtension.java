@@ -3,12 +3,14 @@ package me.whereareiam.anvil.capability.commands.java;
 import me.whereareiam.anvil.capability.commands.channel.CommandsChannel;
 import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.model.CommandTreeNode;
+import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
 import me.whereareiam.anvil.capability.commands.type.StringArgumentMode;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
 import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.worker.NoNativeSession;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
@@ -24,19 +26,19 @@ import java.util.List;
  * holds no tree until the server sends one. Commands register no operations; the host checks commands against the
  * trees it receives.
  */
-public final class JavaCommandsExtension implements WorkerExtension<Object> {
+public final class JavaCommandsExtension implements WorkerExtension<NoNativeSession> {
 	@Override
 	public @NotNull String id() {
 		return CommandsChannel.ID;
 	}
 
 	@Override
-	public @NotNull Class<Object> nativeSessionType() {
-		return Object.class;
+	public @NotNull Class<NoNativeSession> nativeSessionType() {
+		return NoNativeSession.class;
 	}
 
 	@Override
-	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<Object> player, @NotNull OperationRegistry operations) {
+	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext<NoNativeSession> player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
 		Subscription connections = player.bindConnection(() -> {
 			player.emit(CommandsChannel.RESET, null);
@@ -66,7 +68,8 @@ public final class JavaCommandsExtension implements WorkerExtension<Object> {
 				.redirect(node.redirect())
 				.executable(node.executable())
 				.restricted(node.restricted())
-				.parser(node.parser())
+				.parser(node.parser() == null ? null : ArgumentParser.of(node.parser()))
+				.parserKey(node.parser())
 				.stringMode(stringMode(node.stringMode()))
 				.min(node.min())
 				.max(node.max())

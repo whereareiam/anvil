@@ -2,6 +2,7 @@ package me.whereareiam.anvil.tooling.launcher;
 
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineProperties;
+import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.runner.RunnerSession;
 import me.whereareiam.anvil.runner.protocol.ToolingProtocol;
@@ -48,6 +49,6 @@ public final class AnvilTooling {
 
 		snapshot.putIfAbsent(EngineProperties.CONSOLE_COLORS_PROPERTY, "true");
 
-		return EngineProperties.from(snapshot);
+		return EnginePropertiesMapper.from(snapshot);
 	}
 }

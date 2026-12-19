@@ -13,7 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Map;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
@@ -62,7 +61,7 @@ class AgentExtensionLoaderTest {
 					new PlatformAgentRequestDispatcher(new TestPlatformAgent(), providers), ignored -> { });
 				 var client = new JsonLineAgentConnectionProvider().connect(port, "secret", Duration.ofSeconds(2))) {
 				assertEquals("echo:hello", client.request(ECHO, "hello"));
-				assertEquals("test", client.request(AgentOperations.PING, Map.of()).platform());
+				assertEquals("test", client.request(AgentOperations.PING, null).platform());
 			}
 		}
 	}

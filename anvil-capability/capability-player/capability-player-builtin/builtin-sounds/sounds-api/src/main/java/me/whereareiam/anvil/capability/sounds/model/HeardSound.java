@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.sounds.model;
 import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.capability.sounds.type.SoundCategory;
+import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,14 +14,12 @@ import org.jetbrains.annotations.Nullable;
 @Value
 @Builder
 public class HeardSound {
-	private static final String DEFAULT_NAMESPACE = "minecraft:";
-
 	/**
-	 * The sound's namespaced key, such as {@code minecraft:entity.player.levelup}, whether the server named it or
-	 * referred to it by its registry ID. A registry ID the player's release does not know is kept as its decimal
-	 * number.
+	 * The sound's key, such as {@code minecraft:entity.player.levelup}, whether the server named it or referred to it by
+	 * its registry ID. A registry ID the player's release does not know is kept as its decimal number, a path in the
+	 * {@code minecraft} namespace.
 	 */
-	@NotNull String key;
+	@NotNull Key key;
 	/**
 	 * The volume slider the sound belongs to.
 	 */
@@ -43,17 +42,17 @@ public class HeardSound {
 	@Nullable Integer entityId;
 
 	/**
-	 * Tells whether the sound has the supplied key; a key without a namespace means the {@code minecraft} namespace.
+	 * Tells whether the sound has the supplied key.
 	 *
 	 * <pre>{@code
-	 * sound.is("entity.player.levelup");           // minecraft:entity.player.levelup
-	 * sound.is("myplugin:alert");
+	 * sound.is(Key.minecraft("entity.player.levelup"));
+	 * sound.is(Key.of("myplugin", "alert"));
 	 * }</pre>
 	 *
-	 * @param key sound key, with or without its namespace
+	 * @param key sound key
 	 * @return whether the sound has that key
 	 */
-	public boolean is(@NotNull String key) {
-		return this.key.equals(key.indexOf(':') < 0 ? DEFAULT_NAMESPACE + key : key);
+	public boolean is(@NotNull Key key) {
+		return this.key.equals(key);
 	}
 }
