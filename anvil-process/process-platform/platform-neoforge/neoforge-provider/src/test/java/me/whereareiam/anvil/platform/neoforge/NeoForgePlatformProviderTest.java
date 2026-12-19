@@ -13,6 +13,7 @@ import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,6 +21,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -74,6 +76,20 @@ class NeoForgePlatformProviderTest {
 				"obtain " + installer + " -> " + installation.resolve("neoforge-21.1.256-installer.jar") + " " + CHECKSUM,
 				"install " + installation.resolve("server")
 		), requests);
+	}
+
+	@Test
+	void reportsTheLastLinesOfAFailedInstallersOutput() throws IOException {
+		Path installation = Files.createDirectories(temporary.resolve("cache/distributions/neoforge/21.1.256"));
+		Files.copy(FixtureArtifacts.failingProcess(), installation.resolve("neoforge-21.1.256-installer.jar"));
+		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
+		PlatformContext context = context(server, ForwardingMode.NONE);
+
+		PlatformException failure = assertThrows(PlatformException.class, () -> provider.resolve(server, context));
+
+		assertEquals("NeoForge installer failed with exit code 1; last 1 of 1 lines of " + installation.resolve("install.log")
+				+ ":\nFAILED: the fixture process stopped on purpose", failure.getMessage());
+		assertFalse(Files.exists(installation.resolve("server")), "A failed installation publishes no server");
 	}
 
 	@Test
@@ -161,8 +177,15 @@ class NeoForgePlatformProviderTest {
 			@Override
 			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
 				requests.add("install " + destination);
-				if (!Files.isDirectory(destination)) throw new AssertionError("No installer expected");
-				return destination;
+				if (Files.isDirectory(destination)) return destination;
+
+				try {
+					Path staging = Files.createDirectories(temporary.resolve("staging"));
+					installer.install(staging);
+					return Files.move(staging, destination);
+				} catch (IOException failure) {
+					throw new UncheckedIOException(failure);
+				}
 			}
 
 			@Override

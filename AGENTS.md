@@ -686,7 +686,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   CI one job per release. Only `matrixTest`, which checks `CompatibilityScenarioFactoryTest` without starting a server, runs in
   every build.
 - The independent `anvil-test-fixtures` consumer build under `anvil-testkit/fixtures` contains
-  `test-process`, `test-server-plugin`, `test-extension`, and `test-java-library`. They use `src/main`; dependencies on Anvil
+  `test-process`, `test-failing-process`, `test-server-plugin`, `test-extension`, and `test-java-library`. They use `src/main`; dependencies on Anvil
   use public artifact aliases, with current source projects substituted in the root composite build.
   Gradle produces fixture variants and supplies their exact artifacts to tests. Keep JAR construction
   out of Java test helpers; `TestExtensionLoader` owns discovery isolation and classloader cleanup.

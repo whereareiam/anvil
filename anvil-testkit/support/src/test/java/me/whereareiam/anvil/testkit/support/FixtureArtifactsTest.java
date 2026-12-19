@@ -40,6 +40,21 @@ class FixtureArtifactsTest {
 	}
 
 	@Test
+	void runsThePreparedFailingProcessJarToItsFailure() throws Exception {
+		Path java = Path.of(System.getProperty("java.home"), "bin", "java");
+		Process process = new ProcessBuilder(java.toString(), "-jar", FixtureArtifacts.failingProcess().toString())
+				.redirectErrorStream(true).start();
+		try {
+			assertTrue(process.waitFor(10, TimeUnit.SECONDS), "Failing fixture process did not stop");
+			assertEquals(1, process.exitValue());
+			assertEquals("FAILED: the fixture process stopped on purpose",
+					new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip());
+		} finally {
+			process.destroyForcibly();
+		}
+	}
+
+	@Test
 	void reportsMissingArtifactConfigurationWithoutSearchingTheFilesystem() {
 		String configured = System.clearProperty(PROCESS_PROPERTY);
 		try {

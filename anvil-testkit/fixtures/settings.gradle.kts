@@ -14,6 +14,7 @@ rootProject.name = "anvil-test-fixtures"
 
 include(
     "test-extension",
+    "test-failing-process",
     "test-java-library",
     "test-process",
     "test-server-plugin",

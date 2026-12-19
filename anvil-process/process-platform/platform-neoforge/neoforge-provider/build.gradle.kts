@@ -1,5 +1,6 @@
 plugins {
 	id("packaging-publication")
+	id("test-fixtures-consumer")
 	id("module-platform-provider")
 }
 
@@ -15,4 +16,8 @@ dependencies {
 	platformAgent(projects.anvilProcess.processPlatform.platformNeoforge.neoforgeAgent)
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)
+}
+
+fixtures {
+	failingProcess()
 }
