@@ -17,7 +17,7 @@ annotations = "26.1.0"
 # general
 compress = "1.28.0"
 dockerJava = "3.7.1"
-jackson = "2.23.0"
+jackson = "2.23.1"
 # Jackson's annotations, versioned by Jackson's minor release alone since 2.20: the one jackson-databind 2.23.0 asks for
 jackson-annotations = "2.23"
 slf4j = "2.0.20"
