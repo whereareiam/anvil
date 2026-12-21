@@ -14,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.NoSuchFileException;
-import java.util.List;
 
 /**
  * Carries a failure on the workbench to the engine as a {@link WireFailure}, so the engine throws the exception it
@@ -33,12 +32,12 @@ public final class WireErrors {
 		String message = described.getMessage() == null ? described.getClass().getSimpleName() : described.getMessage();
 		return switch (described) {
 			case NoSuchFileException missing ->
-					new Failure(WireFailure.MISSING_FILE, message, missing.getFile(), null, null, null, List.of());
+					Failure.builder().kind(WireFailure.MISSING_FILE).message(message).file(missing.getFile()).build();
 			case ProcessException process ->
-					new Failure(WireFailure.PROCESS, message, null, process.processName(), null, null, List.of());
-			case ScenarioRequirementsException refused -> new Failure(WireFailure.REQUIREMENTS, message, null, null,
-					refused.scenarioName(), refused.workbenchName(), refused.unmet());
-			default -> new Failure(kind(described), message, null, null, null, null, List.of());
+					Failure.builder().kind(WireFailure.PROCESS).message(message).processName(process.processName()).build();
+			case ScenarioRequirementsException refused -> Failure.builder().kind(WireFailure.REQUIREMENTS).message(message)
+					.scenarioName(refused.scenarioName()).workbenchName(refused.workbenchName()).unmet(refused.unmet()).build();
+			default -> Failure.builder().kind(kind(described)).message(message).build();
 		};
 	}
 

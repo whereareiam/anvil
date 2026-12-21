@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.engine;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
@@ -26,6 +26,8 @@ import me.whereareiam.anvil.workbench.protocol.model.execution.ProcessLiveness;
 import me.whereareiam.anvil.workbench.protocol.model.execution.StartProcess;
 import me.whereareiam.anvil.workbench.protocol.model.execution.TerminateProcess;
 import me.whereareiam.anvil.workbench.protocol.model.execution.ThawProcess;
+import me.whereareiam.anvil.workbench.server.handle.HandleKind;
+import me.whereareiam.anvil.workbench.server.handle.Handles;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -96,12 +98,14 @@ final class ExecutionOperations {
 	private PreparedTarget prepare(PrepareTarget prepare) {
 		ProcessTarget target = handles.get(owner, prepare.session(), HandleKind.SESSION).prepare(prepare.request());
 		String handle = handles.register(owner, HandleKind.TARGET, target, target::close);
+		PreparedTarget.PreparedTargetBuilder prepared = PreparedTarget.builder().handle(handle).address(target.address())
+				.peerAddress(target.peerAddress()).bindAddress(target.bindAddress())
+				.listeners(target.listeners()).peerListeners(target.peerListeners());
 		try {
-			return new PreparedTarget(handle, target.address(), target.peerAddress(), target.bindAddress(), target.agentAddress(),
-					target.agentPort(), target.agentBindAddress(), null, target.listeners(), target.peerListeners());
+			return prepared.agentAddress(target.agentAddress()).agentPort(target.agentPort())
+					.agentBindAddress(target.agentBindAddress()).build();
 		} catch (UnsupportedOperationException noAgent) {
-			return new PreparedTarget(handle, target.address(), target.peerAddress(), target.bindAddress(), null, 0, null,
-					noAgent.getMessage(), target.listeners(), target.peerListeners());
+			return prepared.agentAddress(null).agentPort(0).agentBindAddress(null).noAgent(noAgent.getMessage()).build();
 		}
 	}
 

@@ -25,7 +25,7 @@ import java.util.zip.ZipInputStream;
  * plugin JAR that did not change, is never uploaded again. A directory arrives zipped and is kept unpacked.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class UploadStore {
+public final class UploadStore {
 	private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
 
 	private final @NotNull Path root;
@@ -37,7 +37,7 @@ final class UploadStore {
 	 * @param name file or directory name the engine gave it
 	 * @return path of the content, or null when the workbench does not hold it
 	 */
-	@Nullable Path find(@NotNull String sha256, @NotNull String name) {
+	public @Nullable Path find(@NotNull String sha256, @NotNull String name) {
 		Path target = target(sha256, name);
 		return Files.exists(target) ? target : null;
 	}
@@ -52,7 +52,12 @@ final class UploadStore {
 	 * @return path of the kept content
 	 * @throws IOException when the content does not match its hash or cannot be written
 	 */
-	@NotNull Path receive(@NotNull String sha256, @NotNull String name, boolean directory, @NotNull InputStream input) throws IOException {
+	public @NotNull Path receive(
+			@NotNull String sha256,
+			@NotNull String name,
+			boolean directory,
+			@NotNull InputStream input
+	) throws IOException {
 		Path target = target(sha256, name);
 		Files.createDirectories(target.getParent());
 		Path staged = Files.createTempFile(target.getParent(), "upload-", ".part");

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.connection;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
