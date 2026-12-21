@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.player;
 
-import lombok.Getter;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
@@ -11,20 +10,19 @@ import me.whereareiam.anvil.player.account.AccountReservations;
 import me.whereareiam.anvil.player.account.ProtocolAccountManager;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
-import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
 import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
-import me.whereareiam.anvil.player.remote.DnsLookup;
-import me.whereareiam.anvil.player.remote.RemoteAddressResolver;
+import me.whereareiam.anvil.player.connection.DnsLookup;
+import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
+import me.whereareiam.anvil.player.library.ProtocolLibraries;
+import me.whereareiam.anvil.player.library.ProtocolLibrarySelector;
+import me.whereareiam.anvil.player.manager.RunningPlayerManager;
+import me.whereareiam.anvil.player.manager.model.PlayerEngine;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -32,26 +30,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * library, and owns the scenario player managers of one engine.
  */
 public final class DefaultPlayerService implements AutoCloseable {
-	private final @NotNull ProtocolLibraryRegistry libraries;
-	private final @NotNull EngineOptions options;
-	private final @NotNull Path cacheDirectory;
-	private final @NotNull Path accountsDirectory;
-	private final @NotNull ProtocolArtifactResolver artifacts;
-	private final @NotNull ProtocolWorkerLauncher workers;
-	private final @NotNull ProtocolLibrarySelector selector;
-	/**
-	 * The engine-wide account manager aggregating every installed library's accounts.
-	 */
-	@Getter
-	private final @NotNull AccountManager accounts;
-	private final List<RunningPlayerManager> managers = new CopyOnWriteArrayList<>();
-	// One engine: pools and directly selected accounts of every scenario share these reservations.
-	private final AccountReservations reservations = new AccountReservations();
-	private final RemoteAddressResolver remoteAddresses = new RemoteAddressResolver(new DnsLookup());
-	private final Map<String, List<ProtocolRelease>> releases = new ConcurrentHashMap<>();
-	// Guarded by itself rather than this service, so player creation never waits behind closing managers.
-	private final Map<String, ProtocolLibrary> created = new LinkedHashMap<>();
-	private boolean librariesClosed;
+	private final @NotNull ProtocolLibraries libraries;
+	private final @NotNull PlayerEngine engine;
+	private final List<PlayerManager> managers = new CopyOnWriteArrayList<>();
 	private boolean closed;
 
 	/**
@@ -73,23 +54,41 @@ public final class DefaultPlayerService implements AutoCloseable {
 			@NotNull ProtocolArtifactResolver artifacts,
 			@NotNull ProtocolWorkerLauncher workers
 	) {
-		if (options.accountsDirectory() == null)
-			throw new IllegalArgumentException("The player service requires a resolved account directory");
+		Path accountsDirectory = options.accountsDirectory();
+		if (accountsDirectory == null) throw new IllegalArgumentException("The player service requires a resolved account directory");
 		if (options.protocolLibrary() != null) libraries.require(options.protocolLibrary());
 		for (String library : options.protocolReleases().keySet()) libraries.require(library);
 
-		this.libraries = libraries;
-		this.options = options;
-		this.cacheDirectory = cacheDirectory;
-		this.accountsDirectory = options.accountsDirectory();
-		this.artifacts = artifacts;
-		this.workers = workers;
+		ProtocolLibraryContext context = ProtocolLibraryContext.builder()
+				.cacheDirectory(cacheDirectory)
+				.accountsDirectory(accountsDirectory)
+				.artifacts(artifacts)
+				.workers(workers)
+				.build();
+		this.libraries = new ProtocolLibraries(libraries, context, options.protocolReleases());
+		// One engine: pools and directly selected accounts of every scenario share these reservations.
+		AccountReservations reservations = new AccountReservations();
 
-		this.selector = new ProtocolLibrarySelector(libraries.ids(), this::releases, options.protocolLibrary(),
-				options.supportPolicy(), System.err::println);
-		this.accounts = new ProtocolAccountManager(libraries, accountsDirectory, reservations);
+		this.engine = PlayerEngine.builder()
+				.selector(new ProtocolLibrarySelector(libraries.ids(), this.libraries::releases, options.protocolLibrary(),
+						options.supportPolicy(), System.err::println))
+				.libraries(this.libraries::library)
+				.accounts(new ProtocolAccountManager(libraries, accountsDirectory, reservations))
+				.reservations(reservations)
+				.remoteAddresses(new RemoteAddressResolver(new DnsLookup()))
+				.onClosed(managers::remove)
+				.build();
 		// User-supplied release data is read now, so invalid files fail the engine instead of a later player.
-		for (String library : options.protocolReleases().keySet()) releases(library);
+		for (String library : options.protocolReleases().keySet()) this.libraries.releases(library);
+	}
+
+	/**
+	 * Returns the engine-wide account manager aggregating every installed library's accounts.
+	 *
+	 * @return the account manager every scenario's player manager shares
+	 */
+	public @NotNull AccountManager accounts() {
+		return engine.accounts();
 	}
 
 	/**
@@ -109,7 +108,7 @@ public final class DefaultPlayerService implements AutoCloseable {
 			ensureOpen();
 		}
 
-		return selector.scenarioLibraries(scenario);
+		return engine.selector().scenarioLibraries(scenario);
 	}
 
 	/**
@@ -123,7 +122,7 @@ public final class DefaultPlayerService implements AutoCloseable {
 	 */
 	public synchronized void prepare(@NotNull AnvilScenario scenario) {
 		ensureOpen();
-		selector.validate(scenario);
+		engine.selector().validate(scenario);
 	}
 
 	/**
@@ -143,18 +142,7 @@ public final class DefaultPlayerService implements AutoCloseable {
 			boolean sourceAddressesPreserved
 	) {
 		ensureOpen();
-		RunningPlayerManager manager = new RunningPlayerManager(
-				scenario,
-				selector,
-				this::library,
-				processes,
-				composer,
-				managers::remove,
-				accounts,
-				reservations,
-				remoteAddresses,
-				sourceAddressesPreserved
-		);
+		RunningPlayerManager manager = new RunningPlayerManager(scenario, processes, composer, sourceAddressesPreserved, engine);
 		managers.add(manager);
 
 		return manager;
@@ -172,42 +160,8 @@ public final class DefaultPlayerService implements AutoCloseable {
 		for (PlayerManager manager : managers) failure = CleanupFailures.attempt(manager::close, failure);
 
 		managers.clear();
-		List<ProtocolLibrary> closing;
-		synchronized (created) {
-			librariesClosed = true;
-			closing = List.copyOf(created.values());
-			created.clear();
-		}
-
-		for (ProtocolLibrary library : closing) failure = CleanupFailures.attempt(library::close, failure);
+		failure = CleanupFailures.attempt(libraries::close, failure);
 		CleanupFailures.rethrow(failure);
-	}
-
-	private @NotNull ProtocolLibrary library(@NotNull String id) {
-		synchronized (created) {
-			if (librariesClosed) throw new IllegalStateException("Cannot use the player service after it is closed");
-
-			ProtocolLibrary library = created.get(id);
-			if (library != null) return library;
-
-			library = libraries.require(id).create(context(id));
-			created.put(id, library);
-			return library;
-		}
-	}
-
-	private @NotNull List<ProtocolRelease> releases(@NotNull String id) {
-		return releases.computeIfAbsent(id, key -> List.copyOf(libraries.require(key).releases(context(key))));
-	}
-
-	private ProtocolLibraryContext context(String id) {
-		return ProtocolLibraryContext.builder()
-				.cacheDirectory(cacheDirectory)
-				.accountsDirectory(accountsDirectory)
-				.artifacts(artifacts)
-				.workers(workers)
-				.additionalReleases(options.protocolReleases().get(id))
-				.build();
 	}
 
 	private void ensureOpen() {

@@ -14,7 +14,7 @@ import java.nio.file.Path;
  * Engine-scoped inputs supplied to one {@link ProtocolLibraryProvider}.
  */
 @Value
-@Builder
+@Builder(toBuilder = true)
 public class ProtocolLibraryContext {
 	/**
 	 * Cache root where the scenario's processes run; the library owns its own subdirectory, and what its

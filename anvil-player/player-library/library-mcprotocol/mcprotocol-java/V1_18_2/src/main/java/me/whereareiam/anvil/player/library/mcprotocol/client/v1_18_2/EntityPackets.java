@@ -10,6 +10,7 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.entity.spawn.
 import com.github.steveice10.packetlib.packet.Packet;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,16 +37,35 @@ final class EntityPackets extends EntityTranslation {
 	@Override
 	protected @Nullable ClientboundPacket decodeSpawn(@NotNull Packet packet) {
 		return switch (packet) {
-			case ClientboundAddEntityPacket add -> added(add.getEntityId(), add.getUuid(), add.getType(),
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ClientboundAddMobPacket add -> added(add.getEntityId(), add.getUuid(), add.getType(),
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ClientboundAddPlayerPacket add -> added(add.getEntityId(), add.getUuid(), EntityType.PLAYER,
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ClientboundAddPaintingPacket add -> added(add.getEntityId(), add.getUuid(), EntityType.PAINTING,
-					corner(add.getPosition()), NO_DIRECTION, NO_DIRECTION);
-			case ClientboundAddExperienceOrbPacket orb -> added(orb.getEntityId(), null, EntityType.EXPERIENCE_ORB,
-					new Vec3d(orb.getX(), orb.getY(), orb.getZ()), NO_DIRECTION, NO_DIRECTION);
+			case ClientboundAddEntityPacket add ->
+					added(add.getEntityId(), add.getType(), ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ClientboundAddMobPacket add ->
+					added(add.getEntityId(), add.getType(), ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ClientboundAddPlayerPacket add ->
+					added(add.getEntityId(), EntityType.PLAYER, ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ClientboundAddPaintingPacket add ->
+					added(add.getEntityId(), EntityType.PAINTING, ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(corner(add.getPosition()))
+							.yaw(NO_DIRECTION)
+							.pitch(NO_DIRECTION));
+			case ClientboundAddExperienceOrbPacket orb ->
+					added(orb.getEntityId(), EntityType.EXPERIENCE_ORB, ClientboundAddEntity.builder()
+							.position(new Vec3d(orb.getX(), orb.getY(), orb.getZ()))
+							.yaw(NO_DIRECTION)
+							.pitch(NO_DIRECTION));
 			default -> null;
 		};
 	}

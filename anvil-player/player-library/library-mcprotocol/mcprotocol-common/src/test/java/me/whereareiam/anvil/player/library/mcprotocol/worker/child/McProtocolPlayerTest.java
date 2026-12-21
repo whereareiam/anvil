@@ -331,10 +331,10 @@ class McProtocolPlayerTest {
 				.connection(WorkerConnection.builder().host("localhost").port(25565)
 						.virtualHost("lobby.example.test").sourceAddress("127.0.0.2").build())
 				.build();
-		var player = new McProtocolPlayer<>("player", options, client, SegmentRoots.none(),
+		var player = new McProtocolPlayer<>(options, client, SegmentRoots.none(), new PlayerExtensionChannel("player",
 				new WorkerMessageWriter(new PrintStream(output, true, StandardCharsets.UTF_8)),
 				new WorkerExtensions(McProtocolClient.LIBRARY_ID, WorkerControlOperation.wireNames(),
-						List.of(extensions)));
+						List.of(extensions))));
 		player.initialize();
 		return player;
 	}

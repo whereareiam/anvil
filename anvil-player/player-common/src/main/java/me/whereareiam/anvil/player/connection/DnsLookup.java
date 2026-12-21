@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player.remote;
+package me.whereareiam.anvil.player.connection;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

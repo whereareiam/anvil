@@ -7,6 +7,7 @@ import com.github.steveice10.packetlib.tcp.TcpClientSession;
 import io.netty.channel.ChannelHandlerContext;
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
+import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.ReceivedFrames;
 import org.jetbrains.annotations.NotNull;
@@ -18,49 +19,27 @@ import org.jetbrains.annotations.Nullable;
  * puts the handlers into its pipeline when its channel becomes active, before any packet arrives.
  */
 final class FramedClientSession extends TcpClientSession {
+	private static final String ANY_ADDRESS = "0.0.0.0";
 	private static final int ANY_PORT = 0;
 
 	private final ReceivedFrames<Session, Packet> frames;
 
 	/**
-	 * Creates a session that binds any local address.
+	 * Creates a session that connects to the connection's listener from its source address, or from any local address,
+	 * which is what packetlib binds when a session names none.
 	 *
-	 * @param host the server's host
-	 * @param port the server's port
+	 * @param connection where the session connects and the local address it binds
 	 * @param protocol the session's protocol
 	 * @param listener the session's listener
 	 * @param packets the session's translations
 	 */
 	FramedClientSession(
-			@NotNull String host,
-			int port,
+			@NotNull ClientConnection connection,
 			@NotNull MinecraftProtocol protocol,
 			@NotNull ClientListener<? super Session> listener,
 			@NotNull PacketTable<Packet> packets
 	) {
-		super(host, port, protocol);
-		this.frames = frames(protocol, listener, packets);
-	}
-
-	/**
-	 * Creates a session that binds a local address on an ephemeral port.
-	 *
-	 * @param host the server's host
-	 * @param port the server's port
-	 * @param source the local address to bind
-	 * @param protocol the session's protocol
-	 * @param listener the session's listener
-	 * @param packets the session's translations
-	 */
-	FramedClientSession(
-			@NotNull String host,
-			int port,
-			@NotNull String source,
-			@NotNull MinecraftProtocol protocol,
-			@NotNull ClientListener<? super Session> listener,
-			@NotNull PacketTable<Packet> packets
-	) {
-		super(host, port, source, ANY_PORT, protocol);
+		super(connection.host(), connection.port(), bindAddress(connection), ANY_PORT, protocol);
 		this.frames = frames(protocol, listener, packets);
 	}
 
@@ -88,5 +67,10 @@ final class FramedClientSession extends TcpClientSession {
 			case GAME -> ConnectionState.PLAY;
 			default -> null;
 		};
+	}
+
+	private static String bindAddress(ClientConnection connection) {
+		String source = connection.sourceAddress();
+		return source == null ? ANY_ADDRESS : source;
 	}
 }

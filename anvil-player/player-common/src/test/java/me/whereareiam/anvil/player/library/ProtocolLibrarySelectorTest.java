@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player;
+package me.whereareiam.anvil.player.library;
 
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
@@ -9,8 +9,8 @@ import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
 import me.whereareiam.anvil.api.type.SupportLevel;
 import me.whereareiam.anvil.api.type.SupportPolicy;
-import me.whereareiam.anvil.player.ProtocolLibrarySelector.Selection;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.library.ProtocolLibrarySelector.Selection;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 

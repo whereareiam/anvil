@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
+package me.whereareiam.anvil.player.library.mcprotocol.worker.host.event;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import org.junit.jupiter.api.Test;

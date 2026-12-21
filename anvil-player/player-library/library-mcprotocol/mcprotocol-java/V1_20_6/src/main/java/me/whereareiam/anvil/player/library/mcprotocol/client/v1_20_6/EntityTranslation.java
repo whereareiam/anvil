@@ -38,7 +38,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Entities of the MCProtocolLib releases from 1.20.5 on, which move, describe, mount and remove entities alike. Each
@@ -102,30 +101,18 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 	 * Remembers the type of an entity the server added, so that its entity data can be read, and reports the spawn.
 	 *
 	 * @param entityId the entity's protocol ID
-	 * @param uniqueId the entity's unique ID, or {@code null} when the release sends none
 	 * @param type the library's entity type
-	 * @param position where the entity appears
-	 * @param yaw the entity's horizontal direction in degrees
-	 * @param pitch the entity's vertical direction in degrees
+	 * @param spawn the spawn as the release sent it: the entity's unique ID, unless the release sends none, where it
+	 * appears and its direction
 	 * @return the added entity
 	 */
 	protected final @NotNull ClientboundAddEntity added(
 			int entityId,
-			@Nullable UUID uniqueId,
 			@NotNull EntityType type,
-			@NotNull Vec3d position,
-			float yaw,
-			float pitch
+			@NotNull ClientboundAddEntity.ClientboundAddEntityBuilder spawn
 	) {
 		types.put(entityId, type);
-		return ClientboundAddEntity.builder()
-				.entityId(new EntityId(entityId))
-				.uniqueId(uniqueId)
-				.type(registries.entityType(type))
-				.position(position)
-				.yaw(yaw)
-				.pitch(pitch)
-				.build();
+		return spawn.entityId(new EntityId(entityId)).type(registries.entityType(type)).build();
 	}
 
 	/**

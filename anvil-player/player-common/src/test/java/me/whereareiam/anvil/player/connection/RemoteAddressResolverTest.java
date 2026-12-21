@@ -1,8 +1,8 @@
-package me.whereareiam.anvil.player.remote;
+package me.whereareiam.anvil.player.connection;
 
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
-import me.whereareiam.anvil.player.remote.RemoteAddressResolver.Resolution;
+import me.whereareiam.anvil.player.connection.RemoteAddressResolver.Resolution;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;

@@ -44,10 +44,7 @@ final class TcpClientSessions implements ClientSessions<Session> {
 		ClientCredentials credentials = login.credentials();
 		ClientConnection connection = login.connection();
 		ClientProtocol protocol = new ClientProtocol(login);
-		Session session = connection.sourceAddress() == null
-				? new FramedClientSession(connection.host(), connection.port(), protocol, listener, packets)
-				: new FramedClientSession(connection.host(), connection.port(), connection.sourceAddress(),
-						protocol, listener, packets);
+		Session session = new FramedClientSession(connection, protocol, listener, packets);
 		if (credentials != null && credentials.sessionServer() != null)
 			session.setFlag(MinecraftConstants.SESSION_SERVICE_KEY,
 					new RedirectedSessionService(credentials.sessionServer()));

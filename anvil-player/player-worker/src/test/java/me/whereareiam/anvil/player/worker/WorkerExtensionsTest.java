@@ -496,17 +496,17 @@ class WorkerExtensionsTest {
 		return new WorkerExtensions(LIBRARY, RESERVED, candidates);
 	}
 
-	private static WorkerExtensions.PlayerBindings bind(WorkerExtensions extensions, Player player) {
+	private static PlayerBindings bind(WorkerExtensions extensions, Player player) {
 		return extensions.bind(player, player.protocols);
 	}
 
-	private static int count(WorkerExtensions.PlayerBindings bindings) {
+	private static int count(PlayerBindings bindings) {
 		return execute(bindings, COUNT, null);
 	}
 
 	@SuppressWarnings("unchecked")
 	private static <Q, R> R execute(
-			WorkerExtensions.PlayerBindings bindings,
+			PlayerBindings bindings,
 			OperationDescriptor<Q, R> descriptor,
 			@Nullable Q request
 	) {

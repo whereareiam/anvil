@@ -54,7 +54,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * Entities of the MCProtocolLib releases from 1.16.5 until 1.17.1, which spawn objects, mobs, players, paintings and
@@ -101,16 +100,6 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 		return switch (packet) {
 			case ServerJoinGamePacket ignored -> forget();
 			case ServerRespawnPacket ignored -> forget();
-			case ServerSpawnEntityPacket add -> added(add.getEntityId(), add.getUuid(), add.getType(),
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ServerSpawnLivingEntityPacket add -> added(add.getEntityId(), add.getUuid(), add.getType(),
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ServerSpawnPlayerPacket add -> added(add.getEntityId(), add.getUuid(), EntityType.PLAYER,
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ServerSpawnPaintingPacket add -> added(add.getEntityId(), add.getUuid(), EntityType.PAINTING,
-					corner(add.getPosition()), NO_DIRECTION, NO_DIRECTION);
-			case ServerSpawnExpOrbPacket orb -> added(orb.getEntityId(), null, EntityType.EXPERIENCE_ORB,
-					new Vec3d(orb.getX(), orb.getY(), orb.getZ()), NO_DIRECTION, NO_DIRECTION);
 			case ServerEntityPositionPacket move -> ClientboundMoveEntityPos.builder()
 					.entityId(new EntityId(move.getEntityId()))
 					.delta(new Vec3d(move.getMoveX(), move.getMoveY(), move.getMoveZ()))
@@ -136,6 +125,41 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 			case ServerEntitySetPassengersPacket passengers -> new ClientboundSetPassengers(
 					new EntityId(passengers.getEntityId()),
 					Arrays.stream(passengers.getPassengerIds()).mapToObj(EntityId::new).toList());
+			default -> spawned(packet);
+		};
+	}
+
+	private @Nullable ClientboundPacket spawned(Packet packet) {
+		return switch (packet) {
+			case ServerSpawnEntityPacket add ->
+					added(add.getEntityId(), add.getType(), ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ServerSpawnLivingEntityPacket add ->
+					added(add.getEntityId(), add.getType(), ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ServerSpawnPlayerPacket add ->
+					added(add.getEntityId(), EntityType.PLAYER, ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ServerSpawnPaintingPacket add ->
+					added(add.getEntityId(), EntityType.PAINTING, ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(corner(add.getPosition()))
+							.yaw(NO_DIRECTION)
+							.pitch(NO_DIRECTION));
+			case ServerSpawnExpOrbPacket orb ->
+					added(orb.getEntityId(), EntityType.EXPERIENCE_ORB, ClientboundAddEntity.builder()
+							.position(new Vec3d(orb.getX(), orb.getY(), orb.getZ()))
+							.yaw(NO_DIRECTION)
+							.pitch(NO_DIRECTION));
 			default -> decodeRemoval(packet);
 		};
 	}
@@ -174,21 +198,11 @@ public abstract class EntityTranslation implements PacketTranslation<Packet> {
 
 	private ClientboundAddEntity added(
 			int entityId,
-			@Nullable UUID uniqueId,
-			EntityType type,
-			Vec3d position,
-			float yaw,
-			float pitch
+			@NotNull EntityType type,
+			@NotNull ClientboundAddEntity.ClientboundAddEntityBuilder spawn
 	) {
 		types.put(entityId, type);
-		return ClientboundAddEntity.builder()
-				.entityId(new EntityId(entityId))
-				.uniqueId(uniqueId)
-				.type(registries.entityType(type))
-				.position(position)
-				.yaw(yaw)
-				.pitch(pitch)
-				.build();
+		return spawn.entityId(new EntityId(entityId)).type(registries.entityType(type)).build();
 	}
 
 	private ClientboundSetEntityData data(int entityId, EntityMetadata[] metadata) {

@@ -81,14 +81,8 @@ final class McProtocolWorker<S> implements AutoCloseable {
 		WorkerPlayerOptions options = codec.openControlRequest(WorkerControlChannel.CREATE_PLAYER, request.arguments());
 		int port = options.connection().port();
 		if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid worker player options");
-		McProtocolPlayer<S> player = new McProtocolPlayer<>(
-				id,
-				options,
-				client,
-				segments,
-				responses,
-				capabilities
-		);
+		McProtocolPlayer<S> player = new McProtocolPlayer<>(options, client, segments,
+				new PlayerExtensionChannel(id, responses, capabilities));
 		WorkerPlayerCapabilities installed = player.initialize();
 		players.put(id, player);
 

@@ -48,7 +48,8 @@ class FramedClientSessionTest {
 		@Override
 		protected void initChannel(Channel channel) {
 			channel.pipeline().addLast(ReceivedFrames.CODEC, new TestDecoder());
-			channel.pipeline().addLast("manager", new FramedClientSession("localhost", 25565, protocol, listener,
+			channel.pipeline().addLast("manager", new FramedClientSession(
+					ClientConnection.builder().host("localhost").port(25565).build(), protocol, listener,
 					McProtocolClientAdapter.packets(PacketDemand.EVERY)));
 		}
 	});

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player;
+package me.whereareiam.anvil.player.manager;
 
 import me.whereareiam.anvil.api.exception.AnvilException;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
@@ -18,6 +18,7 @@ import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
 import me.whereareiam.anvil.api.player.PlayerCapability;
+import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.player.account.AccountPool.AccountLease;
 import me.whereareiam.anvil.api.process.RunningProcess;
@@ -31,7 +32,9 @@ import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.type.ProtocolFeature;
-import me.whereareiam.anvil.player.remote.RemoteAddressResolver;
+import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
+import me.whereareiam.anvil.player.library.ProtocolLibrarySelector;
+import me.whereareiam.anvil.player.manager.model.PlayerEngine;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -203,9 +206,16 @@ class RunningPlayerManagerTest {
 	@Test
 	void aSourceAddressIsRefusedWhenTheExecutionTranslatesConnections() {
 		StubLibrary library = new StubLibrary();
-		RunningPlayerManager manager = new RunningPlayerManager(scenario(), selector(library), ignored -> library,
-				new StubScenarioProcesses("server", temporary.resolve("server")),
-				composer(), ignored -> { }, List::of, new AccountReservations(), remoteAddresses(), false);
+		RunningPlayerManager manager = new RunningPlayerManager(scenario(),
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), false,
+				PlayerEngine.builder()
+						.selector(selector(library))
+						.libraries(ignored -> library)
+						.onClosed(ignored -> { })
+						.accounts(List::of)
+						.reservations(new AccountReservations())
+						.remoteAddresses(remoteAddresses())
+						.build());
 
 		var refused = assertThrows(ScenarioValidationException.class, () -> manager.create(PlayerOptions.builder()
 				.name("alice").connection(PlayerConnection.builder().sourceAddress("127.0.0.2").build()).build()));
@@ -377,9 +387,16 @@ class RunningPlayerManagerTest {
 	void onRequestPlayersSignInOnAnOfflineEntrypointThatOnlinePlayersCannotJoin() {
 		StubLibrary library = new StubLibrary();
 		AuthenticationAccount account = new AuthenticationAccount("alice", "test", "Alice", null);
-		RunningPlayerManager manager = new RunningPlayerManager(scenario(), selector(library), ignored -> library,
-				new StubScenarioProcesses("server", temporary.resolve("server")), composer(),
-				ignored -> { }, () -> List.of(account), new AccountReservations(), remoteAddresses(), true);
+		RunningPlayerManager manager = new RunningPlayerManager(scenario(),
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), true,
+				PlayerEngine.builder()
+						.selector(selector(library))
+						.libraries(ignored -> library)
+						.onClosed(ignored -> { })
+						.accounts(() -> List.of(account))
+						.reservations(new AccountReservations())
+						.remoteAddresses(remoteAddresses())
+						.build());
 
 		var refused = assertThrows(ScenarioValidationException.class, () -> manager.create(online("alice")));
 		assertEquals("Online player 'alice' requires an online-mode entrypoint; use AuthenticationMode.ON_REQUEST when a "
@@ -575,9 +592,16 @@ class RunningPlayerManagerTest {
 		StubLibrary library = new StubLibrary();
 		lookup.addresses.put("example.test", InetAddress.getByAddress("example.test", new byte[]{(byte) 203, 0, 113, 7}));
 		AuthenticationAccount account = new AuthenticationAccount("alice", "test", "Alice", null);
-		RunningPlayerManager manager = new RunningPlayerManager(remoteScenario("example.test"), selector(library),
-				ignored -> library, new StubScenarioProcesses("server", temporary.resolve("server")), composer(),
-				ignored -> { }, () -> List.of(account), new AccountReservations(), remoteAddresses(), true);
+		RunningPlayerManager manager = new RunningPlayerManager(remoteScenario("example.test"),
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), true,
+				PlayerEngine.builder()
+						.selector(selector(library))
+						.libraries(ignored -> library)
+						.onClosed(ignored -> { })
+						.accounts(() -> List.of(account))
+						.reservations(new AccountReservations())
+						.remoteAddresses(remoteAddresses())
+						.build());
 
 		manager.create("bob");
 		assertEquals(AuthenticationMode.OFFLINE, library.lastRequest.login().authentication());
@@ -639,11 +663,19 @@ class RunningPlayerManagerTest {
 				.build();
 		AnvilScenario scenario = AnvilScenario.builder().name("online").entrypoint("server").server(server).build();
 
-		return new RunningPlayerManager(scenario, selector, selected -> {
-			library.lastSelectedId = selected;
-			return library;
-		}, new StubScenarioProcesses("server", temporary.resolve("server")), composer(),
-				ignored -> { }, () -> List.of(accounts), reservations, remoteAddresses(), true);
+		return new RunningPlayerManager(scenario,
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), true,
+				PlayerEngine.builder()
+						.selector(selector)
+						.libraries(selected -> {
+							library.lastSelectedId = selected;
+							return library;
+						})
+						.onClosed(ignored -> { })
+						.accounts(() -> List.of(accounts))
+						.reservations(reservations)
+						.remoteAddresses(remoteAddresses())
+						.build());
 	}
 
 	private PlayerOptions online(String accountId) {
@@ -662,10 +694,17 @@ class RunningPlayerManagerTest {
 			StubLibrary library,
 			StubScenarioProcesses processes,
 			ProtocolPlayerComposer composer,
-			Consumer<RunningPlayerManager> onClosed
+			Consumer<PlayerManager> onClosed
 	) {
-		return new RunningPlayerManager(scenario, selector(library), ignored -> library, processes,
-				composer, onClosed, List::of, new AccountReservations(), remoteAddresses(), true);
+		return new RunningPlayerManager(scenario, processes, composer, true,
+				PlayerEngine.builder()
+						.selector(selector(library))
+						.libraries(ignored -> library)
+						.onClosed(onClosed)
+						.accounts(List::of)
+						.reservations(new AccountReservations())
+						.remoteAddresses(remoteAddresses())
+						.build());
 	}
 
 	private static ProtocolRelease release(String libraryVersion, String minecraft) {
