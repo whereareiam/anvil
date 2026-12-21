@@ -1,18 +1,13 @@
-package me.whereareiam.anvil.integration.intellij.scenario.tooling;
+package me.whereareiam.anvil.integration.intellij.scenario.tooling.process;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 
 import lombok.RequiredArgsConstructor;
@@ -20,19 +15,17 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Owns a preparation child followed by a runner, including its command input and termination.
+ * Owns a preparation child followed by a runner, from their start to their termination.
  */
 @RequiredArgsConstructor
 public final class ToolingConnection implements AutoCloseable {
 	private final @NotNull Starter starter;
 	private final @NotNull Executor executor;
 	private final AtomicBoolean stopping = new AtomicBoolean();
-	// Separate from the monitor: a write blocked on a hung runner must not prevent its termination.
-	private final ReentrantLock writes = new ReentrantLock();
 	private volatile @Nullable Process child;
 	private volatile @Nullable Process rebuild;
-	private volatile @Nullable BufferedWriter input;
-	private volatile @Nullable StreamReader errors;
+	private volatile @Nullable RunnerInput input;
+	private volatile @Nullable DiagnosticReader errors;
 
 	public boolean isStopping() {
 		return stopping.get();
@@ -69,10 +62,7 @@ public final class ToolingConnection implements AutoCloseable {
 
 	public synchronized @NotNull Process startRunner(@NotNull ProcessBuilder builder) throws IOException {
 		Process runner = start(builder);
-		input = new BufferedWriter(new OutputStreamWriter(
-				runner.getOutputStream(),
-				StandardCharsets.UTF_8
-		));
+		input = new RunnerInput(runner.getOutputStream(), this::isStopping);
 
 		return runner;
 	}
@@ -106,10 +96,12 @@ public final class ToolingConnection implements AutoCloseable {
 			@NotNull Consumer<String> diagnostics,
 			@NotNull Consumer<Throwable> failureHandler
 	) throws IOException, InterruptedException {
-		StreamReader reader = new StreamReader(process.getErrorStream(), diagnostics, failureHandler);
+		DiagnosticReader reader = new DiagnosticReader(
+				process.getErrorStream(), diagnostics, this::isStopping, failureHandler, this::stop);
 		errors = reader;
-		reader.start();
+		reader.start(executor);
 		readLines(process.getInputStream(), output);
+
 		return process.waitFor();
 	}
 
@@ -121,38 +113,30 @@ public final class ToolingConnection implements AutoCloseable {
 	 */
 	@Override
 	public void close() throws IOException {
-		try (StreamReader reader = errors) {
+		try (DiagnosticReader reader = errors) {
 			awaitTermination();
 		}
 	}
 
 	public void send(@NotNull String request) throws IOException {
-		writes.lock();
-		try {
-			BufferedWriter writer = input;
-			if (writer == null || isStopping()) throw new IOException("Anvil is not ready for commands.");
+		RunnerInput runner = input;
+		if (runner == null) throw new IOException("Anvil is not ready for commands.");
 
-			writer.write(request);
-			writer.newLine();
-			writer.flush();
-		} finally {
-			writes.unlock();
-		}
+		runner.send(request);
 	}
 
+	/**
+	 * Requests termination once. When it cannot be scheduled, the child is killed here instead.
+	 */
 	public void stop() {
 		if (!stopping.compareAndSet(false, true)) return;
-		try {
-			executor.execute(this::terminate);
-		} catch (RuntimeException | Error failure) {
-			Process process = child;
-			try {
-				if (process != null && process.isAlive()) forceTermination(process);
-			} catch (RuntimeException | Error terminationFailure) {
-				if (failure != terminationFailure) failure.addSuppressed(terminationFailure);
-			}
-			throw failure;
-		}
+
+		CleanupFailures.undoing(failure -> killChild(), () -> executor.execute(this::terminate));
+	}
+
+	private void killChild() {
+		Process process = child;
+		if (process != null && process.isAlive()) forceTermination(process);
 	}
 
 	public void awaitTermination() {
@@ -187,11 +171,11 @@ public final class ToolingConnection implements AutoCloseable {
 		if (building != null && building.isAlive()) forceTermination(building);
 
 		Process process = child;
-		BufferedWriter writer = input;
 		if (process == null) return;
 
 		try {
-			requestTermination(process, writer);
+			RunnerInput runner = input;
+			if (runner == null || !runner.end()) process.destroy();
 			if (process.waitFor(30, TimeUnit.SECONDS)) return;
 
 			process.destroy();
@@ -203,24 +187,6 @@ public final class ToolingConnection implements AutoCloseable {
 			process.destroy();
 		} finally {
 			if (process.isAlive()) forceTermination(process);
-		}
-	}
-
-	/**
-	 * Closes the runner's input so it can stop gracefully. A write still blocked after a short wait means
-	 * the runner is not reading; destroying it breaks the pipe and releases that write.
-	 */
-	private void requestTermination(@NotNull Process process, @Nullable BufferedWriter writer)
-			throws IOException, InterruptedException {
-		if (writer == null || !writes.tryLock(1, TimeUnit.SECONDS)) {
-			process.destroy();
-			return;
-		}
-
-		try {
-			writer.close();
-		} finally {
-			writes.unlock();
 		}
 	}
 
@@ -236,81 +202,14 @@ public final class ToolingConnection implements AutoCloseable {
 
 	private static void readLines(@NotNull InputStream stream, @NotNull Consumer<String> output) throws IOException {
 		try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-			readLines(reader, output);
+			DiagnosticReader.readLines(reader, output);
 		}
 	}
 
-	private static void readLines(@NotNull BufferedReader reader, @NotNull Consumer<String> output) throws IOException {
-		String line;
-		while ((line = reader.readLine()) != null) output.accept(line);
-	}
-
-	private final class StreamReader implements Runnable, AutoCloseable {
-		private final @NotNull BufferedReader reader;
-		private final @NotNull Consumer<String> output;
-		private final @NotNull Consumer<Throwable> failureHandler;
-		private final @NotNull CompletableFuture<Void> completed = new CompletableFuture<>();
-
-		private StreamReader(
-				@NotNull InputStream stream,
-				@NotNull Consumer<String> output,
-				@NotNull Consumer<Throwable> failureHandler
-		) {
-			reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
-			this.output = output;
-			this.failureHandler = failureHandler;
-		}
-
-		private void start() {
-			try {
-				executor.execute(this);
-			} catch (RuntimeException | Error failure) {
-				completed.completeExceptionally(failure);
-				throw failure;
-			}
-		}
-
-		@Override
-		public void run() {
-			try {
-				readLines(reader, output);
-				completed.complete(null);
-			} catch (IOException | RuntimeException | Error failure) {
-				if (isStopping() && failure instanceof IOException) {
-					completed.complete(null);
-					return;
-				}
-
-				try {
-					failureHandler.accept(failure);
-				} catch (RuntimeException | Error reportingFailure) {
-					if (failure != reportingFailure) failure.addSuppressed(reportingFailure);
-				}
-				try {
-					stop();
-				} catch (RuntimeException | Error stoppingFailure) {
-					if (failure != stoppingFailure) failure.addSuppressed(stoppingFailure);
-				}
-				completed.completeExceptionally(failure);
-			}
-		}
-
-		@Override
-		public void close() throws IOException {
-			try (BufferedReader owned = reader) {
-				completed.join();
-			} catch (CompletionException failure) {
-				Throwable cause = failure.getCause();
-				for (Throwable suppressed : failure.getSuppressed())
-					if (cause != suppressed) cause.addSuppressed(suppressed);
-				if (cause instanceof IOException io) throw io;
-				if (cause instanceof RuntimeException runtime) throw runtime;
-				if (cause instanceof Error error) throw error;
-				throw new IOException("Could not read tooling diagnostics", cause);
-			}
-		}
-	}
-
+	/**
+	 * Starts a process from its command.
+	 */
+	@FunctionalInterface
 	public interface Starter {
 		@NotNull Process start(@NotNull ProcessBuilder builder) throws IOException;
 	}

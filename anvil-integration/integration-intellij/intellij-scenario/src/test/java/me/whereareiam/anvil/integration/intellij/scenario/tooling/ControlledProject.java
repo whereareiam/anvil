@@ -26,6 +26,7 @@ import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparatio
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
 import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;

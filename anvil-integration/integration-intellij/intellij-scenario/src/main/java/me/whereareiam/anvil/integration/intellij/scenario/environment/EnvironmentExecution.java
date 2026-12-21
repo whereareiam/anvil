@@ -9,7 +9,9 @@ import java.util.function.Consumer;
 
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLog;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.LaunchListener;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingClient;
 import me.whereareiam.anvil.tooling.api.EnvironmentOperations;
 import me.whereareiam.anvil.tooling.api.ProcessOperations;
@@ -69,7 +71,7 @@ final class EnvironmentExecution {
 	 * @param owner ends event delivery when disposed; delivery otherwise ends when the launch finishes
 	 */
 	void start(@NotNull Disposable owner) {
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void snapshot(@NotNull SessionSnapshot value) {
 				update(value);
@@ -238,8 +240,8 @@ final class EnvironmentExecution {
 		launch.stop();
 	}
 
-	private synchronized void complete(ToolingLaunch.Outcome outcome) {
-		if (outcome instanceof ToolingLaunch.Outcome.Failed failed) fail(failed.cause());
+	private synchronized void complete(ToolingOutcome outcome) {
+		if (outcome instanceof ToolingOutcome.Failed failed) fail(failed.cause());
 		if (snapshot.state() == SessionState.FAILED) {
 			finish(1);
 			return;

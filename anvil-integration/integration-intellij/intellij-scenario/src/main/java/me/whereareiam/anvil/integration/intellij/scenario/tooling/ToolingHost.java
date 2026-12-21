@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,7 +98,7 @@ public final class ToolingHost implements Disposable {
 		ToolingLaunch previous = current();
 		if (previous != null && !previous.isFinished()) previous.stop();
 
-		ToolingLaunch launch = new ToolingLaunch(source, ToolingLaunch.Inputs.of(project), starter);
+		ToolingLaunch launch = new ToolingLaunch(source, LaunchRun.Inputs.of(project), starter);
 		allocation = new Allocation(launch, purpose);
 		RuntimeException listenerFailure = notifyLaunched(launch, purpose);
 		// A launch that never starts would block every later replacement waiting for its outcome.

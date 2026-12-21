@@ -57,11 +57,11 @@ retained sessions. Catalog state remains available after an environment fails; e
 
 Both services share one tooling launch through `ToolingHost`. Discovery can prepare a source before the
 user selects a scenario; starting an environment reserves that same launch, including while preparation
-is still in progress. Reloading can replace an idle launch. `ToolingLaunch` owns preparation, the runner,
-the manifest, and the staged accounts it obtains from the `AccountStaging` service. Its private resource
-owner registers the manifest and the staged accounts as they are acquired, including during partial
+is still in progress. Reloading can replace an idle launch. `ToolingLaunch` orders the steps of one
+launch. Its `LaunchRun` prepares the source and runs the runner, and owns the manifest and the staged accounts
+it obtains from the `AccountStaging` service, registering each as it is acquired, including during partial
 startup. `ToolingConnection` reads process output and waits for diagnostic delivery after termination.
-The resource scope then releases the accounts and the manifest, preserving the first failure and
+`LaunchRun` then releases the accounts and the manifest, preserving the first failure and
 suppressing additional cleanup failures. A replacement starts only after this cleanup has completed.
 
 Launch scheduling, cancellation, execution, and cleanup settle through one terminal-completion path.

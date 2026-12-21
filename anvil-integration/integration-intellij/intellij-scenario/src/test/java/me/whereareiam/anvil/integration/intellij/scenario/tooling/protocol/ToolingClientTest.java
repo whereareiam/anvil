@@ -11,7 +11,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
-import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingConnection;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.tooling.api.ProcessOperations;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
 import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandRequest;

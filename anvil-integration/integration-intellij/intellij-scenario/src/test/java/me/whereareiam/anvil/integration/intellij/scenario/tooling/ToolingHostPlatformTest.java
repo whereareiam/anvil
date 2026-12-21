@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
 import org.junit.jupiter.api.Assertions;
 
 public class ToolingHostPlatformTest extends ScenarioPlatformTestCase {
@@ -27,13 +29,13 @@ public class ToolingHostPlatformTest extends ScenarioPlatformTestCase {
 
 		assertSame(listenerFailure, Assertions.assertThrows(IllegalStateException.class, () -> host.reload(source)));
 		ToolingLaunch first = host.current();
-		assertNotSame(ToolingLaunch.State.NEW, first.state());
+		assertNotSame(LaunchState.NEW, first.state());
 		first.outcome().get(5, TimeUnit.SECONDS);
 
 		host.reload(source);
 		ToolingLaunch second = host.current();
 		assertNotSame(first, second);
-		assertInstanceOf(second.outcome().get(5, TimeUnit.SECONDS), ToolingLaunch.Outcome.Failed.class);
+		assertInstanceOf(second.outcome().get(5, TimeUnit.SECONDS), ToolingOutcome.Failed.class);
 		assertEquals(ToolingHost.Purpose.DISCOVERY, host.purpose(second));
 	}
 
