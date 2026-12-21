@@ -67,14 +67,14 @@ public final class Travel {
 
 	private void travelInAir(@NotNull Vector input) {
 		double earlyGravity = effectiveGravity();
-		float friction = body.onGround() ? effects.friction() : 1.0F;
+		float friction = body.contact().onGround() ? effects.friction() : 1.0F;
 		float drag = friction * 0.91F;
 
 		moveRelative(frictionInfluencedSpeed(friction), input);
 		body.deltaMovement(climbing.handleOnClimbable(body.deltaMovement()));
 		move.move(body.deltaMovement());
 		Vector movement = body.deltaMovement();
-		if ((body.horizontalCollision() || body.jumping()) && body.onClimbable())
+		if ((body.contact().horizontalCollision() || body.jumping()) && body.onClimbable())
 			movement = new Vector(movement.x, 0.2, movement.z);
 
 		double gravity = body.has(EntityBehaviour.GRAVITY_AFTER_MOVE) ? effectiveGravity() : earlyGravity;
@@ -88,7 +88,7 @@ public final class Travel {
 			return vertical + (0.05 * (active.amplifier(MobEffect.LEVITATION).orElseThrow() + 1) - vertical) * 0.2;
 		if (effects.hasChunkBelow()) return vertical - gravity;
 
-		return body.position().y > body.level().minY() ? -0.1 : 0.0;
+		return body.placement().position().y > body.level().minY() ? -0.1 : 0.0;
 	}
 
 	/**
@@ -96,7 +96,7 @@ public final class Travel {
 	 * of its control there ({@link LivingBody#flyingSpeed}).
 	 */
 	private float frictionInfluencedSpeed(float friction) {
-		if (body.onGround()) return body.speed() * (0.21600002F / (friction * friction * friction));
+		if (body.contact().onGround()) return body.speed() * (0.21600002F / (friction * friction * friction));
 
 		return body.flyingSpeed();
 	}
@@ -104,12 +104,12 @@ public final class Travel {
 	private void travelInWater(@NotNull Vector input) {
 		double gravity = effectiveGravity();
 		boolean falling = body.deltaMovement().y <= 0.0;
-		double startY = body.position().y;
+		double startY = body.placement().position().y;
 
 		float slowDown = body.sprinting() ? 0.9F : 0.8F;
 		float speed = 0.02F;
 		float efficiency = (float) body.attributes().value(LivingAttributes.WATER_MOVEMENT_EFFICIENCY);
-		if (!body.onGround()) efficiency *= 0.5F;
+		if (!body.contact().onGround()) efficiency *= 0.5F;
 		if (efficiency > 0.0F) {
 			slowDown += (0.54600006F - slowDown) * efficiency;
 			speed += (body.speed() - speed) * efficiency;
@@ -120,7 +120,7 @@ public final class Travel {
 		move.move(body.deltaMovement());
 
 		Vector movement = body.deltaMovement();
-		if (body.horizontalCollision() && body.onClimbable()) movement = new Vector(movement.x, 0.2, movement.z);
+		if (body.contact().horizontalCollision() && body.onClimbable()) movement = new Vector(movement.x, 0.2, movement.z);
 		movement = movement.multiply(slowDown, 0.8F, slowDown);
 		body.deltaMovement(fluidFallingAdjusted(gravity, falling, movement));
 		jumpOutOfFluid(startY);
@@ -129,7 +129,7 @@ public final class Travel {
 	private void travelInLava(@NotNull Vector input) {
 		double gravity = effectiveGravity();
 		boolean falling = body.deltaMovement().y <= 0.0;
-		double startY = body.position().y;
+		double startY = body.placement().position().y;
 
 		moveRelative(0.02F, input);
 		move.move(body.deltaMovement());
@@ -150,9 +150,9 @@ public final class Travel {
 
 	private void jumpOutOfFluid(double startY) {
 		Vector delta = body.deltaMovement();
-		if (!body.horizontalCollision()) return;
+		if (!body.contact().horizontalCollision()) return;
 
-		Box moved = body.box().move(delta.x, delta.y + 0.6F - body.position().y + startY, delta.z);
+		Box moved = body.placement().box().move(delta.x, delta.y + 0.6F - body.placement().position().y + startY, delta.z);
 		if (collisions.noCollision(moved, body.context()) && !new Fluids(body.level()).containsAny(moved))
 			body.deltaMovement(new Vector(delta.x, 0.3F, delta.z));
 	}
@@ -166,8 +166,8 @@ public final class Travel {
 
 		Vector scaled = (lengthSqr > 1.0 ? input.normalize() : input).scale(amount);
 		Trigonometry trigonometry = body.rules().trigonometry();
-		float sin = trigonometry.sin(body.yaw() * DEGREES_TO_RADIANS);
-		float cos = trigonometry.cos(body.yaw() * DEGREES_TO_RADIANS);
+		float sin = trigonometry.sin(body.placement().yaw() * DEGREES_TO_RADIANS);
+		float cos = trigonometry.cos(body.placement().yaw() * DEGREES_TO_RADIANS);
 		body.addDeltaMovement(scaled.x * cos - scaled.z * sin, scaled.y, scaled.z * cos + scaled.x * sin);
 	}
 

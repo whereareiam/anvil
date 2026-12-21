@@ -2,7 +2,6 @@ package me.whereareiam.anvil.capability.movement.java.physics.server;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
@@ -14,49 +13,34 @@ import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.Clientboun
 import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateMobEffect;
 import me.whereareiam.anvil.edition.java.protocol.packet.health.ClientboundPlayerCombatKill;
 import me.whereareiam.anvil.edition.java.protocol.packet.health.ClientboundSetHealth;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
 import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
-import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * What the server set of the player's own entity, as the vanilla client follows it: the entity's ID from the login,
- * the game mode of the login, each respawn and each {@code CHANGE_GAME_MODE} game event, which set the abilities it
- * implies ({@code GameType.updatePlayerAbilities}), the abilities the server sends ({@code handlePlayerAbilities}), the
- * food level, the attributes and effects of the own entity, and its death, from a health of zero or less or the
- * player's combat kill until it respawns. A login and a respawn make a new player, as the vanilla client creates one:
- * default abilities and food, no effects, and, after a respawn, the attributes' base values without their modifiers.
+ * its game mode and abilities ({@link PlayerAbilities}), the food level, the attributes and effects of the own entity,
+ * and its death, from a health of zero or less or the player's combat kill until it respawns. A login and a respawn
+ * make a new player, as the vanilla client creates one: default abilities and food, no effects, and, after a respawn,
+ * the attributes' base values without their modifiers.
  *
  * <p>Not thread-safe; its owner serializes packets and ticks.</p>
  */
 @Getter
 public final class PlayerState {
-	private static final float DEFAULT_FLYING_SPEED = 0.05F;
-	private static final float DEFAULT_WALKING_SPEED = 0.1F;
 	private static final int DEFAULT_FOOD = 20;
 
 	private final @NotNull AttributeMap attributes;
 	private final @NotNull Effects effects = new Effects();
 	/**
+	 * The player's game mode and abilities.
+	 */
+	private final @NotNull PlayerAbilities abilities = new PlayerAbilities();
+	/**
 	 * The protocol ID of the player's own entity, which the server may choose negative, or {@code null} until the
 	 * player joined a level on its current connection.
 	 */
 	private @Nullable EntityId entityId;
-	private @NotNull GameMode gameMode = GameMode.SURVIVAL;
-	/**
-	 * Whether the player flies, which the client also changes itself when it toggles flight or lands.
-	 */
-	@Setter
-	private boolean flying;
-	private boolean mayFly;
-	private float flyingSpeed = DEFAULT_FLYING_SPEED;
-	/**
-	 * The walking speed the server sends, which the vanilla client keeps but never moves by: its movement speed is the
-	 * attribute's.
-	 */
-	private float walkingSpeed = DEFAULT_WALKING_SPEED;
 	@Getter(AccessLevel.NONE)
 	private int food = DEFAULT_FOOD;
 	private boolean dead;
@@ -96,31 +80,6 @@ public final class PlayerState {
 	 */
 	public void disconnected() {
 		entityId = null;
-	}
-
-	/**
-	 * Follows a game event, of which only a changed game mode concerns movement; the event's value rounds to the game
-	 * mode's ID and an unknown ID is survival, as {@code handleGameEvent} and {@code GameType.byId} read it.
-	 *
-	 * @param event the event
-	 */
-	public void gameEvent(@NotNull ClientboundGameEvent event) {
-		if (event.event() != GameEventType.CHANGE_GAME_MODE) return;
-
-		int id = (int) Math.floor(event.value() + 0.5F);
-		gameMode(id >= 0 && id < GameMode.values().length ? GameMode.values()[id] : GameMode.SURVIVAL);
-	}
-
-	/**
-	 * Takes the abilities the server sends.
-	 *
-	 * @param abilities the abilities
-	 */
-	public void abilities(@NotNull ClientboundPlayerAbilities abilities) {
-		flying = abilities.flying();
-		mayFly = abilities.mayFly();
-		flyingSpeed = abilities.flyingSpeed();
-		walkingSpeed = abilities.walkingSpeed();
 	}
 
 	/**
@@ -180,22 +139,13 @@ public final class PlayerState {
 	}
 
 	/**
-	 * Tells whether the player is a spectator, which flies through blocks ({@code Player.noPhysics}).
-	 *
-	 * @return whether it spectates
-	 */
-	public boolean isSpectator() {
-		return gameMode == GameMode.SPECTATOR;
-	}
-
-	/**
 	 * Tells whether the player has the food to sprint ({@code hasEnoughFoodToDoExhaustiveManoeuvres}): more than six
 	 * food points, or abilities that let it fly.
 	 *
 	 * @return whether it may sprint for its food
 	 */
 	public boolean hasEnoughFood() {
-		return food > 6.0F || mayFly;
+		return food > 6.0F || abilities.mayFly();
 	}
 
 	private void renew(@NotNull GameMode mode) {
@@ -203,19 +153,6 @@ public final class PlayerState {
 		dead = false;
 
 		food = DEFAULT_FOOD;
-		flyingSpeed = DEFAULT_FLYING_SPEED;
-		walkingSpeed = DEFAULT_WALKING_SPEED;
-		flying = false;
-		gameMode(mode);
-	}
-
-	/**
-	 * Sets the game mode and the abilities it implies, as {@code GameType.updatePlayerAbilities} does.
-	 */
-	private void gameMode(@NotNull GameMode mode) {
-		gameMode = mode;
-		mayFly = mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR;
-		if (mode == GameMode.SPECTATOR) flying = true;
-		if (!mayFly) flying = false;
+		abilities.renew(mode);
 	}
 }

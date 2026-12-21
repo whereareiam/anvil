@@ -23,7 +23,7 @@ import org.jetbrains.annotations.NotNull;
  * <pre>{@code
  * LivingSimulation zombie = new LivingSimulation(body);
  * for (int tick = 0; tick < 20; tick++) zombie.tick();
- * Vector landed = body.position();
+ * Vector landed = body.placement().position();
  * }</pre>
  *
  * <p>Not thread-safe; its owner serializes ticks and placements.</p>
@@ -66,7 +66,7 @@ public class LivingSimulation {
 	 */
 	public void tick() {
 		body.level().read(() -> {
-			body.oldPosition(body.position());
+			body.placement().oldPosition(body.placement().position());
 			baseTick();
 			aiStep();
 		});
@@ -95,7 +95,7 @@ public class LivingSimulation {
 		}
 
 		Effects effects = body.effects();
-		if (effects.has(MobEffect.SLOW_FALLING) || effects.has(MobEffect.LEVITATION)) body.resetFallDistance();
+		if (effects.has(MobEffect.SLOW_FALLING) || effects.has(MobEffect.LEVITATION)) body.contact().resetFallDistance();
 		travel(new Vector(body.xxa(), 0.0, body.zza()));
 		if (body.has(EntityBehaviour.PATH_BLOCK_EFFECTS)) blocks.afterMove();
 	}

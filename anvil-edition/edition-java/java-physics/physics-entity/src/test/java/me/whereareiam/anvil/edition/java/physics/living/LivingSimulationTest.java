@@ -45,7 +45,7 @@ class LivingSimulationTest {
 				return true;
 			}
 		};
-		body.position(new Vector(8.5, 65.0, 8.5));
+		body.placement().position(new Vector(8.5, 65.0, 8.5));
 		body.zza(1.0F);
 		body.jumping(true);
 
@@ -53,7 +53,7 @@ class LivingSimulationTest {
 
 		assertEquals(0.0F, body.zza());
 		assertFalse(body.jumping());
-		assertEquals(8.5, body.position().z);
+		assertEquals(8.5, body.placement().position().z);
 	}
 
 	@Test
@@ -62,7 +62,7 @@ class LivingSimulationTest {
 		LivingBody body = new LivingBody(world.rules(), world.reader(), TestEntity.ZOMBIE, attributes(world),
 				new Effects());
 		body.speed(0.1F);
-		body.position(new Vector(8.5, 65.0, 8.5));
+		body.placement().position(new Vector(8.5, 65.0, 8.5));
 		List<Vector> travelled = new ArrayList<>();
 		LivingSimulation controlled = new LivingSimulation(body) {
 			@Override

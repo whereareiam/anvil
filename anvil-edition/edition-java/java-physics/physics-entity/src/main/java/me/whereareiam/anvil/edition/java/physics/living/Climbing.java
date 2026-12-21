@@ -53,7 +53,7 @@ public final class Climbing {
 	public @NotNull Vector handleOnClimbable(@NotNull Vector movement) {
 		if (!body.onClimbable()) return movement;
 
-		body.resetFallDistance();
+		body.contact().resetFallDistance();
 		double x = Math.clamp(movement.x, -0.15F, 0.15F);
 		double z = Math.clamp(movement.z, -0.15F, 0.15F);
 		double y = Math.max(movement.y, -0.15F);

@@ -20,12 +20,12 @@ class CollisionsTest {
 		LivingSimulation entity = TestEntity.living(world.send(), 8.5, 66.0, 8.5);
 
 		for (int tick = 0; tick < 20; tick++) entity.tick();
-		assertEquals(65.0, entity.body().position().y);
-		assertTrue(entity.body().onGround());
+		assertEquals(65.0, entity.body().placement().position().y);
+		assertTrue(entity.body().contact().onGround());
 
 		entity.body().shiftKeyDown(true);
 		for (int tick = 0; tick < 80; tick++) entity.tick();
-		assertEquals(61.0, entity.body().position().y, 1.0E-6);
+		assertEquals(61.0, entity.body().placement().position().y, 1.0E-6);
 	}
 
 	@Test
@@ -39,10 +39,10 @@ class CollisionsTest {
 		for (int tick = 0; tick < 60; tick++) {
 			stepping.tick();
 			falling.tick();
-			landedOnTheSnow |= falling.body().onGround() && falling.body().position().y == 61.0 + 0.9F;
+			landedOnTheSnow |= falling.body().contact().onGround() && falling.body().placement().position().y == 61.0 + 0.9F;
 		}
 
-		assertTrue(stepping.body().position().y < 62.0, "the entity sank to " + stepping.body().position());
+		assertTrue(stepping.body().placement().position().y < 62.0, "the entity sank to " + stepping.body().placement().position());
 		assertTrue(landedOnTheSnow, "the fall landed on the snow's falling shape");
 	}
 }

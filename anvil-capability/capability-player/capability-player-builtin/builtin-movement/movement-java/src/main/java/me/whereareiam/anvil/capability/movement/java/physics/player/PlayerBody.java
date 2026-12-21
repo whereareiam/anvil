@@ -96,7 +96,7 @@ public final class PlayerBody extends LivingBody {
 	 * starts or stops flying on its own; the packet leaves with the packets of the tick.
 	 */
 	public void updateAbilities() {
-		abilityUpdates.add(new ServerboundPlayerAbilities(server.flying()));
+		abilityUpdates.add(new ServerboundPlayerAbilities(server.abilities().flying()));
 	}
 
 	/**
@@ -129,12 +129,12 @@ public final class PlayerBody extends LivingBody {
 
 	@Override
 	public boolean spectator() {
-		return server.isSpectator();
+		return server.abilities().isSpectator();
 	}
 
 	@Override
 	public boolean pushedByFluid() {
-		return !server.flying();
+		return !server.abilities().flying();
 	}
 
 	@Override
@@ -155,7 +155,7 @@ public final class PlayerBody extends LivingBody {
 		if (!client.has(ClientBehaviour.MINOR_HORIZONTAL_COLLISION)) return false;
 
 		Trigonometry trigonometry = rules().trigonometry();
-		float radians = yaw() * (float) (Math.PI / 180.0);
+		float radians = placement().yaw() * (float) (Math.PI / 180.0);
 		double sin = trigonometry.sin(radians);
 		double cos = trigonometry.cos(radians);
 
@@ -189,7 +189,7 @@ public final class PlayerBody extends LivingBody {
 	 */
 	@Override
 	public float flyingSpeed() {
-		if (server.flying()) return sprinting() ? server.flyingSpeed() * 2.0F : server.flyingSpeed();
+		if (server.abilities().flying()) return sprinting() ? server.abilities().flyingSpeed() * 2.0F : server.abilities().flyingSpeed();
 		if (!client.has(ClientBehaviour.LIVE_FLYING_SPEED)) return legacyFlyingSpeed;
 
 		return sprinting() ? 0.025999999F : 0.02F;
@@ -197,12 +197,12 @@ public final class PlayerBody extends LivingBody {
 
 	@Override
 	public boolean affectedByFluids() {
-		return !server.flying();
+		return !server.abilities().flying();
 	}
 
 	@Override
 	public boolean onClimbable() {
-		return !server.flying() && super.onClimbable();
+		return !server.abilities().flying() && super.onClimbable();
 	}
 
 	@Override

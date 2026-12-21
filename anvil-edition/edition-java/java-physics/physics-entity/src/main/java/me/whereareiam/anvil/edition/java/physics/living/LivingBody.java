@@ -5,7 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.whereareiam.anvil.edition.java.physics.EntityRules;
 import me.whereareiam.anvil.edition.java.physics.entity.EntityBody;
-import me.whereareiam.anvil.edition.java.physics.entity.EntityDimensions;
+import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityDimensions;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.LivingAttributes;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;

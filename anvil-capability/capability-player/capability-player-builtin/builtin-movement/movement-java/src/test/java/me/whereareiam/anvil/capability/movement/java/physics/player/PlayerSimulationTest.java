@@ -2,6 +2,7 @@ package me.whereareiam.anvil.capability.movement.java.physics.player;
 
 import me.whereareiam.anvil.capability.movement.java.physics.TestClient;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
+import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,9 +34,9 @@ class PlayerSimulationTest {
 			velocity = (velocity - 0.08) * (double) 0.98F;
 
 			assertEquals(velocity, player.body().deltaMovement().y, "velocity after tick " + (tick + 1));
-			assertEquals(y, player.body().position().y, "height after tick " + (tick + 1));
+			assertEquals(y, player.body().placement().position().y, "height after tick " + (tick + 1));
 		}
-		assertFalse(player.body().onGround());
+		assertFalse(player.body().contact().onGround());
 	}
 
 	@ParameterizedTest
@@ -46,8 +47,8 @@ class PlayerSimulationTest {
 
 		for (int tick = 0; tick < 40; tick++) player.tick(MovementInput.NONE);
 
-		assertEquals(65.0, player.body().position().y);
-		assertTrue(player.body().onGround());
+		assertEquals(65.0, player.body().placement().position().y);
+		assertTrue(player.body().contact().onGround());
 		assertEquals(-0.0784000015258789, player.body().deltaMovement().y);
 	}
 
@@ -69,7 +70,7 @@ class PlayerSimulationTest {
 		PlayerSimulation player = client.simulation(8.5, 65.0, 2.5);
 		settle(player);
 
-		double z = player.body().position().z;
+		double z = player.body().placement().position().z;
 		double velocity = 0.0;
 		float acceleration = 0.1F * (0.21600002F / (friction * friction * friction));
 		double drag = friction * 0.91F;
@@ -80,9 +81,9 @@ class PlayerSimulationTest {
 			z += velocity;
 			velocity *= drag;
 
-			assertEquals(z, player.body().position().z, "position after tick " + (tick + 1));
-			assertEquals(8.5, player.body().position().x);
-			assertTrue(player.body().onGround());
+			assertEquals(z, player.body().placement().position().z, "position after tick " + (tick + 1));
+			assertEquals(8.5, player.body().placement().position().x);
+			assertTrue(player.body().contact().onGround());
 		}
 	}
 
@@ -94,10 +95,11 @@ class PlayerSimulationTest {
 		PlayerSimulation player = client.simulation(8.5, 65.0, 2.5);
 		settle(player);
 
-		for (int tick = 0; tick < 30 && player.body().position().y < 65.5; tick++) player.tick(FORWARD);
+		for (int tick = 0; tick < 30 && player.body().placement().position().y < 65.5; tick++) player.tick(FORWARD);
 
-		assertEquals(65.5, player.body().position().y);
-		assertTrue(player.body().position().z > 5.7, "the player stands on the slab at " + player.body().position());
+		assertEquals(65.5, player.body().placement().position().y);
+		Vector position = player.body().placement().position();
+		assertTrue(position.z > 5.7, "the player stands on the slab at " + position);
 	}
 
 	@ParameterizedTest
@@ -109,11 +111,11 @@ class PlayerSimulationTest {
 
 		for (int tick = 0; tick < 60; tick++) player.tick(SNEAK_FORWARD);
 
-		assertEquals(65.0, player.body().position().y);
-		assertTrue(player.body().onGround());
-		double z = player.body().position().z;
+		assertEquals(65.0, player.body().placement().position().y);
+		assertTrue(player.body().contact().onGround());
+		double z = player.body().placement().position().z;
 		assertTrue(z < 9.3 && z > 9.2, "the player stays on the block at " + z);
-		assertEquals(1.5, player.body().box().maxY - player.body().box().minY, 1.0E-6);
+		assertEquals(1.5, player.body().placement().box().maxY - player.body().placement().box().minY, 1.0E-6);
 	}
 
 	@ParameterizedTest
@@ -125,7 +127,7 @@ class PlayerSimulationTest {
 
 		for (int tick = 0; tick < 30; tick++) player.tick(FORWARD);
 
-		assertTrue(player.body().position().y < 64.0, "the player fell to " + player.body().position());
+		assertTrue(player.body().placement().position().y < 64.0, "the player fell to " + player.body().placement().position());
 	}
 
 	@ParameterizedTest
@@ -138,11 +140,11 @@ class PlayerSimulationTest {
 		player.tick(JUMP);
 
 		assertEquals((0.42F - 0.08) * (double) 0.98F, player.body().deltaMovement().y);
-		assertEquals(65.0 + 0.42F, player.body().position().y);
+		assertEquals(65.0 + 0.42F, player.body().placement().position().y);
 		int landed = 0;
 		for (int tick = 0; tick < 40 && landed == 0; tick++) {
 			player.tick(JUMP);
-			if (player.body().onGround()) landed = tick + 1;
+			if (player.body().contact().onGround()) landed = tick + 1;
 		}
 		assertTrue(landed > 0, "the player landed");
 	}
@@ -173,7 +175,7 @@ class PlayerSimulationTest {
 
 		for (int tick = 0; tick < 20; tick++) player.tick(MovementInput.NONE);
 
-		assertTrue(player.body().position().y > 68.0, "the cobweb held the player at " + player.body().position());
+		assertTrue(player.body().placement().position().y > 68.0, "the cobweb held the player at " + player.body().placement().position());
 	}
 
 	@ParameterizedTest
@@ -187,7 +189,7 @@ class PlayerSimulationTest {
 
 		for (int tick = 0; tick < 20; tick++) player.tick(MovementInput.builder().jump(true).forward(true).build());
 
-		assertTrue(player.body().position().y > 67.0, "the player climbed to " + player.body().position());
+		assertTrue(player.body().placement().position().y > 67.0, "the player climbed to " + player.body().placement().position());
 	}
 
 	@ParameterizedTest
@@ -198,10 +200,10 @@ class PlayerSimulationTest {
 		PlayerSimulation player = client.send().simulation(8.5, 61.0, 8.5);
 
 		for (int tick = 0; tick < 5; tick++) player.tick(MovementInput.NONE);
-		double sunk = player.body().position().y;
+		double sunk = player.body().placement().position().y;
 		for (int tick = 0; tick < 20; tick++) player.tick(JUMP);
 
-		assertTrue(player.body().position().y > sunk + 1.0, "the player swam up from " + sunk);
+		assertTrue(player.body().placement().position().y > sunk + 1.0, "the player swam up from " + sunk);
 		assertTrue(Math.abs(player.body().deltaMovement().y) < 0.2, "water slowed it");
 	}
 
@@ -223,18 +225,18 @@ class PlayerSimulationTest {
 
 		assertTrue(sprinter.body().sprinting());
 		assertFalse(walker.body().sprinting());
-		double walked = walker.body().position().z - 2.5;
-		double sprinted = sprinter.body().position().z - 2.5;
+		double walked = walker.body().placement().position().z - 2.5;
+		double sprinted = sprinter.body().placement().position().z - 2.5;
 		assertTrue(sprinted > walked * 1.25 && sprinted < walked * 1.35, "sprinted " + sprinted + " against " + walked);
 
-		double before = sprinter.body().position().z;
+		double before = sprinter.body().placement().position().z;
 		sprinter.tick(MovementInput.builder().forward(true).sprint(true).jump(true).build());
-		assertTrue(sprinter.body().position().z - before > 0.4, "the sprint jump boosted the player");
+		assertTrue(sprinter.body().placement().position().z - before > 0.4, "the sprint jump boosted the player");
 	}
 
 	static void settle(@NotNull PlayerSimulation player) {
 		for (int tick = 0; tick < 5; tick++) player.tick(MovementInput.NONE);
 
-		assertTrue(player.body().onGround(), "the player stands on the ground");
+		assertTrue(player.body().contact().onGround(), "the player stands on the ground");
 	}
 }

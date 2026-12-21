@@ -32,20 +32,20 @@ class FlightTest {
 	void hoversInCreativeFlightAndRisesAndSinksWithJumpAndSneak(@NotNull String version) {
 		TestClient client = new TestClient(version).join().load(0, 0).send();
 		PlayerState state = client.state(GameMode.CREATIVE);
-		state.abilities(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F)
+		state.abilities().update(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F)
 				.walkingSpeed(0.1F).build());
 		PlayerSimulation player = client.simulation(state, 8.5, 100.0, 8.5);
 
 		for (int tick = 0; tick < 10; tick++) player.tick(MovementInput.NONE);
-		assertEquals(100.0, player.body().position().y);
+		assertEquals(100.0, player.body().placement().position().y);
 
 		player.tick(JUMP);
-		assertEquals(100.0 + 1 * 0.05F * 3.0F, player.body().position().y);
+		assertEquals(100.0 + 1 * 0.05F * 3.0F, player.body().placement().position().y);
 		assertEquals((1 * 0.05F * 3.0F) * 0.6, player.body().deltaMovement().y);
 
 		for (int tick = 0; tick < 10; tick++) player.tick(SNEAK);
-		assertTrue(player.body().position().y < 100.0);
-		assertTrue(state.flying());
+		assertTrue(player.body().placement().position().y < 100.0);
+		assertTrue(state.abilities().flying());
 	}
 
 	@Test
@@ -56,10 +56,10 @@ class FlightTest {
 
 		player.tick(JUMP);
 		player.tick(MovementInput.NONE);
-		assertFalse(state.flying());
+		assertFalse(state.abilities().flying());
 		player.tick(JUMP);
 
-		assertTrue(state.flying());
+		assertTrue(state.abilities().flying());
 	}
 
 	@Test
@@ -80,7 +80,7 @@ class FlightTest {
 		player.tick(MovementInput.NONE);
 		player.tick(JUMP);
 
-		assertFalse(state.flying());
+		assertFalse(state.abilities().flying());
 		assertEquals(List.of(new ServerboundPlayerAbilities(false)), player.body().abilityUpdates());
 	}
 
@@ -89,17 +89,17 @@ class FlightTest {
 	void landsAndTellsTheServerItStoppedFlying(@NotNull String version) {
 		TestClient client = new TestClient(version).join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone")).send();
 		PlayerState state = client.state(GameMode.CREATIVE);
-		state.abilities(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F).build());
+		state.abilities().update(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F).build());
 		PlayerSimulation player = client.simulation(state, 8.5, 66.0, 8.5);
 
 		List<ServerboundPlayerAbilities> told = new ArrayList<>();
-		for (int tick = 0; tick < 20 && state.flying(); tick++) {
+		for (int tick = 0; tick < 20 && state.abilities().flying(); tick++) {
 			player.tick(SNEAK);
 			told.addAll(player.body().abilityUpdates());
 		}
 
-		assertFalse(state.flying());
-		assertTrue(player.body().onGround());
+		assertFalse(state.abilities().flying());
+		assertTrue(player.body().contact().onGround());
 		assertEquals(List.of(new ServerboundPlayerAbilities(false)), told);
 	}
 
@@ -111,10 +111,10 @@ class FlightTest {
 
 		player.tick(MovementInput.NONE);
 		assertEquals(List.of(), player.body().abilityUpdates(), "the game mode made the spectator fly already");
-		state.abilities(ClientboundPlayerAbilities.builder().flying(false).mayFly(true).flyingSpeed(0.05F).build());
+		state.abilities().update(ClientboundPlayerAbilities.builder().flying(false).mayFly(true).flyingSpeed(0.05F).build());
 		player.tick(MovementInput.NONE);
 
-		assertTrue(state.flying());
+		assertTrue(state.abilities().flying());
 		assertEquals(List.of(new ServerboundPlayerAbilities(true)), player.body().abilityUpdates());
 	}
 
@@ -126,7 +126,7 @@ class FlightTest {
 
 		for (int tick = 0; tick < 6; tick++) player.tick(tick % 2 == 0 ? JUMP : MovementInput.NONE);
 
-		assertFalse(state.flying());
+		assertFalse(state.abilities().flying());
 		assertEquals(List.of(), player.body().abilityUpdates());
 	}
 

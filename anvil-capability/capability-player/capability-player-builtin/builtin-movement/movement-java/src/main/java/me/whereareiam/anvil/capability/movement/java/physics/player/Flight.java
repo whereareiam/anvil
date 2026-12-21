@@ -30,11 +30,11 @@ final class Flight {
 	 */
 	void toggle(boolean wasJumping) {
 		PlayerState server = body.server();
-		if (!server.mayFly()) return;
-		if (server.isSpectator()) {
-			if (server.flying()) return;
+		if (!server.abilities().mayFly()) return;
+		if (server.abilities().isSpectator()) {
+			if (server.abilities().flying()) return;
 
-			server.flying(true);
+			server.abilities().flying(true);
 			body.updateAbilities();
 			return;
 		}
@@ -44,8 +44,8 @@ final class Flight {
 			return;
 		}
 
-		server.flying(!server.flying());
-		if (server.flying() && body.onGround()) jumping.jumpFromGround();
+		server.abilities().flying(!server.abilities().flying());
+		if (server.abilities().flying() && body.contact().onGround()) jumping.jumpFromGround();
 		body.updateAbilities();
 		jumpTriggerTime = 0;
 	}
@@ -55,10 +55,10 @@ final class Flight {
 	 */
 	void steer() {
 		PlayerState server = body.server();
-		if (!server.flying()) return;
+		if (!server.abilities().flying()) return;
 
 		int direction = (body.keys().sneak() ? -1 : 0) + (body.keys().jump() ? 1 : 0);
-		if (direction != 0) body.addDeltaMovement(0.0, direction * server.flyingSpeed() * 3.0F, 0.0);
+		if (direction != 0) body.addDeltaMovement(0.0, direction * server.abilities().flyingSpeed() * 3.0F, 0.0);
 	}
 
 	/**
@@ -72,9 +72,9 @@ final class Flight {
 	 * Lands the flight of a player that is not a spectator and tells the server, after the player's own movement.
 	 */
 	void land() {
-		if (!body.onGround() || !body.server().flying() || body.server().isSpectator()) return;
+		if (!body.contact().onGround() || !body.server().abilities().flying() || body.server().abilities().isSpectator()) return;
 
-		body.server().flying(false);
+		body.server().abilities().flying(false);
 		body.updateAbilities();
 	}
 }

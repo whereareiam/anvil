@@ -58,8 +58,8 @@ public final class PlayerStatePackets {
 		return Subscription.all(
 				follower.on(ClientboundLogin.class, state::login),
 				follower.on(ClientboundRespawn.class, state::respawn),
-				follower.on(ClientboundGameEvent.class, state::gameEvent),
-				follower.on(ClientboundPlayerAbilities.class, state::abilities),
+				follower.on(ClientboundGameEvent.class, state.abilities()::gameEvent),
+				follower.on(ClientboundPlayerAbilities.class, state.abilities()::update),
 				follower.on(ClientboundSetHealth.class, state::health),
 				follower.on(ClientboundPlayerCombatKill.class, state::combatKill),
 				follower.on(ClientboundUpdateAttributes.class, state::attributes),

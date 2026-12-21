@@ -56,7 +56,7 @@ public sealed interface KeyInput permits VectorInput, LegacyInput {
 	 * @return whether it crouches
 	 */
 	static boolean crouches(@NotNull PlayerBody body, @NotNull Pose pose, boolean wasSneaking) {
-		return !body.server().flying() && pose.canCrouch() && (wasSneaking || !pose.canStand());
+		return !body.server().abilities().flying() && pose.canCrouch() && (wasSneaking || !pose.canStand());
 	}
 
 	/**

@@ -44,9 +44,9 @@ public final class EntityMove {
 	 */
 	public void move(@NotNull Vector requested) {
 		if (body.noPhysics()) {
-			body.position(body.position().add(requested));
-			body.horizontalCollision(false);
-			body.minorHorizontalCollision(false);
+			body.placement().position(body.placement().position().add(requested));
+			body.contact().horizontalCollision(false);
+			body.contact().minorHorizontalCollision(false);
 			return;
 		}
 
@@ -59,10 +59,10 @@ public final class EntityMove {
 	}
 
 	private @NotNull Vector unstuck(@NotNull Vector movement) {
-		Vector stuck = body.stuckSpeedMultiplier();
+		Vector stuck = body.contact().stuckSpeedMultiplier();
 		if (!(stuck.lengthSqr() > 1.0E-7)) return movement;
 
-		body.stuckSpeedMultiplier(Vector.ZERO);
+		body.contact().stuckSpeedMultiplier(Vector.ZERO);
 		body.deltaMovement(Vector.ZERO);
 
 		return movement.multiply(stuck);
@@ -73,8 +73,8 @@ public final class EntityMove {
 		boolean tiny = body.has(EntityBehaviour.PATH_BLOCK_EFFECTS) && movement.lengthSqr() - lengthSqr < 1.0E-7;
 		if (!(lengthSqr > 1.0E-7) && !tiny) return;
 
-		if (body.has(EntityBehaviour.BOX_DRIVEN_POSITION)) body.moveBox(collided);
-		else body.position(body.position().add(collided));
+		if (body.has(EntityBehaviour.BOX_DRIVEN_POSITION)) body.placement().moveBox(collided);
+		else body.placement().position(body.placement().position().add(collided));
 	}
 
 	private void land(@NotNull Vector movement, @NotNull Vector collided) {
@@ -82,20 +82,20 @@ public final class EntityMove {
 		boolean collidedZ = !equal(movement.z, collided.z);
 		boolean vertical = movement.y != collided.y;
 
-		body.horizontalCollision(collidedX || collidedZ);
-		body.onGround(vertical && movement.y < 0.0);
+		body.contact().horizontalCollision(collidedX || collidedZ);
+		body.contact().onGround(vertical && movement.y < 0.0);
 		if (body.has(EntityBehaviour.SUPPORTING_BLOCK)) effects.checkSupportingBlock(collided);
-		body.minorHorizontalCollision(body.horizontalCollision() && body.isHorizontalCollisionMinor(collided));
+		body.contact().minorHorizontalCollision(body.contact().horizontalCollision() && body.isHorizontalCollisionMinor(collided));
 
 		int[] landed = effects.onPos(0.2F);
 		checkFallDamage(collided.y);
 		Vector delta = body.deltaMovement();
-		if (body.horizontalCollision())
+		if (body.contact().horizontalCollision())
 			body.deltaMovement(new Vector(collidedX ? 0.0 : delta.x, delta.y, collidedZ ? 0.0 : delta.z));
 		if (vertical) effects.fallOn(landed);
 		if (body.has(EntityBehaviour.PATH_BLOCK_EFFECTS)) return;
 
-		if (body.onGround()) effects.stepOn(landed);
+		if (body.contact().onGround()) effects.stepOn(landed);
 		effects.insideDuringMove();
 	}
 
@@ -112,30 +112,30 @@ public final class EntityMove {
 		if (!fluids.touchingWater()) fluids.updateWater();
 
 		if (body.has(EntityBehaviour.DOUBLE_FALL_DISTANCE)) {
-			if (!fluids.touchingWater() && movedY < 0.0) body.fallDistance(body.fallDistance() - (float) movedY);
-			if (body.onGround()) body.resetFallDistance();
+			if (!fluids.touchingWater() && movedY < 0.0) body.contact().fallDistance(body.contact().fallDistance() - (float) movedY);
+			if (body.contact().onGround()) body.contact().resetFallDistance();
 			return;
 		}
 
-		if (body.onGround()) {
-			body.resetFallDistance();
+		if (body.contact().onGround()) {
+			body.contact().resetFallDistance();
 			return;
 		}
-		if (movedY < 0.0) body.fallDistance((float) body.fallDistance() - (float) movedY);
+		if (movedY < 0.0) body.contact().fallDistance((float) body.contact().fallDistance() - (float) movedY);
 	}
 
 	/**
 	 * {@code Entity.collide}: moves the entity against the blocks and steps up onto what stops it horizontally.
 	 */
 	private @NotNull Vector collide(@NotNull Vector movement) {
-		Box box = body.box();
+		Box box = body.placement().box();
 		EntityContext context = body.context();
 		Vector collided = movement.lengthSqr() == 0.0 ? movement : collisions.collideBoundingBox(movement, box, context);
 
 		boolean landing = movement.y != collided.y && movement.y < 0.0;
 		boolean blocked = movement.x != collided.x || movement.z != collided.z;
 		float stepHeight = body.maxUpStep();
-		if (!(stepHeight > 0.0F) || !(landing || body.onGround()) || !blocked) return collided;
+		if (!(stepHeight > 0.0F) || !(landing || body.contact().onGround()) || !blocked) return collided;
 		if (body.has(EntityBehaviour.CANDIDATE_STEP_HEIGHTS)) return stepUp(movement, collided, landing, stepHeight);
 
 		return legacyStepUp(movement, collided, stepHeight);
@@ -145,7 +145,7 @@ public final class EntityMove {
 	 * Stepping up from 1.21: the candidate heights of the shapes around, lowest first, until one gets further.
 	 */
 	private @NotNull Vector stepUp(@NotNull Vector movement, @NotNull Vector collided, boolean landing, float stepHeight) {
-		Box box = body.box();
+		Box box = body.placement().box();
 		Box base = landing ? box.move(0.0, collided.y, 0.0) : box;
 		Box reach = base.expandTowards(movement.x, stepHeight, movement.z);
 		if (!landing) reach = reach.expandTowards(0.0, -1.0E-5F, 0.0);
@@ -164,7 +164,7 @@ public final class EntityMove {
 	 * further, set back down onto what is below.
 	 */
 	private @NotNull Vector legacyStepUp(@NotNull Vector movement, @NotNull Vector collided, float stepHeight) {
-		Box box = body.box();
+		Box box = body.placement().box();
 		EntityContext context = body.context();
 		Vector stepped = collisions.collideBoundingBox(new Vector(movement.x, stepHeight, movement.z), box, context);
 		Vector rise = collisions.collideBoundingBox(new Vector(0.0, stepHeight, 0.0),

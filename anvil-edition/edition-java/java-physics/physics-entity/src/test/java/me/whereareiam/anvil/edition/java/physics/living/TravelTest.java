@@ -38,9 +38,9 @@ class TravelTest {
 			velocity = (velocity - 0.08) * (double) 0.98F;
 
 			assertEquals(velocity, entity.body().deltaMovement().y, "velocity after tick " + (tick + 1));
-			assertEquals(y, entity.body().position().y, "height after tick " + (tick + 1));
+			assertEquals(y, entity.body().placement().position().y, "height after tick " + (tick + 1));
 		}
-		assertFalse(entity.body().onGround());
+		assertFalse(entity.body().contact().onGround());
 	}
 
 	@Test
@@ -51,7 +51,7 @@ class TravelTest {
 		TestEntity.settle(entity);
 		entity.body().zza(1.0F);
 
-		double z = entity.body().position().z;
+		double z = entity.body().placement().position().z;
 		double velocity = 0.0;
 		float acceleration = 0.1F * (0.21600002F / (0.98F * 0.98F * 0.98F));
 		for (int tick = 0; tick < 40; tick++) {
@@ -61,7 +61,7 @@ class TravelTest {
 			z += velocity;
 			velocity *= 0.98F * 0.91F;
 
-			assertEquals(z, entity.body().position().z, "position after tick " + (tick + 1));
+			assertEquals(z, entity.body().placement().position().z, "position after tick " + (tick + 1));
 		}
 	}
 
@@ -75,9 +75,9 @@ class TravelTest {
 		assertEquals((0.0 + (0.05 * 1 - 0.0) * 0.2) * 0.98F, entity.body().deltaMovement().y);
 		for (int tick = 0; tick < 40; tick++) entity.tick();
 
-		assertTrue(entity.body().position().y > 101.0, "it rose to " + entity.body().position());
+		assertTrue(entity.body().placement().position().y > 101.0, "it rose to " + entity.body().placement().position());
 		assertTrue(entity.body().deltaMovement().y < 0.05);
-		assertEquals(0.0, entity.body().fallDistance());
+		assertEquals(0.0, entity.body().contact().fallDistance());
 	}
 
 	@Test

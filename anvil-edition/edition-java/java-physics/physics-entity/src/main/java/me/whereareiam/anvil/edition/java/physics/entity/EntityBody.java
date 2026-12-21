@@ -1,24 +1,24 @@
 package me.whereareiam.anvil.edition.java.physics.entity;
 
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.EntityRules;
-import me.whereareiam.anvil.edition.java.physics.geometry.Box;
+import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityDimensions;
+import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityPlacement;
 import me.whereareiam.anvil.edition.java.physics.geometry.Coordinates;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.world.BlockReader;
 import me.whereareiam.anvil.edition.java.physics.world.EntityContext;
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
- * The state of an entity that its physics shares, as vanilla's {@code Entity} keeps it: its level, position, bounding
- * box and dimensions, velocity, view, ground and collision flags, fall distance and the block it stands on. Its
- * public non-final methods are the points where vanilla's subclasses change how an entity moves; the defaults are
- * {@code Entity}'s, and a subclass overrides them as {@code Player} and {@code LocalPlayer} do.
+ * The state of an entity that its physics shares, as vanilla's {@code Entity} keeps it: its level, its placement
+ * (position, bounding box, dimensions and view), its velocity, and its contact with the blocks (ground and collision
+ * flags, fall distance and the block it stands on). Its public non-final methods are the points where vanilla's
+ * subclasses change how an entity moves; the defaults are {@code Entity}'s, and a subclass overrides them as
+ * {@code Player} and {@code LocalPlayer} do.
  *
  * <p>Not thread-safe; its owner serializes ticks and placements.</p>
  */
@@ -30,38 +30,18 @@ public class EntityBody {
 	 * The blocks the entity moves among ({@code Entity.level}).
 	 */
 	private final @NotNull BlockReader level;
-	@Setter(AccessLevel.NONE)
-	private @NotNull Vector position = Vector.ZERO;
 	/**
-	 * The position at the start of the tick ({@code xo}, {@code yo}, {@code zo}).
+	 * Where the entity is and how it faces.
 	 */
-	private @NotNull Vector oldPosition = Vector.ZERO;
-	@Setter(AccessLevel.NONE)
-	private @NotNull Box box;
-	@Setter(AccessLevel.NONE)
-	private @NotNull EntityDimensions dimensions;
+	private final @NotNull EntityPlacement placement;
+	/**
+	 * How the entity touches the blocks.
+	 */
+	private final @NotNull BlockContact contact = new BlockContact();
 	/**
 	 * The velocity in blocks per tick ({@code deltaMovement}).
 	 */
 	private @NotNull Vector deltaMovement = Vector.ZERO;
-	private float yaw;
-	private float pitch;
-	private boolean onGround;
-	private boolean horizontalCollision;
-	private boolean minorHorizontalCollision;
-	/**
-	 * How far the entity has fallen since it last stood on the ground; before 1.21.5 the client keeps it as a float.
-	 */
-	private double fallDistance;
-	/**
-	 * The factors of the next movement, set by a block that slows the entity inside it ({@code stuckSpeedMultiplier}).
-	 */
-	private @NotNull Vector stuckSpeedMultiplier = Vector.ZERO;
-	/**
-	 * The block the entity stands on ({@code mainSupportingBlockPos}), from 1.20.
-	 */
-	private int @Nullable [] supportingBlock;
-	private boolean onGroundNoBlocks;
 	private boolean firstTick = true;
 	/**
 	 * Whether the entity moves through blocks ({@code noPhysics}).
@@ -83,38 +63,7 @@ public class EntityBody {
 	public EntityBody(@NotNull EntityRules rules, @NotNull BlockReader level, @NotNull EntityDimensions dimensions) {
 		this.rules = rules;
 		this.level = level;
-		this.dimensions = dimensions;
-		this.box = Box.at(position, dimensions.width(), dimensions.height());
-	}
-
-	/**
-	 * Places the entity's feet and rebuilds its box there ({@code Entity.setPos}).
-	 *
-	 * @param position the new position
-	 */
-	public void position(@NotNull Vector position) {
-		this.position = position;
-		this.box = Box.at(position, dimensions.width(), dimensions.height());
-	}
-
-	/**
-	 * Moves the box and reads the position back from it, as before 1.17 ({@code setLocationFromBoundingbox}).
-	 *
-	 * @param movement the movement
-	 */
-	public void moveBox(@NotNull Vector movement) {
-		box = box.move(movement);
-		position = new Vector((box.minX + box.maxX) / 2.0, box.minY, (box.minZ + box.maxZ) / 2.0);
-	}
-
-	/**
-	 * Changes the entity's dimensions and rebuilds its box ({@code Entity.refreshDimensions}).
-	 *
-	 * @param dimensions the new dimensions
-	 */
-	public void dimensions(@NotNull EntityDimensions dimensions) {
-		this.dimensions = dimensions;
-		box = Box.at(position, dimensions.width(), dimensions.height());
+		this.placement = new EntityPlacement(dimensions);
 	}
 
 	/**
@@ -133,14 +82,7 @@ public class EntityBody {
 	 * @return the entity's collision context
 	 */
 	public @NotNull EntityContext context() {
-		return new EntityContext(position.y, shiftKeyDown(), fallDistance);
-	}
-
-	/**
-	 * Resets the fall distance, as landing in water, climbing or being stuck in a block does.
-	 */
-	public void resetFallDistance() {
-		fallDistance = 0.0;
+		return new EntityContext(placement.position().y, shiftKeyDown(), contact.fallDistance());
 	}
 
 	/**
@@ -160,6 +102,7 @@ public class EntityBody {
 	 * @return the column's position
 	 */
 	public @NotNull ChunkPosition chunk() {
+		Vector position = placement.position();
 		return ChunkPosition.containing(Coordinates.floor(position.x), Coordinates.floor(position.z));
 	}
 
@@ -169,6 +112,7 @@ public class EntityBody {
 	 * @return the east-west, height and north-south block coordinates
 	 */
 	public int @NotNull [] blockPosition() {
+		Vector position = placement.position();
 		return new int[] {Coordinates.floor(position.x), Coordinates.floor(position.y), Coordinates.floor(position.z)};
 	}
 

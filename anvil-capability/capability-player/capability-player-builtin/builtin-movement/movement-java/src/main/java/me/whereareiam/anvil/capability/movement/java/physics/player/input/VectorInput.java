@@ -64,14 +64,14 @@ public final class VectorInput implements KeyInput {
 	private boolean canStartSprinting() {
 		return !body.sprinting()
 				&& hasForwardImpulse()
-				&& KeyInput.sprintingPossible(body, fluids, body.server().flying())
+				&& KeyInput.sprintingPossible(body, fluids, body.server().abilities().flying())
 				&& (!KeyInput.movesSlowly(body, pose, fluids) || body.underWater());
 	}
 
 	private boolean shouldStopSprinting() {
-		return !KeyInput.sprintingPossible(body, fluids, body.server().flying())
+		return !KeyInput.sprintingPossible(body, fluids, body.server().abilities().flying())
 				|| !hasForwardImpulse()
-				|| body.horizontalCollision() && !body.minorHorizontalCollision();
+				|| body.contact().horizontalCollision() && !body.contact().minorHorizontalCollision();
 	}
 
 	private boolean hasForwardImpulse() {

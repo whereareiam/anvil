@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.edition.java.physics.entity;
+package me.whereareiam.anvil.edition.java.physics.entity.placement;
 
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;

@@ -23,11 +23,11 @@ class PoseTest {
 				.send().simulation(8.5, 65.0, 8.5);
 
 		player.tick(MovementInput.builder().sneak(true).build());
-		assertEquals(1.5F, player.body().dimensions().height());
-		assertEquals(1.27F, player.body().dimensions().eyeHeight());
+		assertEquals(1.5F, player.body().placement().dimensions().height());
+		assertEquals(1.27F, player.body().placement().dimensions().eyeHeight());
 
 		player.tick(MovementInput.NONE);
-		assertEquals(1.8F, player.body().dimensions().height());
+		assertEquals(1.8F, player.body().placement().dimensions().height());
 	}
 
 	@Test
@@ -37,8 +37,8 @@ class PoseTest {
 
 		player.tick(MovementInput.NONE);
 
-		assertEquals(0.6F, player.body().dimensions().height());
-		assertEquals(0.4F, player.body().dimensions().eyeHeight());
+		assertEquals(0.6F, player.body().placement().dimensions().height());
+		assertEquals(0.4F, player.body().placement().dimensions().eyeHeight());
 	}
 
 	@Test
@@ -51,8 +51,8 @@ class PoseTest {
 
 		player.tick(MovementInput.NONE);
 
-		assertEquals(1.2F, player.body().dimensions().width());
-		assertEquals(3.6F, player.body().dimensions().height());
-		assertEquals(3.6F, (float) (player.body().box().maxY - player.body().box().minY));
+		assertEquals(1.2F, player.body().placement().dimensions().width());
+		assertEquals(3.6F, player.body().placement().dimensions().height());
+		assertEquals(3.6F, (float) (player.body().placement().box().maxY - player.body().placement().box().minY));
 	}
 }
