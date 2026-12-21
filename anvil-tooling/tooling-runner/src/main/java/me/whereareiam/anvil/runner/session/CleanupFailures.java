@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.runner;
+package me.whereareiam.anvil.runner.session;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

@@ -16,8 +16,6 @@ import java.util.List;
  * Immutable state of one runner session; retained after stop or failure.
  */
 @Value
-@Builder(toBuilder = true)
-@Jacksonized
 public class SessionSnapshot {
 	/**
 	 * Identity allocated for this environment, or null before the first start.
@@ -51,35 +49,32 @@ public class SessionSnapshot {
 	/**
 	 * Observed process generations, including retained final states after cleanup.
 	 */
-	@NotNull
-	@Builder.Default
-	List<ProcessSnapshot> processes = List.of();
+	@NotNull List<ProcessSnapshot> processes;
 	/**
 	 * Currently registered player identities.
 	 */
-	@NotNull
-	@Builder.Default
-	List<PlayerDescriptor> players = List.of();
+	@NotNull List<PlayerDescriptor> players;
 	/**
 	 * Contributed actions bound to supported runtime targets with their current availability.
 	 */
-	@NotNull
-	@Builder.Default
-	List<ActionDescriptor> actions = List.of();
+	@NotNull List<ActionDescriptor> actions;
 
 	/**
 	 * Portable contributed values for scenarios, processes, and players.
 	 */
-	@NotNull
-	@Builder.Default
-	List<ObservationDescriptor> observations = List.of();
+	@NotNull List<ObservationDescriptor> observations;
 
 	/**
 	 * Retained lifecycle failure diagnostics, or null when no failure has been recorded.
 	 */
 	@Nullable String failure;
 
-	SessionSnapshot(
+	/**
+	 * Creates a snapshot that keeps immutable copies of the lists it is given.
+	 */
+	@Builder(toBuilder = true)
+	@Jacksonized
+	private SessionSnapshot(
 			@Nullable String sessionId,
 			@Nullable String definition,
 			@Nullable String scenario,
@@ -87,10 +82,10 @@ public class SessionSnapshot {
 			@Nullable String displayName,
 			@NotNull SessionState state,
 			boolean setupComplete,
-			@NotNull List<ProcessSnapshot> processes,
-			@NotNull List<PlayerDescriptor> players,
-			@NotNull List<ActionDescriptor> actions,
-			@NotNull List<ObservationDescriptor> observations,
+			List<ProcessSnapshot> processes,
+			List<PlayerDescriptor> players,
+			List<ActionDescriptor> actions,
+			List<ObservationDescriptor> observations,
 			@Nullable String failure
 	) {
 		this.sessionId = sessionId;
@@ -107,5 +102,15 @@ public class SessionSnapshot {
 		this.actions = List.copyOf(actions);
 		this.observations = List.copyOf(observations);
 		this.failure = failure;
+	}
+
+	/**
+	 * Builds a snapshot; a list it is not given stays empty, and a list it is given replaces the one it had.
+	 */
+	public static final class SessionSnapshotBuilder {
+		private @NotNull List<ProcessSnapshot> processes = List.of();
+		private @NotNull List<PlayerDescriptor> players = List.of();
+		private @NotNull List<ActionDescriptor> actions = List.of();
+		private @NotNull List<ObservationDescriptor> observations = List.of();
 	}
 }

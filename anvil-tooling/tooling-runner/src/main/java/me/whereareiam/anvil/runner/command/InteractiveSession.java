@@ -3,6 +3,7 @@ package me.whereareiam.anvil.runner.command;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import me.whereareiam.anvil.runner.model.command.RunnerCommand;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
+import me.whereareiam.anvil.runner.type.RunnerCommandType;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
@@ -73,53 +74,32 @@ public final class InteractiveSession {
 	}
 
 	private boolean execute(RunnerCommand command) {
-		return switch (command.type()) {
-			case QUIT, EXIT -> true;
-			case STATUS -> {
-				terminal.showScenario(session.snapshot());
-				yield false;
-			}
-			case LIST -> {
-				terminal.showScenarios(descriptors());
-				yield false;
-			}
-			case START -> {
-				start(command);
-				yield false;
-			}
-			case RESTART -> {
-				restart();
-				yield false;
-			}
-			case LOGS -> {
-				showLogs(command);
-				yield false;
-			}
-			case ACTIONS -> {
-				terminal.showActions(session.snapshot());
-				yield false;
-			}
-			case ACTION -> {
-				try {
-					action(command);
-				} catch (RuntimeException failure) {
-					terminal.showActionResult(ActionResult.builder().successful(false).message(failure.getMessage()).build());
-				}
-				yield false;
-			}
-			case SEND -> {
-				send(command);
-				yield false;
-			}
-			case STOP -> {
-				session.stop();
-				yield false;
-			}
-			case UNKNOWN -> {
-				terminal.showUnknownCommand(command.token());
-				yield false;
-			}
-		};
+		if (command.type() == RunnerCommandType.QUIT || command.type() == RunnerCommandType.EXIT) return true;
+		perform(command);
+		return false;
+	}
+
+	private void perform(RunnerCommand command) {
+		switch (command.type()) {
+			case STATUS -> terminal.showScenario(session.snapshot());
+			case LIST -> terminal.showScenarios(descriptors());
+			case START -> start(command);
+			case RESTART -> restart();
+			case LOGS -> showLogs(command);
+			case ACTIONS -> terminal.showActions(session.snapshot());
+			case ACTION -> invokeAction(command);
+			case SEND -> send(command);
+			case STOP -> session.stop();
+			case UNKNOWN -> terminal.showUnknownCommand(command.token());
+		}
+	}
+
+	private void invokeAction(RunnerCommand command) {
+		try {
+			action(command);
+		} catch (RuntimeException failure) {
+			terminal.showActionResult(ActionResult.builder().successful(false).message(failure.getMessage()).build());
+		}
 	}
 
 	private @NotNull List<ScenarioDescriptor> descriptors() {
