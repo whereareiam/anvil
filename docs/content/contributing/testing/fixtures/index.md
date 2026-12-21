@@ -9,7 +9,7 @@ compiling and loading a real JAR is part of the behavior being verified.
 | Fixture under `anvil-testkit/fixtures` | Purpose |
 |---|---|
 | `test-process` | A small executable for process startup, output, and lifecycle assertions |
-| `test-failing-process` | A small executable that prints one diagnostic line and exits with status 1, for failure reporting assertions |
+| `test-installer` | A vendor installer stand-in that writes a server into the directory it is given, or prints one diagnostic line and exits with status 1, for installation assertions |
 | `test-server-plugin` | Commands and native observations installed in real servers |
 | `test-extension` | External protocol library, capabilities, and agent operations loaded from real JARs |
 | `test-java-library` | External in-process library speaking the Java Edition protocol through the public worker kits, on which the built-in capabilities run |

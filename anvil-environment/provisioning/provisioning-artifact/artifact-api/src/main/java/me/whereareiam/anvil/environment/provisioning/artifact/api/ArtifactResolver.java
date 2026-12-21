@@ -30,16 +30,20 @@ public interface ArtifactResolver {
 	);
 
 	/**
-	 * Returns an installed directory of the cache, running the installer when the directory is absent. Callers of
-	 * one destination, in this JVM or another sharing the cache, install it once: the others wait and receive the
-	 * published directory. The installation is published as a whole after the installer returns, so a directory
-	 * that exists is complete, and a failed installation leaves nothing behind.
+	 * Returns an installed directory of the cache, running the vendor installer when the directory is absent. Callers
+	 * of one destination, in this JVM or another sharing the cache, install it once: the others wait and receive the
+	 * published directory. The installer runs on the Java of this JVM in an empty staging directory, and its output
+	 * is kept in {@code <destination>-install.log} beside the destination. The installation is published as a whole
+	 * once the installer exits successfully and has written its product, so a directory that exists is complete, and a
+	 * failed installation leaves nothing behind but that log.
 	 *
 	 * @param destination directory inside the Anvil cache
-	 * @param installer   writes the complete installation into an empty staging directory
+	 * @param command     the installer to run into the staging directory
 	 * @return installed directory
+	 * @throws me.whereareiam.anvil.api.exception.ProvisioningException when the installer fails, times out or writes
+	 *         no product; the message carries the last lines of its output
 	 */
-	@NotNull Path install(@NotNull Path destination, @NotNull ArtifactInstaller installer);
+	@NotNull Path install(@NotNull Path destination, @NotNull ArtifactInstallerCommand command);
 
 	/**
 	 * Reads cached resolution metadata, refreshing it only when the configured policy requests it.

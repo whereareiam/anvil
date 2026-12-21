@@ -6,9 +6,9 @@ import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.PlatformInstaller;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
+import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,7 +36,7 @@ class SpigotDistributionResolverTest {
 		var server = server(Distribution.pinned(version, checksum));
 		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
 			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
+			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
 				throw new AssertionError("No installation expected");
 			}
 
@@ -66,7 +66,7 @@ class SpigotDistributionResolverTest {
 	void rejectsUnpinnedAndLegacyBuildSelectorsBeforeDownloading() {
 		PlatformArtifactSource unused = new PlatformArtifactSource() {
 			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
+			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
 				throw new AssertionError("No installation expected");
 			}
 

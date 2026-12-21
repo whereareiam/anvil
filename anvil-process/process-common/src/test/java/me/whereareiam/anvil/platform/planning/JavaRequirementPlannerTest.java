@@ -16,11 +16,11 @@ import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.type.SupportLevel;
 import me.whereareiam.anvil.api.type.SupportPolicy;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.PlatformInstaller;
 import me.whereareiam.anvil.platform.api.PlatformJavaSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
+import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import org.jetbrains.annotations.NotNull;
@@ -347,7 +347,7 @@ class JavaRequirementPlannerTest {
 	void ordersProcessArgumentsFromTheEngineLimitToTheDeclarationsOwn() {
 		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
 			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
+			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
 				throw new AssertionError("No installation expected");
 			}
 

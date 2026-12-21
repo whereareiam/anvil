@@ -47,7 +47,8 @@ NeoForge publishes an installer, not a server JAR. The first scenario that uses 
 installer once with the JVM that runs Anvil. Scenarios that need the same release at the same time, in one
 JVM or in several sharing the cache, wait for that installation instead of running their own. The installer downloads the Minecraft server and NeoForge's
 libraries itself, so the first run needs network access even when Anvil's own downloads are cached.
-Its output is kept in `<cacheDirectory>/distributions/neoforge/<release>/install.log`.
+Its output is kept in `<cacheDirectory>/distributions/neoforge/<release>/server-install.log`, and a failed
+installation reports the last 40 lines of that output, so the reason shows in a CI log whose cache is gone.
 
 The installed server is cached under `<cacheDirectory>/distributions/neoforge/<release>/server`. Each
 process workspace receives hard links to those files, or copies when the file system has no hard

@@ -8,12 +8,11 @@ import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.PlatformInstaller;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
+import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
-import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,7 +20,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,6 +41,7 @@ class NeoForgePlatformProviderTest {
 
 	private final NeoForgePlatformProvider provider = new NeoForgePlatformProvider();
 	private final List<String> requests = new ArrayList<>();
+	private final List<PlatformInstallerCommand> commands = new ArrayList<>();
 
 	@ParameterizedTest(name = "NeoForge {1} is a release for Minecraft {0}")
 	@CsvSource({"1.21.1, 21.1.256", "1.21, 21.0.167", "1.21.11, 21.11.45", "26.1.2, 26.1.2.114", "26.1, 26.1.0.5-beta"})
@@ -79,17 +78,19 @@ class NeoForgePlatformProviderTest {
 	}
 
 	@Test
-	void reportsTheLastLinesOfAFailedInstallersOutput() throws IOException {
-		Path installation = Files.createDirectories(temporary.resolve("cache/distributions/neoforge/21.1.256"));
-		Files.copy(FixtureArtifacts.failingProcess(), installation.resolve("neoforge-21.1.256-installer.jar"));
+	void describesItsInstallerToTheArtifactSource() throws IOException {
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
-		PlatformContext context = context(server, ForwardingMode.NONE);
+		Path installation = temporary.resolve("cache/distributions/neoforge/21.1.256");
 
-		PlatformException failure = assertThrows(PlatformException.class, () -> provider.resolve(server, context));
+		provider.resolve(server, context(server, ForwardingMode.NONE));
 
-		assertEquals("NeoForge installer failed with exit code 1; last 1 of 1 lines of " + installation.resolve("install.log")
-				+ ":\nFAILED: the fixture process stopped on purpose", failure.getMessage());
-		assertFalse(Files.exists(installation.resolve("server")), "A failed installation publishes no server");
+		assertEquals(List.of(PlatformInstallerCommand.builder()
+				.name("NeoForge installer")
+				.installer(installation.resolve("neoforge-21.1.256-installer.jar"))
+				.argument("--install-server").argument(PlatformInstallerCommand.STAGING)
+				.argument("--server-starter")
+				.product("server.jar")
+				.build()), commands);
 	}
 
 	@Test
@@ -175,17 +176,11 @@ class NeoForgePlatformProviderTest {
 	private PlatformArtifactSource artifactSource() {
 		return new PlatformArtifactSource() {
 			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
+			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
 				requests.add("install " + destination);
-				if (Files.isDirectory(destination)) return destination;
+				if (!Files.isDirectory(destination)) commands.add(command);
 
-				try {
-					Path staging = Files.createDirectories(temporary.resolve("staging"));
-					installer.install(staging);
-					return Files.move(staging, destination);
-				} catch (IOException failure) {
-					throw new UncheckedIOException(failure);
-				}
+				return destination;
 			}
 
 			@Override

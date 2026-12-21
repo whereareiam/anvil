@@ -5,6 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,18 +41,12 @@ class FixtureArtifactsTest {
 	}
 
 	@Test
-	void runsThePreparedFailingProcessJarToItsFailure() throws Exception {
-		Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-		Process process = new ProcessBuilder(java.toString(), "-jar", FixtureArtifacts.failingProcess().toString())
-				.redirectErrorStream(true).start();
-		try {
-			assertTrue(process.waitFor(10, TimeUnit.SECONDS), "Failing fixture process did not stop");
-			assertEquals(1, process.exitValue());
-			assertEquals("FAILED: the fixture process stopped on purpose",
-					new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip());
-		} finally {
-			process.destroyForcibly();
-		}
+	void runsThePreparedInstallerJarIntoADirectoryAndToItsFailure() throws Exception {
+		assertEquals(0, installer(directory.toString()));
+		assertEquals("starter", Files.readString(directory.resolve("server.jar")));
+		assertEquals("library", Files.readString(directory.resolve("libraries/library.jar")));
+
+		assertEquals(1, installer("--fail"));
 	}
 
 	@Test
@@ -76,6 +71,19 @@ class FixtureArtifactsTest {
 			}
 		} finally {
 			restore(configured);
+		}
+	}
+
+	private static int installer(String argument) throws Exception {
+		Path java = Path.of(System.getProperty("java.home"), "bin", "java");
+		Process process = new ProcessBuilder(java.toString(), "-jar", FixtureArtifacts.installer().toString(), argument)
+				.redirectErrorStream(true).start();
+		try {
+			process.getInputStream().transferTo(OutputStream.nullOutputStream());
+			assertTrue(process.waitFor(10, TimeUnit.SECONDS), "Fixture installer did not stop");
+			return process.exitValue();
+		} finally {
+			process.destroyForcibly();
 		}
 	}
 
