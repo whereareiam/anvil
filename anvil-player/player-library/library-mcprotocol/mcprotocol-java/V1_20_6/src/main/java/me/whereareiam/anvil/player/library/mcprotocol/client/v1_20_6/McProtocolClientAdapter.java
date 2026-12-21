@@ -48,6 +48,7 @@ public final class McProtocolClientAdapter extends JavaClient<Session> {
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
 				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
+				new PayloadPackets(),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
 				new SoundPackets(),

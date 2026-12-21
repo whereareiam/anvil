@@ -42,6 +42,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetA
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetSubtitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitlesAnimation;
+import me.whereareiam.anvil.edition.java.protocol.packet.payload.ClientboundCustomPayload;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
@@ -131,6 +132,7 @@ public final class ClientboundPackets {
 			ClientboundSetSubtitleText.class,
 			ClientboundSetTitleText.class,
 			ClientboundSetTitlesAnimation.class,
+			ClientboundCustomPayload.class,
 			ClientboundSound.class,
 			ClientboundSoundEntity.class,
 			ClientboundGameEvent.class,

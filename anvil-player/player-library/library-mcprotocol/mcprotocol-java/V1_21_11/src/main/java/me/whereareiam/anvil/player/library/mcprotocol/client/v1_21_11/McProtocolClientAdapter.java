@@ -9,6 +9,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.HealthPacke
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.JavaClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.OverlayPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.PayloadPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1.AttributePackets;
@@ -20,7 +21,8 @@ import java.util.List;
 
 /**
  * The client segment's adapter for the MCProtocolLib 1.21.11 release: the 1.21 {@link JavaClient} with the release's
- * network sessions and packet table, which keeps the 1.21 attribute, connection, effect and overlay translations.
+ * network sessions and packet table, which keeps the 1.21 attribute, connection, effect, overlay and
+ * payload translations.
  */
 public final class McProtocolClientAdapter extends JavaClient<ClientSession> {
 	private static final TextTranslator TEXT = new TextTranslator();
@@ -58,6 +60,7 @@ public final class McProtocolClientAdapter extends JavaClient<ClientSession> {
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
 				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
+				new PayloadPackets(),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
 				new SoundPackets(),

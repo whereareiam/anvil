@@ -43,6 +43,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.Client
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundBossEvent;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetActionBarText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
+import me.whereareiam.anvil.edition.java.protocol.packet.payload.ClientboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.packet.payload.ServerboundCustomPayload;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundClientTickEnd;
@@ -220,6 +222,8 @@ class McProtocolClientAdapterTest {
 		assertFalse(client.supports(ClientboundCookieRequest.class));
 		assertFalse(client.supports(ClientboundStoreCookie.class));
 		assertFalse(client.supports(ServerboundCookieResponse.class));
+		assertTrue(client.supports(ClientboundCustomPayload.class));
+		assertTrue(client.supports(ServerboundCustomPayload.class));
 		assertTrue(client.supports(ClientboundSetPlayerInventory.class));
 		assertFalse(client.supports(ClientboundStartConfiguration.class));
 		assertFalse(client.supports(ClientboundShowDialog.class));
