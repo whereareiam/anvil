@@ -7,13 +7,12 @@ import me.whereareiam.anvil.api.type.BuildSelector;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
-import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,7 +22,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -35,13 +33,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NeoForgePlatformProviderTest {
 	private static final String CHECKSUM = "a".repeat(64);
+	private static final URI INSTALLER = URI.create(
+			"https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.256/neoforge-21.1.256-installer.jar");
 
 	@TempDir
 	Path temporary;
 
 	private final NeoForgePlatformProvider provider = new NeoForgePlatformProvider();
-	private final List<String> requests = new ArrayList<>();
-	private final List<PlatformInstallerCommand> commands = new ArrayList<>();
+	private final TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
+			.document(URI.create(INSTALLER + ".sha256"), CHECKSUM + "\n")
+			.artifact(INSTALLER, "installer");
 
 	@ParameterizedTest(name = "NeoForge {1} is a release for Minecraft {0}")
 	@CsvSource({"1.21.1, 21.1.256", "1.21, 21.0.167", "1.21.11, 21.11.45", "26.1.2, 26.1.2.114", "26.1, 26.1.0.5-beta"})
@@ -69,12 +70,11 @@ class NeoForgePlatformProviderTest {
 
 		assertEquals(installation.resolve("server/server.jar"), resolved.jar());
 		assertEquals("NeoForge 21.1.256 for Minecraft 1.21.1", resolved.description());
-		String installer = "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.256/neoforge-21.1.256-installer.jar";
 		assertEquals(List.of(
-				"read " + installer + ".sha256",
-				"obtain " + installer + " -> " + installation.resolve("neoforge-21.1.256-installer.jar") + " " + CHECKSUM,
-				"install " + installation.resolve("server")
-		), requests);
+				new TestPlatformArtifactSource.Read(URI.create(INSTALLER + ".sha256")),
+				new TestPlatformArtifactSource.Obtain(INSTALLER, installation.resolve("neoforge-21.1.256-installer.jar"), CHECKSUM),
+				new TestPlatformArtifactSource.Install(installation.resolve("server"), artifacts.installerCommands().getFirst())
+		), artifacts.requests());
 	}
 
 	@Test
@@ -90,7 +90,7 @@ class NeoForgePlatformProviderTest {
 				.argument("--install-server").argument(PlatformInstallerCommand.STAGING)
 				.argument("--server-starter")
 				.product("server.jar")
-				.build()), commands);
+				.build()), artifacts.installerCommands());
 	}
 
 	@Test
@@ -168,32 +168,8 @@ class NeoForgePlatformProviderTest {
 				.bindAddress("127.0.0.1")
 				.port(25566)
 				.eulaAccepted(true)
-				.artifactSource(artifactSource())
+				.artifactSource(artifacts.installation(temporary.resolve("cache/distributions/neoforge/21.1.256/server")))
 				.forwarding(ForwardingConfiguration.builder().mode(forwarding).build())
 				.build();
-	}
-
-	private PlatformArtifactSource artifactSource() {
-		return new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				requests.add("install " + destination);
-				if (!Files.isDirectory(destination)) commands.add(command);
-
-				return destination;
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, String expectedSha256) {
-				requests.add("obtain " + uri + " -> " + destination + " " + expectedSha256);
-				return destination;
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				requests.add("read " + uri);
-				return CHECKSUM + "\n";
-			}
-		};
 	}
 }

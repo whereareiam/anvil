@@ -9,13 +9,11 @@ import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
-import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -173,27 +171,8 @@ class VelocityPlatformProviderTest {
 						"server", new InetSocketAddress("127.0.0.1", 25566)
 				))
 				.eulaAccepted(true)
-				.artifactSource(artifactSource())
+				.artifactSource(new TestPlatformArtifactSource())
 				.forwarding(ForwardingConfiguration.builder().mode(ForwardingMode.MODERN).secret("test-secret").build())
 				.build();
-	}
-
-	private PlatformArtifactSource artifactSource() {
-		return new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, String expectedSha256) {
-				throw new AssertionError("No remote artifact expected");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("No remote resource expected");
-			}
-		};
 	}
 }

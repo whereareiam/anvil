@@ -10,12 +10,10 @@ import me.whereareiam.anvil.api.type.CacheIdentity;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
-import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,7 +21,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.StringReader;
 import java.net.InetSocketAddress;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -189,28 +186,9 @@ class PaperPlatformProviderTest {
 				.processAddresses(ports.entrySet().stream()
 						.collect(Collectors.toMap(Map.Entry::getKey, entry -> new InetSocketAddress("127.0.0.1", entry.getValue()))))
 				.eulaAccepted(true)
-				.artifactSource(artifactSource())
+				.artifactSource(new TestPlatformArtifactSource())
 				.forwarding(ForwardingConfiguration.builder().mode(ForwardingMode.MODERN)
 						.proxyOnlineMode(true).secret("test-secret").build())
 				.build();
-	}
-
-	private PlatformArtifactSource artifactSource() {
-		return new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, String expectedSha256) {
-				throw new AssertionError("No remote artifact expected");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("No remote resource expected");
-			}
-		};
 	}
 }

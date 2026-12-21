@@ -14,17 +14,15 @@ import me.whereareiam.anvil.api.type.SupportPolicy;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -177,22 +175,7 @@ class PlatformJavaPlanningIntegrationTest {
 	}
 
 	private static ProcessPlan plan(MinecraftProcess process, SupportPolicy policy) {
-		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String checksum) {
-				throw new AssertionError("Planning must not download artifacts");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("Planning must not download metadata");
-			}
-		};
+		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 		var planner = new DefaultPlatformPlanner(EngineOptions.builder().supportPolicy(policy).build(), PROVIDERS,
 				artifacts, agent -> Path.of("agent.jar"), source -> OptionalInt.empty());
 		var scenario = AnvilScenario.builder().name("java").entrypoint(process.name());

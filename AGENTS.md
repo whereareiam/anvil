@@ -664,7 +664,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   publishes events, records requests, payloads, subscriptions and waits, and scripts what happens while the capability
   waits; a provider's tests create it in `capability-player-api`'s `TestProtocolPlayerCapabilityContext`, which hands
   it that channel and the capabilities the test offers as its dependencies. A client segment's tests take what its
-  sessions report through `mcprotocol-api`'s `TestClientListener`. No test implements a contract that has a
+  sessions report through `mcprotocol-api`'s `TestClientListener`. A platform provider's or planner's tests hand it
+  `process-api`'s `TestPlatformArtifactSource`, which serves the documents, artifacts and installations the test
+  scripts, refuses any other request, and records every request and installer command. No test implements a contract that has a
   shared test double itself; `checkSharedTestDoubles` of `module-defaults`, part of every module's `check`, fails a
   test class that does and names the fixture to use. Only the modules that own a contract or its fixture, which the
   fixture cannot serve, test it with an implementation of their own. A module shares test fixtures through the `module-test-fixtures` convention, which keeps

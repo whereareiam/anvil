@@ -18,9 +18,9 @@ import me.whereareiam.anvil.api.type.SupportPolicy;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformJavaSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import org.jetbrains.annotations.NotNull;
@@ -345,22 +345,7 @@ class JavaRequirementPlannerTest {
 
 	@Test
 	void ordersProcessArgumentsFromTheEngineLimitToTheDeclarationsOwn() {
-		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String checksum) {
-				throw new AssertionError("Planning must not download artifacts");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("Planning must not download metadata");
-			}
-		};
+		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 		var options = EngineOptions.builder().consoleColors(true)
 				.processScheduling(ProcessScheduling.builder().processors(4).build()).build();
 		var planner = new DefaultPlatformPlanner(options, PROVIDERS, artifacts, agent -> Path.of("agent.jar"),

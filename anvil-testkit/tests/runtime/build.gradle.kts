@@ -14,6 +14,7 @@ dependencies {
 	testImplementation(projects.anvilPlayer.playerApi)
 	testImplementation(projects.anvilPlayer.playerCommon)
 	testImplementation(projects.anvilProcess.processApi)
+	testImplementation(testFixtures(projects.anvilProcess.processApi))
 
 	// The launcher's shaded JAR carries the planner at runtime; tests only compile against it.
 	testCompileOnly(projects.anvilProcess.processCommon)

@@ -10,18 +10,16 @@ import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.type.SupportPolicy;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
 import me.whereareiam.anvil.platform.planning.version.JavaCompatibility;
 import me.whereareiam.anvil.platform.planning.version.PlatformVersions;
 import me.whereareiam.anvil.platform.planning.version.PlatformVersionsReader;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -165,22 +163,7 @@ class JavaVersionTableDocumentationTest {
 	}
 
 	private static DefaultPlatformPlanner planner() {
-		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String checksum) {
-				throw new AssertionError("Planning must not download artifacts");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("Planning must not download metadata");
-			}
-		};
+		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 
 		return new DefaultPlatformPlanner(EngineOptions.builder().supportPolicy(SupportPolicy.LENIENT).build(), PROVIDERS,
 				artifacts, agent -> Path.of("agent.jar"), source -> OptionalInt.empty());

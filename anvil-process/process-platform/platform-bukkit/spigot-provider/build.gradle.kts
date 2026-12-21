@@ -17,4 +17,5 @@ dependencies {
 	platformAgent(projects.anvilProcess.processPlatform.platformBukkit.bukkitAgent)
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)
+	testImplementation(testFixtures(projects.anvilProcess.processApi))
 }

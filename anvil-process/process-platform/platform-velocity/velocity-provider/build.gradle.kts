@@ -18,4 +18,5 @@ dependencies {
 	platformAgent(projects.anvilProcess.processPlatform.platformVelocity.velocityAgent)
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)
+	testImplementation(testFixtures(projects.anvilProcess.processApi))
 }

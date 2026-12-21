@@ -15,15 +15,14 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.PlatformRequest;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -97,22 +96,7 @@ class DefaultPlatformPlannerTest {
 				return VERSION_DATA;
 			}
 		};
-		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String expectedSha256) {
-				throw new AssertionError("Planning must not download artifacts");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("Planning must not download metadata");
-			}
-		};
+		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 		EngineOptions options = EngineOptions.builder().cacheDirectory(directory.resolve("cache"))
 				.eulaAccepted(true).artifact("server", jar).build();
 		DefaultPlatformPlanner planner = new DefaultPlatformPlanner(options, Map.of("test", provider), artifacts,
@@ -269,22 +253,7 @@ class DefaultPlatformPlannerTest {
 			@Override
 			public @NotNull URL versionData() { return VERSION_DATA; }
 		};
-		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
-			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
-				throw new AssertionError("No installation expected");
-			}
-
-			@Override
-			public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String checksum) {
-				throw new AssertionError("Planning must not download artifacts");
-			}
-
-			@Override
-			public @NotNull String read(@NotNull URI uri) {
-				throw new AssertionError("Planning must not download metadata");
-			}
-		};
+		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 		return new DefaultPlatformPlanner(options, Map.of("test", provider), artifacts,
 				entrypoint -> { throw new AssertionError("No agent is requested"); }, source -> OptionalInt.empty());
 	}

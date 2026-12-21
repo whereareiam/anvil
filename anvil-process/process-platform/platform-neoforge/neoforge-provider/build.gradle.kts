@@ -15,4 +15,5 @@ dependencies {
 	platformAgent(projects.anvilProcess.processPlatform.platformNeoforge.neoforgeAgent)
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)
+	testImplementation(testFixtures(projects.anvilProcess.processApi))
 }
