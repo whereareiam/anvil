@@ -1,43 +1,26 @@
 package me.whereareiam.anvil.launcher.adapter.execution;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
-import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
-import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.model.process.ContainerProcess;
 import me.whereareiam.anvil.api.model.process.ProcessAddresses;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
 import me.whereareiam.anvil.api.process.ProcessFiles;
-import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
-import me.whereareiam.anvil.engine.CleanupFailures;
-import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPreparation;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedProcess;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
-import me.whereareiam.anvil.environment.provisioning.workspace.api.model.AssetRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceLayout;
-import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
-import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRequest;
-import me.whereareiam.anvil.platform.api.PlatformPreparer;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
-import me.whereareiam.anvil.platform.api.model.PlatformRequest;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.util.List;
 import java.util.Map;
-import java.util.function.UnaryOperator;
 
 /**
- * Binds complete execution topology to scoped workspace and platform preparation.
+ * Binds complete execution topology to scoped workspace and platform preparation: it owns the scenario's run
+ * directory, prepares containers itself and hands platform processes to their preparation.
  */
 @RequiredArgsConstructor
 public final class ScenarioProcessPreparation implements ExecutionPreparation {
@@ -46,10 +29,7 @@ public final class ScenarioProcessPreparation implements ExecutionPreparation {
 	private final @NotNull PlatformPlan plan;
 	private final @NotNull WorkspaceLayout layout;
 	private final @NotNull WorkspaceProvisioner workspaces;
-	private final @NotNull PlatformPreparer platforms;
-	private final @NotNull AgentConnectionProvider connections;
-	private final @NotNull ScenarioAgentDirectory agents;
-	private final @Nullable ProcessCapabilityRuntime capabilities;
+	private final @NotNull PlatformProcessPreparation platformProcesses;
 
 	@Override
 	public void open() {
@@ -66,82 +46,7 @@ public final class ScenarioProcessPreparation implements ExecutionPreparation {
 		ProcessFiles files = workspaces.files(process.request().workspace());
 		if (process.container()) return PreparedContainer.prepare(container(process.request().name()), process, files, processes);
 
-		var planned = plan.processes().get(process.request().name());
-		var declaration = planned.declaration();
-		UnaryOperator<String> addresses = processes::resolve;
-		var request = PlatformRequest.builder()
-				.scenario(plan.scenario())
-				.workDirectory(process.request().workspace())
-				.files(files)
-				.cacheDirectory(workbench.cacheDirectory())
-				.workspaceGroupDirectory(layout.runDirectory())
-				.bindAddress(target.bindAddress())
-				.port(target.peerAddress().getPort())
-				.processAddresses(peers)
-				.build();
-		var workspace = workspaces.prepare(WorkspaceRequest.builder()
-				.root(workbench.workDirectory())
-				.directory(request.workDirectory())
-				.process(declaration)
-				.plan(stored(planned.workspace()))
-				.providerDefaults(planned.defaultCaches())
-				.text(addresses)
-				.build());
-
-		return CleanupFailures.undoing(() -> workspace.finish(false), () -> {
-			try {
-				var jar = platforms.resolve(planned, request);
-				var command = JavaCommand.builder()
-						.jar(jar)
-						.memoryMegabytes(declaration.memoryMegabytes())
-						.jvmArguments(planned.jvmArguments().stream().map(addresses).toList())
-						.arguments(planned.programArguments().stream().map(addresses).toList())
-						.build();
-
-				return new PreparedPlatformProcess(
-						planned,
-						request,
-						platforms,
-						workspace,
-						() -> refresh(planned.workspace()),
-						command,
-						target,
-						connections,
-						planned.agent() ? agents.register(declaration.name()) : null,
-						capabilities == null ? null : () -> capabilities.initialize(declaration.name()),
-						capabilities == null ? null : capabilities.owner(declaration.name())
-				);
-			} catch (IOException failure) {
-				throw new ProvisioningException("Could not prepare process '" + declaration.name() + "'", failure);
-			}
-		});
-	}
-
-	/**
-	 * Hands the files a workspace copies from the engine's machine, such as plugin JARs and the platform agent, to
-	 * the workbench, and points the assets at the workbench's copies.
-	 */
-	private WorkspacePlan stored(WorkspacePlan plan) {
-		List<WorkspaceAsset> assets = plan.assets().stream()
-				.map(asset -> asset.source().isPath()
-						? asset.toBuilder().source(AssetSource.path(workbench.store(asset.source().path()))).build()
-						: asset)
-				.toList();
-
-		return plan.toBuilder().clearAssets().assets(assets).build();
-	}
-
-	/**
-	 * Hands the workbench the current content of every file asset again, before each generation, so a file rebuilt
-	 * since preparation reaches it.
-	 */
-	private WorkspaceRefresh refresh(WorkspacePlan plan) {
-		WorkspaceRefresh.WorkspaceRefreshBuilder refresh = WorkspaceRefresh.builder();
-		for (WorkspaceAsset asset : plan.assets())
-			if (asset.source().isPath())
-				refresh.asset(new AssetRefresh(asset.target(), AssetSource.path(workbench.store(asset.source().path()))));
-
-		return refresh.build();
+		return platformProcesses.prepare(process, target, peers, processes, files);
 	}
 
 	private ContainerProcess container(String name) {
