@@ -36,8 +36,7 @@ public final class DefaultWorkspaceProvisioner implements WorkspaceProvisioner {
 
 	@Override
 	public @NotNull PreparedWorkspace prepare(@NotNull WorkspaceRequest request) {
-		return WorkspaceSession.prepare(request.root(), request.directory(), request.plan(),
-				request.providerDefaults(), request.process(), request.text(), snapshots, files);
+		return WorkspaceSession.prepare(request, snapshots, files);
 	}
 
 	@Override
