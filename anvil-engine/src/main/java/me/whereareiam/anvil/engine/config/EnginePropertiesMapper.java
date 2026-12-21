@@ -77,26 +77,39 @@ public final class EnginePropertiesMapper {
 				.refresh(booleanValue(properties, EngineProperties.REFRESH_PROPERTY, false))
 				.downloadParallelism(positive(properties, EngineProperties.DOWNLOAD_PARALLELISM_PROPERTY, defaults.downloadParallelism()))
 				.eulaAccepted(booleanValue(properties, EngineProperties.EULA_ACCEPTED_PROPERTY, defaults.eulaAccepted()))
-				.processScheduling(ProcessScheduling.builder()
-						.parallelism(positive(
-								properties,
-								EngineProperties.PARALLELISM_PROPERTY,
-								defaults.processScheduling().parallelism()
-						))
-						.startupMemoryMegabytes(positive(
-								properties,
-								EngineProperties.STARTUP_MEMORY_PROPERTY,
-								defaults.processScheduling().startupMemoryMegabytes()
-						))
-						.processors(optionalPositive(properties, EngineProperties.PROCESSORS_PROPERTY))
-						.priority(processPriority(properties, defaults.processScheduling().priority()))
-						.build())
-				.processTimeouts(ProcessTimeouts.builder()
-						.startup(durationValue(properties, EngineProperties.STARTUP_TIMEOUT_PROPERTY, defaults.processTimeouts().startup()))
-						.shutdown(durationValue(properties, EngineProperties.STOP_TIMEOUT_PROPERTY, defaults.processTimeouts().shutdown()))
-						.build())
+				.processScheduling(processScheduling(properties, defaults.processScheduling()))
+				.processTimeouts(processTimeouts(properties, defaults.processTimeouts()))
 				.consoleColors(booleanValue(properties, EngineProperties.CONSOLE_COLORS_PROPERTY, defaults.consoleColors()));
 
+		prefixedPaths(properties, builder);
+
+		return builder.build();
+	}
+
+	private static ProcessScheduling processScheduling(Properties properties, ProcessScheduling defaults) {
+		return ProcessScheduling.builder()
+				.parallelism(positive(properties, EngineProperties.PARALLELISM_PROPERTY, defaults.parallelism()))
+				.startupMemoryMegabytes(positive(
+						properties,
+						EngineProperties.STARTUP_MEMORY_PROPERTY,
+						defaults.startupMemoryMegabytes()
+				))
+				.processors(optionalPositive(properties, EngineProperties.PROCESSORS_PROPERTY))
+				.priority(processPriority(properties, defaults.priority()))
+				.build();
+	}
+
+	private static ProcessTimeouts processTimeouts(Properties properties, ProcessTimeouts defaults) {
+		return ProcessTimeouts.builder()
+				.startup(durationValue(properties, EngineProperties.STARTUP_TIMEOUT_PROPERTY, defaults.startup()))
+				.shutdown(durationValue(properties, EngineProperties.STOP_TIMEOUT_PROPERTY, defaults.shutdown()))
+				.build();
+	}
+
+	/**
+	 * Adds the named artifacts and protocol releases, whose names follow their property's prefix, in name order.
+	 */
+	private static void prefixedPaths(Properties properties, EngineOptions.EngineOptionsBuilder builder) {
 		for (String name : properties.stringPropertyNames().stream().sorted().toList()) {
 			if (name.startsWith(EngineProperties.ARTIFACT_PROPERTY_PREFIX)) {
 				String artifact = name.substring(EngineProperties.ARTIFACT_PROPERTY_PREFIX.length());
@@ -111,8 +124,6 @@ public final class EnginePropertiesMapper {
 			if (library.isBlank()) throw new IllegalArgumentException("Protocol library must not be blank");
 			builder.protocolRelease(library, Path.of(properties.getProperty(name)));
 		}
-
-		return builder.build();
 	}
 
 	private static JavaSelection javaSelection(Properties properties) {

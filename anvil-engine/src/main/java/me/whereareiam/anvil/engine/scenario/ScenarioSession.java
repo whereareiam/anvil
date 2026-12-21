@@ -1,7 +1,6 @@
 package me.whereareiam.anvil.engine.scenario;
 
 import lombok.AccessLevel;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.AnvilException;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioStartupException;
@@ -32,11 +31,10 @@ public final class ScenarioSession implements ScenarioContext {
 	private final ObserverGuard observers;
 
 	private final List<ScenarioAttachment> attachments = new ArrayList<>();
-	private boolean closed;
-	private boolean initialized;
-	private boolean initializing;
-	@Getter
-	private volatile boolean finished;
+	/**
+	 * Changes only under this session's monitor; read without it to tell whether the session finished.
+	 */
+	private volatile Phase phase = Phase.CREATED;
 
 	/**
 	 * Owns an explicitly prepared context and defers global contributions until its full start.
@@ -64,14 +62,8 @@ public final class ScenarioSession implements ScenarioContext {
 	}
 
 	private void completeStart() {
-		boolean firstStart;
-		synchronized (this) {
-			if (closed) throw new IllegalStateException("Cannot start a closed scenario");
-			if (initializing) throw new IllegalStateException("Scenario startup is already in progress");
-
-			initializing = true;
-			firstStart = !initialized;
-		}
+		boolean firstStart = beginStart();
+		boolean started = false;
 
 		// Runs outside the monitor, so another thread can finish the scenario and cancel a slow startup.
 		try {
@@ -81,15 +73,43 @@ public final class ScenarioSession implements ScenarioContext {
 
 				for (ScenarioExtension extension : extensions) attach(extension);
 				executeSetup();
-				synchronized (this) {
-					initialized = true;
-				}
 			});
+			started = true;
 		} finally {
-			synchronized (this) {
-				initializing = false;
-			}
+			endStart(started);
 		}
+	}
+
+	private synchronized boolean beginStart() {
+		if (phase.closed()) throw new IllegalStateException("Cannot start a closed scenario");
+		if (phase.starting()) throw new IllegalStateException("Scenario startup is already in progress");
+
+		boolean firstStart = phase == Phase.CREATED;
+		phase = firstStart ? Phase.STARTING : Phase.RESTARTING;
+
+		return firstStart;
+	}
+
+	/**
+	 * Ends a startup without reopening a scenario another thread finished while it ran.
+	 */
+	private synchronized void endStart(boolean started) {
+		if (!phase.starting()) return;
+		if (started || phase == Phase.RESTARTING) {
+			phase = Phase.STARTED;
+			return;
+		}
+
+		phase = Phase.CREATED;
+	}
+
+	/**
+	 * Tells whether this session finished and released what it owned.
+	 *
+	 * @return true once finishing completed, also when a cleanup step failed
+	 */
+	public boolean finished() {
+		return phase == Phase.FINISHED;
 	}
 
 	@Override
@@ -120,12 +140,13 @@ public final class ScenarioSession implements ScenarioContext {
 	}
 
 	private synchronized void finishOwned(boolean successful) {
-		if (closed) return;
-		closed = true;
+		if (phase.closed()) return;
+
+		phase = Phase.CLOSING;
 		try {
 			release(successful);
 		} finally {
-			finished = true;
+			phase = Phase.FINISHED;
 			onClosed.accept(this);
 		}
 	}
@@ -146,7 +167,7 @@ public final class ScenarioSession implements ScenarioContext {
 	private void attach(ScenarioExtension extension) {
 		ScenarioAttachment attachment = Objects.requireNonNull(extension.attach(this), "Scenario extension returned no attachment");
 		synchronized (this) {
-			if (!closed) {
+			if (!phase.closed()) {
 				attachments.add(attachment);
 				return;
 			}
@@ -161,7 +182,7 @@ public final class ScenarioSession implements ScenarioContext {
 
 	private void executeSetup() {
 		synchronized (this) {
-			if (closed) throw new IllegalStateException("Cannot execute setup for a closed scenario");
+			if (phase.closed()) throw new IllegalStateException("Cannot execute setup for a closed scenario");
 		}
 
 		AnvilScenario scenario = definition();
@@ -173,6 +194,26 @@ public final class ScenarioSession implements ScenarioContext {
 			throw failure;
 		} catch (Exception failure) {
 			throw new ScenarioStartupException(scenario.name(), "Setup failed for scenario '" + scenario.name() + "'", failure);
+		}
+	}
+
+	/**
+	 * Where a session is in its lifecycle; a startup that ends after finishing began leaves the phase as it is.
+	 */
+	private enum Phase {
+		CREATED,
+		STARTING,
+		STARTED,
+		RESTARTING,
+		CLOSING,
+		FINISHED;
+
+		private boolean starting() {
+			return this == STARTING || this == RESTARTING;
+		}
+
+		private boolean closed() {
+			return this == CLOSING || this == FINISHED;
 		}
 	}
 }
