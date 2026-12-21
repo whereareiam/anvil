@@ -3,10 +3,12 @@ import java.util.Properties
 pluginManagement {
     includeBuild("../../build-logic")
 
+    // The Gradle Plugin Portal serves every plugin; the registry serves only Anvil's and the toolkit's.
     repositories {
         gradlePluginPortal()
-        mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
+        maven("https://registry.whereareiam.me/maven/packages") {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
     }
 }
 
@@ -30,11 +32,25 @@ val anvilVersion = providers.gradleProperty("anvilVersion").orElse(repositoryVer
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 
+    // Maven Central is the one repository asked for every group; every other repository serves only its own groups,
+    // so an outage of one fails only the modules it serves.
     repositories {
-        mavenLocal()
+        mavenLocal {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
-        maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://registry.whereareiam.me/maven/packages") {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
+        // The Paper API and the Mojang libraries it depends on, such as brigadier, which Maven Central lacks.
+        maven("https://repo.papermc.io/repository/maven-public/") {
+            content {
+                includeGroupAndSubgroups("io.papermc")
+                includeGroup("com.destroystokyo.paper")
+                includeGroup("net.md-5")
+                includeGroup("com.mojang")
+            }
+        }
     }
 
     versionCatalogs {

@@ -35,7 +35,9 @@ names a release key.
 For a new protocol, add a row with one `[[release.artifact]]` table for the release module, its JAR
 URL, and `sha256 = ""`. The file keeps the latest patch of each Minecraft major. When the build is
 served by a repository that `settings.gradle.kts` does not list yet, add it to both
-`libraryRepositories { url(...) }` and `dependencyResolutionManagement`.
+`libraryRepositories { url(...) }` and `dependencyResolutionManagement`, there with a
+`content { includeGroup(...) }` filter naming the groups it serves. A repository that is already
+listed only serves the groups its filter names, so add a new group to its filter.
 
 ## Pin the runtime closure
 
