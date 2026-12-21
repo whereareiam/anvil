@@ -14,13 +14,17 @@ import me.whereareiam.anvil.environment.execution.docker.container.ContainerAtta
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import me.whereareiam.anvil.environment.execution.docker.model.ContainerConfiguration;
 import me.whereareiam.anvil.environment.execution.docker.model.ImageContainerConfiguration;
+import me.whereareiam.anvil.environment.execution.docker.model.PortBindings;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -32,6 +36,8 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public final class DockerContainerFactory {
 	private static final Duration ATTACH_TIMEOUT = Duration.ofSeconds(30);
+	private static final int GAME_PORT = 25565;
+	private static final int AGENT_PORT = 25566;
 
 	private final @NotNull DockerClient client;
 
@@ -42,51 +48,71 @@ public final class DockerContainerFactory {
 	 * @return the created container
 	 */
 	public @NotNull Container create(@NotNull ContainerConfiguration configuration) {
-		ExposedPort game = ExposedPort.tcp(25565);
-		ExposedPort agent = ExposedPort.tcp(25566);
 		Ports bindings = new Ports();
-		List<ExposedPort> exposed = new ArrayList<>();
-
-		if (configuration.ports().game() != null) {
-			bindings.bind(game, Ports.Binding.bindIpAndPort(configuration.ports().game().getHostString(),
-					configuration.ports().game().getPort()));
-			exposed.add(game);
-		}
-		if (configuration.ports().agent() != null) {
-			bindings.bind(agent, Ports.Binding.bindIpAndPort(configuration.ports().agent().getHostString(),
-					configuration.ports().agent().getPort()));
-			exposed.add(agent);
-		}
-
-		configuration.ports().listeners().forEach((port, published) -> {
-			ExposedPort listener = ExposedPort.tcp(port);
-			bindings.bind(listener, Ports.Binding.bindIpAndPort(published.getHostString(), published.getPort()));
-			exposed.add(listener);
-		});
-
-		HostConfig host = HostConfig.newHostConfig()
-				.withNetworkMode(configuration.network())
-				.withPortBindings(bindings)
-				.withBinds(new Bind(configuration.workspace().toAbsolutePath().toString(), new Volume("/workspace")),
-						new Bind(configuration.jar().toAbsolutePath().toString(), new Volume("/anvil/application.jar")))
-				.withAutoRemove(false);
-		if (configuration.cpuShares() != null) host.withCpuShares(configuration.cpuShares());
+		List<ExposedPort> exposed = exposedPorts(published(configuration.ports()), bindings);
 
 		String id = client.createContainerCmd(configuration.image())
 				.withName(configuration.name())
-				.withHostConfig(host)
+				.withHostConfig(javaHostConfig(configuration, bindings))
 				.withAliases(configuration.alias())
 				.withExposedPorts(exposed.toArray(ExposedPort[]::new))
 				.withWorkingDir("/workspace")
 				.withEntrypoint("java")
-				.withEnv(configuration.environment().entrySet().stream()
-						.map(entry -> entry.getKey() + "=" + entry.getValue())
-						.toList())
+				.withEnv(environment(configuration.environment()))
 				.withCmd(configuration.command())
 				.exec()
 				.getId();
 
 		return new Container(client, id);
+	}
+
+	/**
+	 * Returns the host address of each container port a Java process publishes: its game port, its agent's port and
+	 * its listeners, in that order.
+	 */
+	private static Map<Integer, InetSocketAddress> published(PortBindings ports) {
+		Map<Integer, InetSocketAddress> published = new LinkedHashMap<>();
+		if (ports.game() != null) published.put(GAME_PORT, ports.game());
+		if (ports.agent() != null) published.put(AGENT_PORT, ports.agent());
+		published.putAll(ports.listeners());
+
+		return published;
+	}
+
+	/**
+	 * Binds each container port to its host address and returns the ports the container exposes.
+	 */
+	private static List<ExposedPort> exposedPorts(Map<Integer, InetSocketAddress> published, Ports bindings) {
+		List<ExposedPort> exposed = new ArrayList<>();
+		published.forEach((port, address) -> {
+			ExposedPort exposedPort = ExposedPort.tcp(port);
+			bindings.bind(exposedPort, Ports.Binding.bindIpAndPort(address.getHostString(), address.getPort()));
+			exposed.add(exposedPort);
+		});
+
+		return exposed;
+	}
+
+	private static HostConfig javaHostConfig(ContainerConfiguration configuration, Ports bindings) {
+		return hostConfig(configuration.network(), bindings, configuration.cpuShares())
+				.withBinds(new Bind(configuration.workspace().toAbsolutePath().toString(), new Volume("/workspace")),
+						new Bind(configuration.jar().toAbsolutePath().toString(), new Volume("/anvil/application.jar")));
+	}
+
+	private static HostConfig hostConfig(String network, Ports bindings, @Nullable Integer cpuShares) {
+		HostConfig host = HostConfig.newHostConfig()
+				.withNetworkMode(network)
+				.withPortBindings(bindings)
+				.withAutoRemove(false);
+		if (cpuShares != null) host.withCpuShares(cpuShares);
+
+		return host;
+	}
+
+	private static List<String> environment(Map<String, String> variables) {
+		return variables.entrySet().stream()
+				.map(entry -> entry.getKey() + "=" + entry.getValue())
+				.toList();
 	}
 
 	/**
@@ -97,29 +123,16 @@ public final class DockerContainerFactory {
 	 */
 	public @NotNull Container createImage(@NotNull ImageContainerConfiguration configuration) {
 		Ports bindings = new Ports();
-		List<ExposedPort> exposed = new ArrayList<>();
-		configuration.ports().forEach((port, published) -> {
-			ExposedPort exposedPort = ExposedPort.tcp(port);
-			bindings.bind(exposedPort, Ports.Binding.bindIpAndPort(published.getHostString(), published.getPort()));
-			exposed.add(exposedPort);
-		});
-
-		HostConfig host = HostConfig.newHostConfig()
-				.withNetworkMode(configuration.network())
-				.withPortBindings(bindings)
-				.withAutoRemove(false);
-		if (configuration.cpuShares() != null) host.withCpuShares(configuration.cpuShares());
+		List<ExposedPort> exposed = exposedPorts(configuration.ports(), bindings);
 
 		var create = client.createContainerCmd(configuration.image())
 				.withName(configuration.name())
 				.withLabels(Map.of("me.whereareiam.anvil", "true"))
-				.withHostConfig(host)
+				.withHostConfig(hostConfig(configuration.network(), bindings, configuration.cpuShares()))
 				.withAliases(configuration.alias())
 				.withExposedPorts(exposed.toArray(ExposedPort[]::new))
 				.withStdinOpen(true)
-				.withEnv(configuration.environment().entrySet().stream()
-						.map(entry -> entry.getKey() + "=" + entry.getValue())
-						.toList());
+				.withEnv(environment(configuration.environment()));
 		if (!configuration.command().isEmpty()) create.withCmd(configuration.command());
 
 		return new Container(client, create.exec().getId());

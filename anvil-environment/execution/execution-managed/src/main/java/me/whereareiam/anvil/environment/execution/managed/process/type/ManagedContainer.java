@@ -1,15 +1,13 @@
 package me.whereareiam.anvil.environment.execution.managed.process.type;
 
-import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.managed.process.ManagedProcess;
+import me.whereareiam.anvil.environment.execution.managed.process.model.ManagedProcessIdentity;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;
-import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Map;
 
 /**
  * Process-backed runtime view of a container process, whose ports are its listeners by number.
@@ -17,15 +15,11 @@ import java.util.Map;
 public final class ManagedContainer extends ManagedProcess implements RunningContainer {
 	/**
 	 * Creates a not-yet-started managed container.
+	 *
+	 * @param identity what the container is and how it runs, with its ports as listeners named by number
 	 */
-	public ManagedContainer(
-			@NotNull String name,
-			@NotNull InetSocketAddress address,
-			@NotNull Map<String, InetSocketAddress> ports,
-			@NotNull Path workDirectory,
-			@NotNull ProcessFiles files
-	) {
-		super(name, address, ports, workDirectory, files, null);
+	public ManagedContainer(@NotNull ManagedProcessIdentity identity) {
+		super(identity);
 	}
 
 	@Override

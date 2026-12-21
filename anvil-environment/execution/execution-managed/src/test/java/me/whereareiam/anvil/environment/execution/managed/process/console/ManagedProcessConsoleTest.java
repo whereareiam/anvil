@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.environment.execution.managed.process;
+package me.whereareiam.anvil.environment.execution.managed.process.console;
 
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.model.process.console.ConsoleLine;

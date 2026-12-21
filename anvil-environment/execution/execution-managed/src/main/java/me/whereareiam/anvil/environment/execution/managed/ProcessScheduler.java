@@ -55,6 +55,28 @@ public final class ProcessScheduler {
 		failure.rethrow();
 	}
 
+	/**
+	 * Runs an action on every item at once, each on a thread of its own, and waits for all of them, so one slow item
+	 * does not delay the others. Unlike {@link #run(Collection, Consumer)}, a failure skips no other item: each one's
+	 * failure is kept.
+	 *
+	 * @param items    the items, all of which the action is attempted on
+	 * @param action   the action applied to each item
+	 * @param failures keeps every item's failure
+	 * @param <T>      item type
+	 */
+	static <T> void together(@NotNull List<T> items, @NotNull Consumer<T> action, @NotNull FirstFailure failures) {
+		if (items.size() < 2) {
+			items.forEach(item -> failures.attempt(() -> action.accept(item)));
+			return;
+		}
+
+		try (ExecutorService executor = Executors.newFixedThreadPool(items.size())) {
+			for (T item : items)
+				executor.execute(() -> failures.attempt(() -> action.accept(item)));
+		}
+	}
+
 	private static void await(ExecutorService executor, List<? extends Future<?>> tasks) {
 		try {
 			for (var task : tasks) task.get();

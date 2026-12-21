@@ -1,43 +1,34 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
 import lombok.experimental.Delegate;
-import me.whereareiam.anvil.api.model.process.ProcessAddresses;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
 import me.whereareiam.anvil.api.scenario.ScenarioObserver;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
-import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPreparation;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.managed.slot.ProcessGenerations;
+import me.whereareiam.anvil.environment.execution.managed.slot.ProcessSlot;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.InetSocketAddress;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Owns execution targets, prepared inputs, and generations from acquisition through finalization.
+ * Owns a plan's processes from acquisition through finalization: their execution targets, through
+ * {@link ExecutionTargets}, and their prepared inputs and generations, through its {@link ProcessRegistry}.
  */
 final class ManagedProcessGroup implements ProcessGroup {
 	private final ExecutionPlan plan;
-	/**
-	 * The execution providers the plan's processes run with, by identifier.
-	 */
-	private final Map<String, BoundExecutionProvider> executions;
+	private final ExecutionTargets targets;
 	private final ExecutionPreparation preparation;
 	private final List<List<ProcessSpec>> startupOrder;
 	private final @Nullable ScenarioObserver observer;
-	private final Map<String, ProcessTarget> targets = new ConcurrentHashMap<>();
 	@Delegate(types = ScenarioProcesses.class, excludes = CompleteStartup.class)
 	private final ProcessRegistry processes = new ProcessRegistry();
-	/**
-	 * The open session of each execution provider in use, in the order they opened.
-	 */
-	private final Map<String, ExecutionSession> sessions = new LinkedHashMap<>();
 	private boolean closed;
 
 	ManagedProcessGroup(
@@ -48,7 +39,7 @@ final class ManagedProcessGroup implements ProcessGroup {
 			@Nullable ScenarioObserver observer
 	) {
 		this.plan = plan;
-		this.executions = Map.copyOf(executions);
+		this.targets = new ExecutionTargets(plan, executions);
 		this.preparation = preparation;
 		this.startupOrder = startupOrder;
 		this.observer = observer;
@@ -56,58 +47,22 @@ final class ManagedProcessGroup implements ProcessGroup {
 
 	void prepare() {
 		preparation.open();
-		for (ProcessSpec process : plan.processes())
-			sessions.computeIfAbsent(executionOf(process), id -> executions.get(id).open(plan.context()));
-
 		ProcessScheduler tasks = new ProcessScheduler(
 				plan.processScheduling().parallelism(),
 				plan.processScheduling().startupMemoryMegabytes()
 		);
-		tasks.run(plan.processes(), process -> {
-			ProcessTarget target = sessions.get(executionOf(process)).prepare(process.request());
-			targets.put(process.request().name(), target);
-		});
+		targets.allocate(tasks);
 
-		for (ProcessSpec process : orderedProcesses()) {
-			String name = process.request().name();
-			Map<String, InetSocketAddress> peers = peersOf(process);
-			processes.register(new ProcessSlot(process, targets.get(name), preparation, peers, addressesOf(process, peers),
-					plan.processTimeouts().startup(), plan.processTimeouts().shutdown(), observer));
-		}
-
+		for (ProcessSpec process : orderedProcesses()) processes.register(slot(process));
 		tasks.run(plan.processes(), process -> processes.prepare(process.request().name()));
 	}
 
-	private String executionOf(ProcessSpec process) {
-		return process.executionProviderId() == null ? plan.executionProviderId() : process.executionProviderId();
-	}
+	private ProcessSlot slot(ProcessSpec process) {
+		Map<String, InetSocketAddress> peers = targets.peersOf(process);
+		ProcessTarget target = targets.target(process.request().name());
+		ProcessGenerations generations = new ProcessGenerations(process, target, plan.processTimeouts(), observer);
 
-	/**
-	 * Returns where a process reaches each other process: inside their environment when both run in the same
-	 * execution session, else at the other's host address, together with the running peers outside the plan.
-	 */
-	private Map<String, InetSocketAddress> peersOf(ProcessSpec reader) {
-		Map<String, InetSocketAddress> peers = new LinkedHashMap<>(plan.peers());
-		for (ProcessSpec process : plan.processes()) {
-			ProcessTarget target = targets.get(process.request().name());
-			peers.put(process.request().name(), sameSession(reader, process) ? target.peerAddress() : target.address());
-		}
-
-		return Map.copyOf(peers);
-	}
-
-	private ProcessAddresses addressesOf(ProcessSpec reader, Map<String, InetSocketAddress> peers) {
-		Map<String, Map<String, InetSocketAddress>> listeners = new LinkedHashMap<>();
-		for (ProcessSpec process : plan.processes()) {
-			ProcessTarget target = targets.get(process.request().name());
-			listeners.put(process.request().name(), sameSession(reader, process) ? target.peerListeners() : target.listeners());
-		}
-
-		return ProcessAddresses.of(peers, listeners);
-	}
-
-	private boolean sameSession(ProcessSpec reader, ProcessSpec process) {
-		return executionOf(reader).equals(executionOf(process));
+		return new ProcessSlot(process, target, preparation, peers, targets.addressesOf(process, peers), generations);
 	}
 
 	@Override
@@ -137,11 +92,7 @@ final class ManagedProcessGroup implements ProcessGroup {
 		FirstFailure failures = new FirstFailure();
 		failures.attempt(() -> processes.stop(startupOrder.stream()
 				.map(layer -> layer.stream().map(process -> process.request().name()).toList()).toList()));
-		for (ProcessSpec process : orderedProcesses().reversed()) {
-			ProcessTarget target = targets.remove(process.request().name());
-			if (target != null) failures.attempt(target::close);
-		}
-		for (ExecutionSession session : List.copyOf(sessions.values()).reversed()) failures.attempt(session::close);
+		targets.close(orderedProcesses(), failures);
 
 		failures.attempt(() -> processes.finish(successful && !failures.happened()));
 		failures.attempt(() -> preparation.finish(successful && !processes.failed() && !failures.happened()));
