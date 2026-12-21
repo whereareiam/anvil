@@ -4,6 +4,7 @@ import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.model.Frame;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -18,15 +19,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @RequiredArgsConstructor
 public final class ContainerAttachment implements AutoCloseable {
 	@Getter
-	private final PipedInputStream output;
-	private final PipedOutputStream outputWriter;
-	private final PipedInputStream inputReader;
+	private final @NotNull PipedInputStream output;
+	private final @NotNull PipedOutputStream outputWriter;
+	private final @NotNull PipedInputStream inputReader;
 	@Getter
-	private final PipedOutputStream input;
-	private final ResultCallback.Adapter<Frame> callback;
+	private final @NotNull PipedOutputStream input;
+	private final @NotNull ResultCallback.Adapter<Frame> callback;
 
 	@Getter
-	private final CompletableFuture<Void> exited = new CompletableFuture<>();
+	private final @NotNull CompletableFuture<Void> exited = new CompletableFuture<>();
 	private final AtomicBoolean closed = new AtomicBoolean();
 
 

@@ -479,9 +479,13 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   `util` or `common` packages.
 - Keep classes and methods focused. Prefer early returns and `continue` to nested or `else if` chains.
   For a short single-statement `if`/`for`, omit braces.
-- Prefer try-with-resources for lexical ownership. When cleanup must continue across independent
-  resources, use a focused helper to preserve the first failure and suppress later cleanup failures;
-  do not repeat identical try/catch blocks for each resource.
+- Prefer try-with-resources for lexical ownership. Each family has one cleanup owner, a `CleanupFailures` (in
+  execution-managed `FirstFailure`): its `attempt`/`rethrow` run every step of a cleanup with the first failure
+  reported and later ones suppressed, and its `undoing(undo, work)` undoes what failed work acquired. Never write
+  that try/catch by hand at a call site.
+- Main code catches what a call throws. `Exception`, `RuntimeException` and `Throwable` are caught only in a class
+  the root build declares a boundary with `exempt(LanguageRules.CATCHES_EVERYTHING, class, reason)`: the cleanup
+  owners, listener dispatch, wire request handlers, and threads that must report their own end.
 - Prefer Lombok for immutable values, constructors, getters, and builders. Prefer final fields;
   add mutation only where lifecycle integration requires it. Do not add empty default constructors.
 - Anvil has one accessor style, Lombok's fluent accessors, set once in the root `lombok.config`

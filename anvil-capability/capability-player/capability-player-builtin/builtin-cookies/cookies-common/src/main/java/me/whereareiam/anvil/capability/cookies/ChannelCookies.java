@@ -96,7 +96,7 @@ final class ChannelCookies implements Cookies {
 	 */
 	@RequiredArgsConstructor
 	private final class Watch implements CookieWatch {
-		private final HistoryCursor<CookieRequest> cursor;
+		private final @NotNull HistoryCursor<CookieRequest> cursor;
 
 		@Override
 		public @NotNull CookieRequest requested(@NotNull Key key, @NotNull Duration timeout) {

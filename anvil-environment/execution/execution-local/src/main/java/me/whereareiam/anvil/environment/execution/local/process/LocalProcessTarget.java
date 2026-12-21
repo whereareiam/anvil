@@ -22,18 +22,18 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 public final class LocalProcessTarget implements ProcessTarget {
-	private final ProcessRequest request;
-	private final Path executable;
-	private final InetSocketAddress address;
-	private final InetSocketAddress agentAddress;
+	private final @NotNull ProcessRequest request;
+	private final @NotNull Path executable;
+	private final @NotNull InetSocketAddress address;
+	private final @NotNull InetSocketAddress agentAddress;
 	/**
 	 * Host addresses of the process's listeners, which its peers on the host reach at the same address.
 	 */
-	private final Map<String, InetSocketAddress> listeners;
+	private final @NotNull Map<String, InetSocketAddress> listeners;
 	/**
 	 * Command the Java executable is started through, such as {@code nice}; empty to start it directly.
 	 */
-	private final List<String> wrapper;
+	private final @NotNull List<String> wrapper;
 
 	@Override
 	public @NotNull ProcessExecution start(@NotNull ProcessLaunch launch) {

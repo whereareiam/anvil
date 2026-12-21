@@ -42,20 +42,17 @@ final class OwnedResources implements ScenarioResources, AutoCloseable {
 	 */
 	@Override
 	public synchronized void close() {
-		RuntimeException failure = null;
+		Throwable failure = null;
 		for (Object resource : resources.reversed()) {
 			if (!(resource instanceof AutoCloseable closeable)) continue;
-			try {
-				closeable.close();
-			} catch (Exception exception) {
-				RuntimeException wrapped = exception instanceof RuntimeException runtime
-						? runtime
-						: new IllegalStateException("Could not close scenario resource " + resource, exception);
-				if (failure == null) failure = wrapped;
-				else failure.addSuppressed(wrapped);
-			}
+
+			Throwable closing = CleanupFailures.attempt(closeable::close, null);
+			if (closing == null) continue;
+			if (closing instanceof Exception && !(closing instanceof RuntimeException))
+				closing = new IllegalStateException("Could not close scenario resource " + resource, closing);
+			failure = CleanupFailures.add(failure, closing);
 		}
 		resources.clear();
-		if (failure != null) throw failure;
+		CleanupFailures.rethrow(failure);
 	}
 }

@@ -205,8 +205,8 @@ final class PlayerEventDispatcher implements AutoCloseable {
 
 	@RequiredArgsConstructor
 	private final class Registration implements Subscription {
-		private final String event;
-		private final Consumer<JsonNode> listener;
+		private final @NotNull String event;
+		private final @NotNull Consumer<JsonNode> listener;
 		private final AtomicBoolean active = new AtomicBoolean(true);
 
 		@Override

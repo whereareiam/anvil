@@ -21,7 +21,6 @@ import me.whereareiam.anvil.player.remote.RemoteAddressResolver;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -169,8 +168,8 @@ public final class DefaultPlayerService implements AutoCloseable {
 		if (closed) return;
 
 		closed = true;
-		List<Throwable> failures = new ArrayList<>();
-		for (PlayerManager manager : managers) attempt(manager::close, failures);
+		Throwable failure = null;
+		for (PlayerManager manager : managers) failure = CleanupFailures.attempt(manager::close, failure);
 
 		managers.clear();
 		List<ProtocolLibrary> closing;
@@ -180,15 +179,8 @@ public final class DefaultPlayerService implements AutoCloseable {
 			created.clear();
 		}
 
-		for (ProtocolLibrary library : closing) attempt(library::close, failures);
-		if (failures.isEmpty()) return;
-
-		Throwable first = failures.getFirst();
-		for (Throwable failure : failures.subList(1, failures.size()))
-			if (failure != first) first.addSuppressed(failure);
-
-		if (first instanceof Error error) throw error;
-		throw (RuntimeException) first;
+		for (ProtocolLibrary library : closing) failure = CleanupFailures.attempt(library::close, failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	private @NotNull ProtocolLibrary library(@NotNull String id) {
@@ -220,13 +212,5 @@ public final class DefaultPlayerService implements AutoCloseable {
 
 	private void ensureOpen() {
 		if (closed) throw new IllegalStateException("Cannot use the player service after it is closed");
-	}
-
-	private void attempt(Runnable action, List<Throwable> failures) {
-		try {
-			action.run();
-		} catch (RuntimeException | Error failure) {
-			failures.add(failure);
-		}
 	}
 }

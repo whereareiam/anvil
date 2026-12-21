@@ -9,6 +9,7 @@ import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.library.mcprotocol.CleanupFailures;
 import me.whereareiam.anvil.player.library.mcprotocol.authentication.MicrosoftAuthentication;
 import me.whereareiam.anvil.player.library.mcprotocol.catalog.McProtocolReleaseCatalog;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
@@ -30,11 +31,11 @@ import java.util.Objects;
  */
 @RequiredArgsConstructor
 final class McProtocolClientPool implements ProtocolLibrary {
-	private final Path cacheDirectory;
-	private final McProtocolReleaseCatalog catalog;
-	private final MicrosoftAuthentication authentication;
-	private final ProtocolArtifactResolver artifacts;
-	private final ProtocolWorkerLauncher launcher;
+	private final @NotNull Path cacheDirectory;
+	private final @NotNull McProtocolReleaseCatalog catalog;
+	private final @NotNull MicrosoftAuthentication authentication;
+	private final @NotNull ProtocolArtifactResolver artifacts;
+	private final @NotNull ProtocolWorkerLauncher launcher;
 
 	private final Map<String, ProtocolWorkerProcess> workers = new LinkedHashMap<>();
 	private boolean closed;
@@ -99,17 +100,10 @@ final class McProtocolClientPool implements ProtocolLibrary {
 		if (closed) return;
 		closed = true;
 
-		IllegalStateException failure = null;
-		for (ProtocolWorkerProcess worker : workers.values()) {
-			try {
-				worker.close();
-			} catch (RuntimeException exception) {
-				if (failure == null) failure = new IllegalStateException("Could not close all protocol workers");
-				failure.addSuppressed(exception);
-			}
-		}
+		IllegalStateException failure = new IllegalStateException("Could not close all protocol workers");
+		for (ProtocolWorkerProcess worker : workers.values()) CleanupFailures.attempt(worker::close, failure);
 
 		workers.clear();
-		if (failure != null) throw failure;
+		if (failure.getSuppressed().length > 0) throw failure;
 	}
 }

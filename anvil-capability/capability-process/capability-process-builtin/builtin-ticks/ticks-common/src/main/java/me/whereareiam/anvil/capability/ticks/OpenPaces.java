@@ -48,18 +48,18 @@ final class OpenPaces {
 	 * @throws RuntimeException the first failure to give a pace back, with later ones suppressed
 	 */
 	synchronized void closeAll() {
-		RuntimeException failure = null;
-		while (!open.isEmpty()) {
-			try {
-				open.peek().close();
-			} catch (ChannelUnavailableException stopped) {
-				// The server stopped, and its pace with it.
-			} catch (RuntimeException closing) {
-				if (failure == null) failure = closing;
-				else failure.addSuppressed(closing);
-			}
+		Throwable failure = null;
+		while (!open.isEmpty())
+			failure = CleanupFailures.attempt(this::closeInnermost, failure);
+		CleanupFailures.rethrow(failure);
+	}
+
+	private void closeInnermost() {
+		try {
+			Objects.requireNonNull(open.peek()).close();
+		} catch (ChannelUnavailableException stopped) {
+			// The server stopped, and its pace with it.
 		}
-		if (failure != null) throw failure;
 	}
 
 	/**

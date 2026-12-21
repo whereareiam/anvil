@@ -25,9 +25,93 @@ allprojects {
 // Anvil is held to the general rules of the standard. The categories below still have breaches, so their tasks warn
 // with what is wrong instead of failing the build; once a category has none, its defer fails until it is removed.
 shipshape {
-	defer(LanguageRules.CATEGORY, "Execution and provisioning still catch every exception and leave nullability unstated")
 	defer(PackageRules.CATEGORY, "The MCProtocolLib library has packages of over seven files, capabilities packages of one")
 	defer(SizeRules.CATEGORY, "Translations and execution classes take too many parameters and collaborators, some are too large")
+
+	// Boundaries that answer whatever is thrown: each family's cleanup owner, listener dispatch, wire request handlers
+	// and threads that must report their own end.
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.agent.bukkit.AnvilBukkitAgent",
+		"Scheduler bridge: the future must complete with whatever the main-thread task threw, or the caller waits out its timeout and loses the cause")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.agent.server.transport.CleanupFailures",
+		"The agent server's cleanup owner: the extension loader is closed whatever starting the server threw, or extension class loaders leak in the game server")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.agent.server.transport.PlatformAgentServer",
+		"Request handler on the agent wire: every request is answered with its failure, or the host waits for its timeout and the connection breaks")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.CapabilityRuntime",
+		"A provider's create is foreign extension code; any failure becomes a CapabilityException naming the provider and owner, or the composition failure cannot say which provider broke")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.CleanupFailures",
+		"The capability family's cleanup owner: every step and every undo runs whatever an earlier one threw, or later resources leak and failures are lost")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.movement.java.physics.ClientMovement",
+		"A physics tick that throws turns physics off and the player stands; without it one physics bug ends the player's client tick loop")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.movement.java.physics.TickLoop",
+		"The client tick loop thread reports whatever a tick threw and ends cleanly, or the loop dies silently and waiters never wake")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.packets.java.CleanupFailures",
+		"The packets worker's cleanup owner: an undo runs whatever the work threw, or a refused tap's wants stay open")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.packets.tap.CleanupFailures",
+		"The packets host's cleanup owner: an undo runs whatever the work threw, or a refused tap stays registered")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.ticks.CleanupFailures",
+		"The ticks family's cleanup owner: every open pace is given back whatever an earlier one threw, or the server keeps a scenario's pace")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.world.block.CleanupFailures",
+		"The world family's cleanup owner: an undo runs whatever the work threw, or a refused watch stays registered")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.capability.worlds.CleanupFailures",
+		"The worlds family's cleanup owner: every created world is deleted whatever an earlier deletion threw, or worlds leak into later scenarios")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.edition.java.protocol.worker.JavaPacketDispatcher",
+		"Listener dispatch: one failing packet or frame listener must not keep the packet from the others or break the connection's delivery")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.engine.CleanupFailures",
+		"The engine's cleanup owner: every release step runs and failed work is undone whatever it threw, or a later step's failure skips the earlier ones")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.engine.scenario.ScenarioSession",
+		"Runs the scenario's ScenarioHook, whose contract throws any Exception; without it the hook's failure cannot become the scenario's ScenarioStartupException")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.cache.filesystem.CleanupFailures",
+		"The file cache's cleanup owner: staged writes, locks and channels are released whatever failed, or the entry's thread and file lock leak")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.execution.docker.CleanupFailures",
+		"The Docker execution's cleanup owner: every close step runs and a rolled-back failure keeps its undo's failure, or a failed session leaks its network, containers and client")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.execution.docker.DockerCalls",
+		"docker-java's transport wraps IOExceptions in bare RuntimeException and rethrows callback failures as RuntimeException; a narrower catch loses an unreachable daemon as a ProvisioningException and as Docker's unavailable reason")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.execution.managed.FirstFailure",
+		"Managed execution's cleanup owner: every finalization step runs and the first failure, Error included, reaches the caller with later ones suppressed")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.execution.managed.ProcessSlot",
+		"PreparedLaunch.started runs the launcher's attachments under an unchecked contract; the slot turns any failure into a ProcessException with the process's name and last output")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.provisioning.workspace.preparation.CleanupFailures",
+		"The workspace session's cleanup owner: a workspace whose preparation failed is finished, or its lock and fresh directory leak")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.CleanupFailures",
+		"The JUnit invocation's cleanup owner: the scenario is finished and the factory's objects closed whatever failed, or a failed test leaks processes")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.ScenarioSelection",
+		"Instantiates the named factory or definition through JUnit's ReflectionSupport, which rethrows a constructor's checked exceptions unchecked; without it the failure is not reported as the ExtensionConfigurationException naming the class")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.CleanupFailures",
+		"The player family's cleanup owner: players are destroyed, accounts returned and libraries closed whatever an earlier step threw, or accounts stay reserved and workers keep running")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.api.channel.CleanupFailures",
+		"The owner behind Subscription.all: every subscription closes whatever an earlier one threw, or listeners leak")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.CleanupFailures",
+		"The MCProtocolLib library's cleanup owner: workers, players and startup are undone whatever an earlier step threw, or worker JVMs and players leak")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.authentication.MicrosoftAuthentication",
+		"MinecraftAuth's decoding of a stored account throws bare RuntimeException among others, whose messages can quote refresh tokens; the catch replaces them with a message free of the document")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.child.McProtocolWorker",
+		"Request handler on the worker wire: every request is answered with its failure, or the host waits for its timeout and loses the cause")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.host.PlayerEventDispatcher",
+		"Listener dispatch: one failing capability event listener is closed and recorded without keeping the event from the others")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.host.ProtocolWorkerProcess",
+		"The worker's output reader thread turns whatever reading a line throws into the worker's failure, or the thread dies silently and pending requests wait for their timeout")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.worker.CleanupFailures",
+		"The worker kit's cleanup owner: bindings, listeners and connection state are undone whatever an extension threw, or a failed binding leaves listeners on the player")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.runner.CleanupFailures",
+		"The runner session's cleanup owner: a scenario is abandoned and why recorded whatever failed, or the session reports a dead environment as running")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.runner.command.InteractiveSession",
+		"Terminal command loop: a failed action is shown as a failed result, or one action ends the interactive session")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.runner.extension.ToolingExtensionRegistry",
+		"Isolates third-party tooling contributions: a failing support, availability or observation check becomes a visible value, or one contribution breaks every snapshot")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.runner.protocol.ToolingProtocol",
+		"Wire request handler and snapshot poller: every request gets an answer and a failed poll is reported, or the client waits forever or loses the connection")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.local.CleanupFailures",
+		"The local workbench's cleanup owner: artifact acquisition is closed when a later service fails to assemble, or its executor leaks")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.remote.CleanupFailures",
+		"The remote workbench's cleanup owner: connections, streams and mirrored ports are closed when work fails in any way, or they outlive the failure")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.remote.execution.RemoteProcessExecution",
+		"Bridges the workbench's exit polling into a CompletableFuture: whatever ends the poll completes the future, or waiters on the process's exit hang")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.server.CleanupFailures",
+		"The workbench server's cleanup owner: every object a disconnected engine held is released, and the server's resources when startup fails, whatever failed")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.server.EngineSession",
+		"Request handler: every engine request is answered on the wire with its result or its WireFailure, or the engine waits forever")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.server.WorkbenchServer",
+		"Per-connection router on its own virtual thread: a connection is closed whatever failed in its header or service, or the socket leaks and the failure goes unreported")
 }
 
 // Test projects are named after what they test, such as tests:server, so they get a group of their own.

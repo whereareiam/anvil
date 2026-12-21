@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +43,7 @@ public final class ProcessRegistry {
 	}
 
 	public void prepare(@NotNull String name) {
-		execute(() -> require(name).prepare());
+		FirstFailure.undoing(this::markFailed, () -> require(name).prepare());
 	}
 
 	public @NotNull RunningProcess start(@NotNull String name) {
@@ -52,70 +51,83 @@ public final class ProcessRegistry {
 	}
 
 	public void stop(@NotNull String name) {
-		mutate(name, process -> { }, process -> {
+		change(name, process -> { }, process -> {
 			if (process.currentOrNull() != null) process.stopGeneration();
-			return null;
 		});
 	}
 
 	public void kill(@NotNull String name) {
-		mutate(name, process -> { }, process -> {
+		change(name, process -> { }, process -> {
 			if (process.currentOrNull() != null) process.killGeneration();
-			return null;
 		});
 	}
 
 	public void freeze(@NotNull String name) {
-		mutate(name, ProcessSlot::requireRunning, process -> {
-			process.freezeGeneration();
-			return null;
-		});
+		change(name, ProcessSlot::requireRunning, ProcessSlot::freezeGeneration);
 	}
 
 	public void thaw(@NotNull String name) {
-		mutate(name, process -> { }, process -> {
-			process.thawGeneration();
-			return null;
-		});
+		change(name, process -> { }, ProcessSlot::thawGeneration);
 	}
 
 	/**
-	 * Applies a lifecycle action to one process. Caller mistakes, such as an unknown name or a violated
-	 * precondition, are reported without failing the run; failures of the action itself fail it.
+	 * Applies a lifecycle action that yields the process's generation to one process. Caller mistakes, such as an
+	 * unknown name or a violated precondition, are reported without failing the run; failures of the action itself
+	 * fail it.
 	 */
-	private <T> T mutate(
+	private <T> @NotNull T mutate(
 			@NotNull String name,
 			@NotNull Consumer<ProcessSlot> precondition,
 			@NotNull Function<ProcessSlot, T> action
 	) {
-		rejectNestedChange("change processes");
-		if (stopping) throw new IllegalStateException("Cannot change processes while the scenario is finishing");
-
-		lifecycle.readLock().lock();
+		enterChange();
 		try {
-			if (closed) throw new IllegalStateException("Cannot change processes after scenario cleanup");
-
-			ProcessSlot process = require(name);
-			precondition.accept(process);
-			recordFailures();
-			try {
-				return action.apply(process);
-			} catch (RuntimeException | Error failure) {
-				failed = true;
-				throw failure;
-			}
+			ProcessSlot process = admit(name, precondition);
+			return FirstFailure.undoing(this::markFailed, () -> action.apply(process));
 		} finally {
 			lifecycle.readLock().unlock();
 		}
 	}
 
-	private void execute(Runnable action) {
+	/**
+	 * Applies a lifecycle action without a result to one process, like {@link #mutate}.
+	 */
+	private void change(
+			@NotNull String name,
+			@NotNull Consumer<ProcessSlot> precondition,
+			@NotNull Consumer<ProcessSlot> action
+	) {
+		enterChange();
 		try {
-			action.run();
-		} catch (RuntimeException | Error failure) {
-			failed = true;
-			throw failure;
+			ProcessSlot process = admit(name, precondition);
+			FirstFailure.undoing(this::markFailed, () -> action.accept(process));
+		} finally {
+			lifecycle.readLock().unlock();
 		}
+	}
+
+	/**
+	 * Takes the read lock a process change holds, refusing a nested change and a change while finishing.
+	 */
+	private void enterChange() {
+		rejectNestedChange("change processes");
+		if (stopping) throw new IllegalStateException("Cannot change processes while the scenario is finishing");
+
+		lifecycle.readLock().lock();
+	}
+
+	private ProcessSlot admit(String name, Consumer<ProcessSlot> precondition) {
+		if (closed) throw new IllegalStateException("Cannot change processes after scenario cleanup");
+
+		ProcessSlot process = require(name);
+		precondition.accept(process);
+		recordFailures();
+
+		return process;
+	}
+
+	private void markFailed() {
+		failed = true;
 	}
 
 	public synchronized @NotNull Collection<RunningProcess> all() {
@@ -238,8 +250,8 @@ public final class ProcessRegistry {
 		recordFailures();
 		closed = true;
 
-		List<Throwable> failures = Collections.synchronizedList(new ArrayList<>());
-		processes.values().forEach(process -> attempt(process::closeLaunch, failures));
+		FirstFailure failures = new FirstFailure();
+		processes.values().forEach(process -> failures.attempt(process::closeLaunch));
 		for (List<String> layer : startupLayers.reversed())
 			// A failed preparation stops before every planned process was registered.
 			stopTogether(layer.reversed().stream().map(processes::get).filter(Objects::nonNull).toList(), failures);
@@ -249,15 +261,15 @@ public final class ProcessRegistry {
 	/**
 	 * Stops independent processes at once and waits for all of them, so one slow shutdown does not delay the others.
 	 */
-	private void stopTogether(List<ProcessSlot> layer, List<Throwable> failures) {
+	private void stopTogether(List<ProcessSlot> layer, FirstFailure failures) {
 		if (layer.size() < 2) {
-			layer.forEach(process -> attempt(process::stopProcess, failures));
+			layer.forEach(process -> failures.attempt(process::stopProcess));
 			return;
 		}
 
 		try (ExecutorService executor = Executors.newFixedThreadPool(layer.size())) {
 			for (ProcessSlot process : layer)
-				executor.execute(() -> attempt(process::stopProcess, failures));
+				executor.execute(() -> failures.attempt(process::stopProcess));
 		}
 	}
 
@@ -273,22 +285,15 @@ public final class ProcessRegistry {
 		recordFailures();
 		finalized = true;
 
-		List<Throwable> failures = new ArrayList<>();
+		FirstFailure failures = new FirstFailure();
 		List<ProcessSlot> reverse = new ArrayList<>(processes.values()).reversed();
-		reverse.forEach(process -> attempt(() -> process.finish(successful && !failed && failures.isEmpty()), failures));
+		reverse.forEach(process -> failures.attempt(() -> process.finish(successful && !failed && !failures.happened())));
 		report(failures);
 	}
 
-	private void report(List<Throwable> failures) {
-		if (failures.isEmpty()) return;
-
-		failed = true;
-		Throwable first = failures.getFirst();
-		for (Throwable failure : failures.subList(1, failures.size()))
-			if (failure != first) first.addSuppressed(failure);
-
-		if (first instanceof Error error) throw error;
-		throw (RuntimeException) first;
+	private void report(FirstFailure failures) {
+		if (failures.happened()) failed = true;
+		failures.rethrow();
 	}
 
 	private ProcessSlot require(String name) {
@@ -296,13 +301,5 @@ public final class ProcessRegistry {
 		if (process == null) throw new NoSuchElementException("Unknown process '" + name + "'. Available: " + processes.keySet());
 
 		return process;
-	}
-
-	private void attempt(Runnable action, List<Throwable> failures) {
-		try {
-			action.run();
-		} catch (RuntimeException | Error failure) {
-			failures.add(failure);
-		}
 	}
 }

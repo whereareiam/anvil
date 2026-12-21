@@ -27,17 +27,15 @@ public final class AnvilExtension implements BeforeEachCallback, ParameterResolv
 	@Override
 	public void beforeEach(@NotNull ExtensionContext context) {
 		OwnedResources resources = new OwnedResources();
-		ScenarioInvocation invocation;
-		try {
+		// A failed invocation has closed the resources already; closing again finds none left.
+		ScenarioInvocation invocation = CleanupFailures.undoing(resources::close, () -> {
 			Method method = context.getRequiredTestMethod();
 			AnvilScenario scenario = ScenarioSelection.scenario(method, context.getRequiredTestClass(), resources);
 			AccountRequirement accounts = AccountRequirement.of(method, context.getRequiredTestClass());
-			invocation = new ScenarioInvocation(engine(context), scenario, context::getExecutionException,
+
+			return new ScenarioInvocation(engine(context), scenario, context::getExecutionException,
 					accounts, resources, RequirementMode.fromSystemProperties());
-		} catch (RuntimeException | Error failure) {
-			// A failed invocation has closed the resources already; closing again finds none left.
-			try (resources) { throw failure; }
-		}
+		});
 
 		invocation.register(registered -> context.getStore(NAMESPACE).put(STATE_KEY, registered));
 	}

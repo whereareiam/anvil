@@ -3,6 +3,7 @@ package me.whereareiam.anvil.engine.process;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -93,9 +94,8 @@ public final class RetainedProcesses<K, G extends ProcessGroup> implements AutoC
 		}
 
 		Throwable failure = null;
-		for (G group : stopping) failure = stop(group, failure);
-		if (failure instanceof Error error) throw error;
-		if (failure != null) throw (RuntimeException) failure;
+		for (G group : stopping) failure = CleanupFailures.attempt(() -> group.finish(true), failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	/**
@@ -119,20 +119,5 @@ public final class RetainedProcesses<K, G extends ProcessGroup> implements AutoC
 	private static boolean ready(ProcessGroup group) {
 		Collection<RunningProcess> processes = group.all();
 		return !processes.isEmpty() && processes.stream().allMatch(process -> process.state() == ProcessState.READY);
-	}
-
-	/**
-	 * Stops one group and returns the first failure of the shutdown so far, with later ones suppressed in it.
-	 */
-	private static @Nullable Throwable stop(ProcessGroup group, @Nullable Throwable first) {
-		try {
-			group.finish(true);
-			return first;
-		} catch (RuntimeException | Error cleanup) {
-			if (first == null) return cleanup;
-			if (cleanup != first) first.addSuppressed(cleanup);
-
-			return first;
-		}
 	}
 }

@@ -185,7 +185,7 @@ public final class WorkbenchConnection implements AutoCloseable {
 	 */
 	public @NotNull SSLSocket stream(@NotNull Function<String, EngineConnection> header) throws IOException {
 		SSLSocket socket = socket(pairing, tls);
-		try {
+		return CleanupFailures.undoing(socket::close, () -> {
 			WireLines.write(mapper, socket.getOutputStream(), header.apply(pairing.token()));
 			switch (answer(mapper, socket, "a connection")) {
 				case Accepted ignored -> {
@@ -195,11 +195,9 @@ public final class WorkbenchConnection implements AutoCloseable {
 				case Uploaded ignored ->
 						throw new IOException("Workbench '" + pairing.name() + "' answered a connection with an upload");
 			}
+
 			return socket;
-		} catch (IOException | RuntimeException failure) {
-			socket.close();
-			throw failure;
-		}
+		});
 	}
 
 	/**

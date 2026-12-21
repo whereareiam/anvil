@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.authentication;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.environment.paths.PathConfinement;
@@ -67,7 +68,8 @@ final class AuthenticationAccountStore {
 				String accountId = fileName.substring(0, fileName.length() - ".json".length());
 				try {
 					JsonObject document = parse(accountId);
-					if (!libraryId.equals(document.get("provider").getAsString())) continue;
+					JsonElement provider = document.get("provider");
+					if (provider == null || !libraryId.equals(provider.getAsString())) continue;
 					if (!document.has("credentials") || !document.get("credentials").isJsonObject()) continue;
 
 					accounts.add(new AuthenticationAccount(
@@ -76,7 +78,7 @@ final class AuthenticationAccountStore {
 							document.has("username") ? document.get("username").getAsString() : null,
 							document.has("uuid") ? UUID.fromString(document.get("uuid").getAsString()) : null
 					));
-				} catch (RuntimeException ignored) {
+				} catch (IllegalStateException | IllegalArgumentException | UnsupportedOperationException ignored) {
 					// Invalid files remain visible to import/repair tooling through their filename.
 				}
 			}
@@ -165,7 +167,7 @@ final class AuthenticationAccountStore {
 		String content = Files.readString(file, StandardCharsets.UTF_8);
 		try {
 			return JsonParser.parseString(content).getAsJsonObject();
-		} catch (RuntimeException malformed) {
+		} catch (JsonParseException | IllegalStateException malformed) {
 			throw new IllegalStateException("Stored account '" + accountId + "' is not a valid JSON object");
 		}
 	}

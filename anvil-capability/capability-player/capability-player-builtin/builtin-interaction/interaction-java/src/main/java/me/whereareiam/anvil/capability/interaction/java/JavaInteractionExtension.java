@@ -95,8 +95,8 @@ public final class JavaInteractionExtension implements WorkerExtension {
 	 */
 	@RequiredArgsConstructor
 	private static final class PlayerInteractions {
-		private final PlayerBindingContext player;
-		private final JavaProtocol protocol;
+		private final @NotNull PlayerBindingContext player;
+		private final @NotNull JavaProtocol protocol;
 		private int sequence;
 
 		private void useItem(ItemUse use) {

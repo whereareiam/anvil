@@ -86,12 +86,8 @@ public final class ChannelPacketTaps {
 	 */
 	private int open(int id, Consumer<TappedFrame> receiver, TapRequest request) {
 		receivers.put(id, receiver);
-		try {
-			return Objects.requireNonNull(channel.request(PacketsChannel.TAP, request), "The worker named no protocol");
-		} catch (RuntimeException refused) {
-			receivers.remove(id);
-			throw refused;
-		}
+		return CleanupFailures.undoing(() -> receivers.remove(id),
+				() -> Objects.requireNonNull(channel.request(PacketsChannel.TAP, request), "The worker named no protocol"));
 	}
 
 	private void closed(int id) {

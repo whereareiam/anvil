@@ -24,6 +24,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.ClientBrand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -43,10 +44,10 @@ import java.util.Objects;
  */
 @RequiredArgsConstructor
 final class ClientPacketListener extends SessionAdapter {
-	private final ClientLogin login;
-	private final ClientListener<? super Session> listener;
-	private final ClientAnswers answers;
-	private final ComponentTranslator text;
+	private final @NotNull ClientLogin login;
+	private final @NotNull ClientListener<? super Session> listener;
+	private final @NotNull ClientAnswers answers;
+	private final @NotNull ComponentTranslator text;
 	private volatile ClientProfile granted;
 	private volatile boolean authenticationRequired;
 	/**

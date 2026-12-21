@@ -11,6 +11,7 @@ import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.WorkerLaunch;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.library.mcprotocol.CleanupFailures;
 import me.whereareiam.anvil.player.library.mcprotocol.model.AuthenticationSession;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerEvent;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerReady;
@@ -33,7 +34,9 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
 
 /**
@@ -78,17 +81,7 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 		process = launch(closure, launcher);
 		requests = new WorkerRpcClient(process.getOutputStream());
 
-		try {
-			startReaders();
-			ready.get(STARTUP_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
-		} catch (InterruptedException exception) {
-			Thread.currentThread().interrupt();
-			process.destroyForcibly();
-			throw startupFailure(exception);
-		} catch (Exception exception) {
-			process.destroyForcibly();
-			throw startupFailure(exception);
-		}
+		CleanupFailures.undoing(process::destroyForcibly, this::awaitReady);
 	}
 
 	/**
@@ -159,6 +152,21 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 		try {
 			return launcher.launch(launch);
 		} catch (IOException exception) {
+			throw startupFailure(exception);
+		}
+	}
+
+	/**
+	 * Reads the worker's output and waits until it reports that it is ready.
+	 */
+	private void awaitReady() {
+		startReaders();
+		try {
+			ready.get(STARTUP_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+		} catch (InterruptedException exception) {
+			Thread.currentThread().interrupt();
+			throw startupFailure(exception);
+		} catch (ExecutionException | TimeoutException exception) {
 			throw startupFailure(exception);
 		}
 	}
@@ -241,7 +249,7 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 		try {
 			request(WorkerControlChannel.SHUTDOWN.id(), null, codec.controlRequest(WorkerControlChannel.SHUTDOWN, null),
 					SHUTDOWN_TIMEOUT);
-		} catch (RuntimeException ignored) {
+		} catch (IllegalStateException refused) {
 			process.destroy();
 		}
 

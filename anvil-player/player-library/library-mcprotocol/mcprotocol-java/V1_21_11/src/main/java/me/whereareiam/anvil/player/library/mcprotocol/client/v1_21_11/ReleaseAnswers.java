@@ -26,7 +26,7 @@ import org.jetbrains.annotations.NotNull;
  */
 @RequiredArgsConstructor
 public final class ReleaseAnswers extends SessionAdapter implements PacketAnswers<ClientSession, Packet> {
-	private final ClientListener<? super ClientSession> listener;
+	private final @NotNull ClientListener<? super ClientSession> listener;
 	/**
 	 * The protocol ID of the player's own entity, which the game's start names before the server animates it.
 	 */

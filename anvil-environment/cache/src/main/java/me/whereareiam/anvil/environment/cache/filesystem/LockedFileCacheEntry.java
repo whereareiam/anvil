@@ -100,13 +100,15 @@ final class LockedFileCacheEntry implements CacheEntry {
 			throw new IllegalStateException("Cache entry must be used on the thread that opened it: " + path);
 	}
 
-	private @Nullable CacheException closeOwned(AutoCloseable resource, @Nullable CacheException failure) {
-		try {
-			resource.close();
-		} catch (Exception | Error cleanup) {
-			if (failure == null) return new CacheException("Could not close cache entry " + path, cleanup);
-			failure.addSuppressed(cleanup);
-		}
+	/**
+	 * Closes one resource; the first failure becomes the cause of the entry's failure, later ones are suppressed on it.
+	 */
+	private @Nullable CacheException closeOwned(@NotNull AutoCloseable resource, @Nullable CacheException failure) {
+		Throwable cleanup = CleanupFailures.attempt(resource::close, null);
+		if (cleanup == null) return failure;
+		if (failure == null) return new CacheException("Could not close cache entry " + path, cleanup);
+
+		failure.addSuppressed(cleanup);
 
 		return failure;
 	}

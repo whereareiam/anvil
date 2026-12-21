@@ -126,18 +126,16 @@ public final class RunnerSession implements ToolingSession {
 					.displayName(DisplayNameResolver.resolve(scenario.name(), scenario.metadata()))
 					.state(SessionState.STARTING)
 					.build();
-			try {
+			CleanupFailures.reporting(this::startupFailed, () -> {
 				if (engine == null) engine = engineFactory.get();
-				context = engine.prepare(scenario, consoleOutput::processCreated);
-				if (process == null) context.start();
-				else context.processes().start(process);
-				latest = latest.toBuilder().state(SessionState.RUNNING).setupComplete(process == null).build();
-			} catch (RuntimeException | Error failure) {
-				ScenarioContext acquired = context;
-				if (acquired == null) startupFailed(failure);
-				else finishFailed(acquired, failure);
-				throw failure;
-			}
+				ScenarioContext acquired = engine.prepare(scenario, consoleOutput::processCreated);
+				context = acquired;
+				CleanupFailures.undoing(() -> abandon(acquired), () -> {
+					if (process == null) acquired.start();
+					else acquired.processes().start(process);
+					latest = latest.toBuilder().state(SessionState.RUNNING).setupComplete(process == null).build();
+				});
+			});
 
 			// Projecting the snapshot is not part of the lifecycle; its failures must not finalize the environment.
 			refresh();
@@ -170,13 +168,10 @@ public final class RunnerSession implements ToolingSession {
 			ScenarioContext current = requireRunning();
 			if (process != null) requireDeclaredProcess(current.definition(), process);
 			latest = latest.toBuilder().state(progress).build();
-			try {
+			abandoningOnFailure(current, () -> {
 				action.accept(current);
 				latest = latest.toBuilder().state(SessionState.RUNNING).build();
-			} catch (RuntimeException | Error failure) {
-				finishFailed(current, failure);
-				throw failure;
-			}
+			});
 
 			refresh();
 		} finally {
@@ -236,12 +231,7 @@ public final class RunnerSession implements ToolingSession {
 		try {
 			ScenarioContext current = requireRunning();
 			current.processes().get(process);
-			try {
-				current.processes().restart(process);
-			} catch (RuntimeException | Error failure) {
-				finishFailed(current, failure);
-				throw failure;
-			}
+			abandoningOnFailure(current, () -> current.processes().restart(process));
 
 			refresh();
 		} finally {
@@ -273,17 +263,16 @@ public final class RunnerSession implements ToolingSession {
 			ScenarioContext current = context;
 			latest = latest.toBuilder().state(SessionState.STOPPING).build();
 			try {
-				current.finish(latest.failure() == null);
-				latest = latest.toBuilder().state(latest.failure() == null ? SessionState.STOPPED : SessionState.FAILED)
-						.processes(latest.processes().stream()
-								.map(process -> process.toBuilder()
-										.state(me.whereareiam.anvil.tooling.api.type.ProcessState.STOPPED)
-										.build())
-								.toList())
-						.players(List.of()).actions(List.of()).observations(List.of()).build();
-			} catch (RuntimeException | Error failure) {
-				fail(failure);
-				throw failure;
+				CleanupFailures.reporting(this::fail, () -> {
+					current.finish(latest.failure() == null);
+					latest = latest.toBuilder().state(latest.failure() == null ? SessionState.STOPPED : SessionState.FAILED)
+							.processes(latest.processes().stream()
+									.map(process -> process.toBuilder()
+											.state(me.whereareiam.anvil.tooling.api.type.ProcessState.STOPPED)
+											.build())
+									.toList())
+							.players(List.of()).actions(List.of()).observations(List.of()).build();
+				});
 			} finally {
 				context = null;
 			}
@@ -338,14 +327,19 @@ public final class RunnerSession implements ToolingSession {
 		fail(failure);
 	}
 
-	private void finishFailed(ScenarioContext failed, Throwable failure) {
+	/**
+	 * Runs work on the running scenario; when it fails, the session gives the scenario up as failed and records why.
+	 */
+	private void abandoningOnFailure(ScenarioContext current, Runnable work) {
+		CleanupFailures.reporting(this::startupFailed, () -> CleanupFailures.undoing(() -> abandon(current), work::run));
+	}
+
+	/**
+	 * Gives up a scenario whose work failed: the session forgets it and finishes it as failed.
+	 */
+	private void abandon(ScenarioContext failed) {
 		context = null;
-		try {
-			failed.finish(false);
-		} catch (RuntimeException | Error cleanup) {
-			if (cleanup != failure) failure.addSuppressed(cleanup);
-		}
-		startupFailed(failure);
+		failed.finish(false);
 	}
 
 	private static boolean cancelled(Throwable failure) {

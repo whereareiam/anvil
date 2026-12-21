@@ -14,7 +14,6 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.InetSocketAddress;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -135,37 +134,24 @@ final class ManagedProcessGroup implements ProcessGroup {
 		if (closed) return;
 		closed = true;
 
-		List<Throwable> failures = new ArrayList<>();
-		attempt(() -> processes.stop(startupOrder.stream()
-				.map(layer -> layer.stream().map(process -> process.request().name()).toList()).toList()), failures);
+		FirstFailure failures = new FirstFailure();
+		failures.attempt(() -> processes.stop(startupOrder.stream()
+				.map(layer -> layer.stream().map(process -> process.request().name()).toList()).toList()));
 		for (ProcessSpec process : orderedProcesses().reversed()) {
 			ProcessTarget target = targets.remove(process.request().name());
-			if (target != null) attempt(target::close, failures);
+			if (target != null) failures.attempt(target::close);
 		}
-		for (ExecutionSession session : List.copyOf(sessions.values()).reversed()) attempt(session::close, failures);
+		for (ExecutionSession session : List.copyOf(sessions.values()).reversed()) failures.attempt(session::close);
 
-		attempt(() -> processes.finish(successful && failures.isEmpty()), failures);
-		attempt(() -> preparation.finish(successful && !processes.failed() && failures.isEmpty()), failures);
-		if (failures.isEmpty()) return;
-
-		Throwable first = failures.getFirst();
-		for (Throwable failure : failures.subList(1, failures.size()))
-			if (failure != first) first.addSuppressed(failure);
-		if (first instanceof Error error) throw error;
-		throw (RuntimeException) first;
+		failures.attempt(() -> processes.finish(successful && !failures.happened()));
+		failures.attempt(() -> preparation.finish(successful && !processes.failed() && !failures.happened()));
+		failures.rethrow();
 	}
 
 	private List<ProcessSpec> orderedProcesses() {
 		return startupOrder.stream().flatMap(List::stream).toList();
 	}
 
-	private void attempt(Runnable action, List<Throwable> failures) {
-		try {
-			action.run();
-		} catch (RuntimeException | Error failure) {
-			failures.add(failure);
-		}
-	}
 	private interface CompleteStartup {
 		void startAll();
 	}

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.player.library.mcprotocol.CleanupFailures;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerCapabilities;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerOptions;
@@ -115,20 +116,8 @@ final class McProtocolWorker<S> implements AutoCloseable {
 	public void close() {
 		running = false;
 		Throwable failure = null;
-		for (McProtocolPlayer<S> player : players.values()) {
-			try {
-				player.close();
-			} catch (RuntimeException | Error exception) {
-				if (failure == null) {
-					failure = exception;
-					continue;
-				}
-
-				if (failure != exception) failure.addSuppressed(exception);
-			}
-		}
+		for (McProtocolPlayer<S> player : players.values()) failure = CleanupFailures.attempt(player::close, failure);
 		players.clear();
-		if (failure instanceof RuntimeException exception) throw exception;
-		if (failure instanceof Error error) throw error;
+		CleanupFailures.rethrow(failure);
 	}
 }

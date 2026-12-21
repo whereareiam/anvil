@@ -43,17 +43,10 @@ public interface Subscription extends AutoCloseable {
 	static @NotNull Subscription all(@NotNull List<? extends Subscription> subscriptions) {
 		List<Subscription> owned = List.copyOf(subscriptions);
 		return () -> {
-			RuntimeException failure = null;
-			for (Subscription subscription : owned) {
-				try {
-					subscription.close();
-				} catch (RuntimeException closing) {
-					if (failure == null) failure = closing;
-					else failure.addSuppressed(closing);
-				}
-			}
-
-			if (failure != null) throw failure;
+			Throwable failure = null;
+			for (Subscription subscription : owned)
+				failure = CleanupFailures.attempt(subscription::close, failure);
+			CleanupFailures.rethrow(failure);
 		};
 	}
 }

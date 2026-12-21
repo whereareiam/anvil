@@ -18,6 +18,7 @@ import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import me.whereareiam.anvil.player.api.worker.NativeSessions;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.SessionPort;
+import me.whereareiam.anvil.player.library.mcprotocol.CleanupFailures;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
@@ -118,20 +119,11 @@ final class McProtocolPlayer<S> implements PlayerBindingContext, AutoCloseable {
 	 * @return capabilities bound for this player and those unavailable to it
 	 */
 	@NotNull WorkerPlayerCapabilities initialize() {
-		try {
-			bindings = capabilities.bind(this, protocols);
-			return WorkerPlayerCapabilities.builder()
-					.capabilities(capabilities.capabilities())
-					.unavailable(capabilities.unavailable())
-					.build();
-		} catch (RuntimeException | Error failure) {
-			try {
-				close();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure != cleanup) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		bindings = CleanupFailures.undoing(this::close, () -> capabilities.bind(this, protocols));
+		return WorkerPlayerCapabilities.builder()
+				.capabilities(capabilities.capabilities())
+				.unavailable(capabilities.unavailable())
+				.build();
 	}
 
 	@NotNull JsonNode execute(@NotNull String operation, @NotNull JsonNode arguments) {

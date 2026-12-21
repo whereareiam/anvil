@@ -181,7 +181,7 @@ final class CapabilitySimulatedPlayer implements SimulatedPlayer {
 
 	@RequiredArgsConstructor
 	private final class Context implements ProtocolPlayerCapabilityContext {
-		private final CapabilityContext<PlayerCapability> capabilities;
+		private final @NotNull CapabilityContext<PlayerCapability> capabilities;
 
 		@Override
 		public @NotNull String playerName() {

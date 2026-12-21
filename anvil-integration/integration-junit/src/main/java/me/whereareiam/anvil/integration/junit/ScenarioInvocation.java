@@ -78,23 +78,30 @@ final class ScenarioInvocation implements AutoCloseable {
 		this.outcome = outcome;
 		this.resources = resources;
 
-		ScenarioContext prepared;
-		try {
-			prepared = engine.prepare(scenario);
-		} catch (ScenarioRequirementsException refused) {
-			try (resources) { throw requirements.refuse(refused); }
-		} catch (RuntimeException | Error failure) {
-			try (resources) { throw failure; }
-		}
-
-		try {
-			accounts = requirement == null ? null : requirement.satisfy(prepared.accounts());
-			prepared.start();
-		} catch (RuntimeException | Error failure) {
-			// A scenario that failed to start has finished itself; one that was never started ends normally.
-			try (resources; prepared) { throw failure; }
-		}
+		ScenarioContext prepared = CleanupFailures.undoing(resources::close, () -> prepare(engine, scenario, requirements));
+		// A scenario that failed to start has finished itself; one that was never started ends normally.
+		CleanupFailures.Cleanup abandon = () -> close(prepared, resources);
+		accounts = requirement == null ? null : CleanupFailures.undoing(abandon, () -> requirement.satisfy(prepared.accounts()));
+		CleanupFailures.undoing(abandon, prepared::start);
 		context = prepared;
+	}
+
+	private static ScenarioContext prepare(ScenarioEngine engine, AnvilScenario scenario, RequirementMode requirements) {
+		try {
+			return engine.prepare(scenario);
+		} catch (ScenarioRequirementsException refused) {
+			throw requirements.refuse(refused);
+		}
+	}
+
+	/**
+	 * Finishes a scenario that failed to start, then the objects its factory handed over, each even when the other
+	 * fails.
+	 */
+	private static void close(ScenarioContext prepared, OwnedResources resources) {
+		Throwable failure = CleanupFailures.attempt(prepared::close, null);
+		failure = CleanupFailures.attempt(resources::close, failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	/**
@@ -109,12 +116,10 @@ final class ScenarioInvocation implements AutoCloseable {
 	}
 
 	void register(@NotNull Consumer<ScenarioInvocation> registration) {
-		try {
-			registration.accept(this);
-		} catch (RuntimeException | Error failure) {
+		CleanupFailures.undoing(() -> {
 			registrationFailed = true;
-			try (this) { throw failure; }
-		}
+			close();
+		}, () -> registration.accept(this));
 	}
 
 	@Override

@@ -10,6 +10,7 @@ import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.process.ContainerImage;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.docker.CleanupFailures;
 import me.whereareiam.anvil.environment.execution.docker.DockerContainerFactory;
 import me.whereareiam.anvil.environment.execution.docker.DockerEngine;
 import me.whereareiam.anvil.environment.execution.docker.DockerNetwork;
@@ -140,30 +141,18 @@ final class DockerExecutionSession implements ExecutionSession {
 		if (closed) return;
 		closed = true;
 
-		RuntimeException failure = null;
+		Throwable failure = null;
 		for (ProcessTarget target : targets.reversed())
-			failure = close(target::close, failure);
+			failure = CleanupFailures.attempt(target::close, failure);
 
-		failure = close(dockerNetwork::close, failure);
-		failure = close(docker::close, failure);
-		failure = close(this::releasePorts, failure);
-
-		if (failure != null) throw failure;
+		failure = CleanupFailures.attempt(dockerNetwork::close, failure);
+		failure = CleanupFailures.attempt(docker::close, failure);
+		failure = CleanupFailures.attempt(this::releasePorts, failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	private void releasePorts() {
 		ports.forEach(services.ports()::release);
 		ports.clear();
-	}
-
-	private static RuntimeException close(Runnable action, RuntimeException failure) {
-		try {
-			action.run();
-		} catch (RuntimeException cleanup) {
-			if (failure == null) return cleanup;
-			failure.addSuppressed(cleanup);
-		}
-
-		return failure;
 	}
 }

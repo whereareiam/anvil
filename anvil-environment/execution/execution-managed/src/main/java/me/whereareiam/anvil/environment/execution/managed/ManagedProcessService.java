@@ -38,14 +38,8 @@ public final class ManagedProcessService {
 	 */
 	public @NotNull ProcessGroup start(@NotNull ExecutionPlan plan, @NotNull ExecutionPreparation preparation) {
 		ProcessGroup group = prepare(plan, preparation, null);
-		try {
-			group.startAll();
-			return group;
-		} catch (RuntimeException | Error failure) {
-			try { group.finish(false); }
-			catch (RuntimeException | Error cleanup) { if (cleanup != failure) failure.addSuppressed(cleanup); }
-			throw failure;
-		}
+		FirstFailure.undoing(() -> group.finish(false), group::startAll);
+		return group;
 	}
 
 	/**
@@ -66,19 +60,12 @@ public final class ManagedProcessService {
 		for (ProcessSpec process : plan.processes())
 			if (process.executionProviderId() != null)
 				used.put(process.executionProviderId(), provider(process.executionProviderId()));
+
 		List<List<ProcessSpec>> order = startupOrder(plan);
 		ManagedProcessGroup group = new ManagedProcessGroup(plan, used, preparation, order, observer);
-		try {
-			group.prepare();
-			return group;
-		} catch (RuntimeException | Error failure) {
-			try {
-				group.finish(false);
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		FirstFailure.undoing(() -> group.finish(false), group::prepare);
+
+		return group;
 	}
 
 	/**

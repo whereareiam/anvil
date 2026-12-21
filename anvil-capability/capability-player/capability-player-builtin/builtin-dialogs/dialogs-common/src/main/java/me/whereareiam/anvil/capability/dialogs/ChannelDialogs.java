@@ -319,7 +319,7 @@ final class ChannelDialogs implements Dialogs {
 	 */
 	@RequiredArgsConstructor
 	private final class Watch implements DialogWatch {
-		private final HistoryCursor<Dialog> cursor;
+		private final @NotNull HistoryCursor<Dialog> cursor;
 
 		@Override
 		public @NotNull Dialog shown(@NotNull Predicate<Dialog> matcher, @NotNull Duration timeout) {

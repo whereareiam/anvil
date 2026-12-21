@@ -1,5 +1,9 @@
 package me.whereareiam.anvil.environment.execution.docker.image;
 
+import com.github.dockerjava.api.DockerClient;
+import com.github.dockerjava.core.DefaultDockerClientConfig;
+import com.github.dockerjava.core.DockerClientImpl;
+import com.github.dockerjava.zerodep.ZerodepDockerHttpClient;
 import me.whereareiam.anvil.api.exception.JavaVersionMismatchException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
@@ -12,9 +16,12 @@ import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePrepar
 import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import me.whereareiam.anvil.environment.execution.managed.process.PortSelection;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -23,8 +30,22 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DockerImageResolverTest {
+	private static final String DOCKER_HOST = "unix:///var/run/docker.sock";
+
+	/**
+	 * A client that is never asked anything: validation reaches no Docker daemon.
+	 */
+	private final DockerClient unused = DockerClientImpl.getInstance(
+			DefaultDockerClientConfig.createDefaultConfigBuilder().withDockerHost(DOCKER_HOST).build(),
+			new ZerodepDockerHttpClient.Builder().dockerHost(URI.create(DOCKER_HOST)).build());
+
 	@TempDir
 	Path directory;
+
+	@AfterEach
+	void closeClient() throws IOException {
+		unused.close();
+	}
 
 	@Test
 	void namesTheImageMappingAsTheRemedyForAnImageWithAnotherJava() {
@@ -70,7 +91,7 @@ class DockerImageResolverTest {
 		);
 		DockerExecutionSettings settings = DockerExecutionSettings.builder().image("temurin:21", "eclipse-temurin:17-jdk").build();
 
-		return new DockerImageResolver(ExecutionContext.builder().build(), services, null, settings);
+		return new DockerImageResolver(ExecutionContext.builder().build(), services, new DockerImageClient(unused), settings);
 	}
 
 	private ProcessRequest request() {

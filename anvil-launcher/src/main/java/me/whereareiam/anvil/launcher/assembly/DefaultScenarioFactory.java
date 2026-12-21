@@ -11,6 +11,7 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
 import me.whereareiam.anvil.api.scenario.ScenarioObserver;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;
 import me.whereareiam.anvil.engine.scenario.RunningScenario;
 import me.whereareiam.anvil.launcher.adapter.process.ScenarioPlatforms;
@@ -86,35 +87,21 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 		AgentDirectory reachable = lease.agents(agents);
 		ScenarioPlatforms platforms = new ScenarioPlatforms(reachable);
 
-		ProcessCapabilityRuntime capabilities;
-		ProtocolPlayerComposer composer;
-		ProcessGroup processes;
-		try {
-			capabilities = ProcessComposition.discover(own, agents, platforms);
-			composer = PlayerComposition.create(players.scenarioLibraries(plan.scenario()));
-			processes = lease.join(execution.prepare(own, agents, capabilities, observer, lease.addresses()));
-		} catch (RuntimeException | Error failure) {
-			try {
-				lease.release(true);
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		CleanupFailures.Cleanup releaseLease = () -> lease.release(true);
+		ProcessCapabilityRuntime capabilities = CleanupFailures.undoing(releaseLease,
+				() -> ProcessComposition.discover(own, agents, platforms));
+		ProtocolPlayerComposer composer = CleanupFailures.undoing(releaseLease,
+				() -> PlayerComposition.create(players.scenarioLibraries(plan.scenario())));
+		ProcessGroup prepared = CleanupFailures.undoing(releaseLease,
+				() -> lease.join(execution.prepare(own, agents, capabilities, observer, lease.addresses())));
 
-		try {
-			processes = capabilities.bind(processes);
+		ProcessGroup processes = CleanupFailures.undoing(() -> prepared.finish(false), () -> capabilities.bind(prepared));
+
+		return CleanupFailures.undoing(() -> processes.finish(false), () -> {
 			lease.announce(observer);
 			var manager = players.open(plan.scenario(), processes, composer, execution.preservesClientAddress(plan));
 
 			return new RunningScenario(plan.scenario(), processes, manager);
-		} catch (RuntimeException | Error failure) {
-			try {
-				processes.finish(false);
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		});
 	}
 }

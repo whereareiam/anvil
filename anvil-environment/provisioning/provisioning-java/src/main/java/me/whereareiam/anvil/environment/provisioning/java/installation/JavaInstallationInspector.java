@@ -28,11 +28,11 @@ public final class JavaInstallationInspector {
 	private final Map<String, JavaDistributionDescriptor> distributions;
 	private final Map<Path, String> properties = new ConcurrentHashMap<>();
 
-	public JavaInstallationInspector(Map<String, JavaDistributionDescriptor> distributions) {
+	public JavaInstallationInspector(@NotNull Map<String, JavaDistributionDescriptor> distributions) {
 		this.distributions = Map.copyOf(distributions);
 	}
 
-	public JavaInstallation inspect(@NotNull String properties, @NotNull Path executable) {
+	public @NotNull JavaInstallation inspect(@NotNull String properties, @NotNull Path executable) {
 		Path path = executable.toAbsolutePath().normalize();
 		this.properties.put(path, properties);
 		String version = property(properties, "java.version");
@@ -45,14 +45,14 @@ public final class JavaInstallationInspector {
 				.build();
 	}
 
-	public String describe(@NotNull Path executable) {
+	public @NotNull String describe(@NotNull Path executable) {
 		Path path = executable.toAbsolutePath().normalize();
 		if (!properties.containsKey(path)) inspect(path);
 
 		return properties.get(path);
 	}
 
-	public JavaInstallation require(@NotNull Path executable, @NotNull JavaRequirement requirement) {
+	public @NotNull JavaInstallation require(@NotNull Path executable, @NotNull JavaRequirement requirement) {
 		JavaInstallation installation = installation(executable);
 		validate(installation, requirement);
 		return installation;
@@ -65,11 +65,11 @@ public final class JavaInstallationInspector {
 	 * @return its identity
 	 * @throws ProvisioningException when it cannot be run or inspected
 	 */
-	public JavaInstallation installation(@NotNull Path executable) {
+	public @NotNull JavaInstallation installation(@NotNull Path executable) {
 		return installations.computeIfAbsent(executable.toAbsolutePath().normalize(), this::inspect);
 	}
 
-	public boolean matches(Path executable, JavaRequirement requirement) {
+	public boolean matches(@NotNull Path executable, @NotNull JavaRequirement requirement) {
 		if (!Files.isExecutable(executable)) return false;
 
 		try {
@@ -128,7 +128,7 @@ public final class JavaInstallationInspector {
 		}
 	}
 
-	public void validate(JavaInstallation installation, JavaRequirement requirement) {
+	public void validate(@NotNull JavaInstallation installation, @NotNull JavaRequirement requirement) {
 		int feature = featureVersion(requirement);
 		if (installation.featureVersion() != feature)
 			throw new JavaVersionMismatchException("Java at " + installation.executable() + " is Java " + installation.version()

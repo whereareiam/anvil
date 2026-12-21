@@ -17,30 +17,23 @@ public final class JsonLineAgentServerProvider implements AgentServerProvider {
 	public @NotNull AgentServer start(@NotNull PlatformAgent agent, @NotNull Consumer<String> logger) {
 		AgentExtensionLoader extensions = new AgentExtensionLoader(
 				Path.of("plugins", "anvil-agent-extensions"), agent.getClass().getClassLoader());
-		try {
-			AgentServer server = new PlatformAgentServer(agent, extensions.providers(), logger);
-			return new AgentServer() {
-				@Override
-				public @NotNull PlayerEvents playerEvents() {
-					return server.playerEvents();
-				}
+		AgentServer server = CleanupFailures.undoing(extensions::close,
+				() -> new PlatformAgentServer(agent, extensions.providers(), logger));
 
-				@Override
-				public void close() {
-					try {
-						server.close();
-					} finally {
-						extensions.close();
-					}
-				}
-			};
-		} catch (RuntimeException | Error failure) {
-			try {
-				extensions.close();
-			} catch (RuntimeException closeFailure) {
-				failure.addSuppressed(closeFailure);
+		return new AgentServer() {
+			@Override
+			public @NotNull PlayerEvents playerEvents() {
+				return server.playerEvents();
 			}
-			throw failure;
-		}
+
+			@Override
+			public void close() {
+				try {
+					server.close();
+				} finally {
+					extensions.close();
+				}
+			}
+		};
 	}
 }

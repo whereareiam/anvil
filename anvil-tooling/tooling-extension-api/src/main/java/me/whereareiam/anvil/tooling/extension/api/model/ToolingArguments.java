@@ -11,7 +11,7 @@ import java.util.NoSuchElementException;
  * Immutable validated scalar inputs supplied to a tooling handler.
  */
 public final class ToolingArguments {
-	private final Map<String, String> values;
+	private final @NotNull Map<String, String> values;
 
 	/**
 	 * Copies validated inputs so handlers cannot mutate the request.

@@ -165,15 +165,12 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 			throw new IllegalArgumentException("Simulated player '" + name + "' already exists");
 		}
 
-		try {
-			return create(options.toBuilder()
-					.protocolLibrary(lease.account().libraryId())
-					.login(PlayerLogin.account(login.authentication(), lease.account().accountId())).build());
-		} catch (RuntimeException | Error failure) {
+		return CleanupFailures.undoing(() -> {
 			accountReturns.remove(name, returnLease);
 			lease.close();
-			throw failure;
-		}
+		}, () -> create(options.toBuilder()
+				.protocolLibrary(lease.account().libraryId())
+				.login(PlayerLogin.account(login.authentication(), lease.account().accountId())).build()));
 	}
 
 	@Override
@@ -204,11 +201,9 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 		ProtocolLibrary library = libraries.apply(selection.library());
 		Runnable directReturn = reserveDirectly(options);
 
-		ProtocolPlayer driven = null;
-		SimulatedPlayer player;
-		try {
-			// Creation can fail after the account is marked in use, for example when a token refresh fails.
-			driven = library.create(PlayerRequest.builder()
+		// Creation can fail after the account is marked in use, for example when a token refresh fails.
+		SimulatedPlayer player = CleanupFailures.undoing(() -> returnDirectly(options.name(), directReturn), () -> {
+			ProtocolPlayer driven = library.create(PlayerRequest.builder()
 					.name(options.name())
 					.login(options.login())
 					.clientVersion(version)
@@ -216,17 +211,13 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 					.client(options.client())
 					.connection(gameConnection)
 					.build());
-			player = playerComposer.compose(
+			return CleanupFailures.undoing(driven::destroy, () -> playerComposer.compose(
 					driven,
 					connection.toBuilder().target(targetName).build(),
 					options.metadata(),
 					destroyed -> forget(options.name(), destroyed)
-			);
-		} catch (RuntimeException | Error failure) {
-			if (directReturn != null && accountReturns.remove(options.name(), directReturn)) directReturn.run();
-			if (driven != null) destroyAfterFailure(driven, failure);
-			throw failure;
-		}
+			));
+		});
 
 		players.put(options.name(), player);
 
@@ -241,6 +232,13 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 			throw new ScenarioValidationException("Player '" + options.name() + "' declares the language '"
 					+ options.language() + "'; a Minecraft language code has lowercase letters with an optional "
 					+ "region, such as ru_ru");
+	}
+
+	/**
+	 * Returns an account reserved directly for a player that could not be created, unless nothing was reserved.
+	 */
+	private void returnDirectly(@NotNull String name, @Nullable Runnable directReturn) {
+		if (directReturn != null && accountReturns.remove(name, directReturn)) directReturn.run();
 	}
 
 	/**
@@ -286,23 +284,13 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 	@Override
 	public synchronized void destroyAll() {
 		Throwable failure = null;
-		for (SimulatedPlayer player : all())
-			try {
-				player.destroy();
-			} catch (RuntimeException | Error exception) {
-				if (failure == null) {
-					failure = exception;
-					continue;
-				}
-				if (failure != exception)
-					failure.addSuppressed(exception);
-			}
+		for (SimulatedPlayer player : all()) failure = CleanupFailures.attempt(player::destroy, failure);
 
 		players.clear();
-		accountReturns.values().forEach(Runnable::run);
+		for (Runnable accountReturn : List.copyOf(accountReturns.values()))
+			failure = CleanupFailures.attempt(accountReturn, failure);
 		accountReturns.clear();
-		if (failure instanceof Error error) throw error;
-		if (failure != null) throw (RuntimeException) failure;
+		CleanupFailures.rethrow(failure);
 	}
 
 	/**
@@ -317,14 +305,6 @@ final class RunningPlayerManager implements PlayerManager, AccountManager {
 			destroyAll();
 		} finally {
 			onClosed.accept(this);
-		}
-	}
-
-	private static void destroyAfterFailure(@NotNull ProtocolPlayer driven, @NotNull Throwable failure) {
-		try {
-			driven.destroy();
-		} catch (RuntimeException | Error cleanup) {
-			if (cleanup != failure) failure.addSuppressed(cleanup);
 		}
 	}
 

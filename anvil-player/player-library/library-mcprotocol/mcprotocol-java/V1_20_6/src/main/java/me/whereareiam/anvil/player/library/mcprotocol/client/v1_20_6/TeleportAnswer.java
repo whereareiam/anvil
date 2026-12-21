@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
  */
 @RequiredArgsConstructor
 public final class TeleportAnswer implements PacketAnswers<Session, Packet> {
-	private final ClientListener<? super Session> listener;
+	private final @NotNull ClientListener<? super Session> listener;
 
 	@Override
 	public void answer(@NotNull Session session, @NotNull Packet packet) {

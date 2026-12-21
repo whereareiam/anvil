@@ -127,7 +127,7 @@ public final class WorkerExtensions {
 			@NotNull WorkerProtocols protocols
 	) {
 		var bindings = new PlayerBindings();
-		try {
+		return CleanupFailures.undoing(bindings::close, () -> {
 			for (WorkerExtension extension : List.copyOf(extensions.values())) {
 				String failure = bindings.bind(extension, player, protocols);
 				if (failure == null) continue;
@@ -139,15 +139,7 @@ public final class WorkerExtensions {
 
 			bindings.installing = false;
 			return bindings;
-		} catch (RuntimeException | Error failure) {
-			try {
-				bindings.close();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure != cleanup) failure.addSuppressed(cleanup);
-			}
-
-			throw failure;
-		}
+		});
 	}
 
 	/**
@@ -208,13 +200,9 @@ public final class WorkerExtensions {
 			var scope = new ExtensionScope(player, protocols);
 			WorkerBinding binding;
 			try {
-				binding = extension.bind(scope, scope);
+				binding = CleanupFailures.undoing(scope::discard, () -> extension.bind(scope, scope));
 			} catch (LinkageError | ServiceConfigurationError | ProtocolUnavailableException failure) {
-				scope.discard(null);
 				return reason(failure);
-			} catch (RuntimeException | Error failure) {
-				scope.discard(failure);
-				throw failure;
 			}
 
 			scope.open = false;
@@ -244,25 +232,12 @@ public final class WorkerExtensions {
 		@Override
 		public void close() {
 			Throwable failure = null;
-			for (WorkerBinding binding : bindings.reversed()) {
-				try {
-					binding.close();
-				} catch (RuntimeException | Error cleanup) {
-					if (failure == null) {
-						failure = cleanup;
-						continue;
-					}
-
-					if (cleanup != failure) failure.addSuppressed(cleanup);
-				}
-			}
+			for (WorkerBinding binding : bindings.reversed()) failure = CleanupFailures.attempt(binding::close, failure);
 
 			bindings.clear();
 			operations.clear();
 			installing = false;
-
-			if (failure instanceof RuntimeException exception) throw exception;
-			if (failure instanceof Error error) throw error;
+			CleanupFailures.rethrow(failure);
 		}
 
 		/**
@@ -271,8 +246,8 @@ public final class WorkerExtensions {
 		 */
 		@RequiredArgsConstructor
 		private final class ExtensionScope implements PlayerBindingContext, OperationRegistry {
-			private final PlayerBindingContext player;
-			private final WorkerProtocols protocols;
+			private final @NotNull PlayerBindingContext player;
+			private final @NotNull WorkerProtocols protocols;
 			private final Map<String, WorkerOperation<?, ?>> pending = new LinkedHashMap<>();
 			private final List<Subscription> subscriptions = new ArrayList<>();
 			private boolean open = true;
@@ -289,17 +264,14 @@ public final class WorkerExtensions {
 				if (duplicate) throw new IllegalStateException("Duplicate worker operation: " + id);
 			}
 
-			private void discard(@Nullable Throwable failure) {
+			private void discard() {
 				open = false;
 				pending.clear();
-				for (Subscription subscription : subscriptions.reversed()) {
-					try {
-						subscription.close();
-					} catch (RuntimeException | Error cleanup) {
-						if (failure != null && failure != cleanup) failure.addSuppressed(cleanup);
-					}
-				}
+				Throwable failure = null;
+				for (Subscription subscription : subscriptions.reversed())
+					failure = CleanupFailures.attempt(subscription::close, failure);
 				subscriptions.clear();
+				CleanupFailures.rethrow(failure);
 			}
 
 			private void track(Subscription subscription) {
@@ -381,8 +353,8 @@ public final class WorkerExtensions {
 		 */
 		@RequiredArgsConstructor
 		private final class ScopedSessions<T> implements NativeSessions<T> {
-			private final NativeSessions<T> sessions;
-			private final ExtensionScope scope;
+			private final @NotNull NativeSessions<T> sessions;
+			private final @NotNull ExtensionScope scope;
 
 			@Override
 			public @NotNull T current() {

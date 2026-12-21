@@ -24,15 +24,15 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 public final class DockerImageTarget implements ProcessTarget {
-	private final DockerContainerFactory docker;
+	private final @NotNull DockerContainerFactory docker;
 
-	private final String network;
-	private final String alias;
-	private final ProcessRequest request;
+	private final @NotNull String network;
+	private final @NotNull String alias;
+	private final @NotNull ProcessRequest request;
 	/**
 	 * Host addresses of the container's ports, by container port, in their declared order.
 	 */
-	private final Map<Integer, InetSocketAddress> published;
+	private final @NotNull Map<Integer, InetSocketAddress> published;
 	/**
 	 * The containers' CPU weight, or null for Docker's default.
 	 */

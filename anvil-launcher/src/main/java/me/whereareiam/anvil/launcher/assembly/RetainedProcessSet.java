@@ -7,6 +7,7 @@ import lombok.experimental.Delegate;
 import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.launcher.adapter.process.ScenarioPlatforms;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import org.jetbrains.annotations.NotNull;
@@ -41,20 +42,14 @@ public final class RetainedProcessSet implements ProcessGroup {
 	static @NotNull RetainedProcessSet start(@NotNull PlatformPlan plan, @NotNull ProcessLauncher execution) {
 		var agents = new ScenarioAgentDirectory();
 		var capabilities = ProcessComposition.discover(plan, agents, new ScenarioPlatforms(agents));
-		ProcessGroup processes = execution.prepare(plan, agents, capabilities, null, Map.of());
-		try {
-			processes = capabilities.bindRetained(processes);
+		ProcessGroup prepared = execution.prepare(plan, agents, capabilities, null, Map.of());
+		ProcessGroup processes = CleanupFailures.undoing(() -> prepared.finish(false), () -> capabilities.bindRetained(prepared));
+
+		return CleanupFailures.undoing(() -> processes.finish(false), () -> {
 			processes.startAll();
 
 			return new RetainedProcessSet(plan, processes, agents, capabilities);
-		} catch (RuntimeException | Error failure) {
-			try {
-				processes.finish(false);
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		});
 	}
 
 	/**

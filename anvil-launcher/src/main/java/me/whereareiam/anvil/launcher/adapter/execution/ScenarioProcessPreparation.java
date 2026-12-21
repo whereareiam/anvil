@@ -12,12 +12,12 @@ import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
 import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPreparation;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedProcess;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
-import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorkspace;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.AssetRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceLayout;
@@ -87,39 +87,34 @@ public final class ScenarioProcessPreparation implements ExecutionPreparation {
 				.providerDefaults(planned.defaultCaches())
 				.text(addresses)
 				.build());
-		try {
-			var jar = platforms.resolve(planned, request);
-			var command = JavaCommand.builder()
-					.jar(jar)
-					.memoryMegabytes(declaration.memoryMegabytes())
-					.jvmArguments(planned.jvmArguments().stream().map(addresses).toList())
-					.arguments(planned.programArguments().stream().map(addresses).toList())
-					.build();
 
-			return new PreparedPlatformProcess(
-					planned,
-					request,
-					platforms,
-					workspace,
-					() -> refresh(planned.workspace()),
-					command,
-					target,
-					connections,
-					planned.agent() ? agents.register(declaration.name()) : null,
-					capabilities == null ? null : () -> capabilities.initialize(declaration.name()),
-					capabilities == null ? null : capabilities.owner(declaration.name())
-			);
-		} catch (IOException failure) {
-			ProvisioningException contextual = new ProvisioningException(
-					"Could not prepare process '" + declaration.name() + "'",
-					failure
-			);
-			rollback(workspace, contextual);
-			throw contextual;
-		} catch (RuntimeException | Error failure) {
-			rollback(workspace, failure);
-			throw failure;
-		}
+		return CleanupFailures.undoing(() -> workspace.finish(false), () -> {
+			try {
+				var jar = platforms.resolve(planned, request);
+				var command = JavaCommand.builder()
+						.jar(jar)
+						.memoryMegabytes(declaration.memoryMegabytes())
+						.jvmArguments(planned.jvmArguments().stream().map(addresses).toList())
+						.arguments(planned.programArguments().stream().map(addresses).toList())
+						.build();
+
+				return new PreparedPlatformProcess(
+						planned,
+						request,
+						platforms,
+						workspace,
+						() -> refresh(planned.workspace()),
+						command,
+						target,
+						connections,
+						planned.agent() ? agents.register(declaration.name()) : null,
+						capabilities == null ? null : () -> capabilities.initialize(declaration.name()),
+						capabilities == null ? null : capabilities.owner(declaration.name())
+				);
+			} catch (IOException failure) {
+				throw new ProvisioningException("Could not prepare process '" + declaration.name() + "'", failure);
+			}
+		});
 	}
 
 	/**
@@ -160,13 +155,5 @@ public final class ScenarioProcessPreparation implements ExecutionPreparation {
 	public void finish(boolean successful) {
 		workspaces.finishRunDirectory(workbench.workDirectory(), layout.runDirectory(),
 				successful, options.keepFailedWorkspaces());
-	}
-
-	private void rollback(@NotNull PreparedWorkspace workspace, @NotNull Throwable failure) {
-		try {
-			workspace.finish(false);
-		} catch (RuntimeException | Error cleanup) {
-			if (cleanup != failure) failure.addSuppressed(cleanup);
-		}
 	}
 }

@@ -47,18 +47,12 @@ public final class AnvilEngineBuilder implements EngineBuilder {
 		Registration registration = new Registration();
 
 		try {
-			for (EngineExtension extension : extensions)
-				extension.install(registration);
+			return CleanupFailures.undoing(registration::close, () -> {
+				for (EngineExtension extension : extensions)
+					extension.install(registration);
 
-			return registration.build(options, scenarioFactory);
-		} catch (RuntimeException | Error failure) {
-			try {
-				registration.close();
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-
-			throw failure;
+				return registration.build(options, scenarioFactory);
+			});
 		} finally {
 			extensions.clear();
 		}
@@ -105,7 +99,7 @@ public final class AnvilEngineBuilder implements EngineBuilder {
 			closed = true;
 
 			try {
-				EngineResources.close(resources.reversed());
+				CleanupFailures.closeAll(resources.reversed());
 			} finally {
 				resources.clear();
 				extensions.clear();

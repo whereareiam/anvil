@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
+import me.whereareiam.anvil.environment.execution.docker.DockerCalls;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -20,12 +22,12 @@ import java.util.concurrent.TimeUnit;
  */
 @RequiredArgsConstructor
 public final class Container {
-	private final DockerClient client;
+	private final @NotNull DockerClient client;
 	/**
 	 * The Docker identifier for this container.
 	 */
 	@Getter
-	private final String id;
+	private final @NotNull String id;
 
 	/**
 	 * Stops the container, escalating to SIGKILL when requested.
@@ -71,7 +73,7 @@ public final class Container {
 	 * @param command the command and its arguments
 	 * @return its exit code and output
 	 */
-	public RunningContainer.CommandResult execute(Duration timeout, String... command) {
+	public @NotNull RunningContainer.CommandResult execute(@NotNull Duration timeout, @NotNull String @NotNull ... command) {
 		String exec = client.execCreateCmd(id)
 				.withCmd(command)
 				.withAttachStdout(true)
@@ -101,28 +103,27 @@ public final class Container {
 
 	/**
 	 * Starts this container.
+	 *
+	 * @throws ProvisioningException when Docker cannot start it
 	 */
 	public void start() {
-		client.startContainerCmd(id).exec();
+		DockerCalls.run("Could not start Docker container " + id, () -> client.startContainerCmd(id).exec());
 	}
 
 	/**
 	 * Waits until this container exits or the bounded wait expires.
+	 *
+	 * @throws ProvisioningException when Docker cannot wait for it, the wait expires or is interrupted
 	 */
 	public void awaitExit() {
 		try {
-			if (!client.waitContainerCmd(id)
+			boolean exited = DockerCalls.call("Could not wait for Docker container " + id, () -> client.waitContainerCmd(id)
 					.exec(new ResultCallback.Adapter<WaitResponse>() {})
-					.awaitCompletion(5, TimeUnit.MINUTES))
-				throw new ProvisioningException("Timed out waiting for Docker container " + id);
+					.awaitCompletion(5, TimeUnit.MINUTES));
+			if (!exited) throw new ProvisioningException("Timed out waiting for Docker container " + id);
 		} catch (InterruptedException failure) {
 			Thread.currentThread().interrupt();
 			throw new ProvisioningException("Interrupted waiting for Docker container " + id, failure);
-		} catch (ProvisioningException failure) {
-			throw failure;
-		} catch (RuntimeException failure) {
-			throw new ProvisioningException("Could not wait for Docker container " + id, failure);
 		}
 	}
-
 }

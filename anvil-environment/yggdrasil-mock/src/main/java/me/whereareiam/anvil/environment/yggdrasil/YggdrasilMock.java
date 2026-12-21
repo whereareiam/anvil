@@ -295,7 +295,7 @@ public final class YggdrasilMock implements AutoCloseable {
 	}
 
 	private interface Endpoint {
-		Response answer(HttpExchange exchange) throws IOException;
+		@NotNull Response answer(@NotNull HttpExchange exchange) throws IOException;
 	}
 
 	private record Response(int status, byte[] body) {

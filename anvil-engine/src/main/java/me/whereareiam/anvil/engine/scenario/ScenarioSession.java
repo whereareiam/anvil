@@ -12,6 +12,7 @@ import me.whereareiam.anvil.api.process.ScenarioProcesses;
 import me.whereareiam.anvil.api.scenario.ScenarioAttachment;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioExtension;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -74,18 +75,16 @@ public final class ScenarioSession implements ScenarioContext {
 
 		// Runs outside the monitor, so another thread can finish the scenario and cancel a slow startup.
 		try {
-			context.start();
-			if (!firstStart) return;
+			CleanupFailures.undoing(() -> finish(false), () -> {
+				context.start();
+				if (!firstStart) return;
 
-			for (ScenarioExtension extension : extensions) attach(extension);
-			executeSetup();
-			synchronized (this) {
-				initialized = true;
-			}
-		} catch (RuntimeException | Error failure) {
-			try { finish(false); }
-			catch (RuntimeException | Error cleanup) { if (cleanup != failure) failure.addSuppressed(cleanup); }
-			throw failure;
+				for (ScenarioExtension extension : extensions) attach(extension);
+				executeSetup();
+				synchronized (this) {
+					initialized = true;
+				}
+			});
 		} finally {
 			synchronized (this) {
 				initializing = false;
@@ -132,20 +131,16 @@ public final class ScenarioSession implements ScenarioContext {
 	}
 
 	private void release(boolean successful) {
-		List<Throwable> failures = new ArrayList<>();
-		for (ScenarioAttachment attachment : attachments.reversed())
-			attempt(() -> attachment.finish(successful && failures.isEmpty()), failures);
+		Throwable failure = null;
+		for (ScenarioAttachment attachment : attachments.reversed()) {
+			boolean completed = successful && failure == null;
+			failure = CleanupFailures.attempt(() -> attachment.finish(completed), failure);
+		}
 
 		attachments.clear();
-		attempt(() -> context.finish(successful && failures.isEmpty()), failures);
-		if (failures.isEmpty()) return;
-
-		Throwable first = failures.getFirst();
-		for (Throwable failure : failures.subList(1, failures.size()))
-			if (failure != first) first.addSuppressed(failure);
-
-		if (first instanceof Error error) throw error;
-		throw (RuntimeException) first;
+		boolean completed = successful && failure == null;
+		failure = CleanupFailures.attempt(() -> context.finish(completed), failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	private void attach(ScenarioExtension extension) {
@@ -157,14 +152,11 @@ public final class ScenarioSession implements ScenarioContext {
 			}
 		}
 
-		IllegalStateException failure = new IllegalStateException("Scenario was closed while installing an extension");
-		try {
-			attachment.finish(false);
-		} catch (RuntimeException | Error cleanup) {
-			if (!cleanup.equals(failure)) failure.addSuppressed(cleanup);
-		}
-
-		throw failure;
+		Throwable failure = CleanupFailures.attempt(
+				() -> attachment.finish(false),
+				new IllegalStateException("Scenario was closed while installing an extension")
+		);
+		CleanupFailures.rethrow(failure);
 	}
 
 	private void executeSetup() {
@@ -181,14 +173,6 @@ public final class ScenarioSession implements ScenarioContext {
 			throw failure;
 		} catch (Exception failure) {
 			throw new ScenarioStartupException(scenario.name(), "Setup failed for scenario '" + scenario.name() + "'", failure);
-		}
-	}
-
-	private void attempt(Runnable action, List<Throwable> failures) {
-		try {
-			action.run();
-		} catch (RuntimeException | Error failure) {
-			failures.add(failure);
 		}
 	}
 }

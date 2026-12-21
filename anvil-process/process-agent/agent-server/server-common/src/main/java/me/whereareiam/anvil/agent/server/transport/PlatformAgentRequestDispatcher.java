@@ -101,7 +101,7 @@ final class PlatformAgentRequestDispatcher {
 
 	@RequiredArgsConstructor
 	private final class Registration implements AgentOperationRegistry {
-		private final String namespace;
+		private final @NotNull String namespace;
 		private final Thread owner = Thread.currentThread();
 		private boolean active = true;
 

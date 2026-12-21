@@ -213,20 +213,10 @@ final class AgentWorlds implements Worlds {
 
 		try {
 			Set<String> loaded = worlds().stream().map(ServerWorld::key).collect(Collectors.toSet());
-			RuntimeException failure = null;
-			for (String key : keys) {
-				if (!loaded.contains(key)) continue;
-
-				try {
-					deleteCreated(key);
-				} catch (ChannelUnavailableException stopped) {
-					throw stopped;
-				} catch (RuntimeException refused) {
-					if (failure == null) failure = refused;
-					else failure.addSuppressed(refused);
-				}
-			}
-			if (failure != null) throw failure;
+			Throwable failure = null;
+			for (String key : keys)
+				if (loaded.contains(key)) failure = CleanupFailures.attempt(() -> deleteCreated(key), failure);
+			CleanupFailures.rethrow(failure);
 		} catch (ChannelUnavailableException stopped) {
 			// The server stopped, and its worlds went with it.
 		}

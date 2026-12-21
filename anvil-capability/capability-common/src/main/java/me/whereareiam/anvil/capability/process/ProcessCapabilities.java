@@ -7,6 +7,7 @@ import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.exception.CapabilityUnavailableException;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.capability.CapabilitySet;
+import me.whereareiam.anvil.capability.CleanupFailures;
 import me.whereareiam.anvil.capability.api.event.CapabilityEvent;
 import me.whereareiam.anvil.capability.api.event.lifecycle.ProcessRestarted;
 import org.jetbrains.annotations.NotNull;
@@ -40,19 +41,12 @@ final class ProcessCapabilities implements CapabilityOwner<ProcessCapability>, A
 			requireOpen();
 			restarted = capabilities;
 			if (restarted == null) {
-				try {
-					capabilities = factory.get();
-				} catch (RuntimeException | Error failure) {
-					failed = true;
-					throw failure;
-				}
+				capabilities = CleanupFailures.undoing(() -> failed = true, factory::get);
 				return;
 			}
 		}
 
-		Throwable failure = restarted.report(ProcessRestarted.INSTANCE, null);
-		if (failure instanceof RuntimeException runtime) throw runtime;
-		if (failure instanceof Error error) throw error;
+		CleanupFailures.rethrow(restarted.report(ProcessRestarted.INSTANCE, null));
 	}
 
 	/**

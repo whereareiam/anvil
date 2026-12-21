@@ -5,6 +5,7 @@ import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
+import me.whereareiam.anvil.environment.execution.docker.CleanupFailures;
 import me.whereareiam.anvil.environment.execution.docker.DockerEngine;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import org.jetbrains.annotations.NotNull;
@@ -68,15 +69,6 @@ public final class DockerExecutionProvider implements ExecutionProvider {
 	@Override
 	public @NotNull ExecutionSession open(@NotNull ExecutionContext context, @NotNull ExecutionServices services) {
 		DockerEngine docker = new DockerEngine();
-		try {
-			return new DockerExecutionSession(context, services, docker, settings);
-		} catch (RuntimeException failure) {
-			try {
-				docker.close();
-			} catch (RuntimeException cleanup) {
-				failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		return CleanupFailures.undoing(docker::close, () -> new DockerExecutionSession(context, services, docker, settings));
 	}
 }

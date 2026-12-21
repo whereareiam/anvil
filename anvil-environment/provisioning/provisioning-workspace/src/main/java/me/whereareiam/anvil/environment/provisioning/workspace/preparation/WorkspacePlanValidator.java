@@ -10,6 +10,7 @@ import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
 import me.whereareiam.anvil.api.type.CachePolicy;
 import me.whereareiam.anvil.environment.paths.PathConfinement;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 final class WorkspacePlanValidator {
-	private final WorkspaceFiles files;
+	private final @NotNull WorkspaceFiles files;
 
 	WorkspacePlan validate(
 			WorkspacePlan declared,

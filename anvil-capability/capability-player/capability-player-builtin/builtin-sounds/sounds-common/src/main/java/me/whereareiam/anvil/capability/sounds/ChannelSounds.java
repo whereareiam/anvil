@@ -42,7 +42,7 @@ final class ChannelSounds implements Sounds {
 	 */
 	@RequiredArgsConstructor
 	private final class Watch implements SoundWatch {
-		private final HistoryCursor<HeardSound> cursor;
+		private final @NotNull HistoryCursor<HeardSound> cursor;
 
 		@Override
 		public @NotNull HeardSound heard(@NotNull Predicate<HeardSound> matcher, @NotNull Duration timeout) {

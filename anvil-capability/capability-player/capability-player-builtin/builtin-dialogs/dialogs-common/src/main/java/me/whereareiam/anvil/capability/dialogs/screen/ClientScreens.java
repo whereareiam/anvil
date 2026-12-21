@@ -26,7 +26,7 @@ public final class ClientScreens {
 	 */
 	public static final Duration WAITING_BACK_DELAY = Duration.ofSeconds(5);
 
-	private final Clock clock;
+	private final @NotNull Clock clock;
 	@Getter
 	private @Nullable Screen screen;
 
@@ -41,7 +41,7 @@ public final class ClientScreens {
 	 */
 	@Value
 	public static class DialogScreen implements Screen {
-		Dialog dialog;
+		@NotNull Dialog dialog;
 		@Nullable Screen previous;
 	}
 
@@ -51,7 +51,7 @@ public final class ClientScreens {
 	@Value
 	public static class WaitingScreen implements Screen {
 		@Nullable Screen previous;
-		Instant since;
+		@NotNull Instant since;
 	}
 
 	/**
@@ -59,7 +59,7 @@ public final class ClientScreens {
 	 */
 	@Value
 	public static class ConfirmScreen implements Screen {
-		CommandConfirmation confirmation;
+		@NotNull CommandConfirmation confirmation;
 		@Nullable Screen confirmed;
 		@Nullable Screen declined;
 	}
