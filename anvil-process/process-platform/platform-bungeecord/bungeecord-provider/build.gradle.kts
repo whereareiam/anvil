@@ -12,6 +12,7 @@ toolkitPublish {
 dependencies {
 	api(projects.anvilProcess.processApi)
 
+	implementation(libs.jackson.databind)
 	implementation(libs.jackson.yaml)
 
 	platformAgent(projects.anvilProcess.processPlatform.platformBungeecord.bungeecordAgent)

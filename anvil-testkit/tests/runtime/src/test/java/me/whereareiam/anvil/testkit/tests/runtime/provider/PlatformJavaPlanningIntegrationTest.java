@@ -92,7 +92,7 @@ class PlatformJavaPlanningIntegrationTest {
 
 	@Test
 	void runsEveryBungeeCordBuildAndUnreleasedVelocityOnTheirRows() {
-		assertEquals(21, java(proxy(Platforms.BUNGEECORD, Distribution.remote("BungeeCord", "2085"), null), SupportPolicy.STRICT));
+		assertEquals(21, java(proxy(Platforms.BUNGEECORD, Distribution.remote("BungeeCord", "2119"), null), SupportPolicy.STRICT));
 		assertEquals(25, java(proxy(Platforms.VELOCITY, Distribution.remote("4.0.0", "1"), null), SupportPolicy.LENIENT));
 		assertEquals(25, java(proxy(Platforms.VELOCITY, Distribution.local(Path.of("velocity.jar")), null), SupportPolicy.STRICT));
 	}
@@ -105,7 +105,7 @@ class PlatformJavaPlanningIntegrationTest {
 				velocity.getMessage());
 
 		var bungeecord = assertThrows(ScenarioValidationException.class,
-				() -> plan(proxy(Platforms.BUNGEECORD, Distribution.remote("BungeeCord", "2085"), 17), SupportPolicy.LENIENT));
+				() -> plan(proxy(Platforms.BUNGEECORD, Distribution.remote("BungeeCord", "2119"), 17), SupportPolicy.LENIENT));
 		assertTrue(bungeecord.getMessage().contains("but the Anvil agent installed into bungeecord requires Java 21 or newer"),
 				bungeecord.getMessage());
 	}

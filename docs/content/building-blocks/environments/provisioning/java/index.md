@@ -45,7 +45,7 @@ agent's minimum in its version data, and Anvil's build fails when the agent's cl
 The last column lists the combinations Anvil's live matrix runs; planning assesses exactly these as
 `VERIFIED`, and every other version a provider's data knows as `COMPATIBLE`. The matrix runs one
 Minecraft version of each MCProtocolLib release directly on Paper, and its current versions on
-Spigot and behind Velocity `4.3.1` and BungeeCord build `2085` as well. BungeeCord builds carry no
+Spigot and behind Velocity `4.3.1` and BungeeCord build `2119` as well. BungeeCord builds carry no
 release version, so its single row applies to every build and Anvil assesses BungeeCord by its Java
 range only.
 

@@ -9,7 +9,7 @@ scenario declaration. Install the proxy platform unit and the unit for each back
 | Platform | Gradle plugin ID | Distribution selector |
 |---|---|---|
 | [Velocity](./velocity/index.md) | `me.whereareiam.anvil.platform.velocity` | PaperMC Fill version and build |
-| [BungeeCord](./bungeecord/index.md) | `me.whereareiam.anvil.platform.bungeecord` | Jenkins job and build |
+| [BungeeCord](./bungeecord/index.md) | `me.whereareiam.anvil.platform.bungeecord` | Build number, from SpigotMC's GitHub releases |
 
 ## Define a proxy and backend
 

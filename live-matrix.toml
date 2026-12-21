@@ -78,7 +78,7 @@ build = "45"
 java = 25
 
 [bungeecord]
-build = "2085"
+build = "2119"
 
 # Direct NeoForge servers, which load no Bukkit plugin.
 [[neoforge]]
