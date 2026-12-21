@@ -152,7 +152,9 @@ else if (translated != null) java.deliver(translated);
 java.disconnected(); // when the player's connection closes
 ```
 
-The player's `protocol(Class)` returns `protocols.protocol(type)`. With native sessions, the player creates its
+The player's `protocol(Class)` returns `protocols.protocol(type)`, and its `client()` the `PlayerClient` of its
+`PlayerRequest`, whose payload channels a NeoForge client claims at every login and extensions such as Payloads send
+on. With native sessions, the player creates its
 `NativeSessionBindings` with your session class and a test of whether a session is connected,
 `new NativeSessionBindings<>(ExampleSession.class, client::connected)`, and implements `sessions(port)` with their
 `sessions(port)` and `bindConnection(...)` with their `registerConnection(...)`; it attaches each session it opens and

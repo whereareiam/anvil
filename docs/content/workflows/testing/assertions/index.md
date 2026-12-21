@@ -52,6 +52,7 @@ if (outcome == 1) assertTrue(session.kicked().contains("Reconnect"));
 | `MessageWatch.expectReceived(matcher)` | a message the chat showed since the watch's previous wait matches |
 | `DialogWatch.expectShown(matcher)` | a dialog shown since the watch's previous wait matches |
 | `CookieWatch.expectRequested(key)` | the server asked for the cookie since the watch's previous wait |
+| `PayloadWatch.expectReceived(channel)` | the server sent a payload on the claimed channel since the watch's previous wait |
 | `TitleWatch.expectShown(matcher)`, `ActionBarWatch.expectShown(matcher)` | a title or action bar shown since the watch's previous wait matches |
 | `BossBarWatch.expectShown(matcher)`, `BossBarWatch.expectRemoved(matcher)` | a boss bar added or changed, or removed, since the watch's previous wait matches |
 | `SoundWatch.expectHeard(matcher)` | a sound heard since the watch's previous wait matches |

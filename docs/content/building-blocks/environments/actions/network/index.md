@@ -57,7 +57,8 @@ public final class ModdedJoin {
 
 The player then answers NeoForge's configuration as a NeoForge client does (registry sync, configuration files,
 registry data maps, extensible enums, feature flags) and joins. It runs no mod code: the payloads the mods send on their
-channels arrive and are left alone. See [NeoForge clients](../../../players/connections/index.md#present-a-neoforge-client)
+channels arrive and are left alone. To send a mod's packet from the player, or to wait for the mod's payloads, use its
+[Payloads](../../../players/capabilities/payloads/index.md) capability. See [NeoForge clients](../../../players/connections/index.md#present-a-neoforge-client)
 for what such a player can and cannot do.
 
 ## Check that a mod registered its channel

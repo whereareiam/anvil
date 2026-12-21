@@ -115,8 +115,8 @@ when the extension needs a library's own adapters. An extension declares nothing
 segmented code of its own reaches them, through the port that knows their type, as
 [below](#reach-a-packet-the-protocol-does-not-carry-yet) shows.
 
-`PlayerBindingContext` supplies the existing player's protocol, connection lifecycle, and event emission to this
-binding. Keep the binding's state in the object returned from `bind`.
+`PlayerBindingContext` supplies the existing player's protocol, the client it presents itself as (`client()`, with
+the payload channels a NeoForge client claims), connection lifecycle, and event emission to this binding. Keep the binding's state in the object returned from `bind`.
 `OperationRegistry` accepts the shared descriptor and a typed handler; the worker encodes and decodes the
 values outside the feature implementation.
 

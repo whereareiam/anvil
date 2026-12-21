@@ -10,6 +10,7 @@
     "commands",
     "dialogs",
     "cookies",
+    "payloads",
     "overlays",
     "sounds",
     "entities",
