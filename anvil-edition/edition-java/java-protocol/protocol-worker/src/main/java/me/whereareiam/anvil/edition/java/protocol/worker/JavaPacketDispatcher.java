@@ -1,8 +1,6 @@
 package me.whereareiam.anvil.edition.java.protocol.worker;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.edition.java.data.packet.JavaPacketData;
-import me.whereareiam.anvil.edition.java.data.packet.PacketRegistry;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
@@ -48,10 +46,9 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	private final @NotNull String libraryId;
 	private final int protocolNumber;
 	private final @NotNull JavaConnection connection;
-	private final @Nullable PacketRegistry names;
-	private final Map<Class<?>, List<Consumer<Object>>> listeners = new ConcurrentHashMap<>();
-	private final Map<Class<?>, List<Consumer<Object>>> sentListeners = new ConcurrentHashMap<>();
-	private final List<Consumer<? super ClientboundFrame>> frameListeners = new CopyOnWriteArrayList<>();
+	private final PacketListeners received = new PacketListeners();
+	private final PacketListeners sent = new PacketListeners();
+	private final @NotNull FrameListeners frames;
 	private final Map<Class<?>, List<Want>> wanted = new ConcurrentHashMap<>();
 	private final JavaWorldStore world = new JavaWorldStore();
 
@@ -66,7 +63,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 		this.libraryId = libraryId;
 		this.protocolNumber = protocolNumber;
 		this.connection = connection;
-		this.names = JavaPacketData.shipped().find(protocolNumber).orElse(null);
+		this.frames = new FrameListeners(protocolNumber);
 	}
 
 	@Override
@@ -74,7 +71,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 			@NotNull Class<P> type,
 			@NotNull Consumer<? super P> listener
 	) {
-		return subscribe(listeners, type, listener);
+		return subscribe(received, type, listener);
 	}
 
 	@Override
@@ -88,9 +85,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 			throw new ProtocolUnavailableException("the " + libraryId + " library does not hand over the frames its "
 					+ "players receive");
 
-		frameListeners.add(listener);
-
-		return () -> frameListeners.remove(listener);
+		return frames.add(listener);
 	}
 
 	@Override
@@ -108,7 +103,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	@Override
 	public void send(@NotNull ServerboundPacket packet) {
 		connection.send(packet);
-		handOut(sentListeners, packet);
+		sent.handOut(packet);
 	}
 
 	@Override
@@ -116,7 +111,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 			@NotNull Class<P> type,
 			@NotNull Consumer<? super P> listener
 	) {
-		return subscribe(sentListeners, type, listener);
+		return subscribe(sent, type, listener);
 	}
 
 	@Override
@@ -144,7 +139,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	 * @return whether a packet of the class should be decoded and delivered
 	 */
 	public boolean wants(@NotNull Class<? extends ClientboundPacket> type) {
-		if (world.wants(type) || present(listeners.get(type)) || present(wanted.get(type))) return true;
+		if (world.wants(type) || received.listens(type) || present(wanted.get(type))) return true;
 
 		return wantsFrames() && !ClientboundPackets.isCostly(type);
 	}
@@ -161,7 +156,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	 */
 	public void deliver(@NotNull ClientboundPacket packet) {
 		world.apply(packet);
-		handOut(listeners, packet);
+		received.handOut(packet);
 	}
 
 	/**
@@ -171,7 +166,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	 * @return whether frames are wanted
 	 */
 	public boolean wantsFrames() {
-		return !frameListeners.isEmpty();
+		return frames.wanted();
 	}
 
 	/**
@@ -192,17 +187,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 			@Nullable ClientboundPacket packet
 	) {
 		if (packet != null) deliver(packet);
-		if (frameListeners.isEmpty()) return;
-
-		String name = names == null ? null : names.clientbound(state, id).orElse(null);
-		ClientboundFrame frame = new ClientboundFrame(state, id, name, payload, packet);
-		for (Consumer<? super ClientboundFrame> listener : frameListeners) {
-			try {
-				listener.accept(frame);
-			} catch (RuntimeException failure) {
-				System.err.println("[Anvil] Warning: a frame listener failed: " + failure);
-			}
-		}
+		frames.handOut(state, id, payload, packet);
 	}
 
 	/**
@@ -220,11 +205,11 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	 * @return the scoped view
 	 */
 	public @NotNull JavaProtocol scoped(@NotNull Consumer<Subscription> track) {
-		return new ScopedView(track);
+		return new ScopedJavaProtocol(this, track);
 	}
 
 	private <P extends JavaPacket> Subscription subscribe(
-			Map<Class<?>, List<Consumer<Object>>> table,
+			PacketListeners table,
 			Class<P> type,
 			Consumer<? super P> listener
 	) {
@@ -232,29 +217,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 			throw new ProtocolUnavailableException("the loaded " + libraryId + " release does not carry "
 					+ type.getName());
 
-		Consumer<Object> typed = packet -> listener.accept(type.cast(packet));
-		List<Consumer<Object>> subscribed = table.computeIfAbsent(type, ignored -> new CopyOnWriteArrayList<>());
-		subscribed.add(typed);
-
-		return () -> subscribed.remove(typed);
-	}
-
-	/**
-	 * Hands a packet to the listeners of its class in one table. A failing listener is reported on standard error
-	 * and does not keep the packet from the others.
-	 */
-	private static void handOut(Map<Class<?>, List<Consumer<Object>>> table, JavaPacket packet) {
-		List<Consumer<Object>> subscribed = table.get(packet.getClass());
-		if (subscribed == null) return;
-
-		for (Consumer<Object> listener : subscribed) {
-			try {
-				listener.accept(packet);
-			} catch (RuntimeException failure) {
-				System.err.println("[Anvil] Warning: a listener of " + packet.getClass().getSimpleName() + " failed: "
-						+ failure);
-			}
-		}
+		return table.add(type, listener);
 	}
 
 	/**
@@ -267,77 +230,6 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 		@Override
 		public void close() {
 			wants.remove(this);
-		}
-	}
-
-	/**
-	 * The protocol as one extension sees it while binding: the subscriptions it creates are reported to its scope.
-	 */
-	@RequiredArgsConstructor
-	private final class ScopedView implements JavaProtocol {
-		private final @NotNull Consumer<Subscription> track;
-
-		@Override
-		public <P extends ClientboundPacket> @NotNull Subscription listen(
-				@NotNull Class<P> type,
-				@NotNull Consumer<? super P> listener
-		) {
-			Subscription subscription = JavaPacketDispatcher.this.listen(type, listener);
-			track.accept(subscription);
-
-			return subscription;
-		}
-
-		@Override
-		public @NotNull Subscription listenFrames(@NotNull Consumer<? super ClientboundFrame> listener) {
-			Subscription subscription = JavaPacketDispatcher.this.listenFrames(listener);
-			track.accept(subscription);
-
-			return subscription;
-		}
-
-		@Override
-		public @NotNull Subscription want(@NotNull Class<? extends ClientboundPacket> type) {
-			Subscription subscription = JavaPacketDispatcher.this.want(type);
-			track.accept(subscription);
-
-			return subscription;
-		}
-
-		@Override
-		public boolean handsOverFrames() {
-			return JavaPacketDispatcher.this.handsOverFrames();
-		}
-
-		@Override
-		public void send(@NotNull ServerboundPacket packet) {
-			JavaPacketDispatcher.this.send(packet);
-		}
-
-		@Override
-		public <P extends ServerboundPacket> @NotNull Subscription listenSent(
-				@NotNull Class<P> type,
-				@NotNull Consumer<? super P> listener
-		) {
-			Subscription subscription = JavaPacketDispatcher.this.listenSent(type, listener);
-			track.accept(subscription);
-
-			return subscription;
-		}
-
-		@Override
-		public boolean supports(@NotNull Class<? extends JavaPacket> type) {
-			return JavaPacketDispatcher.this.supports(type);
-		}
-
-		@Override
-		public int protocolNumber() {
-			return protocolNumber;
-		}
-
-		@Override
-		public @NotNull JavaWorld world() {
-			return JavaPacketDispatcher.this.world();
 		}
 	}
 }
