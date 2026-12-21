@@ -44,6 +44,8 @@ import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetA
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetSubtitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitlesAnimation;
+import me.whereareiam.anvil.edition.java.protocol.packet.payload.ClientboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.packet.payload.ServerboundCustomPayload;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundClientTickEnd;
@@ -227,6 +229,8 @@ class McProtocolClientAdapterTest {
 		assertTrue(client.supports(ClientboundCookieRequest.class));
 		assertTrue(client.supports(ClientboundStoreCookie.class));
 		assertTrue(client.supports(ServerboundCookieResponse.class));
+		assertTrue(client.supports(ClientboundCustomPayload.class));
+		assertTrue(client.supports(ServerboundCustomPayload.class));
 		assertTrue(client.supports(ClientboundSound.class));
 		assertTrue(client.supports(ClientboundSoundEntity.class));
 		assertTrue(client.supports(ClientboundSetTitleText.class));

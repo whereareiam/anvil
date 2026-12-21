@@ -7,6 +7,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.EffectPacke
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.JavaClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.OverlayPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.PayloadPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1.AttributePackets;
@@ -71,6 +72,7 @@ public final class McProtocolClientAdapter extends JavaClient<ClientSession> {
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
 				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
+				new PayloadPackets(),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
 				new SoundPackets(),

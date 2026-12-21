@@ -13,6 +13,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.InventoryPa
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.ItemTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.JavaClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.OverlayPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.PayloadPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.PlayerPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.TextTranslator;
@@ -22,7 +23,7 @@ import java.util.List;
 /**
  * The client segment's adapter for the MCProtocolLib 1.19.4 release: the 1.18.2 {@link JavaClient} with the release's
  * component disconnect reasons and packet table, which keeps the 1.18.2 border, entity state, health, inventory,
- * player and overlay translations.
+ * payload, player and overlay translations.
  */
 public final class McProtocolClientAdapter extends JavaClient {
 	private static final TextTranslator TEXT = new TextTranslator();
@@ -65,6 +66,7 @@ public final class McProtocolClientAdapter extends JavaClient {
 				new HealthPackets(TEXT),
 				new InteractionPackets(),
 				new InventoryPackets(TEXT, ITEMS, REGISTRIES),
+				new PayloadPackets(),
 				new PlayerPackets(),
 				new OverlayPackets(TEXT),
 				new SoundPackets(),
