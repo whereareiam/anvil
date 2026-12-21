@@ -29,7 +29,7 @@ class LiveMatrixTest {
 		java = 25
 
 		[bungeecord]
-		build = "2085"
+		build = "2119"
 	""".trimIndent())
 
 	@Test
@@ -49,7 +49,7 @@ class LiveMatrixTest {
 	@Test
 	fun `refuses a version listed twice, Java without a version, and a version that is none`() {
 		assertFailure("[paper] lists 26.3 more than once", "[[paper]]\nminecraft = \"26.3\"\n[[paper]]\nminecraft = \"26.3\"")
-		assertFailure("names java but no minecraft or version", "[bungeecord]\nbuild = \"2085\"\njava = 21")
+		assertFailure("names java but no minecraft or version", "[bungeecord]\nbuild = \"2119\"\njava = 21")
 		assertFailure("minecraft '\"latest\"' is not a version", "[[paper]]\nminecraft = \"latest\"")
 		assertFailure("lists no platform", "")
 	}

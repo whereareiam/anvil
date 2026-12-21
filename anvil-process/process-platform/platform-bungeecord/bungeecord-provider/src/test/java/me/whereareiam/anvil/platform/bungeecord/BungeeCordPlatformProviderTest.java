@@ -89,7 +89,7 @@ class BungeeCordPlatformProviderTest {
 	void leavesBuildsUnversionedAndPackagesItsVersionData() {
 		BungeeCordPlatformProvider provider = new BungeeCordPlatformProvider();
 		MinecraftProxy proxy = MinecraftProxy.builder().name("proxy").platform(Platforms.BUNGEECORD)
-				.distribution(Distribution.remote("BungeeCord", "2085")).server("server").defaultServer("server").build();
+				.distribution(Distribution.remote("BungeeCord", "2119")).server("server").defaultServer("server").build();
 
 		assertNull(provider.platformVersion(proxy), "BungeeCord builds carry no release version");
 		assertNotNull(provider.versionData(), "bungeecord-versions.toml is packaged with the provider");

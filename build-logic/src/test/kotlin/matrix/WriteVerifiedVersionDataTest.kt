@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class WriteVerifiedVersionDataTest {
-	private val matrix = LiveMatrix.parse("[[paper]]\nminecraft = \"1.16.5\"\njava = 11\n\n[bungeecord]\nbuild = \"2085\"\n")
+	private val matrix = LiveMatrix.parse("[[paper]]\nminecraft = \"1.16.5\"\njava = 11\n\n[bungeecord]\nbuild = \"2119\"\n")
 
 	@Test
 	fun `writes the verified table of what the matrix runs on the platform`() {
