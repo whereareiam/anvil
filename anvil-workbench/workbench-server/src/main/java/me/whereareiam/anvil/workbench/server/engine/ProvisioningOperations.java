@@ -14,6 +14,7 @@ import me.whereareiam.anvil.workbench.protocol.model.artifact.ObtainedArtifact;
 import me.whereareiam.anvil.workbench.protocol.model.artifact.ReadArtifact;
 import me.whereareiam.anvil.workbench.protocol.model.file.CheckFile;
 import me.whereareiam.anvil.workbench.protocol.model.file.DeleteFile;
+import me.whereareiam.anvil.workbench.protocol.model.file.FileBytes;
 import me.whereareiam.anvil.workbench.protocol.model.file.FileContent;
 import me.whereareiam.anvil.workbench.protocol.model.file.FileDeletion;
 import me.whereareiam.anvil.workbench.protocol.model.file.FileNames;
@@ -21,6 +22,7 @@ import me.whereareiam.anvil.workbench.protocol.model.file.FilePresence;
 import me.whereareiam.anvil.workbench.protocol.model.file.FileRequest;
 import me.whereareiam.anvil.workbench.protocol.model.file.ListFiles;
 import me.whereareiam.anvil.workbench.protocol.model.file.ReadFile;
+import me.whereareiam.anvil.workbench.protocol.model.file.ReadFileBytes;
 import me.whereareiam.anvil.workbench.protocol.model.file.WriteFile;
 import me.whereareiam.anvil.workbench.protocol.model.java.InspectJava;
 import me.whereareiam.anvil.workbench.protocol.model.java.InspectJavaSource;
@@ -121,6 +123,7 @@ final class ProvisioningOperations {
 		return switch (request) {
 			case CheckFile check -> new FilePresence(files(check.workspace()).exists(check.path()));
 			case ReadFile read -> new FileContent(files(read.workspace()).read(read.path()));
+			case ReadFileBytes read -> new FileBytes(files(read.workspace()).readBytes(read.path()));
 			case WriteFile write -> {
 				files(write.workspace()).write(write.path(), write.content());
 				yield new Done();

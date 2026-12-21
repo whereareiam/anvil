@@ -47,6 +47,11 @@ public final class WorkspaceProcessFiles implements ProcessFiles {
 	}
 
 	@Override
+	public byte @NotNull [] readBytes(@NotNull String path) throws IOException {
+		return Files.readAllBytes(resolve(path));
+	}
+
+	@Override
 	public void write(@NotNull String path, @NotNull String content) throws IOException {
 		Path file = resolve(path);
 		Files.createDirectories(file.getParent());
