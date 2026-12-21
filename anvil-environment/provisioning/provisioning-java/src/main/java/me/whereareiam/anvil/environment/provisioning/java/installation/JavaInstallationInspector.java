@@ -3,6 +3,7 @@ package me.whereareiam.anvil.environment.provisioning.java.installation;
 import me.whereareiam.anvil.api.exception.JavaVersionMismatchException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
+import me.whereareiam.anvil.environment.output.OutputTail;
 import me.whereareiam.anvil.environment.provisioning.java.api.model.JavaInstallation;
 import me.whereareiam.anvil.environment.provisioning.java.distribution.JavaDistributionDescriptor;
 import org.jetbrains.annotations.NotNull;
@@ -21,6 +22,8 @@ import java.util.regex.Pattern;
  * requirement, which always names an exact feature version.
  */
 public final class JavaInstallationInspector {
+	private static final Duration INSPECTION_TIMEOUT = Duration.ofSeconds(20);
+
 	private final Map<Path, JavaInstallation> installations = new ConcurrentHashMap<>();
 	private final Map<String, JavaDistributionDescriptor> distributions;
 	private final Map<Path, String> properties = new ConcurrentHashMap<>();
@@ -93,6 +96,10 @@ public final class JavaInstallationInspector {
 		return feature;
 	}
 
+	/**
+	 * Runs the executable once for its properties. Its output goes to a temporary file that is deleted afterwards, so
+	 * a run that times out or fails throws a failure carrying the output's last lines, which hold Java's own reason.
+	 */
 	private JavaInstallation inspect(Path executable) {
 		try {
 			Path output = Files.createTempFile("anvil-java-", ".properties");
@@ -100,12 +107,15 @@ public final class JavaInstallationInspector {
 			try {
 				Process process = new ProcessBuilder(executable.toString(), "-XshowSettings:properties", "-version")
 						.redirectErrorStream(true).redirectOutput(output.toFile()).start();
-				if (!process.waitFor(Duration.ofSeconds(20).toMillis(), TimeUnit.MILLISECONDS)) {
-					process.destroyForcibly();
-					throw new ProvisioningException("Timed out inspecting Java: " + executable);
+				if (!process.waitFor(INSPECTION_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)) {
+					process.destroyForcibly().waitFor();
+					throw OutputTail.failure("Timed out inspecting Java: " + executable, output, ProvisioningException::new);
 				}
 
-				if (process.exitValue() != 0) throw new ProvisioningException("Java inspection failed: " + executable);
+				if (process.exitValue() != 0)
+					throw OutputTail.failure("Java inspection failed: " + executable + " exited with code "
+							+ process.exitValue(), output, ProvisioningException::new);
+
 				return inspect(Files.readString(output), executable);
 			} finally {
 				Files.deleteIfExists(output);

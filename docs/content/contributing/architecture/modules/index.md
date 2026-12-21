@@ -281,9 +281,9 @@ workspaces into one API family. Cache operations remain in `cache-api`, HTTP acq
 The engine has no dependency on these APIs. Two APIs belong to `anvil-environment` itself:
 `environment-paths`, whose `PathConfinement` decides whether a path stays inside a root, and
 `environment-output`, whose `OutputTail` builds the failure of a process run to completion, such as a vendor
-installer, with the last 40 lines of its output. The cache, Java and workspace implementations declare
-`environment-paths` through `architecture.sharedApis` instead of checking `..` themselves, and the artifact
-implementation declares `environment-output` instead of reading its installer's log itself.
+installer or a Java inspection, with the last 40 lines of its output. The cache, Java and workspace implementations declare
+`environment-paths` through `architecture.sharedApis` instead of checking `..` themselves, and the artifact and Java
+implementations declare `environment-output` instead of reading their process's output themselves.
 
 These families are the building blocks a workbench is assembled from. A workbench is the place a scenario's
 processes run: the host plans a scenario and orchestrates its processes through managed execution, and
