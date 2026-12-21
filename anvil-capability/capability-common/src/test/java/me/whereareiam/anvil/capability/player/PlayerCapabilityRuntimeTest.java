@@ -70,8 +70,9 @@ class PlayerCapabilityRuntimeTest {
 				"me.whereareiam.anvil.vitals",
 				"me.whereareiam.anvil.entities",
 				"me.whereareiam.anvil.world",
-				"me.whereareiam.anvil.packets"
-		), PlayerCapabilityRuntime.discover().providers().stream()
+				"me.whereareiam.anvil.packets",
+				"me.whereareiam.anvil.payloads"
+		),PlayerCapabilityRuntime.discover().providers().stream()
 				.map(CapabilityDescriptor::id)
 				.collect(Collectors.toSet()));
 	}

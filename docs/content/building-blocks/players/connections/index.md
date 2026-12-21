@@ -233,7 +233,8 @@ extensible enums and feature flags as its own and acknowledges each. For a serve
 Network capability, declare the channels its mods register; each needs the version the mod registered it at.
 
 A NeoForge client runs no mod code, so it cannot read what only the mods' code can. The payloads the mods send on their
-channels arrive and are left alone. A game packet that carries a value a mod defines, such as a mod's entity data, a
+channels arrive and are left alone; the [Payloads](../capabilities/payloads/index.md) capability keeps them for the
+test and sends the test's own payloads on the claimed channels, written as the mods write them. A game packet that carries a value a mod defines, such as a mod's entity data, a
 modded item's data component or a modded particle, cannot be read past that value: the player leaves the packet out,
 writes one warning for each kind of such packet to the worker output, and its capabilities miss what that packet
 said. Blocks of the mods appear in its world as states it does not know. Packets it cannot read while it logs in or

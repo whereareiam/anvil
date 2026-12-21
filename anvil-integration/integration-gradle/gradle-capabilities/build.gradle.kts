@@ -79,6 +79,12 @@ gradlePlugin {
 			displayName = "Anvil Cookies Capability"
 			description = "Includes the built-in Cookies capability"
 		}
+		create("anvilCapabilityPayloads") {
+			id = "me.whereareiam.anvil.capability.payloads"
+			implementationClass = "me.whereareiam.anvil.integration.gradle.capability.PayloadsPlugin"
+			displayName = "Anvil Payloads Capability"
+			description = "Includes the built-in Payloads capability"
+		}
 		create("anvilCapabilityDialogs") {
 			id = "me.whereareiam.anvil.capability.dialogs"
 			implementationClass = "me.whereareiam.anvil.integration.gradle.capability.DialogsPlugin"

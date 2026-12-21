@@ -285,7 +285,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   worker". A provider that cannot apply to a library, for its protocols or its worker, yields to an applicable
   provider of the same capability, such as a library's own Session. Host providers do not check installation
   themselves.
-- `PlayerBindingContext` supplies an existing player's lifecycle, client version, edition protocol, native session
+- `PlayerBindingContext` supplies an existing player's lifecycle, client version, client (`PlayerClient`, with the
+  payload channels a NeoForge client claims, which Payloads sends on), edition protocol, native session
   generations and release adapters to a binding; it is not another player entity, and the library's worker player implements it.
   Every context implements `bindConnection`; a player of a library without native sessions keeps the
   `sessions(SessionPort)` default, which refuses with `ProtocolUnavailableException` as `protocol` and `adapter` do,

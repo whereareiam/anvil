@@ -149,8 +149,8 @@ covers the rest: choosing plugins, workspaces and caches, accounts, and embeddin
 
 Players, servers and proxies get their abilities from capabilities, typed APIs you ask for by class. The
 built-in set lets a player connect and reconnect, chat and run commands, move with the vanilla client's
-physics, use inventories, interact with blocks and entities, answer dialogs and cookies, and wait for
-titles, sounds, entities and blocks. Servers and proxies can run console commands and report which
+physics, use inventories, interact with blocks and entities, answer dialogs and cookies, send a mod's
+packets as a NeoForge client, and wait for titles, sounds, entities and blocks. Servers and proxies can run console commands and report which
 players they see and where a proxy sent them, and a NeoForge server waits in its own ticks until a condition
 holds, as fast as it can run them when the test asks.
 
