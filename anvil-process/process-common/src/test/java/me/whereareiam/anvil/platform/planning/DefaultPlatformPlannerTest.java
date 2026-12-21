@@ -14,10 +14,10 @@ import me.whereareiam.anvil.api.type.network.NetworkExposure;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.PlatformInstaller;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
+import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.PlatformRequest;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
@@ -99,7 +99,7 @@ class DefaultPlatformPlannerTest {
 		};
 		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
 			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
+			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
 				throw new AssertionError("No installation expected");
 			}
 
@@ -271,7 +271,7 @@ class DefaultPlatformPlannerTest {
 		};
 		PlatformArtifactSource artifacts = new PlatformArtifactSource() {
 			@Override
-			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer) {
+			public @NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command) {
 				throw new AssertionError("No installation expected");
 			}
 

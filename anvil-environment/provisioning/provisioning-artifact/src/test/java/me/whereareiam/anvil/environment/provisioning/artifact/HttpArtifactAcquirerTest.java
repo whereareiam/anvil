@@ -7,6 +7,8 @@ import me.whereareiam.anvil.environment.cache.api.CacheEntry;
 import me.whereareiam.anvil.environment.cache.api.exception.CacheException;
 import me.whereareiam.anvil.environment.cache.api.model.CacheKey;
 import me.whereareiam.anvil.environment.cache.filesystem.FileCache;
+import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactInstallerCommand;
+import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -317,7 +319,12 @@ class HttpArtifactAcquirerTest {
 		@Test
 		void installsOnceWhenScenariosPrepareOneInstallationAtOnce() throws Exception {
 			Path target = temporary.resolve("distributions/neoforge/21.1.252/server");
-			AtomicInteger runs = new AtomicInteger();
+			Path runs = temporary.resolve("runs.txt");
+			Path everyScenarioAsked = temporary.resolve("asked");
+			ArtifactInstallerCommand command = installer()
+					.argument("--record").argument(runs.toString())
+					.argument("--await").argument(everyScenarioAsked.toString())
+					.build();
 			CountDownLatch start = new CountDownLatch(1);
 			CountDownLatch preparing = new CountDownLatch(8);
 
@@ -327,82 +334,96 @@ class HttpArtifactAcquirerTest {
 				var installs = IntStream.range(0, 8).mapToObj(index -> tasks.submit(() -> {
 					start.await();
 					preparing.countDown();
-					return (index % 2 == 0 ? first : second).install(target, staging -> {
-						runs.incrementAndGet();
-						awaitEveryScenario(preparing);
-						Files.createDirectories(staging.resolve("libraries"));
-						Files.writeString(staging.resolve("libraries/neoforge.jar"), "library");
-						Files.writeString(staging.resolve("server.jar"), "starter");
-					});
+					return (index % 2 == 0 ? first : second).install(target, command);
 				})).toList();
 				start.countDown();
+				assertTrue(preparing.await(10, TimeUnit.SECONDS), "Every scenario prepares the installation");
+				Files.createFile(everyScenarioAsked);
 
 				for (var install : installs)
-					assertEquals(target, install.get(10, TimeUnit.SECONDS));
+					assertEquals(target, install.get(20, TimeUnit.SECONDS));
 			}
 
-			assertEquals(1, runs.get());
+			assertEquals(List.of("run"), Files.readAllLines(runs));
 			assertEquals("starter", Files.readString(target.resolve("server.jar")));
-			assertEquals("library", Files.readString(target.resolve("libraries/neoforge.jar")));
-			assertEquals(List.of(target), siblings(target), "Only the published installation remains");
+			assertEquals("library", Files.readString(target.resolve("libraries/library.jar")));
+			assertEquals(Set.of(target, log(target)), siblings(target), "Only the installation and its log remain");
 		}
 
 		@Test
-		void leavesNothingOfAFailedInstallationAndRunsTheNextOne() throws Exception {
+		void reportsTheEndOfAFailedInstallersOutputLeavesNothingAndRunsTheNextOne() throws Exception {
 			Path target = temporary.resolve("distributions/neoforge/21.1.252/server");
 
 			try (var artifacts = acquirer(false)) {
-				ProvisioningException failure = assertThrows(ProvisioningException.class, () -> artifacts.install(target, staging -> {
-					Files.writeString(staging.resolve("partial.jar"), "partial");
-					throw new IOException("installer failed");
-				}));
-				assertEquals("installer failed", failure.getCause().getMessage());
-				assertFalse(Files.exists(target));
-				assertEquals(List.of(), siblings(target), "A failed installation must not leave staging data");
+				ProvisioningException failure = assertThrows(ProvisioningException.class, () -> artifacts.install(target,
+						ArtifactInstallerCommand.builder().name("Test installer").installer(FixtureArtifacts.installer())
+								.argument("--fail").product("server.jar").build()));
 
-				artifacts.install(target, staging -> Files.writeString(staging.resolve("server.jar"), "starter"));
+				assertEquals("Test installer failed with exit code 1; last 1 of 1 lines of " + log(target)
+						+ ":\nFAILED: the test installer stopped on purpose", failure.getMessage());
+				assertFalse(Files.exists(target));
+				assertEquals(Set.of(log(target)), siblings(target), "A failed installation leaves only its log");
+
+				artifacts.install(target, installer().build());
 			}
 
 			assertEquals("starter", Files.readString(target.resolve("server.jar")));
+		}
+
+		@Test
+		void refusesAnInstallationWithoutItsProduct() throws Exception {
+			Path target = temporary.resolve("distributions/neoforge/21.1.252/server");
+
+			try (var artifacts = acquirer(false)) {
+				ProvisioningException failure = assertThrows(ProvisioningException.class,
+						() -> artifacts.install(target, installer().product("missing.jar").build()));
+
+				assertTrue(failure.getMessage().startsWith("Test installer produced no missing.jar; last 1 of 1 lines of "
+						+ log(target) + ":\nInstalled into "), failure.getMessage());
+				assertFalse(Files.exists(target));
+			}
 		}
 
 		@Test
 		void usesOnlyFinishedInstallationsOffline() throws Exception {
 			Path installed = Files.createDirectories(temporary.resolve("installed"));
+			Path runs = temporary.resolve("runs.txt");
+			ArtifactInstallerCommand command = installer().argument("--record").argument(runs.toString()).build();
 
 			try (var offline = acquirer(true)) {
-				assertEquals(installed, offline.install(installed, staging -> {
-					throw new AssertionError("An installed temporary is not installed again");
-				}));
+				assertEquals(installed, offline.install(installed, command));
 				ProvisioningException failure = assertThrows(ProvisioningException.class,
-						() -> offline.install(temporary.resolve("missing"), staging -> {
-							throw new AssertionError("Offline installations must not run");
-						}));
+						() -> offline.install(temporary.resolve("missing"), command));
 				assertTrue(failure.getMessage().startsWith("Installation is unavailable offline"), failure.getMessage());
 			}
+
+			assertFalse(Files.exists(runs), "Offline, no installer runs");
 		}
 
 		private HttpArtifactAcquirer acquirer(boolean offline) {
 			return new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), offline, false, 2);
 		}
 
-		private static List<Path> siblings(Path target) throws IOException {
-			if (!Files.isDirectory(target.getParent())) return List.of();
-
-			try (Stream<Path> entries = Files.list(target.getParent())) {
-				return entries.toList();
-			}
+		/**
+		 * The test installer, writing into the staging directory.
+		 */
+		private static ArtifactInstallerCommand.ArtifactInstallerCommandBuilder installer() {
+			return ArtifactInstallerCommand.builder()
+					.name("Test installer")
+					.installer(FixtureArtifacts.installer())
+					.argument(ArtifactInstallerCommand.STAGING)
+					.product("server.jar");
 		}
 
-		/**
-		 * Holds the installation until every scenario asked for it, so they all prepare it while it runs.
-		 */
-		private static void awaitEveryScenario(CountDownLatch preparing) throws IOException {
-			try {
-				assertTrue(preparing.await(10, TimeUnit.SECONDS), "Every scenario prepares the installation");
-			} catch (InterruptedException interrupted) {
-				Thread.currentThread().interrupt();
-				throw new IOException(interrupted);
+		private static Path log(Path target) {
+			return target.resolveSibling("server-install.log");
+		}
+
+		private static Set<Path> siblings(Path target) throws IOException {
+			if (!Files.isDirectory(target.getParent())) return Set.of();
+
+			try (Stream<Path> entries = Files.list(target.getParent())) {
+				return entries.collect(Collectors.toSet());
 			}
 		}
 	}

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.platform.api;
 
+import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,16 +28,18 @@ public interface PlatformArtifactSource {
 	@NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String sha256);
 
 	/**
-	 * Returns a platform installation in the cache, running the installer when it is absent. Scenarios that prepare
-	 * one destination at once, in this JVM or in others sharing the cache, install it once; the others wait and use
-	 * the published installation. It is published as a whole after the installer returns, so an existing
-	 * destination is complete, and a failed installation leaves nothing behind.
+	 * Returns a platform installation in the cache, running the vendor installer when it is absent. Scenarios that
+	 * prepare one destination at once, in this JVM or in others sharing the cache, install it once; the others wait
+	 * and use the published installation. It is published as a whole after the installer exits successfully and has
+	 * written its product, so an existing destination is complete, and a failed installation leaves nothing behind.
+	 * A failure carries the last lines of the installer's output, so the reason reaches a build whose cache is
+	 * discarded with it.
 	 *
 	 * @param destination provider-selected installation directory below the cache directory
-	 * @param installer   writes the complete installation into an empty staging directory
+	 * @param command     the installer to run into an empty staging directory
 	 * @return installed directory
 	 */
-	@NotNull Path install(@NotNull Path destination, @NotNull PlatformInstaller installer);
+	@NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command);
 
 	/**
 	 * Reads platform catalog metadata according to the configured refresh/offline policy.

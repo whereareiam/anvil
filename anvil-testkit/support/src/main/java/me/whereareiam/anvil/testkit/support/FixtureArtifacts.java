@@ -17,8 +17,8 @@ public final class FixtureArtifacts {
 		return artifact("process");
 	}
 
-	public static @NotNull Path failingProcess() {
-		return artifact("failing-process");
+	public static @NotNull Path installer() {
+		return artifact("installer");
 	}
 
 	public static @NotNull Path serverPlugin() {

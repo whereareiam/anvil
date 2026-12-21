@@ -11,7 +11,7 @@ dependencies {
 
 fixtures {
 	process()
-	failingProcess()
+	installer()
 	extension()
 	brokenExtension()
 	observationExtension()

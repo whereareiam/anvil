@@ -28,12 +28,28 @@ scenario values. Obtain remote content through `artifactSource` so offline polic
 checks apply to distribution artifacts and catalog metadata. The source belongs to `platform-api`;
 the provider does not need an artifact-acquisition or cache API dependency.
 
-A platform whose vendor ships an installer instead of a server JAR installs through
-`artifactSource.install(destination, installer)`. The installer writes into an empty staging directory, and
-the source publishes it at `destination` only when it returns, so an existing destination is a complete
-installation. Scenarios that prepare one destination at once, in one JVM or in several sharing the cache, run the
-installer once; the others wait and receive the published directory. Offline, only an installation made before
-can be used. NeoForge's provider installs its server this way.
+A platform whose vendor ships an installer instead of a server JAR obtains the installer JAR and describes how to
+run it with a `PlatformInstallerCommand`, then installs through `artifactSource.install(destination, command)`. The
+provider does not start the installer itself:
+
+```java
+artifactSource.install(serverDirectory, PlatformInstallerCommand.builder()
+		.name("NeoForge installer")
+		.installer(installerJar)
+		.argument("--install-server").argument(PlatformInstallerCommand.STAGING)
+		.argument("--server-starter")
+		.product("server.jar")
+		.build());
+```
+
+The source runs `java -jar` on the installer in an empty staging directory, which `PlatformInstallerCommand.STAGING`
+stands for among the arguments, and publishes it at `destination` only when the installer exits successfully and
+has written its `product`, so an existing destination is a complete installation. Scenarios that prepare one
+destination at once, in one JVM or in several sharing the cache, run the installer once; the others wait and receive
+the published directory. The installer's output is kept in `<destination>-install.log`, and a failed, timed-out or
+incomplete installation fails with the last 40 lines of that output, so the reason reaches a CI log even when the
+cache is discarded with the build. Offline, only an installation made before can be used. Installations run only on
+the workbench in the engine's own JVM. NeoForge's provider installs its server this way.
 
 Return `ResolvedDistribution` with the executable JAR and a description that identifies the selected
 distribution. Use exact artifact paths; do not guess another module's `build/libs` output. Write
