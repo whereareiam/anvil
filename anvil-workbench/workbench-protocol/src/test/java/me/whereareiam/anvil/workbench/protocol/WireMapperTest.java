@@ -27,6 +27,7 @@ import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 import me.whereareiam.anvil.workbench.protocol.model.connection.ConnectionHeader;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Upload;
 import me.whereareiam.anvil.workbench.protocol.model.execution.OpenSession;
+import me.whereareiam.anvil.workbench.protocol.model.execution.PreparedTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.StartProcess;
 import me.whereareiam.anvil.workbench.protocol.model.file.ReadFile;
 import me.whereareiam.anvil.workbench.protocol.model.message.Request;
@@ -44,6 +45,7 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -118,6 +120,12 @@ class WireMapperTest {
 		assertEquals(facts, mapper.readValue(mapper.writeValueAsString(facts), WorkbenchFacts.class));
 		assertEquals(mapper.writeValueAsString(facts), mapper.writeValueAsString(new ReportedFacts(facts)));
 		assertEquals(new ReportedFacts(facts), mapper.treeToValue(mapper.valueToTree(facts), ReportedFacts.class));
+
+		PreparedTarget target = PreparedTarget.builder().handle("target").address(address).peerAddress(address)
+				.bindAddress("0.0.0.0").agentPort(0).noAgent("a container runs no agent")
+				.listeners(Map.of("metrics", address)).peerListeners(Map.of()).build();
+
+		assertEquals(target, mapper.readValue(mapper.writeValueAsString(target), PreparedTarget.class));
 		assertEquals(address, mapper.readValue(mapper.writeValueAsString(address), InetSocketAddress.class));
 		assertEquals(alias.toString(), mapper.readValue(mapper.writeValueAsString(alias), InetSocketAddress.class).toString());
 	}

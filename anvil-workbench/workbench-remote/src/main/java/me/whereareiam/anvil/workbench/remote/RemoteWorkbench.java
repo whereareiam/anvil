@@ -9,16 +9,15 @@ import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.protocol.WireProtocol;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Reverse;
 import me.whereareiam.anvil.workbench.protocol.model.launch.Launch;
 import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
-import me.whereareiam.anvil.workbench.protocol.model.workbench.Expose;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.Greeting;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.Hello;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.OfferedExecution;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.ReadFacts;
 import me.whereareiam.anvil.workbench.remote.execution.RemoteExecutionProvider;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
+import me.whereareiam.anvil.workbench.remote.port.ExposedPorts;
 import me.whereareiam.anvil.workbench.remote.provisioning.RemoteArtifacts;
 import me.whereareiam.anvil.workbench.remote.provisioning.RemoteJava;
 import me.whereareiam.anvil.workbench.remote.provisioning.RemoteWorkspaces;
@@ -26,13 +25,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A workbench on another machine, paired with this engine: the engine plans and orchestrates here, and everything
@@ -43,33 +38,25 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class RemoteWorkbench implements Workbench {
 	private final @NotNull WorkbenchConnection connection;
 	private final @NotNull String name;
-	private final @NotNull Path workDirectory;
-	private final @NotNull Path cacheDirectory;
+	private final @NotNull Greeting greeting;
 	private final @NotNull Map<String, BoundExecutionProvider> executions;
 	private final @NotNull Uploads uploads;
-	private final @NotNull RemoteArtifacts artifacts;
-	private final @NotNull RemoteJava java;
-	private final @NotNull RemoteWorkspaces workspaces;
-	private final Set<Integer> exposed = ConcurrentHashMap.newKeySet();
+	private final @NotNull ExposedPorts exposedPorts;
 
 	private RemoteWorkbench(@NotNull Pairing pairing, @NotNull InetAddress mirrorAddress) {
 		this.connection = WorkbenchConnection.open(pairing, this::carryBack);
-		Greeting greeting = CleanupFailures.undoing(connection::close, () -> connection.call(new Hello(WireProtocol.VERSION)));
+		this.exposedPorts = new ExposedPorts(connection);
+		greeting = CleanupFailures.undoing(connection::close, () -> connection.call(new Hello(WireProtocol.VERSION)));
 		name = pairing.name();
-		workDirectory = greeting.workDirectory();
-		cacheDirectory = greeting.cacheDirectory();
 
-		executions = CleanupFailures.undoing(connection::close, () -> offered(greeting, mirrorAddress));
+		executions = CleanupFailures.undoing(connection::close, () -> offered(mirrorAddress));
 		uploads = new Uploads(connection);
-		artifacts = new RemoteArtifacts(connection);
-		java = new RemoteJava(connection);
-		workspaces = new RemoteWorkspaces(connection);
 	}
 
 	/**
 	 * Makes a provider of each execution the workbench offers.
 	 */
-	private Map<String, BoundExecutionProvider> offered(Greeting greeting, InetAddress mirrorAddress) {
+	private Map<String, BoundExecutionProvider> offered(InetAddress mirrorAddress) {
 		Map<String, BoundExecutionProvider> providers = new LinkedHashMap<>();
 		for (OfferedExecution offered : greeting.executions())
 			providers.put(offered.id(), new RemoteExecutionProvider(connection, offered,
@@ -119,12 +106,12 @@ public final class RemoteWorkbench implements Workbench {
 
 	@Override
 	public @NotNull Path workDirectory() {
-		return workDirectory;
+		return greeting.workDirectory();
 	}
 
 	@Override
 	public @NotNull Path cacheDirectory() {
-		return cacheDirectory;
+		return greeting.cacheDirectory();
 	}
 
 	@Override
@@ -134,8 +121,7 @@ public final class RemoteWorkbench implements Workbench {
 
 	@Override
 	public void expose(int port) throws IOException {
-		if (!exposed.add(port)) return;
-		CleanupFailures.undoing(() -> exposed.remove(port), () -> connection.request(new Expose(port)));
+		exposedPorts.expose(port);
 	}
 
 	@Override
@@ -145,44 +131,24 @@ public final class RemoteWorkbench implements Workbench {
 
 	@Override
 	public @NotNull ArtifactResolver artifacts() {
-		return artifacts;
+		return new RemoteArtifacts(connection);
 	}
 
 	@Override
 	public @NotNull JavaProvisioner java() {
-		return java;
+		return new RemoteJava(connection);
 	}
 
 	@Override
 	public @NotNull WorkspaceProvisioner workspaces() {
-		return workspaces;
+		return new RemoteWorkspaces(connection);
 	}
 
 	/**
 	 * Carries a connection a workbench process made to an exposed port back to the service on this machine.
 	 */
 	private void carryBack(ReverseConnection reverse) {
-		Thread.ofVirtual().name("anvil-reverse").start(() -> {
-			try {
-				Socket local = new Socket();
-				local.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), reverse.port()), 5000);
-				Socket remote = connection.stream(token -> new Reverse(token, reverse.id()));
-				relay(local, remote);
-				relay(remote, local);
-			} catch (IOException unreachable) {
-				// The service on this machine is gone; the workbench's connection ends with the stream.
-			}
-		});
-	}
-
-	private static void relay(Socket from, Socket to) {
-		Thread.ofVirtual().name("anvil-reverse-relay").start(() -> {
-			try (to) {
-				from.getInputStream().transferTo(to.getOutputStream());
-			} catch (IOException ignored) {
-				// Either end went away.
-			}
-		});
+		exposedPorts.carryBack(reverse);
 	}
 
 	@Override

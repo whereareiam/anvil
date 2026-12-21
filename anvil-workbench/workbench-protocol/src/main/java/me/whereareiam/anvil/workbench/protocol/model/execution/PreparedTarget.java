@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.workbench.protocol.model.execution;
 
+import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import org.jetbrains.annotations.NotNull;
@@ -81,7 +82,8 @@ public class PreparedTarget implements WorkbenchAnswer {
 	 * @param peerListeners    where its peers reach its listeners, by listener name; the target keeps a copy in the
 	 *                         order given
 	 */
-	public PreparedTarget(
+	@Builder
+	private PreparedTarget(
 			@NotNull String handle,
 			@NotNull InetSocketAddress address,
 			@NotNull InetSocketAddress peerAddress,

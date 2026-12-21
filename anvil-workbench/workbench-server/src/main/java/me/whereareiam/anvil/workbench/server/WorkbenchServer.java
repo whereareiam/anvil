@@ -4,11 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineDefaults;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
-import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
+import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.local.LocalWorkbench;
 import me.whereareiam.anvil.workbench.protocol.WireLines;
 import me.whereareiam.anvil.workbench.protocol.WireMapper;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Accepted;
 import me.whereareiam.anvil.workbench.protocol.model.connection.ConnectionHeader;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Control;
 import me.whereareiam.anvil.workbench.protocol.model.connection.EngineConnection;
@@ -20,14 +19,14 @@ import me.whereareiam.anvil.workbench.protocol.model.connection.Stderr;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Stdio;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Tunnel;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Upload;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Uploaded;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
+import me.whereareiam.anvil.workbench.server.connection.StreamConnections;
+import me.whereareiam.anvil.workbench.server.engine.EngineSession;
+import me.whereareiam.anvil.workbench.server.handle.Handles;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -43,13 +42,9 @@ import javax.net.ssl.SSLSocket;
  * connection, relays the standard streams of a process, receives an upload, or carries a tunnel.
  */
 public final class WorkbenchServer implements AutoCloseable {
-	private final @NotNull ServerSettings settings;
-	private final @NotNull ObjectMapper mapper = WireMapper.create();
 	private final @NotNull ServerIdentity identity;
-	private final @NotNull LocalWorkbench workbench;
-	private final @NotNull Handles handles = new Handles();
-	private final @NotNull UploadStore uploads;
-	private final @NotNull Map<String, Socket> waitingReverse = new ConcurrentHashMap<>();
+	private final @NotNull WorkbenchHost host;
+	private final @NotNull StreamConnections streams;
 	private final @NotNull SSLServerSocket listener;
 
 	/**
@@ -60,15 +55,25 @@ public final class WorkbenchServer implements AutoCloseable {
 	 * @throws IOException when the identity cannot be opened or the port cannot be bound
 	 */
 	public WorkbenchServer(@NotNull ServerSettings settings) throws IOException {
-		this.settings = settings;
 		Path data = settings.dataDirectory();
+		ObjectMapper mapper = WireMapper.create();
 		identity = ServerIdentity.open(data, mapper, settings.name());
-		uploads = new UploadStore(data.resolve("store"));
-		workbench = new LocalWorkbench(EngineDefaults.resolve(EngineOptions.builder()
+
+		LocalWorkbench workbench = new LocalWorkbench(EngineDefaults.resolve(EngineOptions.builder()
 				.cacheDirectory(data.resolve("cache"))
 				.workDirectory(data.resolve("work"))
 				.accountsDirectory(data.resolve("accounts"))
 				.build()), executions(settings));
+		host = WorkbenchHost.builder()
+				.mapper(mapper)
+				.workbench(workbench)
+				.settings(settings)
+				.handles(new Handles())
+				.uploads(new UploadStore(data.resolve("store")))
+				.waitingReverse(new ConcurrentHashMap<>())
+				.build();
+		streams = new StreamConnections(host);
+
 		listener = CleanupFailures.undoing(workbench::close, () -> (SSLServerSocket) identity.tls().getServerSocketFactory()
 				.createServerSocket(settings.port(), 50, InetAddress.getByName(settings.bindAddress())));
 	}
@@ -135,7 +140,7 @@ public final class WorkbenchServer implements AutoCloseable {
 	private void route(SSLSocket socket) {
 		try {
 			socket.setTcpNoDelay(true);
-			ConnectionHeader header = WireLines.read(mapper, socket.getInputStream(), ConnectionHeader.class);
+			ConnectionHeader header = WireLines.read(host.mapper(), socket.getInputStream(), ConnectionHeader.class);
 			switch (header) {
 				case null -> socket.close();
 				case Pair pair -> pair(socket, pair);
@@ -154,20 +159,20 @@ public final class WorkbenchServer implements AutoCloseable {
 		String token = connection.token();
 		String engine = identity.engine(token);
 		if (engine == null) {
-			refuse(socket, "This workbench is not paired with the engine; pair it again");
+			streams.refuse(socket, "This workbench is not paired with the engine; pair it again");
 			return;
 		}
 
 		switch (connection) {
 			case Control ignored -> {
-				accept(socket);
-				new EngineSession(socket, mapper, token, engine, workbench, settings, handles, uploads, waitingReverse).serve();
+				streams.accept(socket);
+				new EngineSession(socket, token, engine, host).serve();
 			}
-			case Stdio stdio -> stdio(socket, token, stdio.handle());
-			case Stderr stderr -> stderr(socket, token, stderr.handle());
-			case Upload upload -> upload(socket, upload);
-			case Tunnel tunnel -> tunnel(socket, tunnel.port());
-			case Reverse reverse -> reverse(socket, reverse.id());
+			case Stdio stdio -> streams.stdio(socket, token, stdio.handle());
+			case Stderr stderr -> streams.stderr(socket, token, stderr.handle());
+			case Upload upload -> streams.upload(socket, upload);
+			case Tunnel tunnel -> streams.tunnel(socket, tunnel.port());
+			case Reverse reverse -> streams.reverse(socket, reverse.id());
 		}
 	}
 
@@ -175,89 +180,13 @@ public final class WorkbenchServer implements AutoCloseable {
 		try (socket) {
 			String token = identity.pair(pair.code(), pair.engine());
 			if (token == null) {
-				WireLines.write(mapper, socket.getOutputStream(),
+				WireLines.write(host.mapper(), socket.getOutputStream(),
 						new Refused("The pairing code is wrong or expired; create a new one with 'pair' on the workbench"));
 				return;
 			}
 
 			System.out.println("Paired with engine '" + pair.engine() + "'");
-			WireLines.write(mapper, socket.getOutputStream(), new Paired(token, settings.name()));
-		}
-	}
-
-	/**
-	 * Relays the standard streams of a JVM the workbench launched, or the console of a process execution.
-	 */
-	private void stdio(Socket socket, String token, String handle) throws IOException {
-		if (handles.holds(token, handle, HandleKind.LAUNCHED)) {
-			Process process = handles.get(token, handle, HandleKind.LAUNCHED);
-			accept(socket);
-			StreamPipes.copy("anvil-stdout", process.getInputStream(), socket.getOutputStream(), socket);
-			StreamPipes.copy("anvil-stdin", socket.getInputStream(), process.getOutputStream(), process.getOutputStream());
-			return;
-		}
-
-		ProcessExecution execution = handles.get(token, handle, HandleKind.EXECUTION);
-		accept(socket);
-		StreamPipes.copy("anvil-output", execution.output(), socket.getOutputStream(), socket);
-		StreamPipes.copy("anvil-input", socket.getInputStream(), execution.input(), execution.input());
-	}
-
-	private void stderr(Socket socket, String token, String handle) throws IOException {
-		Process process = handles.get(token, handle, HandleKind.LAUNCHED);
-		accept(socket);
-		StreamPipes.copy("anvil-stderr", process.getErrorStream(), socket.getOutputStream(), socket);
-	}
-
-	private void upload(Socket socket, Upload upload) throws IOException {
-		try (socket) {
-			accept(socket);
-			Path stored = uploads.receive(upload.sha256(), upload.name(), upload.directory(),
-					new BoundedInput(socket.getInputStream(), upload.size()));
-			WireLines.write(mapper, socket.getOutputStream(), new Uploaded(stored));
-		}
-	}
-
-	/**
-	 * Connects to an address on the workbench's own loopback, such as a process's game or agent port, and relays it.
-	 */
-	private void tunnel(Socket socket, int port) throws IOException {
-		Socket target = new Socket();
-		try {
-			target.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 5000);
-		} catch (IOException unreachable) {
-			target.close();
-			refuse(socket, "Nothing listens on port " + port + " of the workbench");
-			return;
-		}
-
-		accept(socket);
-		relay(socket, target);
-	}
-
-	private void reverse(Socket socket, String id) throws IOException {
-		Socket waiting = waitingReverse.remove(id);
-		if (waiting == null) {
-			refuse(socket, "No connection waits under " + id);
-			return;
-		}
-
-		accept(socket);
-		relay(socket, waiting);
-	}
-
-	private static void relay(Socket engine, Socket local) throws IOException {
-		StreamPipes.copy("anvil-relay", engine.getInputStream(), local.getOutputStream(), local);
-		StreamPipes.copy("anvil-relay", local.getInputStream(), engine.getOutputStream(), engine);
-	}
-
-	private void accept(Socket socket) throws IOException {
-		WireLines.write(mapper, socket.getOutputStream(), new Accepted());
-	}
-
-	private void refuse(Socket socket, String reason) throws IOException {
-		try (socket) {
-			WireLines.write(mapper, socket.getOutputStream(), new Refused(reason));
+			WireLines.write(host.mapper(), socket.getOutputStream(), new Paired(token, host.settings().name()));
 		}
 	}
 
@@ -284,39 +213,8 @@ public final class WorkbenchServer implements AutoCloseable {
 
 	@Override
 	public void close() throws IOException {
-		try (workbench) {
+		try (Workbench workbench = host.workbench()) {
 			listener.close();
-		}
-	}
-
-	/**
-	 * Ends an upload after the size its header announced, as the engine keeps the connection open for the answer.
-	 */
-	private static final class BoundedInput extends InputStream {
-		private final InputStream input;
-		private long remaining;
-
-		private BoundedInput(InputStream input, long size) {
-			this.input = input;
-			this.remaining = size;
-		}
-
-		@Override
-		public int read() throws IOException {
-			if (remaining <= 0) return -1;
-			int value = input.read();
-			if (value >= 0) remaining--;
-
-			return value;
-		}
-
-		@Override
-		public int read(byte[] buffer, int offset, int length) throws IOException {
-			if (remaining <= 0) return -1;
-			int read = input.read(buffer, offset, (int) Math.min(length, remaining));
-			if (read > 0) remaining -= read;
-
-			return read;
 		}
 	}
 }

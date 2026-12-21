@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.workbench.protocol.model.message;
 
+import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.workbench.protocol.type.WireFailure;
 import org.jetbrains.annotations.NotNull;
@@ -58,14 +59,15 @@ public class Failure {
 	 * @param workbenchName refusing workbench, for that kind
 	 * @param unmet         unmet requirements, for that kind, else empty; the failure keeps a copy
 	 */
-	public Failure(
+	@Builder
+	private Failure(
 			@NotNull WireFailure kind,
 			@NotNull String message,
 			@Nullable String file,
 			@Nullable String processName,
 			@Nullable String scenarioName,
 			@Nullable String workbenchName,
-			@NotNull List<String> unmet
+			List<String> unmet
 	) {
 		this.kind = kind;
 		this.message = message;
@@ -75,5 +77,12 @@ public class Failure {
 		this.scenarioName = scenarioName;
 		this.workbenchName = workbenchName;
 		this.unmet = List.copyOf(unmet);
+	}
+
+	/**
+	 * Builds a failure; its unmet requirements stay empty unless it is given them.
+	 */
+	public static final class FailureBuilder {
+		private @NotNull List<String> unmet = List.of();
 	}
 }

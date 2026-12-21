@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>An interrupted cleanup step leaves the thread interrupted.</p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-final class CleanupFailures {
+public final class CleanupFailures {
 	/**
 	 * Runs one cleanup step.
 	 *
@@ -21,7 +21,7 @@ final class CleanupFailures {
 	 * @param first the first failure of the earlier steps, or {@code null} when none failed
 	 * @return the first failure, which is the step's own when no earlier step failed
 	 */
-	static @Nullable Throwable attempt(@NotNull Cleanup step, @Nullable Throwable first) {
+	public static @Nullable Throwable attempt(@NotNull Cleanup step, @Nullable Throwable first) {
 		try {
 			step.run();
 
@@ -40,7 +40,7 @@ final class CleanupFailures {
 	 * @param failure the failure just seen
 	 * @return the first failure, with the new one suppressed on it unless it is the same failure
 	 */
-	static @NotNull Throwable add(@Nullable Throwable first, @NotNull Throwable failure) {
+	public static @NotNull Throwable add(@Nullable Throwable first, @NotNull Throwable failure) {
 		if (first == null) return failure;
 		if (first != failure) first.addSuppressed(failure);
 
@@ -58,7 +58,7 @@ final class CleanupFailures {
 	 * @return the work's result
 	 * @throws X when the work fails with it
 	 */
-	static <T, X extends Exception> @NotNull T undoing(@NotNull Cleanup undo, @NotNull Step<T, X> work) throws X {
+	public static <T, X extends Exception> @NotNull T undoing(@NotNull Cleanup undo, @NotNull Step<T, X> work) throws X {
 		try {
 			return work.run();
 		} catch (Throwable failure) {
@@ -76,7 +76,7 @@ final class CleanupFailures {
 	 * A cleanup step, which may fail with a checked exception of its own, as {@link AutoCloseable#close()} may.
 	 */
 	@FunctionalInterface
-	interface Cleanup {
+	public interface Cleanup {
 		/**
 		 * Runs the step.
 		 *
@@ -92,7 +92,7 @@ final class CleanupFailures {
 	 * @param <X> the checked exception
 	 */
 	@FunctionalInterface
-	interface Step<T, X extends Exception> {
+	public interface Step<T, X extends Exception> {
 		/**
 		 * Runs the work.
 		 *

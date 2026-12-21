@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.engine;
 
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.workbench.api.Workbench;
@@ -27,7 +27,8 @@ import me.whereareiam.anvil.workbench.protocol.model.workbench.ReadFacts;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.ReportedFacts;
 import me.whereareiam.anvil.workbench.protocol.model.workbench.WorkbenchSetupRequest;
 import me.whereareiam.anvil.workbench.protocol.model.workspace.WorkspaceProvisioningRequest;
-import me.whereareiam.anvil.workbench.server.config.ServerSettings;
+import me.whereareiam.anvil.workbench.server.WorkbenchHost;
+import me.whereareiam.anvil.workbench.server.handle.HandleKind;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.TimeUnit;
@@ -37,32 +38,19 @@ import java.util.concurrent.TimeUnit;
  * subject does not answer. Objects that outlive one request are held as handles for the engine.
  */
 final class EngineOperations {
-	private final @NotNull Workbench workbench;
-	private final @NotNull ServerSettings settings;
-	private final @NotNull Handles handles;
-	private final @NotNull UploadStore uploads;
+	private final @NotNull WorkbenchHost host;
 	private final @NotNull String owner;
 	private final @NotNull Exposures exposures;
 	private final @NotNull ProvisioningOperations provisioning;
 	private final @NotNull ExecutionOperations executions;
 
-	EngineOperations(
-			@NotNull Workbench workbench,
-			@NotNull ServerSettings settings,
-			@NotNull Handles handles,
-			@NotNull UploadStore uploads,
-			@NotNull String owner,
-			@NotNull Exposures exposures
-	) {
-		this.workbench = workbench;
-		this.settings = settings;
-		this.handles = handles;
-		this.uploads = uploads;
+	EngineOperations(@NotNull WorkbenchHost host, @NotNull String owner, @NotNull Exposures exposures) {
+		this.host = host;
 		this.owner = owner;
 		this.exposures = exposures;
 
-		this.provisioning = new ProvisioningOperations(workbench, handles, owner);
-		this.executions = new ExecutionOperations(workbench, handles, owner);
+		this.provisioning = new ProvisioningOperations(host.workbench(), host.handles(), owner);
+		this.executions = new ExecutionOperations(host.workbench(), host.handles(), owner);
 	}
 
 	/**
@@ -89,7 +77,7 @@ final class EngineOperations {
 	private WorkbenchAnswer setup(WorkbenchSetupRequest<?> request) throws Exception {
 		return switch (request) {
 			case Hello hello -> greet(hello);
-			case ReadFacts ignored -> new ReportedFacts(settings.restrict(workbench.facts()));
+			case ReadFacts ignored -> new ReportedFacts(host.settings().restrict(host.workbench().facts()));
 			case Expose expose -> {
 				exposures.expose(expose.port());
 				yield new Done();
@@ -102,7 +90,9 @@ final class EngineOperations {
 			throw new IllegalStateException("This workbench speaks protocol " + WireProtocol.VERSION + ", but the engine speaks "
 					+ hello.version() + "; run the same Anvil version on both");
 
-		return new Greeting(settings.name(), workbench.workDirectory(), workbench.cacheDirectory(),
+		Workbench workbench = host.workbench();
+
+		return new Greeting(host.settings().name(), workbench.workDirectory(), workbench.cacheDirectory(),
 				workbench.executions().entrySet().stream().map(entry -> offered(entry.getKey(), entry.getValue())).toList());
 	}
 
@@ -116,23 +106,23 @@ final class EngineOperations {
 
 	private WorkbenchAnswer store(StoreRequest<?> request) {
 		return switch (request) {
-			case FindStored find -> new StoredFile(uploads.find(find.sha256(), find.name()));
+			case FindStored find -> new StoredFile(host.uploads().find(find.sha256(), find.name()));
 		};
 	}
 
 	private WorkbenchAnswer launch(LaunchRequest<?> request) throws Exception {
 		return switch (request) {
 			case Launch launch -> {
-				Process process = workbench.launch(launch.launch());
-				yield new Handle(handles.register(owner, HandleKind.LAUNCHED, process, process::destroyForcibly));
+				Process process = host.workbench().launch(launch.launch());
+				yield new Handle(host.handles().register(owner, HandleKind.LAUNCHED, process, process::destroyForcibly));
 			}
 			case AwaitLaunched await -> {
-				Process process = handles.get(owner, await.handle(), HandleKind.LAUNCHED);
+				Process process = host.handles().get(owner, await.handle(), HandleKind.LAUNCHED);
 				if (await.timeoutMillis() < 0) yield new LaunchedExit(process.waitFor());
 				yield new LaunchedExit(process.waitFor(await.timeoutMillis(), TimeUnit.MILLISECONDS) ? process.exitValue() : null);
 			}
 			case DestroyLaunched destroy -> {
-				Process process = handles.get(owner, destroy.handle(), HandleKind.LAUNCHED);
+				Process process = host.handles().get(owner, destroy.handle(), HandleKind.LAUNCHED);
 				if (destroy.force()) process.destroyForcibly();
 				else process.destroy();
 				yield new Done();

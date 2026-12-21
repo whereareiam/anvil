@@ -7,8 +7,8 @@ import me.whereareiam.anvil.workbench.protocol.model.execution.CloseTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.PreparedTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.StartProcess;
 import me.whereareiam.anvil.workbench.remote.CleanupFailures;
-import me.whereareiam.anvil.workbench.remote.PortMirror;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.port.PortMirror;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetAddress;

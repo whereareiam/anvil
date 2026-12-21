@@ -1,74 +1,73 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.engine;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.protocol.WireErrors;
 import me.whereareiam.anvil.workbench.protocol.WireLines;
 import me.whereareiam.anvil.workbench.protocol.model.message.Request;
 import me.whereareiam.anvil.workbench.protocol.model.message.Response;
 import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
-import me.whereareiam.anvil.workbench.server.config.ServerSettings;
+import me.whereareiam.anvil.workbench.server.WorkbenchHost;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
-import java.util.Map;
 
 /**
  * One engine's control connection: requests arrive one per line and run each on a virtual thread of its own, so a
  * long one, such as waiting for a process, never holds up the others; answers carry the request's number. When the
  * connection ends, everything the engine still holds on the workbench is released.
  */
-final class EngineSession {
+public final class EngineSession {
 	private final @NotNull Socket socket;
-	private final @NotNull ObjectMapper mapper;
+	private final @NotNull WorkbenchHost host;
 	private final @NotNull String owner;
 	private final @NotNull String engine;
-	private final @NotNull Handles handles;
 	private final @NotNull Exposures exposures;
 	private final @NotNull EngineOperations operations;
 	private final @NotNull OutputStream output;
 
-	EngineSession(
+	/**
+	 * Takes over an engine's accepted control connection.
+	 *
+	 * @param socket the control connection
+	 * @param owner token of the engine, which owns what it holds on the workbench
+	 * @param engine name the engine paired with
+	 * @param host what every engine connection shares
+	 * @throws IOException when the connection's output cannot be opened
+	 */
+	public EngineSession(
 			@NotNull Socket socket,
-			@NotNull ObjectMapper mapper,
 			@NotNull String owner,
 			@NotNull String engine,
-			@NotNull Workbench workbench,
-			@NotNull ServerSettings settings,
-			@NotNull Handles handles,
-			@NotNull UploadStore uploads,
-			@NotNull Map<String, Socket> waitingReverse
+			@NotNull WorkbenchHost host
 	) throws IOException {
 		this.socket = socket;
-		this.mapper = mapper;
+		this.host = host;
 		this.owner = owner;
 		this.engine = engine;
-		this.handles = handles;
 
 		this.output = socket.getOutputStream();
-		this.exposures = new Exposures(this::send, waitingReverse);
-		this.operations = new EngineOperations(workbench, settings, handles, uploads, owner, exposures);
+		this.exposures = new Exposures(this::send, host.waitingReverse());
+		this.operations = new EngineOperations(host, owner, exposures);
 	}
 
 	/**
 	 * Serves the engine until its connection ends, then releases what it still holds.
 	 */
-	void serve() {
+	public void serve() {
 		System.out.println("Engine '" + engine + "' connected from " + socket.getRemoteSocketAddress());
 		try (socket; exposures) {
 			InputStream input = socket.getInputStream();
 			Request request;
-			while ((request = WireLines.read(mapper, input, Request.class)) != null) {
+			while ((request = WireLines.read(host.mapper(), input, Request.class)) != null) {
 				Request current = request;
 				Thread.ofVirtual().name("anvil-engine-" + engine).start(() -> answer(current));
 			}
 		} catch (IOException ended) {
 			// The engine went away; its objects are released below.
 		} finally {
-			handles.releaseAll(owner).forEach(failure ->
+			host.handles().releaseAll(owner).forEach(failure ->
 					System.err.println("Could not release an object of engine '" + engine + "': " + failure));
 			System.out.println("Engine '" + engine + "' disconnected");
 		}
@@ -76,7 +75,7 @@ final class EngineSession {
 
 	private void answer(Request request) {
 		try {
-			send(new Response(request.id(), mapper.valueToTree(operations.handle(request.request())), null));
+			send(new Response(request.id(), host.mapper().valueToTree(operations.handle(request.request())), null));
 		} catch (Throwable failure) {
 			send(new Response(request.id(), null, WireErrors.describe(failure)));
 		}
@@ -84,7 +83,7 @@ final class EngineSession {
 
 	private void send(ServerMessage message) {
 		try {
-			WireLines.write(mapper, output, message);
+			WireLines.write(host.mapper(), output, message);
 		} catch (IOException ended) {
 			// The engine went away; the reading loop ends the session.
 		}

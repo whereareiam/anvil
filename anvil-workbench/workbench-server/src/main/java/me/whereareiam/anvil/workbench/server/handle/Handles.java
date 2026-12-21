@@ -1,5 +1,6 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.handle;
 
+import me.whereareiam.anvil.workbench.server.CleanupFailures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * only a request for that kind finds it. A stream connection finds its object here and must present the token of
  * the engine that owns it.
  */
-final class Handles {
+public final class Handles {
 	private final Map<String, Entry<?>> entries = new ConcurrentHashMap<>();
 
 	/**
@@ -29,7 +30,12 @@ final class Handles {
 	 * @param <T> type of the object
 	 * @return the object's handle
 	 */
-	<T> @NotNull String register(@NotNull String owner, @NotNull HandleKind<T> kind, @NotNull T value, @NotNull AutoCloseable release) {
+	public <T> @NotNull String register(
+			@NotNull String owner,
+			@NotNull HandleKind<T> kind,
+			@NotNull T value,
+			@NotNull AutoCloseable release
+	) {
 		String handle = UUID.randomUUID().toString();
 		entries.put(handle, new Entry<>(owner, kind, value, release));
 		return handle;
@@ -43,7 +49,7 @@ final class Handles {
 	 * @param kind kind of the object
 	 * @return true when the engine holds one
 	 */
-	boolean holds(@NotNull String owner, @NotNull String handle, @NotNull HandleKind<?> kind) {
+	public boolean holds(@NotNull String owner, @NotNull String handle, @NotNull HandleKind<?> kind) {
 		return matches(entries.get(handle), owner, kind);
 	}
 
@@ -57,7 +63,7 @@ final class Handles {
 	 * @return the object
 	 * @throws IllegalArgumentException when the engine holds no such object
 	 */
-	<T> @NotNull T get(@NotNull String owner, @NotNull String handle, @NotNull HandleKind<T> kind) {
+	public <T> @NotNull T get(@NotNull String owner, @NotNull String handle, @NotNull HandleKind<T> kind) {
 		Entry<?> entry = entries.get(handle);
 		if (!matches(entry, owner, kind))
 			throw new IllegalArgumentException("The workbench holds no " + kind + " " + handle + " for this engine");
@@ -74,7 +80,7 @@ final class Handles {
 	 * @param <T> type of the object
 	 * @return the object, or null when the engine held none of that kind
 	 */
-	<T> @Nullable T remove(@NotNull String owner, @NotNull String handle, @NotNull HandleKind<T> kind) {
+	public <T> @Nullable T remove(@NotNull String owner, @NotNull String handle, @NotNull HandleKind<T> kind) {
 		Entry<?> entry = entries.get(handle);
 		if (!matches(entry, owner, kind) || !entries.remove(handle, entry)) return null;
 
@@ -87,7 +93,7 @@ final class Handles {
 	 * @param owner token of the engine
 	 * @return failures of the releases, each attempted
 	 */
-	@NotNull List<Throwable> releaseAll(@NotNull String owner) {
+	public @NotNull List<Throwable> releaseAll(@NotNull String owner) {
 		List<Map.Entry<String, Entry<?>>> owned = new ArrayList<>(entries.entrySet().stream()
 				.filter(entry -> entry.getValue().owner().equals(owner)).toList());
 		Collections.reverse(owned);

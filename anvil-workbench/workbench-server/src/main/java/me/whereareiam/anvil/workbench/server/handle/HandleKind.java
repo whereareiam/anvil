@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server;
+package me.whereareiam.anvil.workbench.server.handle;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -16,27 +16,27 @@ import org.jetbrains.annotations.NotNull;
  * @param <T> type of the held object
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-final class HandleKind<T> {
+public final class HandleKind<T> {
 	/**
 	 * A JVM the workbench launched for the engine, such as a protocol library's worker.
 	 */
-	static final HandleKind<Process> LAUNCHED = new HandleKind<>("launched JVM", Process.class);
+	public static final HandleKind<Process> LAUNCHED = new HandleKind<>("launched JVM", Process.class);
 	/**
 	 * An open execution session.
 	 */
-	static final HandleKind<ExecutionSession> SESSION = new HandleKind<>("execution session", ExecutionSession.class);
+	public static final HandleKind<ExecutionSession> SESSION = new HandleKind<>("execution session", ExecutionSession.class);
 	/**
 	 * A prepared process target.
 	 */
-	static final HandleKind<ProcessTarget> TARGET = new HandleKind<>("process target", ProcessTarget.class);
+	public static final HandleKind<ProcessTarget> TARGET = new HandleKind<>("process target", ProcessTarget.class);
 	/**
 	 * A running process execution.
 	 */
-	static final HandleKind<ProcessExecution> EXECUTION = new HandleKind<>("process execution", ProcessExecution.class);
+	public static final HandleKind<ProcessExecution> EXECUTION = new HandleKind<>("process execution", ProcessExecution.class);
 	/**
 	 * A prepared workspace.
 	 */
-	static final HandleKind<PreparedWorkspace> WORKSPACE = new HandleKind<>("prepared workspace", PreparedWorkspace.class);
+	public static final HandleKind<PreparedWorkspace> WORKSPACE = new HandleKind<>("prepared workspace", PreparedWorkspace.class);
 
 	private final @NotNull String description;
 	/**
@@ -44,7 +44,7 @@ final class HandleKind<T> {
 	 *
 	 * @return held type
 	 */
-	@Getter(AccessLevel.PACKAGE)
+	@Getter
 	private final @NotNull Class<T> type;
 
 	@Override
