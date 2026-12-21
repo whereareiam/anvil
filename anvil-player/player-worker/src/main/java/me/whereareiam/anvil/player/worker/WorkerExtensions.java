@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
@@ -291,6 +292,11 @@ public final class WorkerExtensions {
 			@Override
 			public @NotNull MinecraftVersion clientVersion() {
 				return player.clientVersion();
+			}
+
+			@Override
+			public @NotNull PlayerClient client() {
+				return player.client();
 			}
 
 			@Override

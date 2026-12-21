@@ -2,6 +2,9 @@ package me.whereareiam.anvil.player.worker;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PayloadChannel;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
+import me.whereareiam.anvil.api.type.network.ChannelPhase;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
@@ -252,6 +255,27 @@ class WorkerExtensionsTest {
 			assertEquals(List.of("Alice attached"), listeners);
 		}
 		assertEquals(List.of("Alice attached", "Alice detached"), listeners);
+	}
+
+	@Test
+	void bindingsSeeTheClientTheirPlayerPresentsItselfAs() {
+		PlayerClient neoforge = PlayerClient.neoforge(List.of(PayloadChannel.builder()
+				.id("example:action")
+				.version("1")
+				.phase(ChannelPhase.PLAY)
+				.build()));
+		List<PlayerClient> seen = new ArrayList<>();
+		var extensions = extensions(List.of(extension("client", (player, operations) -> {
+			seen.add(player.client());
+			return () -> { };
+		})));
+
+		var alice = new Player("Alice", neoforge);
+		var bob = new Player("Bob");
+
+		try (var aliceBindings = bind(extensions, alice); var bobBindings = bind(extensions, bob)) {
+			assertEquals(List.of(neoforge, PlayerClient.vanilla()), seen);
+		}
 	}
 
 	@Test
@@ -549,6 +573,10 @@ class WorkerExtensionsTest {
 			super(name);
 		}
 
+		private Player(String name, PlayerClient client) {
+			super(name, CLIENT_VERSION, client);
+		}
+
 		@Override
 		protected @NotNull WorkerProtocols protocols() {
 			return protocols;
@@ -642,6 +670,11 @@ class WorkerExtensionsTest {
 		@Override
 		public @NotNull MinecraftVersion clientVersion() {
 			return TestWorkerPlayer.CLIENT_VERSION;
+		}
+
+		@Override
+		public @NotNull PlayerClient client() {
+			return PlayerClient.vanilla();
 		}
 
 		@Override

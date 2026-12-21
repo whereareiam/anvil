@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.api.worker;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
@@ -45,6 +46,19 @@ public interface PlayerBindingContext {
 	 * @return the client's Minecraft version
 	 */
 	@NotNull MinecraftVersion clientVersion();
+
+	/**
+	 * Returns the client the player presents itself as, the one it was created with: vanilla, or NeoForge with the
+	 * payload channels it claims at every login. A binding reads it to act only on what the client claimed, such as
+	 * sending a payload on a mod's channel.
+	 *
+	 * <pre>{@code
+	 * boolean claimed = player.client().channels().stream().anyMatch(channel -> channel.id().equals("example:action"));
+	 * }</pre>
+	 *
+	 * @return the player's client
+	 */
+	@NotNull PlayerClient client();
 
 	/**
 	 * Starts the native login sequence.
