@@ -78,7 +78,7 @@ final class JavaWorldStore implements JavaWorld {
 	}
 
 	@Override
-	public <T> T read(@NotNull Function<? super WorldView, ? extends T> reader) {
+	public <T> @Nullable T read(@NotNull Function<? super WorldView, ? extends T> reader) {
 		return locked(() -> reader.apply(view));
 	}
 

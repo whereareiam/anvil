@@ -90,15 +90,12 @@ public final class WorkspaceSession implements PreparedWorkspace {
 				snapshots
 		);
 
-		try {
+		CleanupFailures.undoing(() -> session.finish(false), () -> {
 			session.acquire(root);
 			session.install();
+		});
 
-			return session;
-		} catch (RuntimeException | Error failure) {
-			session.rollback(failure);
-			throw failure;
-		}
+		return session;
 	}
 
 	/**
@@ -161,23 +158,26 @@ public final class WorkspaceSession implements PreparedWorkspace {
 		if (finalized) return;
 		finalized = true;
 
-		Failures failures = new Failures();
-		if (ownsWorkspace) finishOwned(successful, failures);
-		failures.attempt(this::release);
-		failures.throwFirst();
+		Throwable failure = ownsWorkspace ? finishOwned(successful) : null;
+		failure = CleanupFailures.attempt(this::release, failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	/**
 	 * Saves a successful run's caches and deletes the cleanups that apply: those after every stop, and those on
 	 * failure when the run or an earlier step of finishing failed.
+	 *
+	 * @return the first failure of these steps, or {@code null} when all completed
 	 */
-	private void finishOwned(boolean successful, Failures failures) {
-		if (successful) failures.attempt(this::saveCaches);
+	private @Nullable Throwable finishOwned(boolean successful) {
+		Throwable failure = successful ? CleanupFailures.attempt(this::saveCaches, null) : null;
 		for (WorkspaceCleanup cleanup : plan.cleanups()) {
 			boolean applies = cleanup.phase() == CleanupPhase.AFTER_STOP
-					|| ((!successful || failures.any()) && cleanup.phase() == CleanupPhase.ON_FAILURE);
-			if (applies) failures.attempt(() -> files.delete(workspace, cleanup.path()));
+					|| ((!successful || failure != null) && cleanup.phase() == CleanupPhase.ON_FAILURE);
+			if (applies) failure = CleanupFailures.attempt(() -> files.delete(workspace, cleanup.path()), failure);
 		}
+
+		return failure;
 	}
 
 	/**
@@ -263,44 +263,6 @@ public final class WorkspaceSession implements PreparedWorkspace {
 			throw new ProvisioningException("Could not release persistent workspace lock", failure);
 		} finally {
 			lockChannel = null;
-		}
-	}
-
-	private void rollback(Throwable failure) {
-		try {
-			finish(false);
-		} catch (RuntimeException | Error cleanup) {
-			if (cleanup != failure) failure.addSuppressed(cleanup);
-		}
-	}
-
-	/**
-	 * The failures of finishing, which attempts every step: the first is thrown with the later ones suppressed on it.
-	 */
-	private static final class Failures {
-		private final List<Throwable> failures = new ArrayList<>();
-
-		void attempt(Runnable action) {
-			try {
-				action.run();
-			} catch (RuntimeException | Error failure) {
-				failures.add(failure);
-			}
-		}
-
-		boolean any() {
-			return !failures.isEmpty();
-		}
-
-		void throwFirst() {
-			if (failures.isEmpty()) return;
-
-			Throwable first = failures.getFirst();
-			for (Throwable failure : failures.subList(1, failures.size()))
-				if (failure != first) first.addSuppressed(failure);
-
-			if (first instanceof Error error) throw error;
-			throw (RuntimeException) first;
 		}
 	}
 }

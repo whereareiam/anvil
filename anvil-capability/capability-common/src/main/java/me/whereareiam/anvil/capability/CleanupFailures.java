@@ -16,6 +16,12 @@ import org.jetbrains.annotations.Nullable;
  * failure = CleanupFailures.attempt(capabilities::close, failure);
  * CleanupFailures.rethrow(failure);
  * }</pre>
+ *
+ * <p>Work that acquires something undoes it when it fails, through {@link #undoing(Undo, Step)}:</p>
+ *
+ * <pre>{@code
+ * return CleanupFailures.undoing(capabilities::close, () -> compose(capabilities));
+ * }</pre>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CleanupFailures {
@@ -37,6 +43,44 @@ public final class CleanupFailures {
 	}
 
 	/**
+	 * Runs work and, when it fails, undoes what it acquired: the work's failure is thrown with the undo's suppressed
+	 * on it unless it is the same failure. An undo interrupted while it waits keeps the thread interrupted.
+	 *
+	 * @param undo undoes what the work acquired; runs only when the work fails
+	 * @param work the work
+	 * @param <T> what the work returns
+	 * @param <X> the checked exception the work may throw
+	 * @return what the work returned
+	 * @throws X the work's own failure
+	 */
+	public static <T, X extends Exception> @NotNull T undoing(@NotNull Undo undo, @NotNull Step<T, X> work) throws X {
+		try {
+			return work.run();
+		} catch (Throwable failure) {
+			undo(undo, failure);
+			throw failure;
+		}
+	}
+
+	/**
+	 * Runs work that returns nothing and, when it fails, undoes what it acquired, as
+	 * {@link #undoing(Undo, Step)} does.
+	 *
+	 * @param undo undoes what the work acquired; runs only when the work fails
+	 * @param work the work
+	 * @param <X> the checked exception the work may throw
+	 * @throws X the work's own failure
+	 */
+	public static <X extends Exception> void undoing(@NotNull Undo undo, @NotNull Action<X> work) throws X {
+		try {
+			work.run();
+		} catch (Throwable failure) {
+			undo(undo, failure);
+			throw failure;
+		}
+	}
+
+	/**
 	 * Adds a failure to the first one.
 	 *
 	 * @param first the first failure, or {@code null} when none was seen
@@ -50,6 +94,15 @@ public final class CleanupFailures {
 		return first;
 	}
 
+	private static void undo(Undo undo, Throwable failure) {
+		try {
+			undo.run();
+		} catch (Throwable undoFailure) {
+			if (undoFailure instanceof InterruptedException) Thread.currentThread().interrupt();
+			add(failure, undoFailure);
+		}
+	}
+
 	/**
 	 * Throws the first failure, if any.
 	 *
@@ -58,5 +111,50 @@ public final class CleanupFailures {
 	public static void rethrow(@Nullable Throwable first) {
 		if (first instanceof RuntimeException runtime) throw runtime;
 		if (first instanceof Error error) throw error;
+	}
+
+	/**
+	 * Undoes what failed work acquired.
+	 */
+	@FunctionalInterface
+	public interface Undo {
+		/**
+		 * Undoes what the work acquired.
+		 *
+		 * @throws Exception when undoing failed; the failure is suppressed on the work's own
+		 */
+		void run() throws Exception;
+	}
+
+	/**
+	 * Work that returns a value and may throw a checked exception of its own.
+	 *
+	 * @param <T> what the work returns
+	 * @param <X> the checked exception it may throw
+	 */
+	@FunctionalInterface
+	public interface Step<T, X extends Exception> {
+		/**
+		 * Runs the work.
+		 *
+		 * @return what the work produced
+		 * @throws X when the work failed
+		 */
+		@NotNull T run() throws X;
+	}
+
+	/**
+	 * Work that returns nothing and may throw a checked exception of its own.
+	 *
+	 * @param <X> the checked exception it may throw
+	 */
+	@FunctionalInterface
+	public interface Action<X extends Exception> {
+		/**
+		 * Runs the work.
+		 *
+		 * @throws X when the work failed
+		 */
+		void run() throws X;
 	}
 }

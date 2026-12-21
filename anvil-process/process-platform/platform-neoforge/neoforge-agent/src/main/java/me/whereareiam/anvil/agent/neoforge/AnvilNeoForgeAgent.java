@@ -19,7 +19,9 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 /**
@@ -82,7 +84,10 @@ public final class AnvilNeoForgeAgent implements PlatformAgent {
 				return null;
 			});
 			return true;
-		} catch (Exception exception) {
+		} catch (InterruptedException exception) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException("Interrupted while executing NeoForge command", exception);
+		} catch (ExecutionException | TimeoutException exception) {
 			throw new IllegalStateException("Could not execute NeoForge command", exception);
 		}
 	}
@@ -106,7 +111,8 @@ public final class AnvilNeoForgeAgent implements PlatformAgent {
 	}
 
 	@Override
-	public <T> T call(@NotNull Supplier<T> supplier) throws Exception {
+	public <T> T call(@NotNull Supplier<T> supplier)
+			throws InterruptedException, ExecutionException, TimeoutException {
 		if (server.isSameThread()) return supplier.get();
 		return server.submit(supplier).get(5, TimeUnit.SECONDS);
 	}

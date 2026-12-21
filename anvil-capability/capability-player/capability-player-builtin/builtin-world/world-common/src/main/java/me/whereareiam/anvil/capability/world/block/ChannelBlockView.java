@@ -93,12 +93,8 @@ public final class ChannelBlockView implements BlockView {
 		int id = ids.incrementAndGet();
 		ChannelBlockWatch watch = new ChannelBlockWatch(id, area, channel, this::closed);
 		watches.put(id, watch);
-		try {
-			channel.request(WorldChannel.WATCH, new AreaWatch(id, area));
-		} catch (RuntimeException refused) {
-			watches.remove(id);
-			throw refused;
-		}
+		CleanupFailures.undoing(() -> watches.remove(id),
+				() -> channel.request(WorldChannel.WATCH, new AreaWatch(id, area)));
 
 		return watch;
 	}

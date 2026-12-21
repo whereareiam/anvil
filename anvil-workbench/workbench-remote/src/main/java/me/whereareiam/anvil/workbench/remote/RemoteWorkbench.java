@@ -54,29 +54,28 @@ public final class RemoteWorkbench implements Workbench {
 
 	private RemoteWorkbench(@NotNull Pairing pairing, @NotNull InetAddress mirrorAddress) {
 		this.connection = WorkbenchConnection.open(pairing, this::carryBack);
-		try {
-			Greeting greeting = connection.call(new Hello(WireProtocol.VERSION));
-			name = pairing.name();
-			workDirectory = greeting.workDirectory();
-			cacheDirectory = greeting.cacheDirectory();
+		Greeting greeting = CleanupFailures.undoing(connection::close, () -> connection.call(new Hello(WireProtocol.VERSION)));
+		name = pairing.name();
+		workDirectory = greeting.workDirectory();
+		cacheDirectory = greeting.cacheDirectory();
 
-			Map<String, BoundExecutionProvider> providers = new LinkedHashMap<>();
-			for (OfferedExecution offered : greeting.executions())
-				providers.put(offered.id(), new RemoteExecutionProvider(connection, offered,
-						() -> facts().unavailableExecutions().get(offered.id()), mirrorAddress));
-			executions = Map.copyOf(providers);
-		} catch (RuntimeException failure) {
-			try {
-				connection.close();
-			} catch (IOException cleanup) {
-				failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		executions = CleanupFailures.undoing(connection::close, () -> offered(greeting, mirrorAddress));
 		uploads = new Uploads(connection);
 		artifacts = new RemoteArtifacts(connection);
 		java = new RemoteJava(connection);
 		workspaces = new RemoteWorkspaces(connection);
+	}
+
+	/**
+	 * Makes a provider of each execution the workbench offers.
+	 */
+	private Map<String, BoundExecutionProvider> offered(Greeting greeting, InetAddress mirrorAddress) {
+		Map<String, BoundExecutionProvider> providers = new LinkedHashMap<>();
+		for (OfferedExecution offered : greeting.executions())
+			providers.put(offered.id(), new RemoteExecutionProvider(connection, offered,
+					() -> facts().unavailableExecutions().get(offered.id()), mirrorAddress));
+
+		return Map.copyOf(providers);
 	}
 
 	/**
@@ -136,12 +135,7 @@ public final class RemoteWorkbench implements Workbench {
 	@Override
 	public void expose(int port) throws IOException {
 		if (!exposed.add(port)) return;
-		try {
-			connection.request(new Expose(port));
-		} catch (IOException | RuntimeException failure) {
-			exposed.remove(port);
-			throw failure;
-		}
+		CleanupFailures.undoing(() -> exposed.remove(port), () -> connection.request(new Expose(port)));
 	}
 
 	@Override

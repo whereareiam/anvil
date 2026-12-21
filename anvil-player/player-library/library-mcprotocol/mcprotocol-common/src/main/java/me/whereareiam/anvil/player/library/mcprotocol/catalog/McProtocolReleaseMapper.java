@@ -71,7 +71,7 @@ final class McProtocolReleaseMapper {
 
 	@RequiredArgsConstructor
 	private static final class Rows {
-		private final String source;
+		private final @NotNull String source;
 		private final boolean additional;
 
 		private List<ReleaseDefinition> read(JsonNode document) {

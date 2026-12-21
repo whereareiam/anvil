@@ -8,6 +8,7 @@ import com.github.dockerjava.zerodep.ZerodepDockerHttpClient;
 import lombok.Getter;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.environment.execution.docker.image.DockerImageClient;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -22,9 +23,9 @@ public final class DockerEngine implements AutoCloseable {
 
 	private final DockerClient client;
 	@Getter
-	private final DockerImageClient images;
+	private final @NotNull DockerImageClient images;
 	@Getter
-	private final DockerContainerFactory containers;
+	private final @NotNull DockerContainerFactory containers;
 
 	/**
 	 * Connects to the local Docker daemon using docker-java's default configuration.
@@ -34,6 +35,12 @@ public final class DockerEngine implements AutoCloseable {
 	}
 
 	private DockerEngine(Duration connectionTimeout, Duration responseTimeout) {
+		client = DockerCalls.call("Could not configure the Docker client", () -> connect(connectionTimeout, responseTimeout));
+		images = new DockerImageClient(client);
+		containers = new DockerContainerFactory(client);
+	}
+
+	private static DockerClient connect(Duration connectionTimeout, Duration responseTimeout) {
 		DefaultDockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder().build();
 		DockerHttpClient transport = new ZerodepDockerHttpClient.Builder()
 				.dockerHost(config.getDockerHost())
@@ -42,9 +49,7 @@ public final class DockerEngine implements AutoCloseable {
 				.responseTimeout(responseTimeout)
 				.build();
 
-		client = DockerClientImpl.getInstance(config, transport);
-		images = new DockerImageClient(client);
-		containers = new DockerContainerFactory(client);
+		return DockerClientImpl.getInstance(config, transport);
 	}
 
 	/**
@@ -55,15 +60,23 @@ public final class DockerEngine implements AutoCloseable {
 	 */
 	public static @Nullable String unreachable() {
 		try (DockerEngine docker = new DockerEngine(PING_TIMEOUT, PING_TIMEOUT)) {
-			docker.client.pingCmd().exec();
+			DockerCalls.run("Could not ping the Docker daemon", () -> docker.client.pingCmd().exec());
 			return null;
-		} catch (RuntimeException failure) {
-			String detail = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
+		} catch (ProvisioningException failure) {
+			Throwable cause = failure.getCause() == null ? failure : failure.getCause();
+			String detail = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
 			return "the Docker daemon does not answer (" + detail + ")";
 		}
 	}
 
-	public DockerNetwork createNetwork(String name, boolean internal) {
+	/**
+	 * Creates a bridge network for one execution session's containers.
+	 *
+	 * @param name the network's name
+	 * @param internal whether the network has no route outside the host
+	 * @return the network, which removes itself when closed
+	 */
+	public @NotNull DockerNetwork createNetwork(@NotNull String name, boolean internal) {
 		return new DockerNetwork(client, client.createNetworkCmd()
 				.withName(name)
 				.withDriver("bridge")

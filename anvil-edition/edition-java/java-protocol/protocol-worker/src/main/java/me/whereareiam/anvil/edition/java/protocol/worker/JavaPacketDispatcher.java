@@ -262,7 +262,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	 */
 	@RequiredArgsConstructor
 	private static final class Want implements Subscription {
-		private final List<Want> wants;
+		private final @NotNull List<Want> wants;
 
 		@Override
 		public void close() {
@@ -275,7 +275,7 @@ public final class JavaPacketDispatcher implements JavaProtocol {
 	 */
 	@RequiredArgsConstructor
 	private final class ScopedView implements JavaProtocol {
-		private final Consumer<Subscription> track;
+		private final @NotNull Consumer<Subscription> track;
 
 		@Override
 		public <P extends ClientboundPacket> @NotNull Subscription listen(

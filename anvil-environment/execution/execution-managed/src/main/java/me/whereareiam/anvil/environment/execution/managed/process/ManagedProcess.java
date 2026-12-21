@@ -9,6 +9,7 @@ import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
+import me.whereareiam.anvil.environment.execution.managed.FirstFailure;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -105,21 +106,19 @@ public abstract class ManagedProcess implements RunningProcess {
 
 		this.stopCommand = stopCommand;
 		try {
-			if (cancelled) throw cancellation();
+			FirstFailure.undoing(this::markFailed, () -> {
+				if (cancelled) throw cancellation();
 
-			ProcessExecution launched = launch.get();
-			process = launched;
-			console.attach(launched, readinessPattern, this::becameReady, this::outputEnded);
-			launched.onExit().thenRun(this::exited);
-			if (readinessPattern == null) probeListeners();
-			awaitReadiness(launched, timeout);
+				ProcessExecution launched = launch.get();
+				process = launched;
+				console.attach(launched, readinessPattern, this::becameReady, this::outputEnded);
+				launched.onExit().thenRun(this::exited);
+				if (readinessPattern == null) probeListeners();
+				awaitReadiness(launched, timeout);
+			});
 		} catch (InterruptedException failure) {
 			Thread.currentThread().interrupt();
-			markFailed();
 			throw new ProcessException(name, "Interrupted while starting process '" + name + "'", failure);
-		} catch (RuntimeException | Error failure) {
-			markFailed();
-			throw failure;
 		}
 	}
 

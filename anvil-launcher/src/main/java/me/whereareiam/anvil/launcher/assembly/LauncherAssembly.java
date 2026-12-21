@@ -6,6 +6,7 @@ import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
 import me.whereareiam.anvil.capability.AgentExtensions;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.environment.execution.managed.ManagedProcessService;
@@ -54,15 +55,9 @@ public final class LauncherAssembly implements AutoCloseable {
 	public LauncherAssembly(@NotNull EngineOptions options, @NotNull List<ExecutionProvider> executions) {
 		ProviderDiscovery discovery = new ProviderDiscovery();
 		workbench = workbench(options, discovery.executions(executions));
-		try {
-			players = new DefaultPlayerService(ProtocolLibraryRegistry.discover(), options, workbench.cacheDirectory(),
-					new WorkbenchProtocolArtifacts(workbench), new WorkbenchWorkerLauncher(workbench));
-			scenarioFactory = assemble(options, discovery);
-		} catch (RuntimeException | Error failure) {
-			try (workbench) {
-				throw failure;
-			}
-		}
+		players = CleanupFailures.undoing(workbench::close, () -> new DefaultPlayerService(ProtocolLibraryRegistry.discover(),
+				options, workbench.cacheDirectory(), new WorkbenchProtocolArtifacts(workbench), new WorkbenchWorkerLauncher(workbench)));
+		scenarioFactory = CleanupFailures.undoing(workbench::close, () -> assemble(options, discovery));
 	}
 
 	/**
@@ -79,7 +74,7 @@ public final class LauncherAssembly implements AutoCloseable {
 	}
 
 	private ScenarioFactory assemble(EngineOptions options, ProviderDiscovery discovery) {
-		try {
+		return CleanupFailures.undoing(players::close, () -> {
 			var locator = discovery.required(AgentArtifactLocator.class, "agent artifact locator");
 			var platforms = new DefaultPlatformPlanner(options, discovery.platforms(),
 					new ArtifactPlatformSource(workbench),
@@ -97,11 +92,7 @@ public final class LauncherAssembly implements AutoCloseable {
 
 			return new DefaultScenarioFactory(workbench, options.executionProviderId(), platforms, execution, players,
 					retained);
-		} catch (RuntimeException | Error failure) {
-			try (players) {
-				throw failure;
-			}
-		}
+		});
 	}
 
 	/**

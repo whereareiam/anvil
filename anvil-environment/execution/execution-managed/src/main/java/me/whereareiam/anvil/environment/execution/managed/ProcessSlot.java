@@ -27,13 +27,13 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 public final class ProcessSlot {
-	private final ProcessSpec spec;
-	private final ProcessTarget target;
-	private final ExecutionPreparation preparation;
-	private final Map<String, InetSocketAddress> peers;
-	private final ProcessAddresses addresses;
-	private final Duration startupTimeout;
-	private final Duration stopTimeout;
+	private final @NotNull ProcessSpec spec;
+	private final @NotNull ProcessTarget target;
+	private final @NotNull ExecutionPreparation preparation;
+	private final @NotNull Map<String, InetSocketAddress> peers;
+	private final @NotNull ProcessAddresses addresses;
+	private final @NotNull Duration startupTimeout;
+	private final @NotNull Duration stopTimeout;
 	private final @Nullable ScenarioObserver observer;
 
 	private @Nullable PreparedProcess prepared;
@@ -58,33 +58,27 @@ public final class ProcessSlot {
 
 		if (cancelled) throw new IllegalStateException("Cannot start process '" + name() + "' while the scenario is finishing");
 
-		try {
+		return FirstFailure.undoing(this::stopGeneration, () -> {
 			if (current != null && (launch != null || current.state() != ProcessState.STOPPED)) stopGeneration();
 			PreparedLaunch preparedLaunch = prepared.launch();
 			launch = preparedLaunch;
-			current = create(prepared);
+			ManagedProcess process = create(prepared);
+			current = process;
 
 			// A cancellation that read the previous generation is caught here; a later one sees this one.
-			if (cancelled) current.cancelStart();
-			if (observer != null) observer.processCreated(current);
+			if (cancelled) process.cancelStart();
+			if (observer != null) observer.processCreated(process);
 
-			current.start(() -> target.start(
+			process.start(() -> target.start(
 							preparedLaunch.command()),
 					spec.readinessPattern(),
 					spec.stopCommand(),
 					startupTimeout
 			);
-			attach(preparedLaunch, current);
+			attach(preparedLaunch, process);
 
-			return current;
-		} catch (RuntimeException | Error failure) {
-			try {
-				stopGeneration();
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+			return process;
+		});
 	}
 
 	private ManagedProcess create(PreparedProcess prepared) {

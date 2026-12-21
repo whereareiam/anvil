@@ -61,18 +61,13 @@ public final class ConnectionBindings implements AutoCloseable {
 		detach();
 		connected = true;
 
-		try {
+		CleanupFailures.undoing(() -> {
+			connected = false;
+			detach();
+		}, () -> {
 			for (Registration registration : List.copyOf(registrations))
 				registration.active = registration.listener.get();
-		} catch (RuntimeException | Error failure) {
-			connected = false;
-			try {
-				detach();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure != cleanup) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		});
 	}
 
 	/**
@@ -103,25 +98,14 @@ public final class ConnectionBindings implements AutoCloseable {
 
 	private void detach() {
 		Throwable failure = null;
-		for (Registration registration : List.copyOf(registrations).reversed()) {
-			try {
-				registration.detach();
-			} catch (RuntimeException | Error cleanup) {
-				if (failure == null) {
-					failure = cleanup;
-					continue;
-				}
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-		}
-
-		if (failure instanceof RuntimeException exception) throw exception;
-		if (failure instanceof Error error) throw error;
+		for (Registration registration : List.copyOf(registrations).reversed())
+			failure = CleanupFailures.attempt(registration::detach, failure);
+		CleanupFailures.rethrow(failure);
 	}
 
 	@RequiredArgsConstructor
 	private final class Registration implements Subscription {
-		private final Supplier<Subscription> listener;
+		private final @NotNull Supplier<Subscription> listener;
 		private @Nullable Subscription active;
 
 		private void detach() {

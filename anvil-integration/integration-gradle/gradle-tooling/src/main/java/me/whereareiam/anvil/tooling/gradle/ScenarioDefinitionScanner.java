@@ -128,7 +128,7 @@ public final class ScenarioDefinitionScanner {
 			}
 
 			return new TypeHeader(binaryName(name), access, List.copyOf(supertypes));
-		} catch (IOException | RuntimeException failure) {
+		} catch (IOException failure) {
 			throw new IOException("Could not read compiled class " + path, failure);
 		}
 	}

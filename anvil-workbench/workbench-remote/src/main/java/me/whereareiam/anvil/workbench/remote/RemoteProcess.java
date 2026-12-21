@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.workbench.remote;
 
+import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Stderr;
 import me.whereareiam.anvil.workbench.protocol.model.connection.Stdio;
 import me.whereareiam.anvil.workbench.protocol.model.launch.AwaitLaunched;
@@ -9,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLSocket;
 
@@ -122,7 +124,7 @@ final class RemoteProcess extends Process {
 	private void destroy(boolean force) {
 		try {
 			connection.call(new DestroyLaunched(handle, force));
-		} catch (RuntimeException gone) {
+		} catch (WorkbenchException | UncheckedIOException | IllegalArgumentException gone) {
 			// The workbench or the process is gone already.
 		}
 	}

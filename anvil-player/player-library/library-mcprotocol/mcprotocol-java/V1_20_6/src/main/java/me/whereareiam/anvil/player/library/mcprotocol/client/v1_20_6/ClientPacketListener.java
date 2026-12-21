@@ -26,6 +26,7 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.Serve
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSwingPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundGameProfilePacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginDisconnectPacket;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 import java.util.function.Function;
@@ -45,19 +46,19 @@ public final class ClientPacketListener extends SessionAdapter {
 	/**
 	 * The login the listener answers for.
 	 */
-	private final ClientLogin login;
+	private final @NotNull ClientLogin login;
 	/**
 	 * The receiver of the session's state.
 	 */
-	private final ClientListener<? super Session> listener;
+	private final @NotNull ClientListener<? super Session> listener;
 	/**
 	 * Reads the profile a login success grants, in the release's own profile type.
 	 */
-	private final Function<ClientboundGameProfilePacket, ClientProfile> profiles;
+	private final @NotNull Function<ClientboundGameProfilePacket, ClientProfile> profiles;
 	/**
 	 * Translates the release's text components.
 	 */
-	private final ComponentTranslator text;
+	private final @NotNull ComponentTranslator text;
 	/**
 	 * Paces the chunk batches the session acknowledges, as the vanilla client does.
 	 */

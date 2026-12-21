@@ -3,6 +3,7 @@ package me.whereareiam.anvil.environment.provisioning.java.archive;
 import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -23,7 +24,7 @@ import java.util.zip.ZipInputStream;
  * Archive traversal and link targets remain confined to the staging root.
  */
 public final class JavaArchiveInstaller {
-	public void install(Path archive, Path destination) throws IOException {
+	public void install(@NotNull Path archive, @NotNull Path destination) throws IOException {
 		Files.createDirectories(destination.getParent());
 		Path temporary = Files.createTempDirectory(destination.getParent(), "jdk-");
 		try {

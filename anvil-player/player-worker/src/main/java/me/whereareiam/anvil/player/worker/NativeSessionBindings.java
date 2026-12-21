@@ -89,12 +89,7 @@ public final class NativeSessionBindings<S> implements AutoCloseable {
 		if (session == current) return;
 
 		current = session;
-		try {
-			connections.start();
-		} catch (RuntimeException | Error failure) {
-			current = null;
-			throw failure;
-		}
+		CleanupFailures.undoing(() -> current = null, connections::start);
 	}
 
 	/**
@@ -134,7 +129,7 @@ public final class NativeSessionBindings<S> implements AutoCloseable {
 	 */
 	@RequiredArgsConstructor
 	private final class Sessions<T> implements NativeSessions<T> {
-		private final Class<T> type;
+		private final @NotNull Class<T> type;
 
 		@Override
 		public @NotNull T current() {

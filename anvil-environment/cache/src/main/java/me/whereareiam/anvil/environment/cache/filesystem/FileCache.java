@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
-import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,29 +63,15 @@ public final class FileCache implements Cache {
 		}
 
 		try {
-			Path file = root.resolve("locks").resolve(key + ".lock");
-			Files.createDirectories(file.getParent());
-			FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+			return CleanupFailures.undoing(threadLock::unlock, () -> {
+				Path file = root.resolve("locks").resolve(key + ".lock");
+				Files.createDirectories(file.getParent());
+				FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
-			return acquire(target, channel, threadLock);
-		} catch (IOException | RuntimeException | Error failure) {
-			threadLock.unlock();
+				return CleanupFailures.undoing(channel::close, () -> new LockedFileCacheEntry(target, channel, channel.lock(), threadLock));
+			});
+		} catch (IOException | OverlappingFileLockException failure) {
 			throw new CacheException("Could not acquire cache entry " + target, failure);
-		}
-	}
-
-	private CacheEntry acquire(Path path, FileChannel channel, ReentrantLock threadLock) throws IOException {
-		try {
-			FileLock fileLock = channel.lock();
-
-			return new LockedFileCacheEntry(path, channel, fileLock, threadLock);
-		} catch (IOException | RuntimeException | Error failure) {
-			try {
-				channel.close();
-			} catch (IOException cleanup) {
-				failure.addSuppressed(cleanup);
-			}
-			throw failure;
 		}
 	}
 

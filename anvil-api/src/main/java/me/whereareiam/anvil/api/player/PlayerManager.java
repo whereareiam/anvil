@@ -107,26 +107,5 @@ public interface PlayerManager extends AutoCloseable {
 	 * @throws IllegalStateException when the lease was already claimed or released
 	 * @throws ScenarioValidationException when the player cannot be created as declared
 	 */
-	default @NotNull SimulatedPlayer create(@NotNull PlayerOptions options, @NotNull AccountPool.AccountLease lease) {
-		PlayerLogin login = leasedLogin(options);
-		if (!lease.claim())
-			throw new IllegalStateException("Account lease for '" + lease.account().accountId() + "' is no longer available");
-
-		try {
-			return create(options.toBuilder().protocolLibrary(lease.account().libraryId())
-					.login(PlayerLogin.account(login.authentication(), lease.account().accountId())).build());
-		} catch (RuntimeException exception) {
-			lease.close();
-			throw exception;
-		}
-	}
-
-	private static @NotNull PlayerLogin leasedLogin(@NotNull PlayerOptions options) {
-		PlayerLogin login = options.login();
-		if (!login.isLeased())
-			throw new IllegalArgumentException("Player '" + options.name() + "' declares a " + login.authentication()
-					+ " login that takes no lease; declare PlayerLogin.leased(AuthenticationMode) to sign in with a leased account");
-
-		return login;
-	}
+	@NotNull SimulatedPlayer create(@NotNull PlayerOptions options, @NotNull AccountPool.AccountLease lease);
 }

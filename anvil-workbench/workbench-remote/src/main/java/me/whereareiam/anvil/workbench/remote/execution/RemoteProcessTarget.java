@@ -6,6 +6,7 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.CloseTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.PreparedTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.StartProcess;
+import me.whereareiam.anvil.workbench.remote.CleanupFailures;
 import me.whereareiam.anvil.workbench.remote.PortMirror;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
@@ -27,14 +28,11 @@ final class RemoteProcessTarget implements ProcessTarget {
 		this.connection = connection;
 		this.prepared = prepared;
 		this.mirror = new PortMirror(connection, mirrorAddress);
-		try {
+		CleanupFailures.undoing(this::close, () -> {
 			mirror.mirror(prepared.address());
 			if (prepared.agentAddress() != null) mirror.mirror(prepared.agentAddress());
 			prepared.listeners().values().forEach(mirror::mirror);
-		} catch (RuntimeException failure) {
-			close();
-			throw failure;
-		}
+		});
 	}
 
 	@Override

@@ -92,15 +92,12 @@ final class PacketTaps {
 	 */
 	private Subscription want(Set<Class<? extends ClientboundPacket>> costly) {
 		List<Subscription> wanted = new ArrayList<>();
-		try {
+		return CleanupFailures.undoing(() -> Subscription.all(wanted).close(), () -> {
 			for (Class<? extends ClientboundPacket> type : costly)
 				wanted.add(protocol.want(type));
-		} catch (RuntimeException refused) {
-			Subscription.all(wanted).close();
-			throw refused;
-		}
 
-		return Subscription.all(wanted);
+			return Subscription.all(wanted);
+		});
 	}
 
 	private void stopListening() {

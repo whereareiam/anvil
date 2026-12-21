@@ -8,6 +8,7 @@ import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
 import me.whereareiam.anvil.environment.provisioning.java.distribution.JavaDistributionDescriptor;
 import me.whereareiam.anvil.environment.provisioning.java.installation.JavaPlatform;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -30,12 +31,17 @@ public final class FoojayJavaCatalog {
 	 * @param packages Java package source used for catalog requests
 	 * @param distributions providers keyed by their Anvil distribution identifiers
 	 */
-	public FoojayJavaCatalog(JavaPackageSource packages, Map<String, JavaDistributionDescriptor> distributions) {
+	public FoojayJavaCatalog(@NotNull JavaPackageSource packages, @NotNull Map<String, JavaDistributionDescriptor> distributions) {
 		this.packages = packages;
 		this.distributions = Map.copyOf(distributions);
 	}
 
-	public Package select(String distribution, int version, @Nullable String release, JavaPlatform platform) throws IOException {
+	public @NotNull Package select(
+			@NotNull String distribution,
+			int version,
+			@Nullable String release,
+			@NotNull JavaPlatform platform
+	) throws IOException {
 		JavaDistributionDescriptor provider = distributions.get(distribution);
 		if (provider == null) throw new ProvisioningException("Unsupported Java distribution: " + distribution);
 		String distro = provider.catalogId();
@@ -112,8 +118,8 @@ public final class FoojayJavaCatalog {
 
 	@Value
 	public static class Package {
-		URI uri;
-		String sha256;
-		String extension;
+		@NotNull URI uri;
+		@NotNull String sha256;
+		@NotNull String extension;
 	}
 }

@@ -18,7 +18,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 /**
@@ -76,7 +78,10 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 	public boolean executeCommand(@NotNull String command) {
 		try {
 			return call(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-		} catch (Exception exception) {
+		} catch (InterruptedException exception) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException("Interrupted while executing Bukkit command", exception);
+		} catch (ExecutionException | TimeoutException exception) {
 			throw new IllegalStateException("Could not execute Bukkit command", exception);
 		}
 	}
@@ -89,7 +94,8 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 	}
 
 	@Override
-	public <T> T call(@NotNull Supplier<T> supplier) throws Exception {
+	public <T> T call(@NotNull Supplier<T> supplier)
+			throws InterruptedException, ExecutionException, TimeoutException {
 		if (Bukkit.isPrimaryThread()) return supplier.get();
 		CompletableFuture<T> result = new CompletableFuture<>();
 		Bukkit.getScheduler().runTask(this, () -> {

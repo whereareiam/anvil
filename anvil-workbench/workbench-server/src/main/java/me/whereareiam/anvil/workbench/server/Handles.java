@@ -87,19 +87,16 @@ final class Handles {
 	 * @param owner token of the engine
 	 * @return failures of the releases, each attempted
 	 */
-	@NotNull List<Exception> releaseAll(@NotNull String owner) {
+	@NotNull List<Throwable> releaseAll(@NotNull String owner) {
 		List<Map.Entry<String, Entry<?>>> owned = new ArrayList<>(entries.entrySet().stream()
 				.filter(entry -> entry.getValue().owner().equals(owner)).toList());
 		Collections.reverse(owned);
 
-		List<Exception> failures = new ArrayList<>();
+		List<Throwable> failures = new ArrayList<>();
 		for (Map.Entry<String, Entry<?>> entry : owned) {
 			entries.remove(entry.getKey());
-			try {
-				entry.getValue().release().close();
-			} catch (Exception failure) {
-				failures.add(failure);
-			}
+			Throwable failure = CleanupFailures.attempt(entry.getValue().release()::close, null);
+			if (failure != null) failures.add(failure);
 		}
 
 		return failures;

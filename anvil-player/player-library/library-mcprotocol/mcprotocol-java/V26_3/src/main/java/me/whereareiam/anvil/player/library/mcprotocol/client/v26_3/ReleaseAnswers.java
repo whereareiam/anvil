@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @RequiredArgsConstructor
 final class ReleaseAnswers extends SessionAdapter implements PacketAnswers<ClientSession, Packet> {
-	private final ClientListener<? super ClientSession> listener;
+	private final @NotNull ClientListener<? super ClientSession> listener;
 	private final AtomicReference<Placement> placement = new AtomicReference<>(new Placement(0, 0, 0, 0, 0));
 
 	@Override

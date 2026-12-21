@@ -10,6 +10,7 @@ import me.whereareiam.anvil.capability.ticks.agent.model.AgentTickCount;
 import me.whereareiam.anvil.capability.ticks.agent.model.AgentTickWait;
 import me.whereareiam.anvil.capability.ticks.type.TickPace;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -48,7 +49,7 @@ final class AgentTicks implements Ticks {
 	}
 
 	@Override
-	public <T> T until(@NotNull Condition<T> condition, @NotNull Duration timeout) {
+	public <T> @Nullable T until(@NotNull Condition<T> condition, @NotNull Duration timeout) {
 		Progress progress = new Progress(count(), timeout);
 		while (true) {
 			T seen = condition.observe();

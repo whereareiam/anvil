@@ -7,6 +7,7 @@ import me.whereareiam.anvil.agent.client.api.AgentDirectory;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.process.JoinedProcessGroup;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
@@ -54,16 +55,7 @@ public final class ProcessLease {
 					+ " lifetime, which its execution provider cannot connect to the processes of a later scenario");
 
 		RetainedProcessSet set = retained.lease(split.identity(), () -> RetainedProcessSet.start(split.retained(), execution));
-		try {
-			set.startScenario();
-		} catch (RuntimeException | Error failure) {
-			try {
-				retained.release(set, false);
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		CleanupFailures.undoing(() -> retained.release(set, false), set::startScenario);
 
 		return new ProcessLease(split.own(set.plan()), set, retained);
 	}
@@ -144,16 +136,7 @@ public final class ProcessLease {
 	public void release(boolean successful) {
 		if (set == null) return;
 
-		try {
-			set.finishScenario(successful);
-		} catch (RuntimeException | Error failure) {
-			try {
-				retained.release(set, false);
-			} catch (RuntimeException | Error cleanup) {
-				if (cleanup != failure) failure.addSuppressed(cleanup);
-			}
-			throw failure;
-		}
+		CleanupFailures.undoing(() -> retained.release(set, false), () -> set.finishScenario(successful));
 		retained.release(set, successful);
 	}
 }

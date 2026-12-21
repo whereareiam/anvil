@@ -25,22 +25,22 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 public final class DockerProcessTarget implements ProcessTarget {
-	private final DockerContainerFactory docker;
+	private final @NotNull DockerContainerFactory docker;
 
-	private final String network;
-	private final String alias;
-	private final String image;
-	private final ProcessRequest request;
-	private final InetSocketAddress address;
-	private final InetSocketAddress agentAddress;
+	private final @NotNull String network;
+	private final @NotNull String alias;
+	private final @NotNull String image;
+	private final @NotNull ProcessRequest request;
+	private final @NotNull InetSocketAddress address;
+	private final @NotNull InetSocketAddress agentAddress;
 	/**
 	 * Host addresses of the process's listeners, by listener name.
 	 */
-	private final Map<String, InetSocketAddress> listeners;
+	private final @NotNull Map<String, InetSocketAddress> listeners;
 	/**
 	 * The port each listener binds inside the container, by listener name.
 	 */
-	private final Map<String, Integer> listenerPorts;
+	private final @NotNull Map<String, Integer> listenerPorts;
 	/**
 	 * The containers' CPU weight, or null for Docker's default.
 	 */

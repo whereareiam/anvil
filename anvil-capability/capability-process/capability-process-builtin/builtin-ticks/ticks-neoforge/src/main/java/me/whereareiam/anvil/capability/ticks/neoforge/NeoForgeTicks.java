@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
  */
 @RequiredArgsConstructor
 final class NeoForgeTicks implements ServerTicks {
-	private final MinecraftServer server;
-	private final TickClock clock;
+	private final @NotNull MinecraftServer server;
+	private final @NotNull TickClock clock;
 
 	@Override
 	public @NotNull AgentTickPace pace() {

@@ -92,7 +92,7 @@ public final class AnvilEngine implements ScenarioEngine {
 		}
 
 		try {
-			EngineResources.close(closing);
+			CleanupFailures.closeAll(closing);
 		} finally {
 			sessions.clear();
 		}

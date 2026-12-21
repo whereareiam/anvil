@@ -3,16 +3,16 @@ package me.whereareiam.anvil.environment.execution.docker;
 import com.github.dockerjava.api.DockerClient;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.ProvisioningException;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Owns one Docker network and removes it when the execution session closes.
  */
 @RequiredArgsConstructor
 public final class DockerNetwork implements AutoCloseable {
-	private final DockerClient client;
+	private final @NotNull DockerClient client;
 	@Getter
-	private final String id;
+	private final @NotNull String id;
 	private boolean closed;
 
 	@Override
@@ -20,10 +20,6 @@ public final class DockerNetwork implements AutoCloseable {
 		if (closed) return;
 		closed = true;
 
-		try {
-			client.removeNetworkCmd(id).exec();
-		} catch (RuntimeException failure) {
-			throw new ProvisioningException("Could not remove Docker network " + id, failure);
-		}
+		DockerCalls.run("Could not remove Docker network " + id, () -> client.removeNetworkCmd(id).exec());
 	}
 }

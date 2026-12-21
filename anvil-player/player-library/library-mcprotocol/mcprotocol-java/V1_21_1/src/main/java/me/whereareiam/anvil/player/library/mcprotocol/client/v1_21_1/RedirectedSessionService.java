@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.player.library.mcprotocol.client.SessionServerJoin;
 import org.geysermc.mcprotocollib.auth.GameProfile;
 import org.geysermc.mcprotocollib.auth.SessionService;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.URI;
@@ -14,7 +15,7 @@ import java.net.URI;
  */
 @RequiredArgsConstructor
 public final class RedirectedSessionService extends SessionService {
-	private final URI sessionServer;
+	private final @NotNull URI sessionServer;
 
 	/**
 	 * Reports the login to the session server.

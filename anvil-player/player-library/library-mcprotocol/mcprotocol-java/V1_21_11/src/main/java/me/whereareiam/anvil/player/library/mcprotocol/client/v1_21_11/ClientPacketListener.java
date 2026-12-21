@@ -27,6 +27,7 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.Clien
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.ServerboundChunkBatchReceivedPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginDisconnectPacket;
 import org.geysermc.mcprotocollib.protocol.packet.login.clientbound.ClientboundLoginFinishedPacket;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -43,11 +44,11 @@ import java.util.Objects;
  */
 @RequiredArgsConstructor
 final class ClientPacketListener extends SessionAdapter {
-	private final ClientSession session;
-	private final ClientListener<? super ClientSession> listener;
-	private final PacketTable<Packet> packets;
-	private final ComponentTranslator text;
-	private final PacketAnswers<ClientSession, Packet> answers;
+	private final @NotNull ClientSession session;
+	private final @NotNull ClientListener<? super ClientSession> listener;
+	private final @NotNull PacketTable<Packet> packets;
+	private final @NotNull ComponentTranslator text;
+	private final @NotNull PacketAnswers<ClientSession, Packet> answers;
 	private final ChunkBatchPacing chunkBatches = new ChunkBatchPacing();
 	private volatile ClientProfile granted;
 

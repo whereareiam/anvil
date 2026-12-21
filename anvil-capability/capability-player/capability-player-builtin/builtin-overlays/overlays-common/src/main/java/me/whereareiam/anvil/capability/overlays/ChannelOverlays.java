@@ -119,7 +119,7 @@ final class ChannelOverlays implements Overlays {
 
 	@RequiredArgsConstructor
 	private static final class Titles implements TitleWatch {
-		private final Follower<Title> follower;
+		private final @NotNull Follower<Title> follower;
 
 		@Override
 		public @NotNull Title shown(@NotNull Predicate<Title> matcher, @NotNull Duration timeout) {
@@ -145,7 +145,7 @@ final class ChannelOverlays implements Overlays {
 
 	@RequiredArgsConstructor
 	private static final class ActionBars implements ActionBarWatch {
-		private final Follower<String> follower;
+		private final @NotNull Follower<String> follower;
 
 		@Override
 		public @NotNull String shown(@NotNull Predicate<String> matcher, @NotNull Duration timeout) {
@@ -170,7 +170,7 @@ final class ChannelOverlays implements Overlays {
 
 	@RequiredArgsConstructor
 	private static final class BossBars implements BossBarWatch {
-		private final Follower<BossBarEvent> follower;
+		private final @NotNull Follower<BossBarEvent> follower;
 
 		@Override
 		public @NotNull BossBar shown(@NotNull Predicate<BossBar> matcher, @NotNull Duration timeout) {

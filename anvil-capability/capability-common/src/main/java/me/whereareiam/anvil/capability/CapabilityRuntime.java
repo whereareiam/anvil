@@ -102,27 +102,27 @@ public final class CapabilityRuntime<C extends Capability, X extends CapabilityC
 			@NotNull Function<CapabilityContext<C>, X> contextFactory
 	) {
 		CapabilitySet<C> capabilities = new CapabilitySet<>(ownerDescription, events);
-		try {
-			for (CapabilityProvider<? extends C, ? super X> provider : providers) {
-				String reason = unavailableReason(provider, unavailable, capabilities);
-				if (reason != null) {
-					capabilities.unavailable(provider.capability(), reason);
-					continue;
-				}
-
-				create(provider, capabilities, ownerDescription, contextFactory);
-			}
-		} catch (RuntimeException | Error failure) {
-			try {
-				capabilities.close();
-			} catch (RuntimeException | Error cleanupFailure) {
-				if (failure != cleanupFailure) failure.addSuppressed(cleanupFailure);
-			}
-
-			throw failure;
-		}
+		CleanupFailures.undoing(capabilities::close, () -> createAll(capabilities, ownerDescription, unavailable,
+				contextFactory));
 
 		return capabilities;
+	}
+
+	private void createAll(
+			CapabilitySet<C> capabilities,
+			String ownerDescription,
+			Map<String, String> unavailable,
+			Function<CapabilityContext<C>, X> contextFactory
+	) {
+		for (CapabilityProvider<? extends C, ? super X> provider : providers) {
+			String reason = unavailableReason(provider, unavailable, capabilities);
+			if (reason != null) {
+				capabilities.unavailable(provider.capability(), reason);
+				continue;
+			}
+
+			create(provider, capabilities, ownerDescription, contextFactory);
+		}
 	}
 
 	private @Nullable String unavailableReason(

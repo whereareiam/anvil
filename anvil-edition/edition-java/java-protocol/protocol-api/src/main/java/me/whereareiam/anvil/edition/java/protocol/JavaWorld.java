@@ -2,6 +2,7 @@ package me.whereareiam.anvil.edition.java.protocol;
 
 import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 import java.util.function.Function;
@@ -45,7 +46,7 @@ public interface JavaWorld extends WorldView {
 	 *
 	 * @param reader reads what it needs through the view, which is valid only while the reader runs
 	 * @param <T> what the reader returns
-	 * @return what the reader returned
+	 * @return what the reader returned, which is {@code null} when the reader returned {@code null}
 	 */
-	<T> T read(@NotNull Function<? super WorldView, ? extends T> reader);
+	<T> @Nullable T read(@NotNull Function<? super WorldView, ? extends T> reader);
 }

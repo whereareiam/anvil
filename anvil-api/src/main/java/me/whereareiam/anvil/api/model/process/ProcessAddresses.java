@@ -46,8 +46,8 @@ public final class ProcessAddresses {
 			"\\$\\{anvil\\.process\\.(?<process>[A-Za-z0-9_-]+)\\."
 					+ "(?:(?<host>host)|port(?:\\.(?<containerPort>\\d+))?|listener\\.(?<listener>[a-z0-9-]+))}");
 
-	private final Map<String, InetSocketAddress> games;
-	private final Map<String, Map<String, InetSocketAddress>> listeners;
+	private final @NotNull Map<String, InetSocketAddress> games;
+	private final @NotNull Map<String, Map<String, InetSocketAddress>> listeners;
 
 	private ProcessAddresses(Map<String, InetSocketAddress> games, Map<String, Map<String, InetSocketAddress>> listeners) {
 		this.games = Map.copyOf(games);
@@ -126,7 +126,7 @@ public final class ProcessAddresses {
 	 * One placeholder of a text, read once from its match.
 	 */
 	private sealed interface Placeholder {
-		static Placeholder of(Matcher matcher) {
+		static @NotNull Placeholder of(@NotNull Matcher matcher) {
 			String process = matcher.group("process");
 			if (matcher.group("host") != null) return new Host(process);
 			if (matcher.group("listener") != null) return new ListenerPort(process, matcher.group("listener"));
@@ -136,12 +136,12 @@ public final class ProcessAddresses {
 		}
 	}
 
-	private record Host(String process) implements Placeholder {
+	private record Host(@NotNull String process) implements Placeholder {
 	}
 
-	private record GamePort(String process) implements Placeholder {
+	private record GamePort(@NotNull String process) implements Placeholder {
 	}
 
-	private record ListenerPort(String process, String listener) implements Placeholder {
+	private record ListenerPort(@NotNull String process, @NotNull String listener) implements Placeholder {
 	}
 }

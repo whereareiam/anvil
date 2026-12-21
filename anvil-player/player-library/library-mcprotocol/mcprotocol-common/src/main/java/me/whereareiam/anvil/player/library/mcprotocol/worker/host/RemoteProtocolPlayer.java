@@ -12,6 +12,7 @@ import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
+import me.whereareiam.anvil.player.library.mcprotocol.CleanupFailures;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.model.AuthenticationSession;
 import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerClient;
@@ -79,12 +80,10 @@ final class RemoteProtocolPlayer implements ProtocolPlayer, ProtocolChannel {
 				: new PlayerProfile(authentication.username(), authentication.uuid());
 
 		worker.register(id, this);
-		try {
-			capabilities = create(authentication);
-		} catch (RuntimeException | Error exception) {
+		capabilities = CleanupFailures.undoing(() -> {
 			worker.unregister(id);
-			try (events) { throw exception; }
-		}
+			events.close();
+		}, () -> create(authentication));
 	}
 
 	private WorkerPlayerCapabilities create(@Nullable AuthenticationSession authentication) {

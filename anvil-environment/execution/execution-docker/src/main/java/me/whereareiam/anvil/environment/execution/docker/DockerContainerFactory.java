@@ -14,6 +14,7 @@ import me.whereareiam.anvil.environment.execution.docker.container.ContainerAtta
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import me.whereareiam.anvil.environment.execution.docker.model.ContainerConfiguration;
 import me.whereareiam.anvil.environment.execution.docker.model.ImageContainerConfiguration;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.PipedInputStream;
@@ -32,12 +33,15 @@ import java.util.concurrent.TimeUnit;
 public final class DockerContainerFactory {
 	private static final Duration ATTACH_TIMEOUT = Duration.ofSeconds(30);
 
-	private final DockerClient client;
+	private final @NotNull DockerClient client;
 
 	/**
 	 * Creates a stopped container and returns its lifecycle handle.
+	 *
+	 * @param configuration the container's image, command, mounts and ports
+	 * @return the created container
 	 */
-	public Container create(ContainerConfiguration configuration) {
+	public @NotNull Container create(@NotNull ContainerConfiguration configuration) {
 		ExposedPort game = ExposedPort.tcp(25565);
 		ExposedPort agent = ExposedPort.tcp(25566);
 		Ports bindings = new Ports();
@@ -87,8 +91,11 @@ public final class DockerContainerFactory {
 
 	/**
 	 * Creates a stopped container that runs its own image, with stdin open for console commands.
+	 *
+	 * @param configuration the container's image, command and ports
+	 * @return the created container
 	 */
-	public Container createImage(ImageContainerConfiguration configuration) {
+	public @NotNull Container createImage(@NotNull ImageContainerConfiguration configuration) {
 		Ports bindings = new Ports();
 		List<ExposedPort> exposed = new ArrayList<>();
 		configuration.ports().forEach((port, published) -> {
@@ -118,63 +125,81 @@ public final class DockerContainerFactory {
 		return new Container(client, create.exec().getId());
 	}
 
-	/** Attaches process streams to a container and starts its exit watcher. */
-	public ContainerAttachment attach(Container container) {
-		ContainerAttachment attachment = null;
-		try {
-			PipedInputStream output = new PipedInputStream(64 * 1024);
-			PipedOutputStream outputWriter = new PipedOutputStream(output);
-			PipedInputStream input = new PipedInputStream(8 * 1024);
-			PipedOutputStream inputWriter = new PipedOutputStream(input);
+	/**
+	 * Attaches process streams to a container, starts it and starts its exit watcher. When attaching fails, the
+	 * attachment's streams are closed again.
+	 *
+	 * @param container the created container, which this starts
+	 * @return the attachment, whose streams carry the container's console
+	 * @throws ProvisioningException when Docker cannot attach to or start the container, or the wait is interrupted
+	 */
+	public @NotNull ContainerAttachment attach(@NotNull Container container) {
+		PipedInputStream output = new PipedInputStream(64 * 1024);
+		PipedOutputStream outputWriter = connected(output);
+		PipedInputStream input = new PipedInputStream(8 * 1024);
+		PipedOutputStream inputWriter = connected(input);
 
-			ResultCallback.Adapter<Frame> callback = new ResultCallback.Adapter<>() {
-				@Override
-				public void onNext(Frame frame) {
-					try {
-						outputWriter.write(frame.getPayload());
-						outputWriter.flush();
-					} catch (IOException failure) {
-						throw new ProvisioningException("Could not forward Docker output", failure);
-					}
-				}
-			};
-
-			attachment = new ContainerAttachment(output, outputWriter, input, inputWriter, callback);
-			// The attach is asynchronous. A container that prints its ready line at once, such as Redis, would print
-			// it before the stream is connected, and the line would be lost. So the stream also replays what the
-			// container printed since it started, and the container starts only once the stream is connected.
-			client.attachContainerCmd(container.id())
-					.withStdOut(true)
-					.withStdErr(true)
-					.withStdIn(input)
-					.withLogs(true)
-					.withFollowStream(true)
-					.exec(callback);
-			if (!callback.awaitStarted(ATTACH_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS))
-				throw new ProvisioningException("Docker did not connect to the output of container " + container.id()
-						+ " within " + ATTACH_TIMEOUT);
-
-			container.start();
-			ContainerAttachment attached = attachment;
-			CompletableFuture.runAsync(() -> {
+		ResultCallback.Adapter<Frame> callback = new ResultCallback.Adapter<>() {
+			@Override
+			public void onNext(Frame frame) {
 				try {
-					container.awaitExit();
-					attached.exited().complete(null);
-				} catch (RuntimeException failure) {
-					attached.exited().completeExceptionally(failure);
-				} finally {
-					attached.close();
+					outputWriter.write(frame.getPayload());
+					outputWriter.flush();
+				} catch (IOException failure) {
+					throw new ProvisioningException("Could not forward Docker output", failure);
 				}
-			});
+			}
+		};
 
-			return attached;
+		ContainerAttachment attachment = new ContainerAttachment(output, outputWriter, input, inputWriter, callback);
+		try {
+			CleanupFailures.undoing(attachment::close, () -> connect(container, attachment, input, callback));
 		} catch (InterruptedException failure) {
 			Thread.currentThread().interrupt();
-			if (attachment != null) attachment.close();
 			throw new ProvisioningException("Interrupted while attaching to a Docker container", failure);
-		} catch (IOException | RuntimeException failure) {
-			if (attachment != null) attachment.close();
-			throw new ProvisioningException("Could not attach Docker container", failure);
 		}
+
+		return attachment;
+	}
+
+	private static PipedOutputStream connected(PipedInputStream reader) {
+		try {
+			return new PipedOutputStream(reader);
+		} catch (IOException failure) {
+			throw new ProvisioningException("Could not create a Docker container stream", failure);
+		}
+	}
+
+	private void connect(
+			Container container,
+			ContainerAttachment attachment,
+			PipedInputStream input,
+			ResultCallback.Adapter<Frame> callback
+	) throws InterruptedException {
+		// The attach is asynchronous. A container that prints its ready line at once, such as Redis, would print
+		// it before the stream is connected, and the line would be lost. So the stream also replays what the
+		// container printed since it started, and the container starts only once the stream is connected.
+		DockerCalls.run("Could not attach Docker container " + container.id(), () -> client.attachContainerCmd(container.id())
+				.withStdOut(true)
+				.withStdErr(true)
+				.withStdIn(input)
+				.withLogs(true)
+				.withFollowStream(true)
+				.exec(callback));
+		if (!callback.awaitStarted(ATTACH_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS))
+			throw new ProvisioningException("Docker did not connect to the output of container " + container.id()
+					+ " within " + ATTACH_TIMEOUT);
+
+		container.start();
+		CompletableFuture.runAsync(() -> {
+			try {
+				container.awaitExit();
+				attachment.exited().complete(null);
+			} catch (ProvisioningException failure) {
+				attachment.exited().completeExceptionally(failure);
+			} finally {
+				attachment.close();
+			}
+		});
 	}
 }

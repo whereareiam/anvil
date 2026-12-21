@@ -167,7 +167,7 @@ public final class JavaInventoryExtension implements WorkerExtension {
 	 */
 	@RequiredArgsConstructor
 	private static final class HeldSlot {
-		private final JavaProtocol protocol;
+		private final @NotNull JavaProtocol protocol;
 		private int selected;
 		private int told;
 
@@ -208,7 +208,7 @@ public final class JavaInventoryExtension implements WorkerExtension {
 	 */
 	@RequiredArgsConstructor
 	private static final class ObservedScreen {
-		private final Items stacks;
+		private final @NotNull Items stacks;
 		private final Map<Integer, ItemStack> inventory = new TreeMap<>();
 		private final Map<Integer, ItemStack> container = new TreeMap<>();
 		private int inventoryState;

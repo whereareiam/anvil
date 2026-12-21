@@ -15,7 +15,7 @@ public final class JsonLineAgentConnectionProvider implements AgentConnectionPro
 	@Override
 	public @NotNull AgentClient connect(int port, @NotNull String token, @NotNull Duration timeout) {
 		long deadline = System.nanoTime() + timeout.toNanos();
-		RuntimeException latest = null;
+		AgentException latest = null;
 		int attempts = 0;
 		while (System.nanoTime() < deadline) {
 			attempts++;
@@ -24,7 +24,7 @@ public final class JsonLineAgentConnectionProvider implements AgentConnectionPro
 				connection = new JsonLineAgentConnection(port, token);
 				connection.request(AgentOperations.PING, null);
 				return new JsonAgentClient(connection);
-			} catch (RuntimeException exception) {
+			} catch (AgentException exception) {
 				if (connection != null)
 					connection.close();
 				latest = exception;

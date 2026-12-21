@@ -69,13 +69,8 @@ public final class WorkbenchServer implements AutoCloseable {
 				.workDirectory(data.resolve("work"))
 				.accountsDirectory(data.resolve("accounts"))
 				.build()), executions(settings));
-		try {
-			listener = (SSLServerSocket) identity.tls().getServerSocketFactory()
-					.createServerSocket(settings.port(), 50, InetAddress.getByName(settings.bindAddress()));
-		} catch (IOException | RuntimeException failure) {
-			workbench.close();
-			throw failure;
-		}
+		listener = CleanupFailures.undoing(workbench::close, () -> (SSLServerSocket) identity.tls().getServerSocketFactory()
+				.createServerSocket(settings.port(), 50, InetAddress.getByName(settings.bindAddress())));
 	}
 
 	/**

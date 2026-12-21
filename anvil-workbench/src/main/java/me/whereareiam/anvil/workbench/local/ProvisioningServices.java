@@ -31,23 +31,17 @@ final class ProvisioningServices implements AutoCloseable {
 				options.refresh(),
 				options.downloadParallelism()
 		);
-		try {
-			java = new JavaRuntimeResolver(
-					options.cacheDirectory(),
-					new ArtifactJavaPackageSource(artifacts),
-					new CacheJavaInstallationStorage(cache),
-					options.downloadJava(),
-					options.refresh()
-			);
-			workspaces = new DefaultWorkspaceProvisioner(
-					options.cacheDirectory(),
-					new CacheWorkspaceSnapshotStore(cache)
-			);
-		} catch (RuntimeException | Error failure) {
-			try (artifacts) {
-				throw failure;
-			}
-		}
+		java = CleanupFailures.undoing(artifacts::close, () -> new JavaRuntimeResolver(
+				options.cacheDirectory(),
+				new ArtifactJavaPackageSource(artifacts),
+				new CacheJavaInstallationStorage(cache),
+				options.downloadJava(),
+				options.refresh()
+		));
+		workspaces = CleanupFailures.undoing(artifacts::close, () -> new DefaultWorkspaceProvisioner(
+				options.cacheDirectory(),
+				new CacheWorkspaceSnapshotStore(cache)
+		));
 	}
 
 	@Override

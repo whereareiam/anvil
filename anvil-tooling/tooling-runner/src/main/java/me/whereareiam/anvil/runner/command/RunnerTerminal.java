@@ -50,7 +50,7 @@ public final class RunnerTerminal {
 		output.flush();
 	}
 
-	public void showActions(SessionSnapshot snapshot) {
+	public void showActions(@NotNull SessionSnapshot snapshot) {
 		if (snapshot.actions().isEmpty()) output.println("No actions are available in this environment.");
 		for (var action : snapshot.actions()) {
 			output.println(action.definition().id() + " " + action.target().type().word()
@@ -67,7 +67,7 @@ public final class RunnerTerminal {
 		output.flush();
 	}
 
-	public void showActionResult(ActionResult result) {
+	public void showActionResult(@NotNull ActionResult result) {
 		output.println(result.message() == null ? (result.successful() ? "Completed" : "Action failed") : result.message());
 		if (!result.columns().isEmpty()) output.println(String.join("\t", result.columns()));
 		for (var row : result.rows()) output.println(String.join("\t", row));

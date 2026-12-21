@@ -3,6 +3,7 @@ package me.whereareiam.anvil.tooling.gradle.model;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
@@ -16,13 +17,13 @@ public class ToolingLaunchModel {
 	public static final int SCHEMA_VERSION = 1;
 
 	int schemaVersion;
-	String toolingJavaExecutable;
+	@NotNull String toolingJavaExecutable;
 	@Singular("classpathEntry")
-	List<String> classpath;
+	@NotNull List<String> classpath;
 	@Singular("definition")
-	List<String> definitions;
+	@NotNull List<String> definitions;
 	@Singular("property")
-	Map<String, String> properties;
+	@NotNull Map<String, String> properties;
 	@Singular
-	Map<String, String> artifacts;
+	@NotNull Map<String, String> artifacts;
 }

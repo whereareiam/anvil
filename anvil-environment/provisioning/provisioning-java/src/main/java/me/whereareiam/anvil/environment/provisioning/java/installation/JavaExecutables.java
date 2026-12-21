@@ -32,7 +32,7 @@ public final class JavaExecutables {
 		return home.resolve("bin").resolve(executableName(operatingSystem));
 	}
 
-	public static String executableName(String operatingSystem) {
+	public static @NotNull String executableName(@NotNull String operatingSystem) {
 		return operatingSystem.toLowerCase(Locale.ROOT).startsWith("windows") ? "java.exe" : "java";
 	}
 

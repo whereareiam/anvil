@@ -34,10 +34,10 @@ final class LocalExecutionSession implements ExecutionSession {
 	/** Starts a process with a lower scheduling priority that its threads and child processes inherit. */
 	private static final List<String> LOW_PRIORITY = List.of("nice", "-n", "10");
 
-	private final ExecutionContext context;
-	private final ExecutionServices services;
-	private final LocalExecutionSettings settings;
-	private final LocalRuntimePreparation runtime;
+	private final @NotNull ExecutionContext context;
+	private final @NotNull ExecutionServices services;
+	private final @NotNull LocalExecutionSettings settings;
+	private final @NotNull LocalRuntimePreparation runtime;
 	private final Set<Integer> ports = new HashSet<>();
 
 	@Override

@@ -28,7 +28,7 @@ public final class DnsLookup implements RemoteAddressResolver.Lookup {
 			Attribute records = context.getAttributes(name, new String[]{"SRV"}).get("srv");
 
 			return records == null ? null : records.get().toString();
-		} catch (NamingException | RuntimeException failed) {
+		} catch (NamingException failed) {
 			// Vanilla treats every failed lookup as a name without a record.
 			return null;
 		} finally {

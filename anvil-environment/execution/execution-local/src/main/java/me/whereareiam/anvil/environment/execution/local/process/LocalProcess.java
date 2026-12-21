@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 public final class LocalProcess implements ProcessExecution {
 	private static final Duration SIGNAL_TIMEOUT = Duration.ofSeconds(10);
 
-	private final Process process;
+	private final @NotNull Process process;
 	private volatile boolean frozen;
 
 	@Override

@@ -5,6 +5,7 @@ import me.whereareiam.anvil.api.engine.EngineExtension;
 import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
 import me.whereareiam.anvil.engine.AnvilEngineBuilder;
+import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.config.EngineDefaults;
 import me.whereareiam.anvil.engine.scenario.DebuggerAnnouncement;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
@@ -58,18 +59,14 @@ final class LauncherBuilder implements EngineBuilder {
 	}
 
 	private ScenarioEngine build(EngineOptions effective, LauncherAssembly assembly) {
-		try {
+		return CleanupFailures.undoing(assembly::close, () -> {
 			EngineBuilder engine = new AnvilEngineBuilder(assembly.scenarioFactory()).options(effective)
 					.extension(registration -> registration.own(assembly));
 			if (!effective.debugProcesses().isEmpty()) engine.extension(new DebuggerAnnouncement(System.err));
 			extensions.forEach(engine::extension);
 
 			return engine.build();
-		} catch (RuntimeException | Error failure) {
-			try (assembly) {
-				throw failure;
-			}
-		}
+		});
 	}
 
 	private void ensureOpen() {

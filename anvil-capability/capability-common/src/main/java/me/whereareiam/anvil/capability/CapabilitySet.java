@@ -105,8 +105,8 @@ public final class CapabilitySet<C extends Capability> implements CapabilityOwne
 
 	@RequiredArgsConstructor
 	private final class Context implements CapabilityContext<C> {
-		private final String providerId;
-		private final Set<Class<? extends Capability>> dependencies;
+		private final @NotNull String providerId;
+		private final @NotNull Set<Class<? extends Capability>> dependencies;
 
 		@Override
 		public @NotNull <T extends C> Optional<T> findCapability(@NotNull Class<T> type) {

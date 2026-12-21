@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.model.Condition;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.capability.ticks.type.TickPace;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 
@@ -62,12 +63,13 @@ public interface Ticks extends ProcessCapability {
 	 * @param condition what to wait for
 	 * @param timeout maximum wall-clock wait
 	 * @param <T> the state the condition looks at
-	 * @return the state the condition held for
+	 * @return the state the condition held for, which is {@code null} when the condition held for an observation that
+	 *         reported nothing
 	 * @throws IllegalArgumentException when the timeout is not positive
 	 * @throws IllegalStateException when the condition did not hold within the timeout, naming it, the time and ticks
 	 *         waited and the state seen last
 	 */
-	<T> T until(@NotNull Condition<T> condition, @NotNull Duration timeout);
+	<T> @Nullable T until(@NotNull Condition<T> condition, @NotNull Duration timeout);
 
 	/**
 	 * Has the server run at a pace until the returned {@link Pacing} is closed, which gives it back the pace it ran

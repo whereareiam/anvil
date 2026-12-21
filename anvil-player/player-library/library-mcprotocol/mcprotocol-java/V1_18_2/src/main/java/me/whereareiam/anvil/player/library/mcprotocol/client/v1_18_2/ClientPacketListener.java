@@ -29,6 +29,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.ClientBrand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -46,10 +47,10 @@ import java.util.function.Function;
  */
 @RequiredArgsConstructor
 final class ClientPacketListener extends SessionAdapter {
-	private final ClientLogin login;
-	private final ClientListener<? super Session> listener;
-	private final Function<DisconnectedEvent, String> reasons;
-	private final ComponentTranslator text;
+	private final @NotNull ClientLogin login;
+	private final @NotNull ClientListener<? super Session> listener;
+	private final @NotNull Function<DisconnectedEvent, String> reasons;
+	private final @NotNull ComponentTranslator text;
 	private volatile ClientProfile granted;
 	/**
 	 * The protocol ID of the player's own entity, which the game's start names before the server animates it.

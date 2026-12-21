@@ -73,8 +73,8 @@ public final class JavaEntitiesExtension implements WorkerExtension {
 	 */
 	@RequiredArgsConstructor
 	private static final class Binding {
-		private final PlayerBindingContext player;
-		private final JavaProtocol protocol;
+		private final @NotNull PlayerBindingContext player;
+		private final @NotNull JavaProtocol protocol;
 		private final AtomicInteger connections = new AtomicInteger();
 		private final AtomicReference<EntityTracker> current = new AtomicReference<>();
 		private final List<Subscription> listening = new ArrayList<>();

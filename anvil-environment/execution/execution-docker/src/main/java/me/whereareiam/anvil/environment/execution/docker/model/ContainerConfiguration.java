@@ -27,10 +27,10 @@ public class ContainerConfiguration {
 	@NotNull PortBindings ports;
 
 	@Singular("argument")
-	List<String> command;
+	@NotNull List<String> command;
 
 	@Singular("environment")
-	Map<String, String> environment;
+	@NotNull Map<String, String> environment;
 
 	/**
 	 * The container's CPU weight against the others, or null for Docker's default; a low weight lets it yield to

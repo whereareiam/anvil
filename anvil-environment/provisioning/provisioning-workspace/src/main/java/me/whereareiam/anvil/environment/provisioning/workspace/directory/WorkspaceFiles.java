@@ -24,7 +24,7 @@ public final class WorkspaceFiles {
 	 * @param label description used in validation errors
 	 * @return normalized path below {@code workspace}
 	 */
-	public Path resolveRelative(Path workspace, Path relative, String label) {
+	public @NotNull Path resolveRelative(@NotNull Path workspace, @NotNull Path relative, @NotNull String label) {
 		if (relative == null || relative.isAbsolute())
 			throw new ScenarioValidationException(label + " must be relative to the process workspace: " + relative);
 
@@ -51,7 +51,7 @@ public final class WorkspaceFiles {
 	 * @param workspace workspace root
 	 * @param relative path declared by a scenario
 	 */
-	public void delete(Path workspace, Path relative) {
+	public void delete(@NotNull Path workspace, @NotNull Path relative) {
 		deleteAbsolute(resolveRelative(workspace, relative, "Cleanup path"));
 	}
 
@@ -62,7 +62,7 @@ public final class WorkspaceFiles {
 	 * @param workspace workspace root
 	 * @param relativeTarget target path relative to the workspace
 	 */
-	public void write(String text, Path workspace, Path relativeTarget) {
+	public void write(@NotNull String text, @NotNull Path workspace, @NotNull Path relativeTarget) {
 		Path target = resolveRelative(workspace, relativeTarget, "Asset target");
 		try {
 			Files.createDirectories(target.getParent());
@@ -79,7 +79,7 @@ public final class WorkspaceFiles {
 	 * @param workspace workspace root
 	 * @param relativeTarget target path relative to the workspace
 	 */
-	public void copy(Path source, Path workspace, Path relativeTarget) {
+	public void copy(@NotNull Path source, @NotNull Path workspace, @NotNull Path relativeTarget) {
 		if (source == null || !Files.exists(source)) throw new ProvisioningException("Workspace asset does not exist: " + source);
 
 		Path normalizedSource = source.toAbsolutePath().normalize();
@@ -121,7 +121,7 @@ public final class WorkspaceFiles {
 	 * @param source source file or directory
 	 * @param destination destination path
 	 */
-	public void copyAbsolute(Path source, Path destination) {
+	public void copyAbsolute(@NotNull Path source, @NotNull Path destination) {
 		if (!Files.exists(source)) throw new ProvisioningException("Source does not exist: " + source);
 		try {
 			if (Files.isSymbolicLink(source))
@@ -179,7 +179,7 @@ public final class WorkspaceFiles {
 	 * @param root configured workspace root
 	 * @param target generated directory
 	 */
-	public void recreate(Path root, Path target) {
+	public void recreate(@NotNull Path root, @NotNull Path target) {
 		Path normalizedTarget = resolveDirectory(root, target);
 		try {
 			deleteAbsolute(normalizedTarget);
@@ -194,7 +194,7 @@ public final class WorkspaceFiles {
 	 *
 	 * @param target path to delete
 	 */
-	public void deleteAbsolute(Path target) {
+	public void deleteAbsolute(@NotNull Path target) {
 		try {
 			if (!Files.exists(target)) return;
 			try (var paths = Files.walk(target)) {
@@ -212,7 +212,7 @@ public final class WorkspaceFiles {
 	 * @param source overlay source
 	 * @param destination workspace root
 	 */
-	public void overlay(Path source, Path destination) {
+	public void overlay(@NotNull Path source, @NotNull Path destination) {
 		if (!Files.exists(source)) throw new ProvisioningException("Overlay does not exist: " + source);
 		copyAbsolute(source, Files.isDirectory(source) ? destination : destination.resolve(source.getFileName()));
 	}

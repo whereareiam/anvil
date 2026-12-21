@@ -162,8 +162,8 @@ final class WorkerSegments {
 
 		try {
 			return adapter.provider().get();
-		} catch (ServiceConfigurationError | LinkageError | RuntimeException failure) {
-			Throwable cause = failure instanceof ServiceConfigurationError && failure.getCause() != null ? failure.getCause() : failure;
+		} catch (ServiceConfigurationError failure) {
+			Throwable cause = failure.getCause() != null ? failure.getCause() : failure;
 			throw new ProtocolUnavailableException("could not create the adapter " + adapter.name() + " of "
 					+ describe(segment) + ": " + cause.getClass().getSimpleName() + ": " + cause.getMessage());
 		}

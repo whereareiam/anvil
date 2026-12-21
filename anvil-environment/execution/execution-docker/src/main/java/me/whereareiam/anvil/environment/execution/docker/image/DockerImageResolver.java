@@ -9,6 +9,7 @@ import me.whereareiam.anvil.environment.execution.api.image.ImageLease;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,12 +22,20 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 public final class DockerImageResolver {
-	private final ExecutionContext context;
-	private final ExecutionServices services;
-	private final DockerImageClient docker;
-	private final DockerExecutionSettings settings;
+	private final @NotNull ExecutionContext context;
+	private final @NotNull ExecutionServices services;
+	private final @NotNull DockerImageClient docker;
+	private final @NotNull DockerExecutionSettings settings;
 
-	public String resolve(ProcessRequest request) {
+	/**
+	 * Selects the image a Java process runs in, pulling it when needed, and checks the Java it ships against the
+	 * process's requirement. The image's immutable reference and Java properties are kept in the cache.
+	 *
+	 * @param request the Java process
+	 * @return the identifier of the image to run
+	 * @throws ProvisioningException when the image is unavailable or ships another Java
+	 */
+	public @NotNull String resolve(@NotNull ProcessRequest request) {
 		String requested = settings.image(request.javaSelection().requirement());
 		String key = UUID.nameUUIDFromBytes(requested.getBytes(StandardCharsets.UTF_8)).toString();
 		Path directory = services.cacheDirectory().resolve("docker-images").resolve(key);
@@ -84,7 +93,7 @@ public final class DockerImageResolver {
 	 *
 	 * @param image the image reference
 	 */
-	public void ensure(String image) {
+	public void ensure(@NotNull String image) {
 		obtain(image);
 	}
 

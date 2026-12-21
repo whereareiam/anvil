@@ -132,6 +132,6 @@ public class DimensionType {
 	/**
 	 * The sky and shading a vanilla type's effects stand for.
 	 */
-	private record Effects(Skybox skybox, CardinalLight cardinalLight) {
+	private record Effects(@NotNull Skybox skybox, @NotNull CardinalLight cardinalLight) {
 	}
 }

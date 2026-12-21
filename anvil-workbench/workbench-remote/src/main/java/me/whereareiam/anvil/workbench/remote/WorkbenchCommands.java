@@ -7,6 +7,7 @@ import me.whereareiam.anvil.workbench.remote.pairing.WorkbenchTargetMapper;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import me.whereareiam.anvil.workbench.remote.pairing.model.WorkbenchTarget;
 import me.whereareiam.anvil.workbench.remote.type.PairingCommand;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -25,7 +26,7 @@ public final class WorkbenchCommands {
 	 * @param arguments command and its arguments
 	 * @throws IOException when the pairings cannot be read or written
 	 */
-	public static void main(String[] arguments) throws IOException {
+	public static void main(String @NotNull [] arguments) throws IOException {
 		Pairings pairings = Pairings.standard();
 		Optional<PairingCommand> command = arguments.length == 0 ? Optional.of(PairingCommand.LIST) : PairingCommand.of(arguments[0]);
 		if (command.isEmpty()) {

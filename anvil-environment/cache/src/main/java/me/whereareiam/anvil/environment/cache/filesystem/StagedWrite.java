@@ -66,13 +66,10 @@ final class StagedWrite implements CacheWrite {
 			previous = backup;
 		}
 
-		try {
+		CleanupFailures.undoing(this::restorePrevious, () -> {
 			move(path, target);
 			committed = true;
-		} catch (IOException | RuntimeException | Error failure) {
-			rollback(failure);
-			throw failure;
-		}
+		});
 	}
 
 	@Override
@@ -81,8 +78,9 @@ final class StagedWrite implements CacheWrite {
 		ensureOwner();
 		closed = true;
 
-		Throwable failure = cleanup(path, null);
-		if (committed && previous != null) failure = cleanup(previous, failure);
+		Throwable failure = CleanupFailures.attempt(() -> delete(path), null);
+		Path replaced = previous;
+		if (committed && replaced != null) failure = CleanupFailures.attempt(() -> delete(replaced), failure);
 		switch (failure) {
 			case null -> { }
 			case IOException checked -> throw checked;
@@ -113,26 +111,14 @@ final class StagedWrite implements CacheWrite {
 		}
 	}
 
-	private void rollback(Throwable failure) {
+	/**
+	 * Moves the replaced contents back after a failed publication; a failed move keeps the backup.
+	 */
+	private void restorePrevious() throws IOException {
 		if (previous == null) return;
 
-		try {
-			move(previous, target);
-			previous = null;
-		} catch (IOException | RuntimeException | Error rollback) {
-			failure.addSuppressed(rollback);
-		}
-	}
-
-	private @Nullable Throwable cleanup(Path target, @Nullable Throwable failure) {
-		try {
-			delete(target);
-		} catch (IOException | RuntimeException | Error cleanup) {
-			if (failure == null) return cleanup;
-			failure.addSuppressed(cleanup);
-		}
-
-		return failure;
+		move(previous, target);
+		previous = null;
 	}
 
 	private void delete(Path target) throws IOException {
