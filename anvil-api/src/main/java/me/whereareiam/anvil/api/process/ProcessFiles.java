@@ -16,6 +16,7 @@ import java.util.List;
  * <pre>{@code
  * ProcessFiles files = anvil.processes().server("lobby").files();
  * String properties = files.read("server.properties");
+ * byte[] database = files.readBytes("plugins/Example/example.db");
  * files.write("plugins/Example/config.yml", "enabled: false\n");
  * }</pre>
  */
@@ -46,6 +47,16 @@ public interface ProcessFiles {
 	 * @throws IOException when the file cannot be read
 	 */
 	@NotNull String read(@NotNull String path) throws IOException;
+
+	/**
+	 * Reads a whole file as it is, such as a database or an image the process wrote.
+	 *
+	 * @param path workspace-relative path of a file
+	 * @return file content
+	 * @throws NoSuchFileException when the file does not exist
+	 * @throws IOException when the file cannot be read
+	 */
+	byte @NotNull [] readBytes(@NotNull String path) throws IOException;
 
 	/**
 	 * Writes a whole text file, creating its directories and replacing an existing file.

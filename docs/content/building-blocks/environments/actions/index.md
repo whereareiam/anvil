@@ -37,7 +37,8 @@ Every handle exposes `name()`, `address()`, `files()`, `state()`, and `console()
 ## Read and change a process's files
 
 `files()` reaches the process's workspace wherever its workbench keeps it. Paths are relative to the workspace and
-separated by `/`; a path that leaves the workspace is refused. Its methods throw `IOException`.
+separated by `/`; a path that leaves the workspace is refused. Its methods throw `IOException`. `read` and `write` take
+UTF-8 text; `readBytes` reads any file as it is, such as a database the process wrote.
 
 ```java
 import me.whereareiam.anvil.api.process.ProcessFiles;
@@ -46,6 +47,7 @@ import me.whereareiam.anvil.api.process.ProcessFiles;
 ```java
 ProcessFiles files = lobby.files();
 String properties = files.read("server.properties");
+byte[] database = files.readBytes("plugins/Example/example.db");
 files.write("plugins/Example/config.yml", "enabled: false\n");
 List<String> plugins = files.list("plugins");
 files.delete("plugins/Example");

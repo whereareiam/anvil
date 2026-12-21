@@ -9,6 +9,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,6 +31,18 @@ class WorkspaceProcessFilesTest {
 		assertEquals(List.of("config", "server.properties"), files.list(""));
 		assertEquals(List.of("paper-global.yml"), files.list("config"));
 		assertEquals(temporary.resolve("server").toString(), files.location());
+	}
+
+	@Test
+	void readsFilesThatAreNotTextAsTheyAre() throws Exception {
+		var files = new WorkspaceProcessFiles(temporary, new WorkspaceFiles());
+		byte[] database = {'S', 'Q', 'L', 0, (byte) 0xFF, (byte) 0xC3, 0x28};
+		Files.createDirectories(temporary.resolve("plugins/Example"));
+		Files.write(temporary.resolve("plugins/Example/example.db"), database);
+
+		assertArrayEquals(database, files.readBytes("plugins/Example/example.db"));
+		assertThrows(NoSuchFileException.class, () -> files.readBytes("plugins/Example/missing.db"));
+		assertThrows(ScenarioValidationException.class, () -> files.readBytes("../escaped.db"));
 	}
 
 	@Test

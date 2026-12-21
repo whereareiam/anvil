@@ -29,7 +29,9 @@ import me.whereareiam.anvil.workbench.protocol.model.connection.Upload;
 import me.whereareiam.anvil.workbench.protocol.model.execution.OpenSession;
 import me.whereareiam.anvil.workbench.protocol.model.execution.PreparedTarget;
 import me.whereareiam.anvil.workbench.protocol.model.execution.StartProcess;
+import me.whereareiam.anvil.workbench.protocol.model.file.FileBytes;
 import me.whereareiam.anvil.workbench.protocol.model.file.ReadFile;
+import me.whereareiam.anvil.workbench.protocol.model.file.ReadFileBytes;
 import me.whereareiam.anvil.workbench.protocol.model.message.Request;
 import me.whereareiam.anvil.workbench.protocol.model.message.Response;
 import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
@@ -143,6 +145,16 @@ class WireMapperTest {
 			for (WorkbenchRequest<?> request : new WorkbenchRequest<?>[]{read, open, start, new ReadFacts()})
 				assertEquals(new Request(7, request), roundTrip(new Request(7, request), Request.class));
 			assertEquals("ReadFile", mapper.readTree(mapper.writeValueAsString(read)).path("request").asText());
+		}
+
+		@Test
+		void carriesFileBytesUnchanged() throws Exception {
+			byte[] database = {'S', 'Q', 'L', 0, (byte) 0xFF, (byte) 0xC3, 0x28};
+			WorkbenchRequest<?> read = new ReadFileBytes(Path.of("/srv/anvil/work/run/lobby"), "plugins/Example/example.db");
+
+			assertEquals(new Request(7, read), roundTrip(new Request(7, read), Request.class));
+			assertEquals("ReadFileBytes", mapper.readTree(mapper.writeValueAsString(read)).path("request").asText());
+			assertEquals(new FileBytes(database), mapper.treeToValue(mapper.valueToTree(new FileBytes(database)), FileBytes.class));
 		}
 
 		@Test

@@ -6,6 +6,7 @@ import me.whereareiam.anvil.workbench.protocol.model.file.CheckFile;
 import me.whereareiam.anvil.workbench.protocol.model.file.DeleteFile;
 import me.whereareiam.anvil.workbench.protocol.model.file.ListFiles;
 import me.whereareiam.anvil.workbench.protocol.model.file.ReadFile;
+import me.whereareiam.anvil.workbench.protocol.model.file.ReadFileBytes;
 import me.whereareiam.anvil.workbench.protocol.model.file.WriteFile;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
@@ -35,6 +36,11 @@ final class RemoteProcessFiles implements ProcessFiles {
 	@Override
 	public @NotNull String read(@NotNull String path) throws IOException {
 		return connection.request(new ReadFile(workspace, path)).content();
+	}
+
+	@Override
+	public byte @NotNull [] readBytes(@NotNull String path) throws IOException {
+		return connection.request(new ReadFileBytes(workspace, path)).content();
 	}
 
 	@Override
