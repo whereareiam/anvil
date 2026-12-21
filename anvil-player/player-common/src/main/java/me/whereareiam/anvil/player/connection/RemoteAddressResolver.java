@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player.remote;
+package me.whereareiam.anvil.player.connection;
 
 import lombok.RequiredArgsConstructor;
 import lombok.Value;

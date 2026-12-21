@@ -133,7 +133,7 @@ Two kits hold the runtime, so a library supplies only its connection and its pac
 
 | Artifact | Use |
 | --- | --- |
-| `player-worker` | `WorkerExtensions` discovers the extensions on the class path, keeps those that target your library or every library, binds them to each player, buffers operations while binding, and reports each unavailable one with its reason. `ConnectionBindings` runs `bindConnection(...)` across your player's connections; when your players have native sessions, `NativeSessionBindings` answers both `sessions(port)` and `bindConnection(...)` across your sessions, and is the one place that checks a port's session type against yours. `WorkerProtocols` lists the protocols a player speaks. |
+| `player-worker` | `WorkerExtensions` discovers the extensions on the class path, keeps those that target your library or every library, binds them to each player as its `PlayerBindings`, which hold the operations the extensions registered, buffers operations while binding, and reports each unavailable one with its reason. `ConnectionBindings` runs `bindConnection(...)` across your player's connections; when your players have native sessions, `NativeSessionBindings` answers both `sessions(port)` and `bindConnection(...)` across your sessions, and is the one place that checks a port's session type against yours. `WorkerProtocols` lists the protocols a player speaks. |
 | `edition-java-protocol-worker` | `JavaPacketDispatcher` is the player's `JavaProtocol` over the `JavaConnection` you implement: give it the number of the protocol your release speaks, send a packet in your release's form, and say which packets your release carries. Hand every packet your player receives, already translated, to `deliver(...)`, and call `disconnected()` when its connection closes; the dispatcher keeps the player's `JavaWorld` from them. Before you decode a packet that is costly to decode, such as a chunk column, ask `wants(type)` and skip it while nothing wants it; a frame listener alone does not want the packets `ClientboundPackets.isCostly` names, so their frames carry no value unless something wants their class. When your connection sees the wire, answer `handsOverFrames()` with `true` and, while `wantsFrames()`, hand every packet over as its frame instead: `deliver(state, id, payload, translated)` with the connection's state, the packet's ID, its bytes after the ID, decrypted and decompressed, and its translation or `null`, in the order the packets arrive; the dispatcher names the frame and the [Packets](../../building-blocks/players/capabilities/packets/index.md) capability reads it. A library that never sees the wire answers `false`, and its players have no Packets capability. |
 
 A worker player implements `PlayerBindingContext` with them:
@@ -144,7 +144,7 @@ WorkerProtocols protocols = WorkerProtocols.builder("example")
 		.speak(JavaProtocol.class, java, java::scoped)
 		.build();
 WorkerExtensions extensions = WorkerExtensions.discover("example", Set.of());
-WorkerExtensions.PlayerBindings bindings = extensions.bind(player, protocols);
+PlayerBindings bindings = extensions.bind(player, protocols);
 ...
 ClientboundPacket translated = java.wants(type(packet)) ? translate(packet) : null;
 if (java.wantsFrames()) java.deliver(state, packetId, payload, translated); // every packet, while frames are wanted

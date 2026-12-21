@@ -21,6 +21,7 @@ import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.worker.ConnectionBindings;
+import me.whereareiam.anvil.player.worker.PlayerBindings;
 import me.whereareiam.anvil.player.worker.WorkerExtensions;
 import me.whereareiam.anvil.player.worker.WorkerOperation;
 import me.whereareiam.anvil.player.worker.WorkerProtocols;
@@ -58,7 +59,7 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext {
 	private final EchoServer server = new EchoServer();
 	private final WorkerProtocols protocols;
 	private final Map<String, List<Consumer<Object>>> listeners = new ConcurrentHashMap<>();
-	private final WorkerExtensions.PlayerBindings bindings;
+	private final PlayerBindings bindings;
 
 	private volatile boolean connected;
 	private volatile @Nullable PlayerProfile granted;

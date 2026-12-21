@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player;
+package me.whereareiam.anvil.player.library;
 
 import lombok.Value;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
@@ -36,7 +36,7 @@ import java.util.function.Supplier;
  * {@link ProtocolRelease#isLaunchable() launchable}; a release that is not only produces a warning while the
  * scenario is prepared and refuses the player that selects it.</p>
  */
-final class ProtocolLibrarySelector {
+public final class ProtocolLibrarySelector {
 	private final Collection<String> libraries;
 	private final Function<String, List<ProtocolRelease>> releases;
 	private final @Nullable String engineLibrary;
@@ -53,7 +53,7 @@ final class ProtocolLibrarySelector {
 	 * @param enginePolicy support policy the engine declares, used when a scenario declares none
 	 * @param notices receives information and warning lines
 	 */
-	ProtocolLibrarySelector(
+	public ProtocolLibrarySelector(
 			@NotNull Collection<String> libraries,
 			@NotNull Function<String, List<ProtocolRelease>> releases,
 			@Nullable String engineLibrary,
@@ -77,7 +77,7 @@ final class ProtocolLibrarySelector {
 	 * @param scenario scenario about to be prepared
 	 * @throws ScenarioValidationException when the scenario names a library that is not installed
 	 */
-	void validate(@NotNull AnvilScenario scenario) {
+	public void validate(@NotNull AnvilScenario scenario) {
 		if (scenario.protocolLibrary() != null)
 			requireInstalled(scenario.protocolLibrary(), "Scenario '" + scenario.name() + "'");
 
@@ -104,7 +104,7 @@ final class ProtocolLibrarySelector {
 	 * @param scenario validated scenario
 	 * @return distinct library identifiers, ranked libraries in the order of the servers, then the remotes
 	 */
-	@NotNull List<String> scenarioLibraries(@NotNull AnvilScenario scenario) {
+	public @NotNull List<String> scenarioLibraries(@NotNull AnvilScenario scenario) {
 		if (scenario.protocolLibrary() != null) return List.of(scenario.protocolLibrary());
 		if (engineLibrary != null) return List.of(engineLibrary);
 
@@ -129,7 +129,7 @@ final class ProtocolLibrarySelector {
 	 * @return the selected library and release, permitted by the effective support policy
 	 * @throws ScenarioValidationException when no permitted, launchable release can be selected
 	 */
-	@NotNull Selection select(@NotNull PlayerOptions options, @NotNull AnvilScenario scenario, @NotNull MinecraftVersion version) {
+	public @NotNull Selection select(@NotNull PlayerOptions options, @NotNull AnvilScenario scenario, @NotNull MinecraftVersion version) {
 		String player = "player '" + options.name() + "'";
 		String declared = declared(options, scenario);
 		Selection selection = declared == null ? rank(player, version) : declared(player, declared, version);
@@ -261,7 +261,7 @@ final class ProtocolLibrarySelector {
 	 * Library and release selected for one player.
 	 */
 	@Value
-	static class Selection {
+	public static class Selection {
 		/**
 		 * Protocol-library identifier.
 		 */

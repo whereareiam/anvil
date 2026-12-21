@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.player;
+package me.whereareiam.anvil.player.manager;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.process.ProcessConsole;
@@ -18,10 +18,10 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
-final class StubScenarioProcesses implements ScenarioProcesses {
+public final class StubScenarioProcesses implements ScenarioProcesses {
 	private RunningServer server;
 
-	StubScenarioProcesses(String name, Path workspace) {
+	public StubScenarioProcesses(String name, Path workspace) {
 		server = new StubServer(name, workspace, new InetSocketAddress("127.0.0.1", 25565));
 	}
 

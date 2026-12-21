@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-final class CleanupFailures {
+public final class CleanupFailures {
 	/**
 	 * Runs one step.
 	 *
@@ -33,7 +33,7 @@ final class CleanupFailures {
 	 * @param first the first failure of the earlier steps, or {@code null} when none failed
 	 * @return the first failure, which is the step's own when no earlier step failed
 	 */
-	static @Nullable Throwable attempt(@NotNull Runnable step, @Nullable Throwable first) {
+	public static @Nullable Throwable attempt(@NotNull Runnable step, @Nullable Throwable first) {
 		try {
 			step.run();
 
@@ -54,7 +54,7 @@ final class CleanupFailures {
 	 * @return what the work returned
 	 * @throws X the work's own failure
 	 */
-	static <T, X extends Exception> @NotNull T undoing(@NotNull Undo undo, @NotNull Step<T, X> work) throws X {
+	public static <T, X extends Exception> @NotNull T undoing(@NotNull Undo undo, @NotNull Step<T, X> work) throws X {
 		try {
 			return work.run();
 		} catch (Throwable failure) {
@@ -70,7 +70,7 @@ final class CleanupFailures {
 	 * @param failure the failure just seen
 	 * @return the first failure, with the new one suppressed on it unless it is the same failure
 	 */
-	static @NotNull Throwable add(@Nullable Throwable first, @NotNull Throwable failure) {
+	public static @NotNull Throwable add(@Nullable Throwable first, @NotNull Throwable failure) {
 		if (first == null) return failure;
 		if (first != failure) first.addSuppressed(failure);
 
@@ -82,7 +82,7 @@ final class CleanupFailures {
 	 *
 	 * @param first the first failure, or {@code null} when every step completed
 	 */
-	static void rethrow(@Nullable Throwable first) {
+	public static void rethrow(@Nullable Throwable first) {
 		if (first instanceof RuntimeException) throw (RuntimeException) first;
 		if (first instanceof Error) throw (Error) first;
 	}
@@ -100,7 +100,7 @@ final class CleanupFailures {
 	 * Undoes what failed work acquired.
 	 */
 	@FunctionalInterface
-	interface Undo {
+	public interface Undo {
 		/**
 		 * Undoes what the work acquired.
 		 *
@@ -116,7 +116,7 @@ final class CleanupFailures {
 	 * @param <X> the checked exception it may throw
 	 */
 	@FunctionalInterface
-	interface Step<T, X extends Exception> {
+	public interface Step<T, X extends Exception> {
 		/**
 		 * Runs the work.
 		 *

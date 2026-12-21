@@ -20,6 +20,7 @@ import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemC
 import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.client.TestClientListener;
+import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.ReceivedFrames;
 import net.kyori.adventure.text.Component;
@@ -40,7 +41,8 @@ class FramedClientSessionTest {
 		@Override
 		protected void initChannel(Channel channel) {
 			channel.pipeline().addLast(ReceivedFrames.CODEC, new TestDecoder());
-			channel.pipeline().addLast("manager", new FramedClientSession("localhost", 25565, protocol, listener,
+			channel.pipeline().addLast("manager", new FramedClientSession(
+					ClientConnection.builder().host("localhost").port(25565).build(), protocol, listener,
 					McProtocolClientAdapter.packets(PacketDemand.EVERY)));
 		}
 	});

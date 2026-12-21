@@ -79,10 +79,7 @@ public class JavaClient implements McProtocolClient<Session> {
 				credentials == null ? null : credentials.accessToken());
 		PacketTable<Packet> table = tables.apply(listener);
 
-		Session session = connection.sourceAddress() == null
-				? new FramedClientSession(connection.host(), connection.port(), protocol, listener, table)
-				: new FramedClientSession(connection.host(), connection.port(), connection.sourceAddress(),
-						protocol, listener, table);
+		Session session = new FramedClientSession(connection, protocol, listener, table);
 		if (credentials != null && credentials.sessionServer() != null) {
 			SessionService sessionService = new SessionService();
 			sessionService.setBaseUri(credentials.sessionServer() + PATH_SEPARATOR);

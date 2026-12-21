@@ -63,10 +63,17 @@ public final class EntityPackets extends EntityTranslation {
 	@Override
 	protected @Nullable ClientboundPacket decodeRelease(@NotNull Packet packet) {
 		return switch (packet) {
-			case ClientboundAddEntityPacket add -> added(add.getEntityId(), add.getUuid(), add.getType(),
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
-			case ClientboundAddExperienceOrbPacket orb -> added(orb.getEntityId(), null, EntityType.EXPERIENCE_ORB,
-					new Vec3d(orb.getX(), orb.getY(), orb.getZ()), NO_DIRECTION, NO_DIRECTION);
+			case ClientboundAddEntityPacket add ->
+					added(add.getEntityId(), add.getType(), ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
+			case ClientboundAddExperienceOrbPacket orb ->
+					added(orb.getEntityId(), EntityType.EXPERIENCE_ORB, ClientboundAddEntity.builder()
+							.position(new Vec3d(orb.getX(), orb.getY(), orb.getZ()))
+							.yaw(NO_DIRECTION)
+							.pitch(NO_DIRECTION));
 			case ClientboundTeleportEntityPacket teleport -> ClientboundTeleportEntity.builder()
 					.entityId(new EntityId(teleport.getEntityId()))
 					.position(new Vec3d(teleport.getX(), teleport.getY(), teleport.getZ()))

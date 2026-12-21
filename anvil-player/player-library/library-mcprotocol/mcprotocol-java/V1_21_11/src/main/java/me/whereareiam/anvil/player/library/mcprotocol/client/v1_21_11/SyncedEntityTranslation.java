@@ -78,8 +78,12 @@ public abstract class SyncedEntityTranslation extends EntityTranslation {
 	@Override
 	protected final @Nullable ClientboundPacket decodeRelease(@NotNull Packet packet) {
 		return switch (packet) {
-			case ClientboundAddEntityPacket add -> added(add.getEntityId(), add.getUuid(), add.getType(),
-					new Vec3d(add.getX(), add.getY(), add.getZ()), add.getYaw(), add.getPitch());
+			case ClientboundAddEntityPacket add ->
+					added(add.getEntityId(), add.getType(), ClientboundAddEntity.builder()
+							.uniqueId(add.getUuid())
+							.position(new Vec3d(add.getX(), add.getY(), add.getZ()))
+							.yaw(add.getYaw())
+							.pitch(add.getPitch()));
 			case ClientboundTeleportEntityPacket teleport -> ClientboundTeleportEntity.builder()
 					.entityId(new EntityId(teleport.getId()))
 					.position(ValueTranslator.vec3d(teleport.getPosition()))
