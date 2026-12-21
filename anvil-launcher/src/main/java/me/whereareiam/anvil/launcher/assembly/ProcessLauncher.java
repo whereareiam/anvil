@@ -10,6 +10,7 @@ import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
 import me.whereareiam.anvil.environment.execution.managed.ManagedProcessService;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.launcher.adapter.execution.ExecutionPlanMapper;
+import me.whereareiam.anvil.launcher.adapter.execution.PlatformProcessPreparation;
 import me.whereareiam.anvil.launcher.adapter.execution.ScenarioProcessPreparation;
 import me.whereareiam.anvil.platform.api.PlatformPreparer;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
@@ -51,8 +52,7 @@ public final class ProcessLauncher {
 			@NotNull Map<String, InetSocketAddress> peers
 	) {
 		var layout = workspaces.layout(workbench.workDirectory(), platformPlan.scenario());
-		var preparation = new ScenarioProcessPreparation(
-				options,
+		var platformProcesses = new PlatformProcessPreparation(
 				workbench,
 				platformPlan,
 				layout,
@@ -62,6 +62,7 @@ public final class ProcessLauncher {
 				agents,
 				capabilities
 		);
+		var preparation = new ScenarioProcessPreparation(options, workbench, platformPlan, layout, workspaces, platformProcesses);
 
 		return processes.prepare(plans.map(platformPlan, layout, peers), preparation, observer);
 	}

@@ -1,8 +1,6 @@
 package me.whereareiam.anvil.launcher.adapter.execution;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.agent.client.ProcessAgentClient;
-import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.process.ProcessCapability;
@@ -10,7 +8,6 @@ import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedLaunch;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedProcess;
-import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorkspace;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
 import me.whereareiam.anvil.platform.api.PlatformPreparer;
@@ -35,11 +32,7 @@ final class PreparedPlatformProcess implements PreparedProcess {
 	private final @NotNull PreparedWorkspace workspace;
 	private final @NotNull Supplier<WorkspaceRefresh> refresh;
 	private final @NotNull JavaCommand command;
-	private final @NotNull ProcessTarget target;
-	private final @NotNull AgentConnectionProvider connections;
-	private final @Nullable ProcessAgentClient agent;
-	private final @Nullable Runnable ready;
-	private final @Nullable CapabilityOwner<ProcessCapability> capabilities;
+	private final @NotNull ProcessAttachment attachment;
 
 	@Override
 	public @NotNull PreparedLaunch launch() {
@@ -51,7 +44,7 @@ final class PreparedPlatformProcess implements PreparedProcess {
 			throw new ProcessException(name, "Could not configure process '" + name + "'", failure);
 		}
 
-		return new ProcessLaunch(command, target, connections, agent, ready);
+		return attachment.launch(command);
 	}
 
 	@Override
@@ -61,7 +54,7 @@ final class PreparedPlatformProcess implements PreparedProcess {
 
 	@Override
 	public @Nullable CapabilityOwner<ProcessCapability> capabilities() {
-		return capabilities;
+		return attachment.owner();
 	}
 
 	@Override
