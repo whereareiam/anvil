@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.edition.java.protocol.worker;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
@@ -82,7 +83,32 @@ public final class TestJavaPlayer extends TestWorkerPlayer {
 			int protocolNumber,
 			@NotNull Predicate<Class<? extends JavaPacket>> carried
 	) {
-		super(name, clientVersion);
+		this(name, clientVersion, protocolNumber, carried, PlayerClient.vanilla());
+	}
+
+	/**
+	 * Creates a disconnected player of the {@link #PROTOCOL default protocol}, whose release carries every packet, that
+	 * presents itself as a client, such as a NeoForge client with the payload channels it claims.
+	 *
+	 * <pre>{@code
+	 * TestJavaPlayer player = new TestJavaPlayer("Alice", PlayerClient.neoforge(List.of(channel)));
+	 * }</pre>
+	 *
+	 * @param name the player's name
+	 * @param client the client the player presents itself as
+	 */
+	public TestJavaPlayer(@NotNull String name, @NotNull PlayerClient client) {
+		this(name, CLIENT_VERSION, PROTOCOL, type -> true, client);
+	}
+
+	private TestJavaPlayer(
+			@NotNull String name,
+			@NotNull MinecraftVersion clientVersion,
+			int protocolNumber,
+			@NotNull Predicate<Class<? extends JavaPacket>> carried,
+			@NotNull PlayerClient client
+	) {
+		super(name, clientVersion, client);
 		this.carried = carried;
 		this.protocol = new JavaPacketDispatcher(LIBRARY_ID, protocolNumber, new TestConnection());
 		this.protocols = WorkerProtocols.builder(LIBRARY_ID)

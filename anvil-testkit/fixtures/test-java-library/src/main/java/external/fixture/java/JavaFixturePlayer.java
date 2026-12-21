@@ -1,6 +1,7 @@
 package external.fixture.java;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.type.DisconnectCause;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
@@ -91,6 +92,11 @@ final class JavaFixturePlayer implements ProtocolPlayer, PlayerBindingContext {
 	@Override
 	public @NotNull MinecraftVersion clientVersion() {
 		return request.clientVersion();
+	}
+
+	@Override
+	public @NotNull PlayerClient client() {
+		return request.client();
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.worker;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
@@ -22,7 +23,8 @@ import java.util.function.Supplier;
  * {@code ProtocolUnavailableException}; an edition's kit offers a player that speaks its protocol.
  *
  * <p>The player keeps what extensions emit, by event, and the view rotation they set. It starts disconnected, as a
- * worker's player does when its extensions bind.</p>
+ * worker's player does when its extensions bind, and presents itself as a vanilla client unless its test names
+ * another.</p>
  *
  * <pre>{@code
  * TestWorkerPlayer player = new TestWorkerPlayer("Alice");
@@ -44,6 +46,7 @@ public class TestWorkerPlayer implements PlayerBindingContext {
 	private final String name;
 	private final UUID uniqueId;
 	private final MinecraftVersion clientVersion;
+	private final PlayerClient client;
 	private final ConnectionBindings connections = new ConnectionBindings();
 	private final WorkerProtocols noProtocols = WorkerProtocols.builder(LIBRARY_ID).build();
 	private final List<Emitted> emitted = new CopyOnWriteArrayList<>();
@@ -68,9 +71,22 @@ public class TestWorkerPlayer implements PlayerBindingContext {
 	 * @param clientVersion the Minecraft version of the player's client
 	 */
 	public TestWorkerPlayer(@NotNull String name, @NotNull MinecraftVersion clientVersion) {
+		this(name, clientVersion, PlayerClient.vanilla());
+	}
+
+	/**
+	 * Creates a disconnected player of a client version that presents itself as a client, such as a NeoForge client
+	 * with the payload channels it claims, whose unique ID derives from its name, as an offline player's does.
+	 *
+	 * @param name the player's name
+	 * @param clientVersion the Minecraft version of the player's client
+	 * @param client the client the player presents itself as
+	 */
+	public TestWorkerPlayer(@NotNull String name, @NotNull MinecraftVersion clientVersion, @NotNull PlayerClient client) {
 		this.name = name;
 		this.uniqueId = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
 		this.clientVersion = clientVersion;
+		this.client = client;
 	}
 
 	@Override
@@ -86,6 +102,11 @@ public class TestWorkerPlayer implements PlayerBindingContext {
 	@Override
 	public @NotNull MinecraftVersion clientVersion() {
 		return clientVersion;
+	}
+
+	@Override
+	public @NotNull PlayerClient client() {
+		return client;
 	}
 
 	/**

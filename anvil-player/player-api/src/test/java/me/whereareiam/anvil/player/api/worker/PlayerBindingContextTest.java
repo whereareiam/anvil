@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.api.worker;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
@@ -68,6 +69,11 @@ class PlayerBindingContextTest {
 		@Override
 		public @NotNull MinecraftVersion clientVersion() {
 			return MinecraftVersion.parse("1.21.11");
+		}
+
+		@Override
+		public @NotNull PlayerClient client() {
+			return PlayerClient.vanilla();
 		}
 
 		@Override

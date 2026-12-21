@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
 import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.type.DisconnectCause;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
@@ -72,6 +73,7 @@ final class McProtocolPlayer<S> implements PlayerBindingContext, AutoCloseable {
 	private final String id;
 	private final @NotNull WorkerPlayerOptions options;
 	private final @NotNull MinecraftVersion clientVersion;
+	private final @NotNull PlayerClient presented;
 	private final McProtocolClient<S> client;
 	private final WorkerSegments segments;
 	private final WorkerMessageWriter events;
@@ -99,6 +101,8 @@ final class McProtocolPlayer<S> implements PlayerBindingContext, AutoCloseable {
 		this.id = id;
 		this.options = options;
 		this.clientVersion = MinecraftVersion.parse(options.minecraftVersion());
+		this.presented = options.client().toClient();
+
 		this.client = client;
 		this.segments = segments;
 		this.events = events;
@@ -153,6 +157,11 @@ final class McProtocolPlayer<S> implements PlayerBindingContext, AutoCloseable {
 	}
 
 	@Override
+	public @NotNull PlayerClient client() {
+		return presented;
+	}
+
+	@Override
 	public @NotNull String name() {
 		return options.profile().name();
 	}
@@ -186,7 +195,7 @@ final class McProtocolPlayer<S> implements PlayerBindingContext, AutoCloseable {
 						.sessionServer(credentials.sessionServer())
 						.build())
 				.minecraftVersion(options.minecraftVersion())
-				.client(options.client().toClient())
+				.client(presented)
 				.settings(ClientSettings.builder().locale(options.language()).viewDistance(VIEW_DISTANCE).build())
 				.connection(ClientConnection.builder()
 						.host(connection.host())
