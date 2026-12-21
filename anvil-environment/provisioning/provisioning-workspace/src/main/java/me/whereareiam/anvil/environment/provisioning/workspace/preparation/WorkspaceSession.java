@@ -1,97 +1,73 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.preparation;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
 import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
 import me.whereareiam.anvil.api.model.workspace.WorkspaceCleanup;
 import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.AssetInstallMode;
-import me.whereareiam.anvil.api.type.CachePolicy;
 import me.whereareiam.anvil.api.type.CleanupPhase;
-import me.whereareiam.anvil.api.type.WorkspaceMode;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorkspace;
-import me.whereareiam.anvil.environment.provisioning.workspace.api.model.AssetRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
+import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRequest;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.snapshot.WorkspaceSnapshotCache;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.nio.channels.FileChannel;
-import java.nio.channels.OverlappingFileLockException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.UnaryOperator;
 
 /**
- * Owns a process workspace and its persistent lock from preparation through finalization.
- * Cache storage and filesystem operations are collaborators within the workspace boundary.
+ * Owns a process workspace from preparation through finalization: its ownership, caches and assets, and the cleanups
+ * its plan declares.
  */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WorkspaceSession implements PreparedWorkspace {
 	private final Path workspace;
 	private final WorkspacePlan plan;
-	private final String snapshotIdentity;
-	private final String processIdentity;
-	private final UnaryOperator<String> text;
 	private final WorkspaceFiles files;
-	private final WorkspaceSnapshotCache snapshots;
+	private final WorkspaceOwnership ownership;
+	private final WorkspaceCaches caches;
+	private final WorkspaceAssets assets;
 
-	private @Nullable FileChannel lockChannel;
-	private boolean ownsWorkspace;
 	private boolean started;
 	private boolean finalized;
+
+	private WorkspaceSession(
+			@NotNull Path workspace,
+			@NotNull WorkspacePlan plan,
+			@NotNull WorkspaceRequest request,
+			@NotNull WorkspaceSnapshotCache snapshots,
+			@NotNull WorkspaceFiles files
+	) {
+		this.workspace = workspace;
+		this.plan = plan;
+		this.files = files;
+		ownership = new WorkspaceOwnership(workspace, plan.mode(), files);
+		caches = new WorkspaceCaches(workspace, plan.caches(), snapshots.identity(request.process(), plan.assets()),
+				snapshots.identity(request.process()), snapshots, files);
+		assets = new WorkspaceAssets(workspace, plan.assets(), request.text(), files);
+	}
 
 	/**
 	 * Validates the workspace plan, acquires ownership, restores caches, and installs assets.
 	 * Failed preparation finalizes only resources acquired by this attempt.
 	 *
-	 * @param workspaceRoot configured workspace root
-	 * @param workspace process workspace directory
-	 * @param declared declared assets, caches, and cleanup
-	 * @param providerDefaults provider-contributed cache defaults
-	 * @param process process declaration used to select compatible snapshots
-	 * @param text fills in the text of text assets before they are written
+	 * @param request the workspace root and directory, the declared plan, the provider's cache defaults, the process
+	 * whose compatible snapshots are used and the filling of text assets
 	 * @param snapshots borrowed workspace snapshot storage
 	 * @param files confined workspace operations
 	 * @return prepared workspace session
 	 */
 	public static @NotNull PreparedWorkspace prepare(
-			@NotNull Path workspaceRoot,
-			@NotNull Path workspace,
-			@NotNull WorkspacePlan declared,
-			@NotNull List<WorkspaceCache> providerDefaults,
-			@NotNull MinecraftProcess process,
-			@NotNull UnaryOperator<String> text,
+			@NotNull WorkspaceRequest request,
 			@NotNull WorkspaceSnapshotCache snapshots,
 			@NotNull WorkspaceFiles files
 	) {
-		WorkspacePlan plan = new WorkspacePlanValidator(files).validate(declared, providerDefaults);
-		Path root = workspaceRoot.toAbsolutePath().normalize();
-		Path directory = files.resolveDirectory(root, workspace);
+		WorkspacePlan plan = new WorkspacePlanValidator(files).validate(request.plan(), request.providerDefaults());
+		Path root = request.root().toAbsolutePath().normalize();
+		Path directory = files.resolveDirectory(root, request.directory());
 
-		WorkspaceSession session = new WorkspaceSession(
-				directory,
-				plan,
-				snapshots.identity(process, plan.assets()),
-				snapshots.identity(process),
-				text,
-				files,
-				snapshots
-		);
-
+		WorkspaceSession session = new WorkspaceSession(directory, plan, request, snapshots, files);
 		CleanupFailures.undoing(() -> session.finish(false), () -> {
-			session.acquire(root);
+			session.ownership.acquire(root);
 			session.install();
 		});
 
@@ -115,36 +91,13 @@ public final class WorkspaceSession implements PreparedWorkspace {
 	@Override
 	public synchronized void refresh(@NotNull WorkspaceRefresh refresh) {
 		if (finalized) throw new IllegalStateException("Workspace is finalized: " + workspace);
-		List<WorkspaceAsset> assets = current(refresh);
+		List<WorkspaceAsset> current = assets.current(refresh);
 		if (!started) {
 			started = true;
 			return;
 		}
 
-		installAssets(assets);
-	}
-
-	/**
-	 * Returns the plan's assets, each with the source the refresh names for its target.
-	 */
-	private List<WorkspaceAsset> current(WorkspaceRefresh refresh) {
-		Map<Path, AssetSource> sources = new LinkedHashMap<>();
-		for (AssetRefresh asset : refresh.assets()) {
-			Path target = files.resolveRelative(workspace, asset.target(), "Asset target");
-			if (sources.put(target, asset.source()) != null)
-				throw new IllegalArgumentException("The refresh names the asset target " + asset.target() + " twice");
-		}
-
-		List<WorkspaceAsset> assets = new ArrayList<>();
-		for (WorkspaceAsset planned : plan.assets()) {
-			AssetSource source = sources.remove(files.resolveRelative(workspace, planned.target(), "Asset target"));
-			assets.add(source == null ? planned : planned.toBuilder().source(source).build());
-		}
-		if (!sources.isEmpty())
-			throw new IllegalArgumentException("The workspace's plan has no asset at " + sources.keySet() + ": " + workspace);
-
-		return new WorkspacePlanValidator(files).validate(WorkspacePlan.builder().assets(assets).build(), List.of())
-				.assets();
+		assets.install(current);
 	}
 
 	/**
@@ -158,8 +111,8 @@ public final class WorkspaceSession implements PreparedWorkspace {
 		if (finalized) return;
 		finalized = true;
 
-		Throwable failure = ownsWorkspace ? finishOwned(successful) : null;
-		failure = CleanupFailures.attempt(this::release, failure);
+		Throwable failure = ownership.owned() ? finishOwned(successful) : null;
+		failure = CleanupFailures.attempt(ownership::release, failure);
 		CleanupFailures.rethrow(failure);
 	}
 
@@ -170,7 +123,7 @@ public final class WorkspaceSession implements PreparedWorkspace {
 	 * @return the first failure of these steps, or {@code null} when all completed
 	 */
 	private @Nullable Throwable finishOwned(boolean successful) {
-		Throwable failure = successful ? CleanupFailures.attempt(this::saveCaches, null) : null;
+		Throwable failure = successful ? CleanupFailures.attempt(caches::save, null) : null;
 		for (WorkspaceCleanup cleanup : plan.cleanups()) {
 			boolean applies = cleanup.phase() == CleanupPhase.AFTER_STOP
 					|| ((!successful || failure != null) && cleanup.phase() == CleanupPhase.ON_FAILURE);
@@ -188,81 +141,12 @@ public final class WorkspaceSession implements PreparedWorkspace {
 		finish(true);
 	}
 
-	private void acquire(Path root) {
-		if (plan.mode() == WorkspaceMode.FRESH) {
-			ownsWorkspace = true;
-			files.recreate(root, workspace);
-			return;
-		}
-
-		try {
-			Files.createDirectories(workspace);
-			lockChannel = FileChannel.open(workspace.resolve(".anvil.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-			if (lockChannel.tryLock() == null) throw new ProvisioningException("Persistent workspace is already in use: " + workspace);
-			ownsWorkspace = true;
-		} catch (OverlappingFileLockException failure) {
-			throw new ProvisioningException("Persistent workspace is already in use: " + workspace, failure);
-		} catch (IOException failure) {
-			throw new ProvisioningException("Could not acquire workspace " + workspace, failure);
-		}
-	}
-
-	private void saveCaches() {
-		for (WorkspaceCache cache : plan.caches())
-			if (cache.policy() == CachePolicy.RESTORE_AND_SAVE || cache.policy() == CachePolicy.SAVE_ONLY)
-				snapshots.save(identity(cache), cache.effectiveKey(),
-						files.resolveRelative(workspace, cache.path(), "Cache path"));
-	}
-
-	private String identity(WorkspaceCache cache) {
-		return switch (cache.identity()) {
-			case PROCESS_AND_ASSETS -> snapshotIdentity;
-			case PROCESS -> processIdentity;
-		};
-	}
-
 	private void install() {
 		for (WorkspaceCleanup cleanup : plan.cleanups())
 			if (cleanup.phase() == CleanupPhase.BEFORE_START)
 				files.delete(workspace, cleanup.path());
 
-		for (WorkspaceCache cache : plan.caches())
-			if (cache.policy() == CachePolicy.RESTORE_AND_SAVE
-					|| cache.policy() == CachePolicy.RESTORE_ONLY)
-				snapshots.restore(identity(cache), cache.effectiveKey(),
-						files.resolveRelative(workspace, cache.path(), "Cache path"));
-
-		installAssets(plan.assets());
-	}
-
-	private void installAssets(List<WorkspaceAsset> assets) {
-		for (WorkspaceAsset asset : assets) {
-			Path target = files.resolveRelative(workspace, asset.target(), "Asset target");
-			if (asset.mode() == AssetInstallMode.SEED_ONCE && Files.exists(target)) continue;
-			AssetSource source = asset.source();
-			if (source.isText()) {
-				files.write(text.apply(source.text()), workspace, asset.target());
-				continue;
-			}
-
-			Path sourcePath = source.path();
-			if (sourcePath == null) throw new ProvisioningException("Workspace asset source must be resolved to a local path: " + source);
-			if (asset.mode() == AssetInstallMode.ALWAYS && Files.isDirectory(sourcePath))
-				files.deleteAbsolute(target);
-			files.copy(sourcePath, workspace, asset.target());
-		}
-	}
-
-	private void release() {
-		if (lockChannel == null) return;
-
-		try {
-			// Closing the owning channel releases its file lock as well.
-			lockChannel.close();
-		} catch (IOException failure) {
-			throw new ProvisioningException("Could not release persistent workspace lock", failure);
-		} finally {
-			lockChannel = null;
-		}
+		caches.restore();
+		assets.install();
 	}
 }
