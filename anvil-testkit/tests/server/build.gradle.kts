@@ -17,6 +17,7 @@ dependencies {
 	testImplementation(projects.anvilLauncher)
 	testImplementation(projects.anvilPlayer.playerApi)
 	testImplementation(projects.anvilProcess.processApi)
+	testImplementation(testFixtures(projects.anvilProcess.processApi))
 	testImplementation(projects.anvilTooling.toolingRunner)
 
 	// The launcher's shaded JAR carries the planner at runtime; the matrix data test only compiles against it.

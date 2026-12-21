@@ -82,6 +82,8 @@ val sharedTestDoubleContracts = mapOf(
 	"me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener"
 		to SharedTestDouble("mcprotocol-api's TestClientListener",
 			setOf(":anvil-player:player-library:library-mcprotocol:mcprotocol-api")),
+	"me.whereareiam.anvil.platform.api.PlatformArtifactSource"
+		to SharedTestDouble("process-api's TestPlatformArtifactSource", setOf(":anvil-process:process-api")),
 )
 
 val sharedTestDoubles = tasks.register<CheckSharedTestDoubles>("checkSharedTestDoubles") {
