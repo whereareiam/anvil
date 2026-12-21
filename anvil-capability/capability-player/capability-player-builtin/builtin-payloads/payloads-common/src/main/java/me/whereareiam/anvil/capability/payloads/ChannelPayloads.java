@@ -53,7 +53,7 @@ final class ChannelPayloads implements Payloads {
 	 */
 	@RequiredArgsConstructor
 	private final class Watch implements PayloadWatch {
-		private final HistoryCursor<ChannelPayload> cursor;
+		private final @NotNull HistoryCursor<ChannelPayload> cursor;
 
 		@Override
 		public @NotNull ChannelPayload received(@NotNull Key channel, @NotNull Duration timeout) {
