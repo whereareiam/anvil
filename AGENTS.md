@@ -852,7 +852,7 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   so `ConsolePresentation` replays the retained tail when the level filter changes and navigates between
   error lines; `ConsoleActions` builds the console's toolbar. Filtering never drops retained output.
 - `intellij-scenario` groups packages by what they own, with a `view` subpackage for Swing screens:
-  `tooling` (`ToolingHost`, `ToolingLaunch`, `ToolingConnection`, and `tooling.protocol`), `catalog`
+  `tooling` (`ToolingHost`, `ToolingLaunch`, `tooling.process`, and `tooling.protocol`), `catalog`
   (`ScenarioCatalog`, `catalog.source.SourceDiscovery` with `ImportRefreshPolicy`, `catalog.view` with the
   tree), `environment` (`EnvironmentLifecycle`, `EnvironmentSession`, `EnvironmentExecution`, and the tab
   pages in `environment.view`), `action`, `editor`, `runconfiguration`, `log`, `console`, `navigation`,
@@ -862,10 +862,13 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   `ScenarioCatalog.Snapshot`/`State`, `SourceDiscovery.Snapshot`/`State`, `EnvironmentSession.Status`,
   `CommandHistory.Scope`, `ScenarioSettings.Values`/`Section`/`History`.
 - `ToolingHost` arbitrates reuse, reservation, and replacement of the project's one tooling launch, and
-  `ToolingLaunch` owns preparation, the runner, the staged accounts, and cleanup. Its private
-  `LaunchResources` owns partially acquired files and accounts; try-with-resources releases both even when
-  another cleanup step fails. `ToolingConnection` drains diagnostic delivery before file cleanup.
-  `ToolingLaunch` publishes one typed `ToolingLaunch.Outcome` after cleanup and requests scenario
+  `ToolingLaunch` is one launch's door: it orders the steps, and decides what a stop or a failure does.
+  `LaunchProgress` keeps its `LaunchState`, first failure, and pending results, and `LaunchListeners` delivers
+  its events. In `tooling.process`, `LaunchRun` prepares and runs, and owns partially acquired files and
+  accounts; try-with-resources releases both even when another cleanup step fails. `ToolingConnection` starts
+  and terminates the processes, with `RunnerInput` writing commands and `DiagnosticReader` reading error output,
+  and drains diagnostic delivery before file cleanup.
+  `ToolingLaunch` publishes one typed `ToolingOutcome` after cleanup and requests scenario
   discovery only when asked; listener failures cannot skip resource release or pending-future completion.
   A replacement waits for the previous launch's cleanup. `ToolingLaunch.rebuild` reruns the source's preparation
   beside a ready runner so its artifacts are rebuilt, and `ToolingConnection` owns that one rebuild process

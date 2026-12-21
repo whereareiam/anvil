@@ -32,6 +32,10 @@ import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparatio
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
@@ -61,7 +65,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 
 	public void testSchedulingFailureCompletesAllFuturesWithoutAcquiringResources() throws Exception {
 		AtomicInteger starts = new AtomicInteger();
-		var launch = new ToolingLaunch(source, ToolingLaunch.Inputs.of(getProject()), builder -> {
+		var launch = new ToolingLaunch(source, LaunchRun.Inputs.of(getProject()), builder -> {
 			starts.incrementAndGet();
 			throw new AssertionError("Rejected work must not start a process");
 		}, task -> { throw new RejectedExecutionException("Worker unavailable"); });
@@ -72,7 +76,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		var result = completed(launch);
 
 		assertInstanceOf(failure(result), RejectedExecutionException.class);
-		assertEquals(ToolingLaunch.State.FINISHED, launch.state());
+		assertEquals(LaunchState.FINISHED, launch.state());
 		assertTrue(launch.ready().isCompletedExceptionally());
 		assertTrue(launch.discover().isCompletedExceptionally());
 		assertEquals(0, starts.get());
@@ -125,20 +129,20 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		AtomicInteger failures = new AtomicInteger();
 		AtomicInteger outputs = new AtomicInteger();
 		AtomicInteger rejectedOutputs = new AtomicInteger();
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void output(@NotNull SessionLogEntry entry) {
 				rejectedOutputs.incrementAndGet();
 				throw outputFailure;
 			}
 		}, getTestRootDisposable());
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void failed(@NotNull Throwable failure) {
 				throw failedListener;
 			}
 		}, getTestRootDisposable());
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void output(@NotNull SessionLogEntry entry) {
 				outputs.incrementAndGet();
@@ -184,7 +188,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 			accounts.set(accountsDirectory(builder));
 			return streams;
 		});
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void output(@NotNull SessionLogEntry entry) {
 				output.add(entry.getText());
@@ -257,7 +261,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 			}
 		});
 		var launch = launch(builder -> builder.command().getFirst().equals("prepare") ? build : streams);
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void snapshot(@NotNull SessionSnapshot snapshot) {
 				if (snapshot.state() == SessionState.STOPPED) launch.stop();
@@ -284,17 +288,66 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 			throw new AssertionError("A stopped launch must not start its runner");
 		});
 		launch.startAfter(null);
-		await(() -> launch.state() == ToolingLaunch.State.PREPARING);
+		await(() -> launch.state() == LaunchState.PREPARING);
 
 		launch.stop();
 		var result = completed(launch);
 
-		assertInstanceOf(result, ToolingLaunch.Outcome.Stopped.class);
-		assertFalse(((ToolingLaunch.Outcome.Stopped) result).runnerStarted());
+		assertInstanceOf(result, ToolingOutcome.Stopped.class);
+		assertFalse(((ToolingOutcome.Stopped) result).runnerStarted());
 		assertTrue(result.cleanExit());
 		assertEquals(0, runners.get());
 		assertFalse(Files.exists(manifest));
 		assertTrue(launch.ready().isCompletedExceptionally());
+	}
+
+	public void testStopWhileWaitingForItsPredecessorNeverPrepares() throws Exception {
+		ControlledToolingProcess firstBuild = process(false);
+		var first = launch(builder -> firstBuild);
+		first.startAfter(null);
+		await(() -> first.state() == LaunchState.PREPARING);
+		AtomicInteger starts = new AtomicInteger();
+		var second = launch(builder -> {
+			starts.incrementAndGet();
+			throw new AssertionError("A launch stopped while waiting must not start a process");
+		});
+		second.startAfter(first);
+
+		second.stop();
+		assertFalse(second.outcome().isDone());
+		first.stop();
+		var result = completed(second);
+
+		assertInstanceOf(result, ToolingOutcome.Stopped.class);
+		assertFalse(((ToolingOutcome.Stopped) result).runnerStarted());
+		assertTrue(result.cleanExit());
+		assertEquals(0, starts.get());
+		assertTrue(second.ready().isCompletedExceptionally());
+	}
+
+	public void testStopBeforeTheHandshakeEndsStoppedAndReleasesItsFiles() throws Exception {
+		ControlledToolingProcess build = process(false);
+		build.complete(0);
+		ControlledToolingProcess runner = process(true);
+		AtomicReference<Path> accounts = new AtomicReference<>();
+		var launch = launch(builder -> {
+			if (builder.command().getFirst().equals("prepare")) return build;
+			accounts.set(accountsDirectory(builder));
+			return runner;
+		});
+		launch.startAfter(null);
+		await(() -> launch.state() == LaunchState.STARTING);
+
+		launch.stop();
+		var result = completed(launch);
+
+		assertInstanceOf(result, ToolingOutcome.Stopped.class);
+		assertTrue(((ToolingOutcome.Stopped) result).runnerStarted());
+		assertFalse(runner.isAlive());
+		assertTrue(launch.ready().isCompletedExceptionally());
+		assertTrue(launch.discover().isCompletedExceptionally());
+		assertFalse(Files.exists(manifest));
+		assertFalse(Files.exists(accounts.get()));
 	}
 
 	public void testStopAfterReadyEndsStoppedWithACleanRunnerExit() throws Exception {
@@ -302,15 +355,15 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		var launch = launch(runnerStarter(runner));
 		launch.startAfter(null);
 		launch.ready().get(5, TimeUnit.SECONDS);
-		assertEquals(ToolingLaunch.State.READY, launch.state());
+		assertEquals(LaunchState.READY, launch.state());
 
 		launch.stop();
 		var result = completed(launch);
 
-		assertInstanceOf(result, ToolingLaunch.Outcome.Stopped.class);
-		assertTrue(((ToolingLaunch.Outcome.Stopped) result).runnerStarted());
+		assertInstanceOf(result, ToolingOutcome.Stopped.class);
+		assertTrue(((ToolingOutcome.Stopped) result).runnerStarted());
 		assertTrue(result.cleanExit());
-		assertEquals(ToolingLaunch.State.FINISHED, launch.state());
+		assertEquals(LaunchState.FINISHED, launch.state());
 		assertFalse(Files.exists(manifest));
 	}
 
@@ -320,7 +373,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		rebuild.emit("BUILD SUCCESSFUL");
 		var launch = launch(rebuildStarter(runner, rebuild));
 		List<String> output = new CopyOnWriteArrayList<>();
-		launch.subscribe(new ToolingLaunch.Listener() {
+		launch.subscribe(new LaunchListener() {
 			@Override
 			public void output(@NotNull SessionLogEntry entry) {
 				output.add(entry.getText());
@@ -335,9 +388,9 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 
 		assertTrue(output.contains("BUILD SUCCESSFUL\n"));
 		assertFalse("The rebuild releases its manifest", Files.exists(manifest));
-		assertEquals(ToolingLaunch.State.READY, launch.state());
+		assertEquals(LaunchState.READY, launch.state());
 		launch.stop();
-		assertInstanceOf(completed(launch), ToolingLaunch.Outcome.Stopped.class);
+		assertInstanceOf(completed(launch), ToolingOutcome.Stopped.class);
 	}
 
 	public void testFailedRebuildKeepsTheEnvironmentRunning() throws Exception {
@@ -352,7 +405,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 
 		assertInstanceOf(failure.getCause(), IOException.class);
 		assertTrue(failure.getCause().getMessage().contains("Could not rebuild"));
-		assertEquals(ToolingLaunch.State.READY, launch.state());
+		assertEquals(LaunchState.READY, launch.state());
 		assertTrue(runner.isAlive());
 	}
 
@@ -398,7 +451,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		Disposer.register(getTestRootDisposable(), owner);
 		ControlledToolingProcess runner = startedRunner();
 		var launch = launch(runnerStarter(runner));
-		launch.subscribe(new ToolingLaunch.Listener() {}, owner);
+		launch.subscribe(new LaunchListener() {}, owner);
 		launch.startAfter(null);
 		launch.ready().get(5, TimeUnit.SECONDS);
 		assertEquals(1, children(owner));
@@ -407,7 +460,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		completed(launch);
 
 		assertEquals(0, children(owner));
-		launch.subscribe(new ToolingLaunch.Listener() {}, owner);
+		launch.subscribe(new LaunchListener() {}, owner);
 		assertEquals(0, children(owner));
 	}
 
@@ -415,7 +468,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 		ControlledToolingProcess firstBuild = process(false);
 		var first = launch(builder -> firstBuild);
 		first.startAfter(null);
-		await(() -> first.state() == ToolingLaunch.State.PREPARING);
+		await(() -> first.state() == LaunchState.PREPARING);
 
 		// Observed inside the replacement's preparation: a separate callback on the predecessor's outcome may run
 		// after the replacement has already started on the executor.
@@ -427,7 +480,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 			return secondBuild;
 		});
 		second.startAfter(first);
-		assertEquals(ToolingLaunch.State.WAITING, second.state());
+		assertEquals(LaunchState.WAITING, second.state());
 
 		first.stop();
 		completed(second);
@@ -436,7 +489,7 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	private ToolingLaunch launch(ToolingConnection.Starter starter) {
-		var launch = new ToolingLaunch(source, ToolingLaunch.Inputs.of(getProject()), starter);
+		var launch = new ToolingLaunch(source, LaunchRun.Inputs.of(getProject()), starter);
 		Disposer.register(getTestRootDisposable(), launch::stop);
 		return launch;
 	}
@@ -496,14 +549,14 @@ public class ToolingLaunchPlatformTest extends ScenarioPlatformTestCase {
 				.map(value -> Path.of(value.substring(prefix.length()))).findFirst().orElseThrow();
 	}
 
-	private static ToolingLaunch.Outcome completed(ToolingLaunch launch) throws Exception {
+	private static ToolingOutcome completed(ToolingLaunch launch) throws Exception {
 		return launch.outcome().get(5, TimeUnit.SECONDS);
 	}
 
-	private static Throwable failure(ToolingLaunch.Outcome outcome) {
-		assertInstanceOf(outcome, ToolingLaunch.Outcome.Failed.class);
+	private static Throwable failure(ToolingOutcome outcome) {
+		assertInstanceOf(outcome, ToolingOutcome.Failed.class);
 
-		return ((ToolingLaunch.Outcome.Failed) outcome).cause();
+		return ((ToolingOutcome.Failed) outcome).cause();
 	}
 
 	private final class PreparedSource implements BuildIntegrations {

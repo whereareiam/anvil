@@ -13,6 +13,7 @@ import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLog;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.LaunchListener;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
@@ -99,7 +100,7 @@ public final class ScenarioCatalog implements Disposable {
 		log.clear();
 		catalog = retain ? catalog.toBuilder().source(current.source()).build() : loadState(current, State.LOADING);
 		changed();
-		current.subscribe(new ToolingLaunch.Listener() {
+		current.subscribe(new LaunchListener() {
 			@Override
 			public void output(@NotNull SessionLogEntry entry) {
 				append(current, entry);

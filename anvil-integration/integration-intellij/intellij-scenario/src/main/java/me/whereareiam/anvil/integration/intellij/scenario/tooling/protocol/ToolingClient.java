@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
-import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingConnection;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
 import org.jetbrains.annotations.NotNull;

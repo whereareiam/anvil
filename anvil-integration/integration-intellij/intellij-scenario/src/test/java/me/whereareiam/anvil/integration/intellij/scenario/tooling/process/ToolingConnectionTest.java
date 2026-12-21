@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.integration.intellij.scenario.tooling;
+package me.whereareiam.anvil.integration.intellij.scenario.tooling.process;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

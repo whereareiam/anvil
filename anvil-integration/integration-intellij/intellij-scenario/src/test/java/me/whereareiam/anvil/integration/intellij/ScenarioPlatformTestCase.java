@@ -21,7 +21,7 @@ import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogListener;
 import me.whereareiam.anvil.integration.intellij.scenario.runconfiguration.RunConfigurationService;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
-import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingConnection;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;

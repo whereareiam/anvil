@@ -20,6 +20,7 @@ import lombok.experimental.UtilityClass;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.console.ConsolePresentation;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
@@ -56,7 +57,7 @@ public class EnvironmentSessionFixture {
 			boolean notifyPresentation) {
 		EnvironmentSession run =
 				new EnvironmentSession(
-						project, new ToolingLaunch(source, ToolingLaunch.Inputs.of(project), ProcessBuilder::start), scenario, null, () -> {}, () -> {});
+						project, new ToolingLaunch(source, LaunchRun.Inputs.of(project), ProcessBuilder::start), scenario, null, () -> {}, () -> {});
 		Disposer.register(owner, run);
 		var presentation = new ConsolePresentation(project, run.getLog(), run::stop, run);
 		synchronized (PRESENTATIONS) {
