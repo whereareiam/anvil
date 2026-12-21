@@ -1,21 +1,17 @@
-package me.whereareiam.anvil.capability.movement.java.physics;
+package me.whereareiam.anvil.capability.movement.java.physics.report;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.capability.movement.java.physics.ClientBehaviour;
+import me.whereareiam.anvil.capability.movement.java.physics.MovementRules;
 import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerBody;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
-import me.whereareiam.anvil.capability.movement.model.MovementInput;
 import me.whereareiam.anvil.capability.movement.model.Position;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
+import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityPlacement;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerCommand;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerInput;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPos;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerRot;
 import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerStatusOnly;
-import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -23,62 +19,56 @@ import java.util.List;
 
 /**
  * Decides the packets the vanilla client sends after each tick of its player and remembers what they told the server,
- * as {@code LocalPlayer.tick} and {@code sendPosition} do: the held keys when they changed, where the release carries
- * them ({@code ServerboundPlayerInput}), sprinting when it changed, sneaking when it changed where the release has no
- * input packet, and one movement packet: the position when it moved more than {@code 2.0E-4} or every 20 ticks, the
- * rotation when it changed, both together, or the ground state (and, from 1.21.2, the horizontal collision) when only
- * that changed. A new player told nothing, so it remembers the origin, as a new {@code LocalPlayer} does. A player
- * that stands where it was placed, without physics, reports only its movement packet, which repeats the position every
- * 20 ticks.
+ * as {@code LocalPlayer.tick} and {@code sendPosition} do: what the {@link InputReporter} tells of the held keys,
+ * sprinting and sneaking, then one movement packet: the position when it moved more than {@code 2.0E-4} or every 20
+ * ticks, the rotation when it changed, both together, or the ground state (and, from 1.21.2, the horizontal collision)
+ * when only that changed. A new player told nothing, so it remembers the origin, as a new {@code LocalPlayer} does. A
+ * player that stands where it was placed, without physics, reports only its movement packet, which repeats the
+ * position every 20 ticks.
+ *
+ * <p>Not thread-safe; its owner serializes packets, operations and ticks.</p>
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-final class PositionReporter {
+public final class PositionReporter {
 	private static final double MOVED = 2.0E-4 * 2.0E-4;
 
 	private final @NotNull MovementRules rules;
-	/**
-	 * What the server set of the player, which names its entity.
-	 */
-	private final @NotNull PlayerState state;
-	/**
-	 * Whether the release carries the held keys, which then also tell sneaking.
-	 */
-	private final boolean inputPackets;
-
+	private final @NotNull InputReporter input;
 	private @NotNull Position last = Position.builder().build();
 	private int positionReminder;
 	private boolean lastHorizontalCollision;
-	private boolean wasSprinting;
-	private boolean wasSneaking;
-	private @NotNull MovementInput lastSentInput = MovementInput.NONE;
+
+	/**
+	 * Creates the reporter of a new player that told the server nothing.
+	 *
+	 * @param rules the client's rules
+	 * @param state what the server set of the player, which names its entity
+	 * @param inputPackets whether the release carries the held keys, which then also tell sneaking
+	 */
+	public PositionReporter(@NotNull MovementRules rules, @NotNull PlayerState state, boolean inputPackets) {
+		this.rules = rules;
+		this.input = new InputReporter(state, inputPackets);
+	}
 
 	/**
 	 * Returns the packets for the end of a tick, in the order the client sends them, and remembers what they report.
+	 *
+	 * @param player the simulated player after its tick
+	 * @return the packets to send
 	 */
-	@NotNull List<ServerboundPacket> report(@NotNull PlayerBody player) {
+	public @NotNull List<ServerboundPacket> report(@NotNull PlayerBody player) {
 		List<ServerboundPacket> packets = new ArrayList<>();
-		MovementInput keys = player.keys();
-		if (inputPackets && !keys.equals(lastSentInput)) {
-			packets.add(input(keys));
-			lastSentInput = keys;
-		}
-		if (player.sprinting() != wasSprinting) {
-			wasSprinting = player.sprinting();
-			packets.add(command(wasSprinting ? PlayerCommandAction.START_SPRINTING : PlayerCommandAction.STOP_SPRINTING));
-		}
-		if (!inputPackets && keys.sneak() != wasSneaking) {
-			wasSneaking = keys.sneak();
-			packets.add(command(wasSneaking ? PlayerCommandAction.PRESS_SHIFT_KEY : PlayerCommandAction.RELEASE_SHIFT_KEY));
-		}
+		input.report(player, packets);
 
-		boolean collision = rules.has(ClientBehaviour.REPORTED_HORIZONTAL_COLLISION) && player.horizontalCollision();
+		EntityPlacement placement = player.placement();
+		boolean collision = rules.has(ClientBehaviour.REPORTED_HORIZONTAL_COLLISION)
+				&& player.contact().horizontalCollision();
 		movement(Position.builder()
-				.x(player.position().x)
-				.y(player.position().y)
-				.z(player.position().z)
-				.yaw(player.yaw())
-				.pitch(player.pitch())
-				.onGround(player.onGround())
+				.x(placement.position().x)
+				.y(placement.position().y)
+				.z(placement.position().z)
+				.yaw(placement.yaw())
+				.pitch(placement.pitch())
+				.onGround(player.contact().onGround())
 				.build(), collision, packets);
 
 		return packets;
@@ -87,8 +77,11 @@ final class PositionReporter {
 	/**
 	 * Returns the packets for the end of a tick of a player that stands where it was placed, without physics: the
 	 * movement packet alone, as a vanilla client whose player does not move sends it, and remembers what it reports.
+	 *
+	 * @param at where the player stands
+	 * @return the packets to send
 	 */
-	@NotNull List<ServerboundPacket> standing(@NotNull Position at) {
+	public @NotNull List<ServerboundPacket> standing(@NotNull Position at) {
 		List<ServerboundPacket> packets = new ArrayList<>();
 		movement(at, false, packets);
 
@@ -121,36 +114,23 @@ final class PositionReporter {
 
 	/**
 	 * Remembers the position and rotation a test's move sent outside a tick, as {@code sendPosition} remembers its own.
+	 *
+	 * @param position the position and rotation sent
 	 */
-	void sent(@NotNull Position position) {
+	public void sent(@NotNull Position position) {
 		last = position;
 		positionReminder = 0;
 	}
 
 	/**
 	 * Remembers the rotation a test's look sent outside a tick.
+	 *
+	 * @param yaw the yaw sent
+	 * @param pitch the pitch sent
+	 * @param onGround the ground state sent
 	 */
-	void turned(float yaw, float pitch, boolean onGround) {
+	public void turned(float yaw, float pitch, boolean onGround) {
 		last = Position.builder().x(last.x()).y(last.y()).z(last.z()).yaw(yaw).pitch(pitch).onGround(onGround)
-				.build();
-	}
-
-	private @NotNull ServerboundPacket command(@NotNull PlayerCommandAction action) {
-		EntityId entityId = state.entityId();
-		if (entityId == null) throw new IllegalStateException("The player has not joined a level on its connection");
-
-		return new ServerboundPlayerCommand(entityId, action);
-	}
-
-	private static @NotNull ServerboundPacket input(@NotNull MovementInput keys) {
-		return ServerboundPlayerInput.builder()
-				.forward(keys.forward())
-				.backward(keys.backward())
-				.left(keys.left())
-				.right(keys.right())
-				.jump(keys.jump())
-				.shift(keys.sneak())
-				.sprint(keys.sprint())
 				.build();
 	}
 

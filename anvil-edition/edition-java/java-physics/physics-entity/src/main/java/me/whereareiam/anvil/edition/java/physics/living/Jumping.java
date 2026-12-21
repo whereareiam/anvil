@@ -44,12 +44,12 @@ public final class Jumping {
 		double depth = fluids.isInLava() ? fluids.lavaHeight() : fluids.waterHeight();
 		boolean inWater = fluids.touchingWater() && depth > 0.0;
 		double threshold = fluids.fluidJumpThreshold();
-		boolean deep = !(body.onGround() && !(depth > threshold));
+		boolean deep = !(body.contact().onGround() && !(depth > threshold));
 		if (inWater && deep || fluids.isInLava() && deep) {
 			body.addDeltaMovement(0.0, 0.04F, 0.0);
 			return;
 		}
-		if ((body.onGround() || inWater && depth <= threshold) && noJumpDelay == 0) {
+		if ((body.contact().onGround() || inWater && depth <= threshold) && noJumpDelay == 0) {
 			jumpFromGround();
 			noJumpDelay = JUMP_DELAY;
 		}
@@ -69,7 +69,7 @@ public final class Jumping {
 		if (!body.sprinting()) return;
 
 		Trigonometry trigonometry = body.rules().trigonometry();
-		float radians = body.yaw() * (float) (Math.PI / 180.0);
+		float radians = body.placement().yaw() * (float) (Math.PI / 180.0);
 		if (body.has(EntityBehaviour.DOUBLE_SPRINT_JUMP_BOOST))
 			body.addDeltaMovement(-trigonometry.sin(radians) * 0.2, 0.0, trigonometry.cos(radians) * 0.2);
 		else body.addDeltaMovement(-trigonometry.sin(radians) * 0.2F, 0.0, trigonometry.cos(radians) * 0.2F);

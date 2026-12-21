@@ -30,9 +30,9 @@ class EntityMoveTest {
 
 		for (int tick = 0; tick < 60; tick++) entity.tick();
 
-		assertTrue(entity.body().position().z > 11.0, "the entity passed the wall at " + entity.body().position());
-		assertFalse(entity.body().onGround());
-		assertFalse(entity.body().horizontalCollision());
+		assertTrue(entity.body().placement().position().z > 11.0, "the entity passed the wall at " + entity.body().placement().position());
+		assertFalse(entity.body().contact().onGround());
+		assertFalse(entity.body().contact().horizontalCollision());
 	}
 
 	@Test
@@ -42,8 +42,8 @@ class EntityMoveTest {
 
 		for (int tick = 0; tick < 60; tick++) entity.tick();
 
-		assertEquals(10.0 - 0.3F, entity.body().position().z, 1.0E-6);
-		assertTrue(entity.body().horizontalCollision());
+		assertEquals(10.0 - 0.3F, entity.body().placement().position().z, 1.0E-6);
+		assertTrue(entity.body().contact().horizontalCollision());
 	}
 
 	@Test
@@ -62,8 +62,8 @@ class EntityMoveTest {
 			stepping.tick();
 		}
 
-		assertEquals(65.0, plain.body().position().y);
-		assertEquals(66.0, stepping.body().position().y);
+		assertEquals(65.0, plain.body().placement().position().y);
+		assertEquals(66.0, stepping.body().placement().position().y);
 	}
 
 	private static @NotNull TestWorld walled() {

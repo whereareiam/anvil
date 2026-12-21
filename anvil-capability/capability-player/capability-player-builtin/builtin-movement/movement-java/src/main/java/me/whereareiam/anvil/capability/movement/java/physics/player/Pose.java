@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.movement.java.physics.player;
 
-import me.whereareiam.anvil.edition.java.physics.entity.EntityDimensions;
+import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityDimensions;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.LivingAttributes;
 import me.whereareiam.anvil.edition.java.physics.world.Collisions;
@@ -38,7 +38,7 @@ public final class Pose {
 	 */
 	public void refresh() {
 		EntityDimensions scaled = stance.dimensions.scale(scale());
-		if (!scaled.equals(body.dimensions())) body.dimensions(scaled);
+		if (!scaled.equals(body.placement().dimensions())) body.placement().dimensions(scaled);
 	}
 
 	/**
@@ -47,7 +47,7 @@ public final class Pose {
 	public void update() {
 		if (!canFit(Stance.SWIMMING)) return;
 
-		Stance wanted = body.keys().sneak() && !body.server().flying() ? Stance.CROUCHING : Stance.STANDING;
+		Stance wanted = body.keys().sneak() && !body.server().abilities().flying() ? Stance.CROUCHING : Stance.STANDING;
 		stance = choose(wanted);
 		refresh();
 	}
@@ -97,7 +97,7 @@ public final class Pose {
 	private boolean canFit(@NotNull Stance wanted) {
 		float scale = scale();
 		EntityDimensions dimensions = wanted.dimensions;
-		Box box = Box.at(body.position(), dimensions.width() * scale, dimensions.height() * scale).deflate(1.0E-7);
+		Box box = Box.at(body.placement().position(), dimensions.width() * scale, dimensions.height() * scale).deflate(1.0E-7);
 
 		return collisions.noCollision(box, body.context());
 	}

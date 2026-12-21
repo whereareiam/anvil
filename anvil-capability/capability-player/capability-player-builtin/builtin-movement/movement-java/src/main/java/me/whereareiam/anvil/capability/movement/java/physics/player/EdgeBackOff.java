@@ -38,7 +38,7 @@ final class EdgeBackOff {
 	 * @return the movement that keeps it on the edge
 	 */
 	@NotNull Vector backOff(@NotNull Vector movement, float stepHeight) {
-		if (!body.shiftKeyDown() || body.server().flying()) return movement;
+		if (!body.shiftKeyDown() || body.server().abilities().flying()) return movement;
 		if (!body.has(ClientBehaviour.FALL_TESTING_EDGE_BACK_OFF)) return legacy(movement, stepHeight);
 		if (movement.y > 0.0 || !aboveGround(stepHeight)) return movement;
 
@@ -48,17 +48,17 @@ final class EdgeBackOff {
 	}
 
 	private boolean aboveGround(float stepHeight) {
-		if (body.onGround()) return true;
+		if (body.contact().onGround()) return true;
 		if (body.has(EntityBehaviour.DOUBLE_FALL_DISTANCE))
-			return body.fallDistance() < stepHeight && !canFallAtLeast(0.0, 0.0, stepHeight - body.fallDistance());
+			return body.contact().fallDistance() < stepHeight && !canFallAtLeast(0.0, 0.0, stepHeight - body.contact().fallDistance());
 
-		float fallDistance = (float) body.fallDistance();
+		float fallDistance = (float) body.contact().fallDistance();
 
 		return fallDistance < stepHeight && !canFallAtLeast(0.0, 0.0, stepHeight - fallDistance);
 	}
 
 	private boolean canFallAtLeast(double dx, double dz, double distance) {
-		Box box = body.box();
+		Box box = body.placement().box();
 		if (body.has(ClientBehaviour.VECTOR_INPUT))
 			return collisions.noCollision(new Box(
 					new Vector(box.minX + 1.0E-7 + dx, box.minY - distance - 1.0E-7, box.minZ + 1.0E-7 + dz),
@@ -73,12 +73,12 @@ final class EdgeBackOff {
 	 * The back-off before 1.20.5: the box moved down the step height must touch a block.
 	 */
 	private @NotNull Vector legacy(@NotNull Vector movement, float stepHeight) {
-		float fallDistance = (float) body.fallDistance();
-		boolean aboveGround = body.onGround() || fallDistance < stepHeight
-				&& !collisions.noCollision(body.box().move(0.0, fallDistance - stepHeight, 0.0), body.context());
+		float fallDistance = (float) body.contact().fallDistance();
+		boolean aboveGround = body.contact().onGround() || fallDistance < stepHeight
+				&& !collisions.noCollision(body.placement().box().move(0.0, fallDistance - stepHeight, 0.0), body.context());
 		if (!aboveGround) return movement;
 
-		Fall fall = (dx, dz) -> collisions.noCollision(body.box().move(dx, -stepHeight, dz), body.context());
+		Fall fall = (dx, dz) -> collisions.noCollision(body.placement().box().move(dx, -stepHeight, dz), body.context());
 
 		return shortenLegacy(movement, fall);
 	}

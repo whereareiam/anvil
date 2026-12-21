@@ -43,7 +43,7 @@ public final class LegacyInput implements KeyInput {
 		if (wasSneaking) sprintTriggerTime = 0;
 
 		boolean canStart = canStartSprinting();
-		boolean doubleTap = (body.onGround() || body.underWater()) && !wasSneaking && !hadEnoughImpulse;
+		boolean doubleTap = (body.contact().onGround() || body.underWater()) && !wasSneaking && !hadEnoughImpulse;
 		if (doubleTap && canStart) pressForward(keys.sprint());
 		if ((!fluids.touchingWater() || body.underWater()) && canStart && keys.sprint()) body.sprinting(true);
 		if (body.sprinting() && shouldStopSprinting()) body.sprinting(false);
@@ -69,7 +69,7 @@ public final class LegacyInput implements KeyInput {
 	private boolean shouldStopSprinting() {
 		boolean exhausted = !(forwardImpulse > 1.0E-5F) || !body.server().hasEnoughFood();
 		return exhausted
-				|| body.horizontalCollision() && !body.minorHorizontalCollision()
+				|| body.contact().horizontalCollision() && !body.contact().minorHorizontalCollision()
 				|| KeyInput.inShallowWater(body, fluids);
 	}
 

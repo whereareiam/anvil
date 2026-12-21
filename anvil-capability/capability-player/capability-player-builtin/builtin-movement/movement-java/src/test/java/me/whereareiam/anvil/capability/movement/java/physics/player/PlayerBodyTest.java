@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.movement.java.physics.player;
 import me.whereareiam.anvil.capability.movement.java.physics.TestClient;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
+import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
@@ -37,26 +38,27 @@ class PlayerBodyTest {
 		TestClient client = new TestClient("1.21.11").join().load(0, 0).floor(0, 15, 64, 0, 15, Key.minecraft("stone"));
 		for (int y = 65; y < 68; y++) client.floor(0, 15, y, 10, 10, Key.minecraft("stone"));
 		PlayerState state = client.send().state(GameMode.SURVIVAL);
-		state.gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 3.0F));
+		state.abilities().gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 3.0F));
 		PlayerSimulation player = client.simulation(state, 8.5, 65.0, 8.5);
 
 		for (int tick = 0; tick < 60; tick++) player.tick(FORWARD);
 
-		assertTrue(player.body().position().z > 11.0, "the spectator passed the wall at " + player.body().position());
-		assertFalse(player.body().onGround());
-		assertFalse(player.body().horizontalCollision());
+		Vector position = player.body().placement().position();
+		assertTrue(position.z > 11.0, "the spectator passed the wall at " + position);
+		assertFalse(player.body().contact().onGround());
+		assertFalse(player.body().contact().horizontalCollision());
 	}
 
 	@Test
 	void fliesAtTheFlyingSpeedOfItsAbilities() {
 		TestClient client = new TestClient("1.21.11").join().load(0, 0).load(0, 1).load(0, 2).send();
 		PlayerState state = client.state(GameMode.CREATIVE);
-		state.abilities(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F).build());
+		state.abilities().update(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.05F).build());
 		PlayerSimulation player = client.simulation(state, 8.5, 100.0, 2.5);
 
 		player.tick(FORWARD);
 
-		assertEquals(2.5 + 0.98F * 0.05F, player.body().position().z, 1.0E-9);
+		assertEquals(2.5 + 0.98F * 0.05F, player.body().placement().position().z, 1.0E-9);
 	}
 
 	@Test
@@ -91,6 +93,6 @@ class PlayerBodyTest {
 		PlayerSimulationTest.settle(player);
 
 		player.tick(FORWARD);
-		return player.body().position().z - 2.5;
+		return player.body().placement().position().z - 2.5;
 	}
 }

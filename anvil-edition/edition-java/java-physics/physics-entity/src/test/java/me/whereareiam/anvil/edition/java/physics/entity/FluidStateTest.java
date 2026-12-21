@@ -40,7 +40,7 @@ class FluidStateTest {
 				world.set(x, 65, z, Key.minecraft("lava"), Map.of("level", String.valueOf(x - 6)));
 		LivingSimulation entity = TestEntity.living(world.send(), 8.5, 65.0, 8.5);
 		entity.body().firstTick(false);
-		entity.body().onGround(true);
+		entity.body().contact().onGround(true);
 
 		entity.tick();
 

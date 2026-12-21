@@ -54,18 +54,18 @@ final class InsideBlocks {
 	}
 
 	private void makeStuck(@NotNull StuckSpeed stuck) {
-		body.resetFallDistance();
-		body.stuckSpeedMultiplier(new Vector(stuck.horizontal(), stuck.vertical(), stuck.horizontal()));
+		body.contact().resetFallDistance();
+		body.contact().stuckSpeedMultiplier(new Vector(stuck.horizontal(), stuck.vertical(), stuck.horizontal()));
 	}
 
 	/**
 	 * {@code HoneyBlock.isSlidingDown}: in the air against the block's side, falling faster than {@code 0.08}.
 	 */
 	private boolean slidingDown(int @NotNull [] block) {
-		Vector position = body.position();
-		if (body.onGround() || position.y > block[1] + 0.9375 - 1.0E-7 || body.deltaMovement().y >= -0.08) return false;
+		Vector position = body.placement().position();
+		if (body.contact().onGround() || position.y > block[1] + 0.9375 - 1.0E-7 || body.deltaMovement().y >= -0.08) return false;
 
-		double reach = 0.4375 + body.dimensions().width() / 2.0F;
+		double reach = 0.4375 + body.placement().dimensions().width() / 2.0F;
 
 		return Math.abs(block[0] + 0.5 - position.x) + 1.0E-7 > reach
 				|| Math.abs(block[2] + 0.5 - position.z) + 1.0E-7 > reach;
@@ -73,7 +73,7 @@ final class InsideBlocks {
 
 	private void slideDown() {
 		Vector delta = body.deltaMovement();
-		body.resetFallDistance();
+		body.contact().resetFallDistance();
 		if (!(delta.y < -0.13)) {
 			body.deltaMovement(new Vector(delta.x, -0.05, delta.z));
 			return;
@@ -99,7 +99,7 @@ final class InsideBlocks {
 
 		body.deltaMovement(new Vector(delta.x, drag ? Math.max(-0.3, delta.y - 0.03) : Math.min(0.7, delta.y + 0.06),
 				delta.z));
-		body.resetFallDistance();
+		body.contact().resetFallDistance();
 	}
 
 	private @NotNull BlockState state(int @NotNull [] block) {

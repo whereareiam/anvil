@@ -56,9 +56,9 @@ public final class FluidState {
 		Contact lava = contact(FluidType.LAVA, reader.fastLava() ? FAST_LAVA_PUSH : LAVA_PUSH);
 		if (lava != null) lavaHeight = lava.depth();
 		updateEyes();
-		if (isInLava()) body.fallDistance(body.has(EntityBehaviour.DOUBLE_FALL_DISTANCE)
-				? body.fallDistance() * 0.5
-				: (float) body.fallDistance() * 0.5F);
+		if (isInLava()) body.contact().fallDistance(body.has(EntityBehaviour.DOUBLE_FALL_DISTANCE)
+				? body.contact().fallDistance() * 0.5
+				: (float) body.contact().fallDistance() * 0.5F);
 	}
 
 	/**
@@ -69,7 +69,7 @@ public final class FluidState {
 		Contact contact = contact(FluidType.WATER, WATER_PUSH);
 		if (contact != null) waterHeight = contact.depth();
 		touchingWater = contact != null && contact.touching();
-		if (touchingWater) body.resetFallDistance();
+		if (touchingWater) body.contact().resetFallDistance();
 	}
 
 	/**
@@ -87,7 +87,7 @@ public final class FluidState {
 	 * @return the threshold
 	 */
 	public double fluidJumpThreshold() {
-		return body.dimensions().eyeHeight() < 0.4 ? 0.0 : 0.4;
+		return body.placement().dimensions().eyeHeight() < 0.4 ? 0.0 : 0.4;
 	}
 
 	/**
@@ -97,11 +97,11 @@ public final class FluidState {
 	 * @return whether the entity touches the fluid and how deep it is in it, or {@code null} for an unloaded column
 	 */
 	private Contact contact(@NotNull FluidType type, double pushScale) {
-		Box around = body.box().inflate(1.0);
+		Box around = body.placement().box().inflate(1.0);
 		if (!reader.hasChunksAt(Coordinates.floor(around.minX), Coordinates.floor(around.minZ),
 				Coordinates.ceil(around.maxX), Coordinates.ceil(around.maxZ))) return null;
 
-		Box inner = body.box().deflate(0.001);
+		Box inner = body.placement().box().deflate(0.001);
 		Flow flow = new Flow();
 		for (int x = Coordinates.floor(inner.minX); x < Coordinates.ceil(inner.maxX); x++)
 			for (int y = Coordinates.floor(inner.minY); y < Coordinates.ceil(inner.maxY); y++)
@@ -128,11 +128,11 @@ public final class FluidState {
 	private void updateEyes() {
 		eyeInWater = false;
 		double offset = body.has(EntityBehaviour.LOWERED_EYE_FLUID_TEST) ? 0.11111111F : 0.0;
-		double eyes = body.position().y + body.dimensions().eyeHeight() - offset;
+		double eyes = body.placement().position().y + body.placement().dimensions().eyeHeight() - offset;
 
-		int x = Coordinates.floor(body.position().x);
+		int x = Coordinates.floor(body.placement().position().x);
 		int y = Coordinates.floor(eyes);
-		int z = Coordinates.floor(body.position().z);
+		int z = Coordinates.floor(body.placement().position().z);
 		if (fluids.type(x, y, z) != FluidType.WATER) return;
 
 		eyeInWater = y + fluids.height(x, y, z) > eyes;

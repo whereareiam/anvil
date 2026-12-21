@@ -1,5 +1,7 @@
-package me.whereareiam.anvil.capability.movement.java.physics;
+package me.whereareiam.anvil.capability.movement.java.physics.report;
 
+import me.whereareiam.anvil.capability.movement.java.physics.MovementRules;
+import me.whereareiam.anvil.capability.movement.java.physics.TestClient;
 import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerSimulation;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
@@ -122,7 +124,7 @@ class PositionReporterTest {
 			reported |= fixture.report().stream().anyMatch(PositionReporterTest::collides);
 		}
 
-		assertTrue(fixture.player.body().horizontalCollision());
+		assertTrue(fixture.player.body().contact().horizontalCollision());
 		assertEquals(modern, reported);
 	}
 

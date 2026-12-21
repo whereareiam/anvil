@@ -57,7 +57,7 @@ public final class PlayerSimulation extends LivingSimulation {
 		server.attributes().sprinting(false);
 		PlayerSimulation simulation = new PlayerSimulation(new PlayerBody(rules, reader, server));
 		simulation.place(new Vector(at.x(), at.y(), at.z()), deltaMovement, at.yaw(), at.pitch());
-		simulation.body.onGround(at.onGround());
+		simulation.body.contact().onGround(at.onGround());
 
 		return simulation;
 	}
@@ -69,12 +69,12 @@ public final class PlayerSimulation extends LivingSimulation {
 	 */
 	public @NotNull Position position() {
 		return Position.builder()
-				.x(body.position().x)
-				.y(body.position().y)
-				.z(body.position().z)
-				.yaw(body.yaw())
-				.pitch(body.pitch())
-				.onGround(body.onGround())
+				.x(body.placement().position().x)
+				.y(body.placement().position().y)
+				.z(body.placement().position().z)
+				.yaw(body.placement().yaw())
+				.pitch(body.placement().pitch())
+				.onGround(body.contact().onGround())
 				.build();
 	}
 
@@ -85,8 +85,8 @@ public final class PlayerSimulation extends LivingSimulation {
 	 */
 	public void moveTo(@NotNull Position at) {
 		place(new Vector(at.x(), at.y(), at.z()), Vector.ZERO, at.yaw(), at.pitch());
-		body.onGround(at.onGround());
-		body.resetFallDistance();
+		body.contact().onGround(at.onGround());
+		body.contact().resetFallDistance();
 	}
 
 	/**
@@ -109,10 +109,10 @@ public final class PlayerSimulation extends LivingSimulation {
 	 * @param pitch the new vertical view direction
 	 */
 	public void place(@NotNull Vector position, @NotNull Vector deltaMovement, float yaw, float pitch) {
-		body.position(position);
+		body.placement().position(position);
 		body.deltaMovement(deltaMovement);
-		body.yaw(yaw);
-		body.pitch(pitch);
+		body.placement().yaw(yaw);
+		body.placement().pitch(pitch);
 	}
 
 	/**
@@ -122,8 +122,8 @@ public final class PlayerSimulation extends LivingSimulation {
 	 * @param pitch the vertical view direction
 	 */
 	public void look(float yaw, float pitch) {
-		body.yaw(yaw);
-		body.pitch(pitch);
+		body.placement().yaw(yaw);
+		body.placement().pitch(pitch);
 	}
 
 	/**
@@ -144,9 +144,9 @@ public final class PlayerSimulation extends LivingSimulation {
 	public void tick() {
 		body.level().read(() -> {
 			body.startTick();
-			body.oldPosition(body.position());
+			body.placement().oldPosition(body.placement().position());
 			body.noPhysics(body.spectator());
-			if (body.spectator()) body.onGround(false);
+			if (body.spectator()) body.contact().onGround(false);
 			body.underWater(fluids().eyeInWater());
 			pose.refresh();
 
@@ -172,10 +172,10 @@ public final class PlayerSimulation extends LivingSimulation {
 		flight.steer();
 		flight.countDown();
 
-		boolean flying = body.server().flying();
-		if (flying && body.has(ClientBehaviour.FLIGHT_RESETS_FALL_FIRST)) body.resetFallDistance();
+		boolean flying = body.server().abilities().flying();
+		if (flying && body.has(ClientBehaviour.FLIGHT_RESETS_FALL_FIRST)) body.contact().resetFallDistance();
 		super.aiStep();
-		if (flying && !body.has(ClientBehaviour.FLIGHT_RESETS_FALL_FIRST)) body.resetFallDistance();
+		if (flying && !body.has(ClientBehaviour.FLIGHT_RESETS_FALL_FIRST)) body.contact().resetFallDistance();
 		body.rememberFlyingSpeed();
 		flight.land();
 	}
@@ -193,7 +193,7 @@ public final class PlayerSimulation extends LivingSimulation {
 	 */
 	@Override
 	protected void travel(@NotNull Vector input) {
-		if (!body.server().flying()) {
+		if (!body.server().abilities().flying()) {
 			super.travel(input);
 			return;
 		}
@@ -207,9 +207,9 @@ public final class PlayerSimulation extends LivingSimulation {
 	 * Keeps the player inside the world's border of thirty million blocks ({@code Player.tick}).
 	 */
 	private void clampToWorld() {
-		Vector position = body.position();
+		Vector position = body.placement().position();
 		double x = Math.clamp(position.x, -2.9999999E7, 2.9999999E7);
 		double z = Math.clamp(position.z, -2.9999999E7, 2.9999999E7);
-		if (x != position.x || z != position.z) body.position(new Vector(x, position.y, z));
+		if (x != position.x || z != position.z) body.placement().position(new Vector(x, position.y, z));
 	}
 }

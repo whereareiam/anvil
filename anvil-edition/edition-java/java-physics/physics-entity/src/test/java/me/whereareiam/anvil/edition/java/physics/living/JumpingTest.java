@@ -34,12 +34,12 @@ class JumpingTest {
 		jump(entity);
 
 		float power = 0.42F * 1.0F * 1.0F + 0.1F * (1 + 1.0F);
-		assertEquals(65.0 + power, entity.body().position().y);
-		for (int tick = 0; tick < 40 && !entity.body().onGround(); tick++) entity.tick();
+		assertEquals(65.0 + power, entity.body().placement().position().y);
+		for (int tick = 0; tick < 40 && !entity.body().contact().onGround(); tick++) entity.tick();
 		effects.remove(Key.minecraft("jump_boost"));
 		for (int tick = 0; tick < 10; tick++) entity.tick();
 		jump(entity);
-		assertEquals(65.0 + 0.42F, entity.body().position().y);
+		assertEquals(65.0 + 0.42F, entity.body().placement().position().y);
 	}
 
 	@Test
@@ -52,7 +52,7 @@ class JumpingTest {
 
 		jump(entity);
 
-		assertEquals(66.0, entity.body().position().y);
+		assertEquals(66.0, entity.body().placement().position().y);
 	}
 
 	@ParameterizedTest
@@ -67,7 +67,7 @@ class JumpingTest {
 		int landed = 0;
 		for (int tick = 0; tick < 40 && landed == 0; tick++) {
 			entity.tick();
-			if (entity.body().onGround()) landed = tick + 1;
+			if (entity.body().contact().onGround()) landed = tick + 1;
 		}
 
 		assertTrue(landed > 0, "the entity landed");

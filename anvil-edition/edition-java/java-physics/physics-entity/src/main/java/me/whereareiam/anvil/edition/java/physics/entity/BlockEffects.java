@@ -5,6 +5,7 @@ import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.MovementBehaviour;
 import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
+import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityDimensions;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
 import me.whereareiam.anvil.edition.java.physics.geometry.Coordinates;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
@@ -50,11 +51,11 @@ public final class BlockEffects {
 	 * @return the block's position
 	 */
 	public int @NotNull [] onPos(float offset) {
-		Vector position = body.position();
+		Vector position = body.placement().position();
 		int[] below = {Coordinates.floor(position.x), Coordinates.floor(position.y - offset), Coordinates.floor(position.z)};
 		if (!body.has(EntityBehaviour.SUPPORTING_BLOCK)) return legacyOnPos(below);
 
-		int[] supporting = body.supportingBlock();
+		int[] supporting = body.contact().supportingBlock();
 		if (supporting == null) return below;
 		if (!(offset > 1.0E-5F)) return supporting;
 
@@ -155,19 +156,19 @@ public final class BlockEffects {
 	 * @param movement the movement that collided
 	 */
 	public void checkSupportingBlock(@NotNull Vector movement) {
-		if (!body.onGround()) {
-			body.onGroundNoBlocks(false);
-			body.supportingBlock(null);
+		if (!body.contact().onGround()) {
+			body.contact().onGroundNoBlocks(false);
+			body.contact().supportingBlock(null);
 			return;
 		}
 
-		Box box = body.box();
+		Box box = body.placement().box();
 		Box below = new Box(new Vector(box.minX, box.minY - 1.0E-6, box.minZ), new Vector(box.maxX, box.minY, box.maxZ));
-		int[] found = collisions.supportingBlock(below, body.position(), body.context());
-		if (found == null && !body.onGroundNoBlocks())
-			found = collisions.supportingBlock(below.move(-movement.x, 0.0, -movement.z), body.position(), body.context());
-		body.supportingBlock(found);
-		body.onGroundNoBlocks(found == null);
+		int[] found = collisions.supportingBlock(below, body.placement().position(), body.context());
+		if (found == null && !body.contact().onGroundNoBlocks())
+			found = collisions.supportingBlock(below.move(-movement.x, 0.0, -movement.z), body.placement().position(), body.context());
+		body.contact().supportingBlock(found);
+		body.contact().onGroundNoBlocks(found == null);
 	}
 
 	/**
@@ -175,7 +176,7 @@ public final class BlockEffects {
 	 * ({@code checkInsideBlocks}), with the box inset by {@code 0.001}, from 1.20 by {@code 1.0E-7}.
 	 */
 	public void insideDuringMove() {
-		inside.apply(body.box().deflate(body.has(EntityBehaviour.SUPPORTING_BLOCK) ? 1.0E-7 : 0.001));
+		inside.apply(body.placement().box().deflate(body.has(EntityBehaviour.SUPPORTING_BLOCK) ? 1.0E-7 : 0.001));
 	}
 
 	/**
@@ -184,18 +185,18 @@ public final class BlockEffects {
 	 * everything between them.
 	 */
 	public void afterMove() {
-		if (body.onGround()) stepOn(onPos(0.2F));
+		if (body.contact().onGround()) stepOn(onPos(0.2F));
 
-		EntityDimensions dimensions = body.dimensions();
-		Box from = Box.at(body.oldPosition(), dimensions.width(), dimensions.height()).deflate(1.0E-5F);
-		inside.apply(from.union(body.box().deflate(1.0E-5F)));
+		EntityDimensions dimensions = body.placement().dimensions();
+		Box from = Box.at(body.placement().oldPosition(), dimensions.width(), dimensions.height()).deflate(1.0E-5F);
+		inside.apply(from.union(body.placement().box().deflate(1.0E-5F)));
 	}
 
 	private int @NotNull [] below() {
 		if (body.has(EntityBehaviour.SUPPORTING_BLOCK)) return onPos(0.500001F);
 
-		Vector position = body.position();
-		return new int[] {Coordinates.floor(position.x), Coordinates.floor(body.box().minY - 0.5000001),
+		Vector position = body.placement().position();
+		return new int[] {Coordinates.floor(position.x), Coordinates.floor(body.placement().box().minY - 0.5000001),
 				Coordinates.floor(position.z)};
 	}
 

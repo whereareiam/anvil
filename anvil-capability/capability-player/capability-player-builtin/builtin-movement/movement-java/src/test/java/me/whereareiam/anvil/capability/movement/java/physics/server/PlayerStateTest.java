@@ -28,30 +28,20 @@ class PlayerStateTest {
 	private final PlayerState state = new PlayerState(MinecraftVersion.parse("1.21.11"));
 
 	@Test
-	void followsTheAbilitiesOfTheGameModeTheServerSets() {
+	void givesANewPlayerTheDefaultAbilitiesOfItsGameMode() {
 		login(GameMode.CREATIVE);
-		assertTrue(state.mayFly());
-		assertFalse(state.flying());
+		assertTrue(state.abilities().mayFly());
+		assertFalse(state.abilities().flying());
 
-		state.gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 3.0F));
-		assertTrue(state.isSpectator());
-		assertTrue(state.flying());
-
-		state.gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 0.0F));
-		assertFalse(state.mayFly());
-		assertFalse(state.flying());
-	}
-
-	@Test
-	void takesTheAbilitiesTheServerSends() {
-		login(GameMode.SURVIVAL);
-
-		state.abilities(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.1F)
+		state.abilities().update(ClientboundPlayerAbilities.builder().flying(true).mayFly(true).flyingSpeed(0.1F)
 				.walkingSpeed(0.2F).build());
+		state.respawn(ClientboundRespawn.builder().dimension(OVERWORLD).dimensionType(DimensionType.known(OVERWORLD))
+				.gameMode(GameMode.SURVIVAL).build());
 
-		assertTrue(state.flying());
-		assertEquals(0.1F, state.flyingSpeed());
-		assertEquals(0.2F, state.walkingSpeed());
+		assertFalse(state.abilities().mayFly());
+		assertFalse(state.abilities().flying());
+		assertEquals(0.05F, state.abilities().flyingSpeed());
+		assertEquals(0.1F, state.abilities().walkingSpeed());
 	}
 
 	@Test
@@ -89,7 +79,7 @@ class PlayerStateTest {
 		state.health(new ClientboundSetHealth(20.0F, 6, 0.0F));
 		assertFalse(state.hasEnoughFood());
 
-		state.gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 1.0F));
+		state.abilities().gameEvent(new ClientboundGameEvent(GameEventType.CHANGE_GAME_MODE, 1.0F));
 		assertTrue(state.hasEnoughFood());
 	}
 
