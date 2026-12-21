@@ -33,8 +33,14 @@ public final class AnvilExtension implements BeforeEachCallback, ParameterResolv
 			AnvilScenario scenario = ScenarioSelection.scenario(method, context.getRequiredTestClass(), resources);
 			AccountRequirement accounts = AccountRequirement.of(method, context.getRequiredTestClass());
 
-			return new ScenarioInvocation(engine(context), scenario, context::getExecutionException,
-					accounts, resources, RequirementMode.fromSystemProperties());
+			return new ScenarioInvocation(ScenarioInvocation.Start.builder()
+					.engine(engine(context))
+					.scenario(scenario)
+					.outcome(context::getExecutionException)
+					.requirement(accounts)
+					.resources(resources)
+					.requirements(RequirementMode.fromSystemProperties())
+					.build());
 		});
 
 		invocation.register(registered -> context.getStore(NAMESPACE).put(STATE_KEY, registered));

@@ -1,6 +1,8 @@
 package me.whereareiam.anvil.integration.junit;
 
+import lombok.Builder;
 import lombok.Getter;
+import lombok.Value;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioRequirementsException;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.account.AccountPool;
@@ -32,55 +34,21 @@ final class ScenarioInvocation implements AutoCloseable {
 	private boolean registrationFailed;
 	private boolean closed;
 
-	ScenarioInvocation(@NotNull ScenarioEngine engine, @NotNull AnvilScenario scenario, @NotNull Supplier<Optional<Throwable>> outcome) {
-		this(engine, scenario, outcome, null);
-	}
-
 	/**
 	 * Prepares the scenario, checks the account requirement against the prepared context and only then
 	 * starts the scenario's processes, so a test that lacks accounts is skipped without launching them.
+	 *
+	 * @param start the scenario, its engine, the test's outcome and what the invocation owns besides
 	 */
-	ScenarioInvocation(
-			@NotNull ScenarioEngine engine,
-			@NotNull AnvilScenario scenario,
-			@NotNull Supplier<Optional<Throwable>> outcome,
-			@Nullable AccountRequirement requirement
-	) {
-		this(engine, scenario, outcome, requirement, new OwnedResources());
-	}
+	ScenarioInvocation(@NotNull Start start) {
+		this.outcome = start.outcome();
+		this.resources = start.resources();
 
-	/**
-	 * Takes ownership of the objects the scenario's factory handed over as well. They outlive the scenario's
-	 * processes and are closed last, also when the scenario fails to start.
-	 */
-	ScenarioInvocation(
-			@NotNull ScenarioEngine engine,
-			@NotNull AnvilScenario scenario,
-			@NotNull Supplier<Optional<Throwable>> outcome,
-			@Nullable AccountRequirement requirement,
-			@NotNull OwnedResources resources
-	) {
-		this(engine, scenario, outcome, requirement, resources, RequirementMode.SKIP);
-	}
-
-	/**
-	 * Ends the test as the run's requirement mode says when the workbench refuses the scenario for unmet
-	 * requirements; nothing of the scenario was prepared then.
-	 */
-	ScenarioInvocation(
-			@NotNull ScenarioEngine engine,
-			@NotNull AnvilScenario scenario,
-			@NotNull Supplier<Optional<Throwable>> outcome,
-			@Nullable AccountRequirement requirement,
-			@NotNull OwnedResources resources,
-			@NotNull RequirementMode requirements
-	) {
-		this.outcome = outcome;
-		this.resources = resources;
-
-		ScenarioContext prepared = CleanupFailures.undoing(resources::close, () -> prepare(engine, scenario, requirements));
+		ScenarioContext prepared = CleanupFailures.undoing(resources::close,
+				() -> prepare(start.engine(), start.scenario(), start.requirements()));
 		// A scenario that failed to start has finished itself; one that was never started ends normally.
 		CleanupFailures.Cleanup abandon = () -> close(prepared, resources);
+		AccountRequirement requirement = start.requirement();
 		accounts = requirement == null ? null : CleanupFailures.undoing(abandon, () -> requirement.satisfy(prepared.accounts()));
 		CleanupFailures.undoing(abandon, prepared::start);
 		context = prepared;
@@ -141,5 +109,48 @@ final class ScenarioInvocation implements AutoCloseable {
 	 */
 	private boolean passed() {
 		return outcome.get().filter(failure -> !(failure instanceof TestAbortedException)).isEmpty();
+	}
+
+	/**
+	 * What an invocation starts: the scenario on its borrowed engine, and what it owns and checks besides.
+	 */
+	@Value
+	@Builder
+	static class Start {
+		/**
+		 * The engine of the test run, which the invocation borrows.
+		 */
+		@NotNull ScenarioEngine engine;
+
+		/**
+		 * The scenario to prepare and start.
+		 */
+		@NotNull AnvilScenario scenario;
+
+		/**
+		 * What ended the test, as JUnit records it: empty when the test passed.
+		 */
+		@NotNull Supplier<Optional<Throwable>> outcome;
+
+		/**
+		 * The accounts the test requires, checked against the prepared context, or null when it requires none.
+		 */
+		@Nullable AccountRequirement requirement;
+
+		/**
+		 * The objects the scenario's factory handed over. They outlive the scenario's processes and are closed last,
+		 * also when the scenario fails to start.
+		 */
+		@NotNull
+		@Builder.Default
+		OwnedResources resources = new OwnedResources();
+
+		/**
+		 * How the test ends when the workbench refuses the scenario for unmet requirements; nothing of the scenario
+		 * was prepared then.
+		 */
+		@NotNull
+		@Builder.Default
+		RequirementMode requirements = RequirementMode.SKIP;
 	}
 }

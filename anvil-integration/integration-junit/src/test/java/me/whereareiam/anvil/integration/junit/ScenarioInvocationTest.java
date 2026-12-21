@@ -42,7 +42,7 @@ class ScenarioInvocationTest {
 			public void close() { throw new AssertionError("The invocation borrows its engine"); }
 		};
 
-		assertSame(start, assertThrows(RuntimeException.class, () -> new ScenarioInvocation(engine, definition, Optional::empty)));
+		assertSame(start, assertThrows(RuntimeException.class, () -> new ScenarioInvocation(starting(engine).build())));
 		assertEquals(0, start.getSuppressed().length);
 	}
 
@@ -50,7 +50,7 @@ class ScenarioInvocationTest {
 	void transfersOpenResourcesToRegistrationUntilInvocationEnds() {
 		List<String> actions = new ArrayList<>();
 		var context = new Context(() -> actions.add("context"));
-		var invocation = new ScenarioInvocation(engine(context), definition, Optional::empty);
+		var invocation = new ScenarioInvocation(starting(engine(context)).build());
 		var registered = new AtomicReference<ScenarioInvocation>();
 
 		invocation.register(registered::set);
@@ -66,7 +66,7 @@ class ScenarioInvocationTest {
 		RuntimeException registration = new IllegalStateException("registration");
 		RuntimeException contextClose = new IllegalStateException("context close");
 		var context = new Context(() -> { throw contextClose; });
-		var invocation = new ScenarioInvocation(engine(context), definition, Optional::empty);
+		var invocation = new ScenarioInvocation(starting(engine(context)).build());
 
 		assertSame(registration, assertThrows(RuntimeException.class,
 				() -> invocation.register(ignored -> { throw registration; })));
@@ -79,7 +79,8 @@ class ScenarioInvocationTest {
 		List<String> actions = new ArrayList<>();
 		AtomicReference<Throwable> failure = new AtomicReference<>();
 		Context context = new Context(() -> actions.add("context"));
-		var invocation = new ScenarioInvocation(engine(context), definition, () -> Optional.ofNullable(failure.get()));
+		var invocation = new ScenarioInvocation(starting(engine(context))
+				.outcome(() -> Optional.ofNullable(failure.get())).build());
 		assertEquals(1, context.starts);
 		failure.set(new AssertionError("failed"));
 		invocation.close();
@@ -91,8 +92,8 @@ class ScenarioInvocationTest {
 	@Test
 	void finishesTheScenarioOfASkippedTestAsSuccessful() {
 		Context context = new Context(() -> { });
-		var invocation = new ScenarioInvocation(engine(context), definition,
-				() -> Optional.of(new TestAbortedException("Assumption failed")));
+		var invocation = new ScenarioInvocation(starting(engine(context))
+				.outcome(() -> Optional.of(new TestAbortedException("Assumption failed"))).build());
 
 		invocation.close();
 		assertTrue(context.successful, "A test that an assumption skipped did not fail");
@@ -103,8 +104,8 @@ class ScenarioInvocationTest {
 		List<String> actions = new ArrayList<>();
 		OwnedResources resources = new OwnedResources();
 		resources.own((AutoCloseable) () -> actions.add("resource"));
-		var invocation = new ScenarioInvocation(engine(new Context(() -> actions.add("context"))), definition, Optional::empty,
-				null, resources);
+		var invocation = new ScenarioInvocation(starting(engine(new Context(() -> actions.add("context"))))
+				.resources(resources).build());
 
 		assertTrue(invocation.resource(AutoCloseable.class) != null);
 		invocation.close();
@@ -123,7 +124,7 @@ class ScenarioInvocationTest {
 		};
 
 		assertSame(start, assertThrows(RuntimeException.class,
-				() -> new ScenarioInvocation(engine, definition, Optional::empty, null, resources)));
+				() -> new ScenarioInvocation(starting(engine).resources(resources).build())));
 		assertEquals(List.of("resource"), actions);
 	}
 
@@ -134,7 +135,7 @@ class ScenarioInvocationTest {
 		context.stored.add(new AuthenticationAccount("alice", "library", "Alice", null));
 
 		assertThrows(TestAbortedException.class, () -> new ScenarioInvocation(
-				engine(context), definition, Optional::empty, requirement("twoAccounts")));
+				starting(engine(context)).requirement(requirement("twoAccounts")).build()));
 		assertEquals(0, context.starts);
 		assertEquals(List.of("context"), actions);
 		assertTrue(context.successful, "A scenario that was skipped did not fail");
@@ -148,7 +149,8 @@ class ScenarioInvocationTest {
 		context.stored.add(new AuthenticationAccount("shared", "library", null, null));
 		context.stored.add(new AuthenticationAccount("shared", "other-library", null, null));
 
-		var invocation = new ScenarioInvocation(engine(context), definition, Optional::empty, requirement("twoAccounts"));
+		var invocation = new ScenarioInvocation(
+				starting(engine(context)).requirement(requirement("twoAccounts")).build());
 
 		assertEquals(1, context.starts);
 		assertEquals(List.of("alice", "bob"), context.pooled);
@@ -162,7 +164,7 @@ class ScenarioInvocationTest {
 		Context context = new Context(() -> { });
 
 		TestAbortedException skipped = assertThrows(TestAbortedException.class, () -> new ScenarioInvocation(
-				engine(context), definition, Optional::empty, requirement("namedPool")));
+				starting(engine(context)).requirement(requirement("namedPool")).build()));
 		assertTrue(skipped.getMessage().contains("testers"), skipped.getMessage());
 		assertEquals(0, context.starts);
 	}
@@ -174,7 +176,7 @@ class ScenarioInvocationTest {
 		resources.own((AutoCloseable) () -> actions.add("resource"));
 
 		TestAbortedException skipped = assertThrows(TestAbortedException.class, () -> new ScenarioInvocation(
-				refusing(), definition, Optional::empty, null, resources, RequirementMode.SKIP));
+				starting(refusing()).resources(resources).requirements(RequirementMode.SKIP).build()));
 		assertTrue(skipped.getMessage().contains("may not reach api.mojang.com"), skipped.getMessage());
 		assertEquals(List.of("resource"), actions);
 	}
@@ -182,12 +184,16 @@ class ScenarioInvocationTest {
 	@Test
 	void failsAScenarioTheWorkbenchRefusesInStrictMode() {
 		assertThrows(ScenarioRequirementsException.class, () -> new ScenarioInvocation(
-				refusing(), definition, Optional::empty, null, new OwnedResources(), RequirementMode.STRICT));
+				starting(refusing()).requirements(RequirementMode.STRICT).build()));
 	}
 
 	@Test
 	void rejectsARequirementBelowOneAccount() {
 		assertThrows(ExtensionConfigurationException.class, () -> requirement("noAccounts"));
+	}
+
+	private ScenarioInvocation.Start.StartBuilder starting(ScenarioEngine engine) {
+		return ScenarioInvocation.Start.builder().engine(engine).scenario(definition).outcome(Optional::empty);
 	}
 
 	private static AccountRequirement requirement(String method) throws NoSuchMethodException {
