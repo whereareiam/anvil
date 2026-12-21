@@ -18,6 +18,8 @@ import me.whereareiam.anvil.platform.api.model.PlatformRequest;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import me.whereareiam.anvil.platform.planning.artifact.ScenarioArtifactResolver;
+import me.whereareiam.anvil.platform.planning.java.JavaRequirementPlanner;
+import me.whereareiam.anvil.platform.planning.java.PlannedJava;
 import me.whereareiam.anvil.platform.planning.topology.ForwardingNegotiator;
 import me.whereareiam.anvil.platform.planning.topology.ForwardingPlan;
 import me.whereareiam.anvil.platform.planning.topology.ProcessTopology;
@@ -71,7 +73,7 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 			PlatformProvider provider = providers.get(declaration.platform());
 			var agent = provider.platformAgent();
 			boolean proxy = !(declaration instanceof MinecraftServer);
-			JavaRequirementPlanner.PlannedJava planned = javaPlanner.plan(resolved, declaration);
+			PlannedJava planned = javaPlanner.plan(resolved, declaration);
 			plan.process(name, ProcessPlan.builder()
 					.declaration(declaration)
 					.javaSelection(planned.selection())
@@ -97,7 +99,7 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 	 * engine's processor limit, the Java planning arguments, the platform's defaults and session server, and
 	 * last the arguments the declaration supplies itself.
 	 */
-	private List<String> jvmArguments(MinecraftProcess declaration, PlatformProvider provider, JavaRequirementPlanner.PlannedJava planned) {
+	private List<String> jvmArguments(MinecraftProcess declaration, PlatformProvider provider, PlannedJava planned) {
 		List<String> arguments = new ArrayList<>();
 		Integer processors = options.processScheduling().processors();
 		if (processors != null) arguments.add("-XX:ActiveProcessorCount=" + processors);

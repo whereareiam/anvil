@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.platform.planning;
+package me.whereareiam.anvil.platform.planning.java;
 
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.EngineOptions;
@@ -23,6 +23,7 @@ import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -358,7 +359,7 @@ class JavaRequirementPlannerTest {
 		assertEquals(17, plan.javaSelection().requirement().featureVersion());
 	}
 
-	private static JavaRequirementPlanner.PlannedJava plan(
+	private static PlannedJava plan(
 			Map<String, PlatformProvider> providers,
 			MinecraftProcess process,
 			SupportPolicy policy,
@@ -369,7 +370,7 @@ class JavaRequirementPlannerTest {
 		return planner.plan(scenario(process), process);
 	}
 
-	private static JavaRequirementPlanner.PlannedJava planWithSources(MinecraftProcess process) {
+	private static PlannedJava planWithSources(MinecraftProcess process) {
 		var planner = new JavaRequirementPlanner(EngineOptions.builder().build(), PROVIDERS, LOCAL_JDKS,
 				new PrintStream(new ByteArrayOutputStream()));
 		return planner.plan(scenario(process), process);
