@@ -70,6 +70,16 @@ class JavaProtocolJsonTest {
 	}
 
 	@Test
+	void readsBackAMapNamedByKeys() throws Exception {
+		TypeReference<Map<Key, String>> type = new TypeReference<>() {
+		};
+		Map<Key, String> named = Map.of(Key.of("example", "lobby"), "a", Key.minecraft("zombie"), "b");
+
+		assertEquals(named, mapper.readValue(mapper.writeValueAsString(named), type));
+		assertThrows(JsonMappingException.class, () -> mapper.readValue("{\"No Key\":\"a\"}", type));
+	}
+
+	@Test
 	void namesAPacketByItsKindAndAnEntityIdByItsOwnMember() {
 		JsonNode removed = mapper.valueToTree(new ClientboundRemoveEntities(List.of(new EntityId(42))));
 
