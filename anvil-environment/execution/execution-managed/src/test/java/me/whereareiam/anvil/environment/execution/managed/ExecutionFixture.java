@@ -55,37 +55,37 @@ import java.util.regex.Pattern;
 /**
  * Execution-only owners used to observe preparation, generations, and independent cleanup failures.
  */
-final class ExecutionFixture {
+public final class ExecutionFixture {
 	final Path directory;
-	final List<String> calls = Collections.synchronizedList(new ArrayList<>());
-	final Map<String, Target> targets = new LinkedHashMap<>();
-	final Preparation preparation = new Preparation();
+	public final List<String> calls = Collections.synchronizedList(new ArrayList<>());
+	public final Map<String, Target> targets = new LinkedHashMap<>();
+	public final Preparation preparation = new Preparation();
 	final Provider provider = new Provider("fixture");
 	/** A second execution provider, such as one that runs the containers of a scenario whose servers run locally. */
 	final Provider other = new Provider("other");
 	String failingTarget;
 	String failingPreparation;
-	String failingConfiguration;
+	public String failingConfiguration;
 	String failingAttachment;
-	RuntimeException failure = new IllegalStateException("requested failure");
+	public RuntimeException failure = new IllegalStateException("requested failure");
 	RuntimeException targetCleanupFailure;
 	RuntimeException sessionCleanupFailure;
-	RuntimeException attachmentCleanupFailure;
+	public RuntimeException attachmentCleanupFailure;
 	Runnable beforeDetach = () -> { };
 	/** Runs in the thread that stops a process, before the process is recorded as stopped. */
 	Consumer<String> beforeStop = name -> { };
 	final Set<String> silent = Collections.synchronizedSet(new HashSet<>());
 	final List<String> forcedTerminations = Collections.synchronizedList(new ArrayList<>());
 
-	ExecutionFixture(Path directory) {
+	public ExecutionFixture(Path directory) {
 		this.directory = directory;
 	}
 
-	ManagedProcessService service() {
+	public ManagedProcessService service() {
 		return new ManagedProcessService(Map.of("fixture", provider, "other", other));
 	}
 
-	ExecutionPlan plan(ProcessSpec... processes) {
+	public ExecutionPlan plan(ProcessSpec... processes) {
 		ExecutionContext context = ExecutionContext.builder().build();
 		return ExecutionPlan.builder()
 				.executionProviderId("fixture")
@@ -96,7 +96,7 @@ final class ExecutionFixture {
 				.build();
 	}
 
-	ProcessSpec spec(String name, boolean proxy, String... dependencies) {
+	public ProcessSpec spec(String name, boolean proxy, String... dependencies) {
 		return ProcessSpec.builder().request(ProcessRequest.builder().name(name).workspace(directory.resolve(name))
 				.javaSelection(JavaSelection.builder().requirement(JavaRequirement.builder().featureVersion(21).build()).build()).build())
 				.proxy(proxy).dependencies(Set.of(dependencies)).readinessPattern(Pattern.compile("READY"))
@@ -152,7 +152,7 @@ final class ExecutionFixture {
 		}
 	}
 
-	final class Preparation implements ExecutionPreparation {
+	public final class Preparation implements ExecutionPreparation {
 		final Map<String, Map<String, InetSocketAddress>> observedPeers = new LinkedHashMap<>();
 		final Map<String, ProcessAddresses> observedAddresses = new LinkedHashMap<>();
 
@@ -220,10 +220,10 @@ final class ExecutionFixture {
 		public void finish(boolean successful) { calls.add("finish:" + successful); }
 	}
 
-	final class Target implements ProcessTarget {
+	public final class Target implements ProcessTarget {
 		final String name;
 		final int index;
-		final List<JavaCommand> commands = new ArrayList<>();
+		public final List<JavaCommand> commands = new ArrayList<>();
 		final List<ProcessLaunch> launches = new ArrayList<>();
 		ProcessExecution current;
 

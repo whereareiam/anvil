@@ -9,6 +9,8 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.docker.DockerContainerFactory;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import me.whereareiam.anvil.environment.execution.docker.model.ContainerConfiguration;
+import me.whereareiam.anvil.environment.execution.docker.model.ContainerPlacement;
+import me.whereareiam.anvil.environment.execution.docker.model.JavaContainerEndpoints;
 import me.whereareiam.anvil.environment.execution.docker.model.PortBindings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -27,24 +29,10 @@ import java.util.UUID;
 public final class DockerProcessTarget implements ProcessTarget {
 	private final @NotNull DockerContainerFactory docker;
 
-	private final @NotNull String network;
-	private final @NotNull String alias;
 	private final @NotNull String image;
 	private final @NotNull ProcessRequest request;
-	private final @NotNull InetSocketAddress address;
-	private final @NotNull InetSocketAddress agentAddress;
-	/**
-	 * Host addresses of the process's listeners, by listener name.
-	 */
-	private final @NotNull Map<String, InetSocketAddress> listeners;
-	/**
-	 * The port each listener binds inside the container, by listener name.
-	 */
-	private final @NotNull Map<String, Integer> listenerPorts;
-	/**
-	 * The containers' CPU weight, or null for Docker's default.
-	 */
-	private final @Nullable Integer cpuShares;
+	private final @NotNull ContainerPlacement placement;
+	private final @NotNull JavaContainerEndpoints endpoints;
 
 	private @Nullable Container container;
 
@@ -55,22 +43,21 @@ public final class DockerProcessTarget implements ProcessTarget {
 		close();
 
 		PortBindings.PortBindingsBuilder ports = PortBindings.builder()
-				.game(request.publishGame() ? address : null)
-				.agent(request.agent() ? agentAddress : null);
-		listenerPorts.forEach((listener, port) -> ports.listener(port, listeners.get(listener)));
-
+				.game(request.publishGame() ? endpoints.address() : null)
+				.agent(request.agent() ? endpoints.agentAddress() : null);
+		endpoints.listenerPorts().forEach((listener, port) -> ports.listener(port, endpoints.listeners().get(listener)));
 
 		Container created = docker.create(ContainerConfiguration.builder()
 				.name("anvil-process-" + UUID.randomUUID())
-				.network(network)
-				.alias(alias)
+				.network(placement.network())
+				.alias(placement.alias())
 				.image(image)
 				.workspace(request.workspace())
 				.jar(command.jar())
 				.ports(ports.build())
 				.command(javaArguments(command))
 				.environment(command.environment())
-				.cpuShares(cpuShares)
+				.cpuShares(placement.cpuShares())
 				.build());
 
 		container = created;
@@ -93,12 +80,12 @@ public final class DockerProcessTarget implements ProcessTarget {
 
 	@Override
 	public @NotNull InetSocketAddress address() {
-		return address;
+		return endpoints.address();
 	}
 
 	@Override
 	public @NotNull InetSocketAddress peerAddress() {
-		return InetSocketAddress.createUnresolved(alias, 25565);
+		return InetSocketAddress.createUnresolved(placement.alias(), 25565);
 	}
 
 	@Override
@@ -108,7 +95,7 @@ public final class DockerProcessTarget implements ProcessTarget {
 
 	@Override
 	public @NotNull InetSocketAddress agentAddress() {
-		return agentAddress;
+		return endpoints.agentAddress();
 	}
 
 	@Override
@@ -123,13 +110,14 @@ public final class DockerProcessTarget implements ProcessTarget {
 
 	@Override
 	public @NotNull Map<String, InetSocketAddress> listeners() {
-		return listeners;
+		return endpoints.listeners();
 	}
 
 	@Override
 	public @NotNull Map<String, InetSocketAddress> peerListeners() {
 		Map<String, InetSocketAddress> peers = new LinkedHashMap<>();
-		listenerPorts.forEach((listener, port) -> peers.put(listener, InetSocketAddress.createUnresolved(alias, port)));
+		endpoints.listenerPorts()
+				.forEach((listener, port) -> peers.put(listener, InetSocketAddress.createUnresolved(placement.alias(), port)));
 
 		return peers;
 	}

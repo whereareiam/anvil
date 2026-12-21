@@ -8,6 +8,7 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.docker.DockerContainerFactory;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
+import me.whereareiam.anvil.environment.execution.docker.model.ContainerPlacement;
 import me.whereareiam.anvil.environment.execution.docker.model.ImageContainerConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,17 +27,12 @@ import java.util.UUID;
 public final class DockerImageTarget implements ProcessTarget {
 	private final @NotNull DockerContainerFactory docker;
 
-	private final @NotNull String network;
-	private final @NotNull String alias;
 	private final @NotNull ProcessRequest request;
 	/**
 	 * Host addresses of the container's ports, by container port, in their declared order.
 	 */
 	private final @NotNull Map<Integer, InetSocketAddress> published;
-	/**
-	 * The containers' CPU weight, or null for Docker's default.
-	 */
-	private final @Nullable Integer cpuShares;
+	private final @NotNull ContainerPlacement placement;
 
 	private @Nullable Container container;
 
@@ -48,13 +44,13 @@ public final class DockerImageTarget implements ProcessTarget {
 		close();
 		Container created = docker.createImage(ImageContainerConfiguration.builder()
 				.name("anvil-container-" + UUID.randomUUID())
-				.network(network)
-				.alias(alias)
+				.network(placement.network())
+				.alias(placement.alias())
 				.image(Objects.requireNonNull(request.image()).image())
 				.ports(published)
 				.environment(image.environment())
 				.command(image.command())
-				.cpuShares(cpuShares)
+				.cpuShares(placement.cpuShares())
 				.build());
 
 		container = created;
@@ -69,7 +65,7 @@ public final class DockerImageTarget implements ProcessTarget {
 
 	@Override
 	public @NotNull InetSocketAddress peerAddress() {
-		return InetSocketAddress.createUnresolved(alias, published.keySet().iterator().next());
+		return InetSocketAddress.createUnresolved(placement.alias(), published.keySet().iterator().next());
 	}
 
 	@Override
@@ -103,7 +99,7 @@ public final class DockerImageTarget implements ProcessTarget {
 	@Override
 	public @NotNull Map<String, InetSocketAddress> peerListeners() {
 		Map<String, InetSocketAddress> ports = new LinkedHashMap<>();
-		published.keySet().forEach(port -> ports.put(Integer.toString(port), InetSocketAddress.createUnresolved(alias, port)));
+		published.keySet().forEach(port -> ports.put(Integer.toString(port), InetSocketAddress.createUnresolved(placement.alias(), port)));
 
 		return ports;
 	}

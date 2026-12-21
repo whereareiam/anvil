@@ -11,25 +11,23 @@ import me.whereareiam.anvil.environment.execution.api.model.process.ContainerIma
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.docker.CleanupFailures;
-import me.whereareiam.anvil.environment.execution.docker.DockerContainerFactory;
 import me.whereareiam.anvil.environment.execution.docker.DockerEngine;
 import me.whereareiam.anvil.environment.execution.docker.DockerNetwork;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import me.whereareiam.anvil.environment.execution.docker.image.DockerImageResolver;
+import me.whereareiam.anvil.environment.execution.docker.model.ContainerPlacement;
+import me.whereareiam.anvil.environment.execution.docker.model.JavaContainerEndpoints;
 import me.whereareiam.anvil.environment.execution.docker.process.DockerImageTarget;
 import me.whereareiam.anvil.environment.execution.docker.process.DockerProcessTarget;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -42,21 +40,18 @@ final class DockerExecutionSession implements ExecutionSession {
 	private static final int LOW_PRIORITY_CPU_SHARES = 256;
 
 	private final ExecutionContext context;
-	private final ExecutionServices services;
 	private final DockerEngine docker;
-	private final DockerContainerFactory containers;
 	private final DockerNetwork dockerNetwork;
 	private final DockerImageResolver images;
+	private final ReservedPorts ports;
 
 	private final List<ProcessTarget> targets = new ArrayList<>();
-	private final Set<Integer> ports = new HashSet<>();
 	private boolean closed;
 
 	DockerExecutionSession(ExecutionContext context, ExecutionServices services, DockerEngine docker, DockerExecutionSettings settings) {
 		this.context = context;
-		this.services = services;
 		this.docker = docker;
-		this.containers = docker.containers();
+		this.ports = new ReservedPorts(services.ports());
 		this.images = new DockerImageResolver(context, services, docker.images(), settings);
 
 		String host = System.getenv("DOCKER_HOST");
@@ -86,23 +81,30 @@ final class DockerExecutionSession implements ExecutionSession {
 		synchronized (this) {
 			if (closed) throw new IllegalStateException("Docker environment is closed");
 
-			String bindAddress = context.networkPolicy().bindAddress();
-			Map<String, InetSocketAddress> listeners = new LinkedHashMap<>();
-			Map<String, Integer> listenerPorts = new LinkedHashMap<>();
-			for (String listener : request.listeners()) {
-				listeners.put(listener, new InetSocketAddress(bindAddress, port(bindAddress)));
-				listenerPorts.put(listener, FIRST_LISTENER_PORT + listenerPorts.size());
-			}
-
-			DockerProcessTarget target = new DockerProcessTarget(containers, dockerNetwork.id(), alias, image, request,
-					new InetSocketAddress(bindAddress, port(bindAddress)),
-					new InetSocketAddress("127.0.0.1", port("127.0.0.1")),
-					Map.copyOf(listeners),
-					Map.copyOf(listenerPorts),
-					cpuShares());
+			DockerProcessTarget target = new DockerProcessTarget(docker.containers(), image, request, placement(alias),
+					endpoints(request));
 			targets.add(target);
 			return target;
 		}
+	}
+
+	/**
+	 * Reserves the host addresses a Java process publishes: its game port and its listeners on the scenario's bind
+	 * address, and its agent's port on loopback.
+	 */
+	private JavaContainerEndpoints endpoints(ProcessRequest request) {
+		String bindAddress = context.networkPolicy().bindAddress();
+		JavaContainerEndpoints.JavaContainerEndpointsBuilder endpoints = JavaContainerEndpoints.builder();
+		int listenerPort = FIRST_LISTENER_PORT;
+		for (String listener : request.listeners()) {
+			endpoints.listener(listener, new InetSocketAddress(bindAddress, ports.reserve(bindAddress)));
+			endpoints.listenerPort(listener, listenerPort++);
+		}
+
+		return endpoints
+				.address(new InetSocketAddress(bindAddress, ports.reserve(bindAddress)))
+				.agentAddress(new InetSocketAddress("127.0.0.1", ports.reserve("127.0.0.1")))
+				.build();
 	}
 
 	private ProcessTarget prepareImage(ProcessRequest request, ContainerImage image) {
@@ -112,28 +114,25 @@ final class DockerExecutionSession implements ExecutionSession {
 
 			String bindAddress = context.networkPolicy().bindAddress();
 			Map<Integer, InetSocketAddress> published = new LinkedHashMap<>();
-			image.ports().forEach(port -> published.put(port, new InetSocketAddress(bindAddress, port(bindAddress))));
+			image.ports().forEach(port -> published.put(port, new InetSocketAddress(bindAddress, ports.reserve(bindAddress))));
 
-			DockerImageTarget target = new DockerImageTarget(containers, dockerNetwork.id(), alias(request), request,
-					Collections.unmodifiableMap(published), cpuShares());
+			DockerImageTarget target = new DockerImageTarget(docker.containers(), request,
+					Collections.unmodifiableMap(published), placement(alias(request)));
 			targets.add(target);
 			return target;
 		}
 	}
 
-	private @Nullable Integer cpuShares() {
-		return context.processPriority() == ProcessPriority.LOW ? LOW_PRIORITY_CPU_SHARES : null;
+	private ContainerPlacement placement(String alias) {
+		return ContainerPlacement.builder()
+				.network(dockerNetwork.id())
+				.alias(alias)
+				.cpuShares(context.processPriority() == ProcessPriority.LOW ? LOW_PRIORITY_CPU_SHARES : null)
+				.build();
 	}
 
 	private static String alias(ProcessRequest request) {
 		return "p-" + UUID.nameUUIDFromBytes(request.name().getBytes(StandardCharsets.UTF_8));
-	}
-
-	private int port(String address) {
-		int port = services.ports().reserve(address);
-		ports.add(port);
-
-		return port;
 	}
 
 	@Override
@@ -147,12 +146,7 @@ final class DockerExecutionSession implements ExecutionSession {
 
 		failure = CleanupFailures.attempt(dockerNetwork::close, failure);
 		failure = CleanupFailures.attempt(docker::close, failure);
-		failure = CleanupFailures.attempt(this::releasePorts, failure);
+		failure = CleanupFailures.attempt(ports::release, failure);
 		CleanupFailures.rethrow(failure);
-	}
-
-	private void releasePorts() {
-		ports.forEach(services.ports()::release);
-		ports.clear();
 	}
 }

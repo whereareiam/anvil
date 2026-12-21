@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
 import me.whereareiam.anvil.api.process.type.RunningServer;
+import me.whereareiam.anvil.environment.execution.managed.slot.ProcessSlot;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -13,8 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -24,6 +23,10 @@ import java.util.function.Function;
  * The scenario session synchronizes on this owner when closing players before the process group.
  */
 public final class ProcessRegistry {
+	private static final Kind<RunningServer> SERVER = new Kind<>(RunningServer.class, "a Minecraft server");
+	private static final Kind<RunningProxy> PROXY = new Kind<>(RunningProxy.class, "a Minecraft proxy");
+	private static final Kind<RunningContainer> CONTAINER = new Kind<>(RunningContainer.class, "a container");
+
 	private final ReentrantReadWriteLock lifecycle = new ReentrantReadWriteLock();
 	private final Map<String, ProcessSlot> processes = new LinkedHashMap<>();
 	private volatile boolean failed;
@@ -43,7 +46,7 @@ public final class ProcessRegistry {
 	}
 
 	public void prepare(@NotNull String name) {
-		FirstFailure.undoing(this::markFailed, () -> require(name).prepare());
+		FirstFailure.undoing(() -> failed = true, () -> require(name).prepare());
 	}
 
 	public @NotNull RunningProcess start(@NotNull String name) {
@@ -51,15 +54,11 @@ public final class ProcessRegistry {
 	}
 
 	public void stop(@NotNull String name) {
-		change(name, process -> { }, process -> {
-			if (process.currentOrNull() != null) process.stopGeneration();
-		});
+		change(name, process -> { }, ProcessSlot::stopGeneration);
 	}
 
 	public void kill(@NotNull String name) {
-		change(name, process -> { }, process -> {
-			if (process.currentOrNull() != null) process.killGeneration();
-		});
+		change(name, process -> { }, ProcessSlot::killGeneration);
 	}
 
 	public void freeze(@NotNull String name) {
@@ -82,8 +81,12 @@ public final class ProcessRegistry {
 	) {
 		enterChange();
 		try {
-			ProcessSlot process = admit(name, precondition);
-			return FirstFailure.undoing(this::markFailed, () -> action.apply(process));
+			if (closed) throw new IllegalStateException("Cannot change processes after scenario cleanup");
+
+			ProcessSlot process = require(name);
+			precondition.accept(process);
+			recordFailures();
+			return FirstFailure.undoing(() -> failed = true, () -> action.apply(process));
 		} finally {
 			lifecycle.readLock().unlock();
 		}
@@ -92,18 +95,11 @@ public final class ProcessRegistry {
 	/**
 	 * Applies a lifecycle action without a result to one process, like {@link #mutate}.
 	 */
-	private void change(
-			@NotNull String name,
-			@NotNull Consumer<ProcessSlot> precondition,
-			@NotNull Consumer<ProcessSlot> action
-	) {
-		enterChange();
-		try {
-			ProcessSlot process = admit(name, precondition);
-			FirstFailure.undoing(this::markFailed, () -> action.accept(process));
-		} finally {
-			lifecycle.readLock().unlock();
-		}
+	private void change(@NotNull String name, @NotNull Consumer<ProcessSlot> precondition, @NotNull Consumer<ProcessSlot> action) {
+		mutate(name, precondition, process -> {
+			action.accept(process);
+			return process;
+		});
 	}
 
 	/**
@@ -116,26 +112,8 @@ public final class ProcessRegistry {
 		lifecycle.readLock().lock();
 	}
 
-	private ProcessSlot admit(String name, Consumer<ProcessSlot> precondition) {
-		if (closed) throw new IllegalStateException("Cannot change processes after scenario cleanup");
-
-		ProcessSlot process = require(name);
-		precondition.accept(process);
-		recordFailures();
-
-		return process;
-	}
-
-	private void markFailed() {
-		failed = true;
-	}
-
 	public synchronized @NotNull Collection<RunningProcess> all() {
-		return processes.values().stream()
-				.map(ProcessSlot::currentOrNull)
-				.filter(Objects::nonNull)
-				.map(RunningProcess.class::cast)
-				.toList();
+		return ofType(RunningProcess.class);
 	}
 
 	public synchronized @NotNull RunningProcess get(@NotNull String name) {
@@ -143,56 +121,52 @@ public final class ProcessRegistry {
 	}
 
 	public synchronized @NotNull Collection<RunningServer> servers() {
-		return processes.values().stream()
-				.map(ProcessSlot::currentOrNull)
-				.filter(RunningServer.class::isInstance)
-				.map(RunningServer.class::cast)
-				.toList();
+		return ofType(SERVER.type());
 	}
 
 	public synchronized @NotNull RunningServer server(@NotNull String name) {
-		RunningProcess process = get(name);
-		if (!(process instanceof RunningServer server))
-			throw new IllegalArgumentException("Process '" + name + "' is not a Minecraft server");
-
-		return server;
+		return one(name, SERVER);
 	}
 
 	public synchronized @NotNull Collection<RunningProxy> proxies() {
-		return processes.values().stream()
-				.map(ProcessSlot::currentOrNull)
-				.filter(RunningProxy.class::isInstance)
-				.map(RunningProxy.class::cast)
-				.toList();
+		return ofType(PROXY.type());
 	}
 
 	public synchronized @NotNull RunningProxy proxy(@NotNull String name) {
-		RunningProcess process = get(name);
-		if (!(process instanceof RunningProxy proxy)) throw new IllegalArgumentException("Process '" + name + "' is not a Minecraft proxy");
-
-		return proxy;
+		return one(name, PROXY);
 	}
 
 	public synchronized @NotNull Collection<RunningContainer> containers() {
-		return processes.values().stream()
-				.map(ProcessSlot::currentOrNull)
-				.filter(RunningContainer.class::isInstance)
-				.map(RunningContainer.class::cast)
-				.toList();
+		return ofType(CONTAINER.type());
 	}
 
 	public synchronized @NotNull RunningContainer container(@NotNull String name) {
-		RunningProcess process = get(name);
-		if (!(process instanceof RunningContainer container))
-			throw new IllegalArgumentException("Process '" + name + "' is not a container");
+		return one(name, CONTAINER);
+	}
 
-		return container;
+	/**
+	 * Returns the current generations of the started processes that are of one kind.
+	 */
+	private <P extends RunningProcess> List<P> ofType(Class<P> type) {
+		return processes.values().stream()
+				.map(ProcessSlot::currentOrNull)
+				.filter(type::isInstance)
+				.map(type::cast)
+				.toList();
+	}
+
+	/**
+	 * Returns the current generation of one process, refusing a process of another kind.
+	 */
+	private <P extends RunningProcess> P one(String name, Kind<P> kind) {
+		RunningProcess process = get(name);
+		if (!kind.type().isInstance(process)) throw new IllegalArgumentException("Process '" + name + "' is not " + kind.description());
+
+		return kind.type().cast(process);
 	}
 
 	public @NotNull RunningProcess restart(@NotNull String name) {
-		return mutate(name, process -> {
-			if (process.currentOrNull() == null) throw new IllegalStateException("Process has not started: " + name);
-		}, ProcessSlot::restart);
+		return mutate(name, ProcessSlot::current, ProcessSlot::restart);
 	}
 
 	/**
@@ -254,23 +228,9 @@ public final class ProcessRegistry {
 		processes.values().forEach(process -> failures.attempt(process::closeLaunch));
 		for (List<String> layer : startupLayers.reversed())
 			// A failed preparation stops before every planned process was registered.
-			stopTogether(layer.reversed().stream().map(processes::get).filter(Objects::nonNull).toList(), failures);
+			ProcessScheduler.together(layer.reversed().stream().map(processes::get).filter(Objects::nonNull).toList(),
+					ProcessSlot::stopProcess, failures);
 		report(failures);
-	}
-
-	/**
-	 * Stops independent processes at once and waits for all of them, so one slow shutdown does not delay the others.
-	 */
-	private void stopTogether(List<ProcessSlot> layer, FirstFailure failures) {
-		if (layer.size() < 2) {
-			layer.forEach(process -> failures.attempt(process::stopProcess));
-			return;
-		}
-
-		try (ExecutorService executor = Executors.newFixedThreadPool(layer.size())) {
-			for (ProcessSlot process : layer)
-				executor.execute(() -> failures.attempt(process::stopProcess));
-		}
 	}
 
 	/**
@@ -286,8 +246,8 @@ public final class ProcessRegistry {
 		finalized = true;
 
 		FirstFailure failures = new FirstFailure();
-		List<ProcessSlot> reverse = new ArrayList<>(processes.values()).reversed();
-		reverse.forEach(process -> failures.attempt(() -> process.finish(successful && !failed && !failures.happened())));
+		new ArrayList<>(processes.values()).reversed()
+				.forEach(process -> failures.attempt(() -> process.finish(successful && !failed && !failures.happened())));
 		report(failures);
 	}
 
@@ -302,4 +262,9 @@ public final class ProcessRegistry {
 
 		return process;
 	}
+
+	/**
+	 * A kind of process the typed lookups find, with how a refusal names it, such as "a Minecraft server".
+	 */
+	private record Kind<P extends RunningProcess>(Class<P> type, String description) { }
 }
