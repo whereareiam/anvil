@@ -10,7 +10,6 @@ import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.model.player.PlayerState;
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.capability.CapabilityRuntime;
 import me.whereareiam.anvil.capability.CapabilitySet;
 import me.whereareiam.anvil.capability.CleanupFailures;
 import me.whereareiam.anvil.capability.api.CapabilityContext;
@@ -31,6 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Default player facade composed from dependency-discovered capabilities.
@@ -49,16 +49,15 @@ final class CapabilitySimulatedPlayer implements SimulatedPlayer {
 	CapabilitySimulatedPlayer(
 			ProtocolPlayer player,
 			@Nullable PresentationMetadata metadata,
-			CapabilityRuntime<PlayerCapability, ProtocolPlayerCapabilityContext> runtime,
-			Map<String, String> unavailable,
 			PlayerConnection connection,
-			Consumer<SimulatedPlayer> onDestroyed
+			Consumer<SimulatedPlayer> onDestroyed,
+			PlayerComposition composition
 	) {
 		this.player = player;
 		this.metadata = metadata;
 		this.connection = connection;
 		this.onDestroyed = onDestroyed;
-		this.capabilities = runtime.compose("Player '" + player.name() + "'", unavailable, Context::new);
+		this.capabilities = composition.compose(Context::new);
 		warnAboutSkippedCapabilities();
 	}
 
@@ -234,5 +233,15 @@ final class CapabilitySimulatedPlayer implements SimulatedPlayer {
 		public @NotNull <T> Optional<T> findService(@NotNull Class<T> type) {
 			return player.findService(type);
 		}
+	}
+
+	/**
+	 * Creates a player's capabilities from the providers that apply to it, each in the context the player hands it.
+	 */
+	@FunctionalInterface
+	interface PlayerComposition {
+		@NotNull CapabilitySet<PlayerCapability> compose(
+				@NotNull Function<CapabilityContext<PlayerCapability>, ProtocolPlayerCapabilityContext> contexts
+		);
 	}
 }

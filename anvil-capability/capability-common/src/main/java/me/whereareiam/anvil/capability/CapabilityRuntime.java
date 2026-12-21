@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.capability;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.capability.Capability;
 import me.whereareiam.anvil.capability.api.CapabilityContext;
 import me.whereareiam.anvil.capability.api.CapabilityProvider;
@@ -200,14 +201,11 @@ public final class CapabilityRuntime<C extends Capability, X extends CapabilityC
 						+ "' requires missing capabilities " + missing.stream().map(Class::getName).toList());
 		}
 
-		List<CapabilityProvider<? extends C, ? super X>> ordered = new ArrayList<>();
-		Set<String> complete = new LinkedHashSet<>();
-		Set<String> active = new LinkedHashSet<>();
-		Deque<String> path = new ArrayDeque<>();
+		ProviderOrder order = new ProviderOrder(byId, byCapability);
 		for (String id : byId.keySet())
-			visit(id, byId, byCapability, complete, active, path, ordered);
+			order.visit(id);
 
-		return List.copyOf(ordered);
+		return List.copyOf(order.ordered);
 	}
 
 	/**
@@ -226,31 +224,37 @@ public final class CapabilityRuntime<C extends Capability, X extends CapabilityC
 					+ " outside owner type " + ownerType.getName());
 	}
 
-	private void visit(
-			String id,
-			Map<String, CapabilityProvider<? extends C, ? super X>> providers,
-			Map<Class<? extends Capability>, String> capabilityOwners,
-			Set<String> complete,
-			Set<String> active,
-			Deque<String> path,
-			List<CapabilityProvider<? extends C, ? super X>> ordered
-	) {
-		if (complete.contains(id)) return;
-		if (!active.add(id)) {
+	/**
+	 * Orders providers so that each comes after the providers of the capabilities it depends on, failing on a cycle
+	 * with the path that closes it.
+	 */
+	@RequiredArgsConstructor
+	private final class ProviderOrder {
+		private final @NotNull Map<String, CapabilityProvider<? extends C, ? super X>> providers;
+		private final @NotNull Map<Class<? extends Capability>, String> capabilityOwners;
+		private final List<CapabilityProvider<? extends C, ? super X>> ordered = new ArrayList<>();
+		private final Set<String> complete = new LinkedHashSet<>();
+		private final Set<String> active = new LinkedHashSet<>();
+		private final Deque<String> path = new ArrayDeque<>();
+
+		private void visit(String id) {
+			if (complete.contains(id)) return;
+			if (!active.add(id)) {
+				path.addLast(id);
+				throw new CapabilityException("Cyclic Anvil capability-provider dependency: " + String.join(" -> ", path));
+			}
+
 			path.addLast(id);
-			throw new CapabilityException("Cyclic Anvil capability-provider dependency: " + String.join(" -> ", path));
-		}
+			CapabilityProvider<? extends C, ? super X> provider = providers.get(id);
+			for (Class<? extends Capability> dependency : dependencies(provider.descriptor())) {
+				String owner = capabilityOwners.get(dependency);
+				if (owner != null) visit(owner);
+			}
 
-		path.addLast(id);
-		CapabilityProvider<? extends C, ? super X> provider = providers.get(id);
-		for (Class<? extends Capability> dependency : dependencies(provider.descriptor())) {
-			String owner = capabilityOwners.get(dependency);
-			if (owner != null) visit(owner, providers, capabilityOwners, complete, active, path, ordered);
+			path.removeLast();
+			active.remove(id);
+			complete.add(id);
+			ordered.add(provider);
 		}
-
-		path.removeLast();
-		active.remove(id);
-		complete.add(id);
-		ordered.add(provider);
 	}
 }

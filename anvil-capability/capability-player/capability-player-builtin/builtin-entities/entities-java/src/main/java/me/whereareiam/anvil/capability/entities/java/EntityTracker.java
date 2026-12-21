@@ -13,7 +13,8 @@ import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.player.api.model.Key;
+import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
+import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * The entities one connection of a player knows, built from the packets of the connection as a client builds them.
@@ -40,15 +40,9 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 final class EntityTracker {
-	private static final int NO_PLAYER = -1;
-
 	private final int connection;
+	private final TrackedPlayer player = new TrackedPlayer();
 	private Map<Integer, SeenEntity> entities = new LinkedHashMap<>();
-	private int playerId = NO_PLAYER;
-	private double playerX;
-	private double playerY;
-	private double playerZ;
-	private boolean playerPlaced;
 
 	/**
 	 * The server let the player into a level with an entity ID of its own; the client forgets every entity it knew.
@@ -58,7 +52,7 @@ final class EntityTracker {
 	 */
 	synchronized @NotNull List<EntityChange> join(int entityId) {
 		List<EntityChange> changes = clear();
-		playerId = entityId;
+		player.join(entityId);
 		return changes;
 	}
 
@@ -80,52 +74,31 @@ final class EntityTracker {
 
 	/**
 	 * Moves the player: the server placed it, or the player sent its own movement. Each coordinate is either absolute
-	 * or added to the current one.
+	 * or, when the relatives name its axis, added to the current one.
 	 */
-	synchronized void movePlayer(
-			double x,
-			double y,
-			double z,
-			boolean relativeX,
-			boolean relativeY,
-			boolean relativeZ
-	) {
-		playerX = relativeX ? playerX + x : x;
-		playerY = relativeY ? playerY + y : y;
-		playerZ = relativeZ ? playerZ + z : z;
-		playerPlaced = true;
+	synchronized void movePlayer(@NotNull Vec3d position, @NotNull Set<Relative> relatives) {
+		player.move(position, relatives);
 	}
 
 	/**
 	 * The server spawned an entity.
 	 *
-	 * @param entityId the entity's ID
-	 * @param uniqueId the entity's unique ID, or {@code null} for a packet that has none
-	 * @param type the entity's type
-	 * @param position where the entity appears
-	 * @param yaw the horizontal direction in degrees
-	 * @param pitch the vertical direction in degrees
+	 * @param spawn the packet that spawned it
 	 * @return the disappearance of an entity known under the same ID, then the appearance
 	 */
-	synchronized @NotNull List<EntityChange> spawn(
-			int entityId,
-			@Nullable UUID uniqueId,
-			@NotNull Key type,
-			@NotNull Vec3d position,
-			float yaw,
-			float pitch
-	) {
+	synchronized @NotNull List<EntityChange> spawn(@NotNull ClientboundAddEntity spawn) {
+		int entityId = spawn.entityId().value();
 		List<EntityChange> changes = new ArrayList<>(remove(List.of(entityId)));
 		SeenEntity entity = SeenEntity.builder()
 				.connection(connection)
 				.id(entityId)
-				.uniqueId(uniqueId)
-				.type(type)
-				.x(position.x())
-				.y(position.y())
-				.z(position.z())
-				.yaw(yaw)
-				.pitch(pitch)
+				.uniqueId(spawn.uniqueId())
+				.type(spawn.type())
+				.x(spawn.position().x())
+				.y(spawn.position().y())
+				.z(spawn.position().z())
+				.yaw(spawn.yaw())
+				.pitch(spawn.pitch())
 				.build();
 		entities.put(entityId, entity);
 		changes.add(new EntityChange(EntityChangeKind.APPEARED, measure(entity, entities), null));
@@ -134,21 +107,14 @@ final class EntityTracker {
 	}
 
 	/**
-	 * Moves a known entity. Each coordinate is either absolute or added to the current one.
+	 * Moves a known entity. Each coordinate is either absolute or, when the relatives name its axis, added to the
+	 * current one.
 	 */
-	synchronized void move(
-			int entityId,
-			double x,
-			double y,
-			double z,
-			boolean relativeX,
-			boolean relativeY,
-			boolean relativeZ
-	) {
+	synchronized void move(int entityId, @NotNull Vec3d position, @NotNull Set<Relative> relatives) {
 		entities.computeIfPresent(entityId, (id, entity) -> entity.toBuilder()
-				.x(relativeX ? entity.x() + x : x)
-				.y(relativeY ? entity.y() + y : y)
-				.z(relativeZ ? entity.z() + z : z)
+				.x(relatives.contains(Relative.X) ? entity.x() + position.x() : position.x())
+				.y(relatives.contains(Relative.Y) ? entity.y() + position.y() : position.y())
+				.z(relatives.contains(Relative.Z) ? entity.z() + position.z() : position.z())
 				.build());
 	}
 
@@ -282,40 +248,14 @@ final class EntityTracker {
 	}
 
 	private SeenEntity facts(SeenEntity entity, Map<Integer, SeenEntity> known) {
-		return entity.toBuilder().ridingPlayer(ridesPlayer(entity, known)).build();
+		return entity.toBuilder().ridingPlayer(player.ridden(entity, known)).build();
 	}
 
 	private SeenEntity measure(SeenEntity entity, Map<Integer, SeenEntity> known) {
 		return entity.toBuilder()
-				.ridingPlayer(ridesPlayer(entity, known))
-				.playerDistance(playerPlaced ? distance(entity) : null)
+				.ridingPlayer(player.ridden(entity, known))
+				.playerDistance(player.distance(entity))
 				.build();
-	}
-
-	/**
-	 * Follows the entity's vehicles down to the one that rides nothing, stopping at an unknown vehicle or a loop.
-	 */
-	private boolean ridesPlayer(SeenEntity entity, Map<Integer, SeenEntity> known) {
-		if (playerId == NO_PLAYER) return false;
-
-		Set<Integer> visited = new HashSet<>();
-		Integer vehicleId = entity.vehicleId();
-		while (vehicleId != null && visited.add(vehicleId)) {
-			if (vehicleId == playerId) return true;
-
-			SeenEntity vehicle = known.get(vehicleId);
-			vehicleId = vehicle == null ? null : vehicle.vehicleId();
-		}
-
-		return false;
-	}
-
-	private double distance(SeenEntity entity) {
-		double x = entity.x() - playerX;
-		double y = entity.y() - playerY;
-		double z = entity.z() - playerZ;
-
-		return Math.sqrt(x * x + y * y + z * z);
 	}
 
 	/**

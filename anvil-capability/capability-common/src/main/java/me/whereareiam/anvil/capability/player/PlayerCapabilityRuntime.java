@@ -255,7 +255,10 @@ public final class PlayerCapabilityRuntime {
 			@NotNull PlayerConnection connection,
 			@NotNull Consumer<SimulatedPlayer> onDestroyed
 	) {
-		return new CapabilitySimulatedPlayer(player, metadata, runtime, unavailable(player), connection, onDestroyed);
+		Map<String, String> unavailable = unavailable(player);
+
+		return new CapabilitySimulatedPlayer(player, metadata, connection, onDestroyed,
+				contexts -> runtime.compose("Player '" + player.name() + "'", unavailable, contexts));
 	}
 
 	private Map<String, String> unavailable(ProtocolPlayer player) {

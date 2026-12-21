@@ -68,8 +68,8 @@ final class ChannelMessages implements Messages {
 	@Override
 	public @NotNull Text received(@NotNull String text, @NotNull Duration timeout) {
 		await(() -> history.stream().anyMatch(message -> message.plain().contains(text)),
-				"see a message containing '" + text + "' in chat", timeout, this::history, () -> List.copyOf(dropped),
-				message -> message.contains(text));
+				"see a message containing '" + text + "' in chat", timeout,
+				new SeenChat(this::history, () -> List.copyOf(dropped), message -> message.contains(text)));
 
 		return history.reversed().stream()
 				.filter(message -> message.plain().contains(text))
@@ -96,15 +96,15 @@ final class ChannelMessages implements Messages {
 			@NotNull BooleanSupplier condition,
 			@NotNull String description,
 			@NotNull Duration timeout,
-			@NotNull Supplier<List<Text>> shown,
-			@NotNull Supplier<List<DroppedChat>> left,
-			@NotNull Predicate<String> matcher
+			@NotNull SeenChat seen
 	) {
 		try {
 			channel.await(condition, description, timeout);
 		} catch (IllegalStateException failure) {
-			List<Text> showed = shown.get();
-			List<DroppedChat> matching = left.get().stream().filter(message -> matcher.test(message.text())).toList();
+			List<Text> showed = seen.shown().get();
+			List<DroppedChat> matching = seen.left().get().stream()
+					.filter(message -> seen.matcher().test(message.text()))
+					.toList();
 			if (showed.isEmpty() && matching.isEmpty()) throw failure;
 
 			StringBuilder message = new StringBuilder(failure.getMessage());
@@ -147,8 +147,8 @@ final class ChannelMessages implements Messages {
 		@Override
 		public @NotNull Text received(@NotNull Predicate<String> matcher, @NotNull Duration timeout) {
 			Predicate<Text> plain = plain(matcher);
-			await(() -> cursor.find(plain) != null, "see a matching message in chat", timeout, cursor::unread,
-					droppedSince::unread, matcher);
+			await(() -> cursor.find(plain) != null, "see a matching message in chat", timeout,
+					new SeenChat(cursor::unread, droppedSince::unread, matcher));
 			droppedSince = droppedCursor();
 
 			return Objects.requireNonNull(cursor.take(plain));
@@ -185,5 +185,16 @@ final class ChannelMessages implements Messages {
 		private HistoryCursor<DroppedChat> droppedCursor() {
 			return new HistoryCursor<>(() -> List.copyOf(dropped));
 		}
+	}
+
+	/**
+	 * What a failed wait names: the messages the chat showed, the messages it left out, and which of those left out
+	 * match what the wait looked for.
+	 */
+	private record SeenChat(
+			@NotNull Supplier<List<Text>> shown,
+			@NotNull Supplier<List<DroppedChat>> left,
+			@NotNull Predicate<String> matcher
+	) {
 	}
 }

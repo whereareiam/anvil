@@ -7,14 +7,18 @@ import me.whereareiam.anvil.capability.entities.type.EntityChangeKind;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomName;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomNameVisible;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
+import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
 import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
 import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
+import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,7 +33,7 @@ class EntityTrackerTest {
 	void reportsASpawnWithTheConnectionAndTheDistanceToThePlacedPlayer() {
 		EntityTracker tracker = new EntityTracker(3);
 		tracker.join(PLAYER);
-		tracker.movePlayer(0, 64, 0, false, false, false);
+		tracker.movePlayer(new Vec3d(0, 64, 0), Set.of());
 
 		EntityChange change = single(spawn(tracker, 7, Key.minecraft("armor_stand"), 3, 68, 0));
 
@@ -95,7 +99,7 @@ class EntityTrackerTest {
 		assertEquals(List.of(), tracker.change(7, List.of(SharedFlags.builder().build())));
 		assertEquals(List.of(), tracker.change(7, List.of()));
 		assertEquals(List.of(), tracker.change(8, List.of(SharedFlags.builder().invisible(true).build())));
-		tracker.move(8, 1, 0, 0, false, false, false);
+		tracker.move(8, new Vec3d(1, 0, 0), Set.of());
 		tracker.turn(8, 90, 0, false, false);
 		assertEquals(List.of(7), tracker.known().stream().map(SeenEntity::id).toList());
 		assertEquals(List.of(), tracker.remove(List.of(8)));
@@ -106,9 +110,9 @@ class EntityTrackerTest {
 		EntityTracker tracker = new EntityTracker(1);
 		spawn(tracker, 7, Key.minecraft("zombie"), 1, 2, 3);
 
-		tracker.move(7, 0.5, -1, 0, true, true, true);
+		tracker.move(7, new Vec3d(0.5, -1, 0), Set.of(Relative.X, Relative.Y, Relative.Z));
 		SeenEntity moved = tracker.known().getFirst();
-		tracker.move(7, 10, 1, 20, false, true, false);
+		tracker.move(7, new Vec3d(10, 1, 20), Set.of(Relative.Y));
 		SeenEntity teleported = tracker.known().getFirst();
 
 		assertEquals(List.of(1.5, 1.0, 3.0), List.of(moved.x(), moved.y(), moved.z()));
@@ -118,12 +122,12 @@ class EntityTrackerTest {
 	@Test
 	void measuresTheDistanceToWhereThePlayerIsWhenRead() {
 		EntityTracker tracker = new EntityTracker(1);
-		tracker.movePlayer(0, 64, 0, false, false, false);
+		tracker.movePlayer(new Vec3d(0, 64, 0), Set.of());
 		spawn(tracker, 7, Key.minecraft("zombie"), 0, 64, 10);
 
-		tracker.movePlayer(0, 0, 4, true, true, true);
+		tracker.movePlayer(new Vec3d(0, 0, 4), Set.of(Relative.X, Relative.Y, Relative.Z));
 		assertEquals(6.0, tracker.known().getFirst().playerDistance());
-		tracker.move(7, 0, 0, -3, true, true, true);
+		tracker.move(7, new Vec3d(0, 0, -3), Set.of(Relative.X, Relative.Y, Relative.Z));
 		assertEquals(3.0, tracker.known().getFirst().playerDistance());
 	}
 
@@ -131,7 +135,7 @@ class EntityTrackerTest {
 	void carriesTheCurrentPositionInTheNextFact() {
 		EntityTracker tracker = new EntityTracker(1);
 		spawn(tracker, 7, Key.minecraft("armor_stand"), 0, 0, 0);
-		tracker.move(7, 5, 0, 0, false, false, false);
+		tracker.move(7, new Vec3d(5, 0, 0), Set.of());
 
 		EntityChange named = single(tracker.change(7, List.of(new CustomName("hello"))));
 
@@ -142,7 +146,13 @@ class EntityTrackerTest {
 	@Test
 	void keepsTheSpawnRotationAndTurnsByRelativeAnglesAndToAbsoluteOnes() {
 		EntityTracker tracker = new EntityTracker(1);
-		SeenEntity spawned = single(tracker.spawn(7, null, Key.minecraft("zombie"), new Vec3d(0, 0, 0), 90, 10))
+		SeenEntity spawned = single(tracker.spawn(ClientboundAddEntity.builder()
+				.entityId(new EntityId(7))
+				.type(Key.minecraft("zombie"))
+				.position(new Vec3d(0, 0, 0))
+				.yaw(90)
+				.pitch(10)
+				.build()))
 				.entity();
 
 		tracker.turn(7, 180, 5, false, true);
@@ -230,7 +240,12 @@ class EntityTrackerTest {
 			double y,
 			double z
 	) {
-		return tracker.spawn(entityId, new UUID(0, entityId), type, new Vec3d(x, y, z), 0, 0);
+		return tracker.spawn(ClientboundAddEntity.builder()
+				.entityId(new EntityId(entityId))
+				.uniqueId(new UUID(0, entityId))
+				.type(type)
+				.position(new Vec3d(x, y, z))
+				.build());
 	}
 
 	private static EntityChange single(List<EntityChange> changes) {

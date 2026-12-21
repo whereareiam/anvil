@@ -58,6 +58,21 @@ public final class JavaMessagesExtension implements WorkerExtension {
 	@Override
 	public @NotNull WorkerBinding bind(@NotNull PlayerBindingContext player, @NotNull OperationRegistry operations) {
 		JavaProtocol protocol = player.protocol(JavaProtocol.class);
+		registerSending(protocol, operations);
+
+		boolean logsIn = protocol.supports(ClientboundLogin.class);
+		AtomicReference<ConnectionChat> connection = new AtomicReference<>(new ConnectionChat(!logsIn));
+		List<Subscription> listening = new ArrayList<>(followConnections(player, protocol, connection));
+		listening.addAll(followChat(player, protocol, connection));
+		Subscription subscriptions = Subscription.all(listening);
+
+		return subscriptions::close;
+	}
+
+	/**
+	 * Registers the operations that send chat and commands.
+	 */
+	private static void registerSending(JavaProtocol protocol, OperationRegistry operations) {
 		operations.register(MessagesChannel.CHAT, request -> {
 			protocol.send(new ServerboundChat(request.text()));
 			return null;
@@ -66,12 +81,19 @@ public final class JavaMessagesExtension implements WorkerExtension {
 			protocol.send(new ServerboundChatCommand(request.text()));
 			return null;
 		});
+	}
 
-		AtomicLong ids = new AtomicLong();
+	/**
+	 * Follows whether the client has a player: a new connection starts the chat empty and without a player, the login
+	 * gives it one and a return to configuration takes it away. A protocol without logins has a player from the start.
+	 */
+	private static List<Subscription> followConnections(
+			PlayerBindingContext player,
+			JavaProtocol protocol,
+			AtomicReference<ConnectionChat> connection
+	) {
 		boolean logsIn = protocol.supports(ClientboundLogin.class);
-		AtomicReference<ConnectionChat> connection = new AtomicReference<>(new ConnectionChat(!logsIn));
 		List<Subscription> listening = new ArrayList<>();
-
 		listening.add(player.bindConnection(() -> {
 			connection.set(new ConnectionChat(!logsIn));
 			player.emit(MessagesChannel.CHAT_CLEARED, null);
@@ -83,6 +105,20 @@ public final class JavaMessagesExtension implements WorkerExtension {
 		if (protocol.supports(ClientboundStartConfiguration.class))
 			listening.add(protocol.listen(ClientboundStartConfiguration.class, ignored -> connection.get().configure()));
 
+		return listening;
+	}
+
+	/**
+	 * Follows the chat messages that reach the client, reporting each as shown or dropped, and the server's deletions
+	 * of shown player chat.
+	 */
+	private static List<Subscription> followChat(
+			PlayerBindingContext player,
+			JavaProtocol protocol,
+			AtomicReference<ConnectionChat> connection
+	) {
+		AtomicLong ids = new AtomicLong();
+		List<Subscription> listening = new ArrayList<>();
 		listening.add(protocol.listen(ClientboundSystemChat.class, chat -> {
 			if (chat.overlay()) return;
 
@@ -107,9 +143,8 @@ public final class JavaMessagesExtension implements WorkerExtension {
 				Long id = connection.get().deleted(delete.signature());
 				if (id != null) player.emit(MessagesChannel.CHAT_DELETED, id);
 			}));
-		Subscription subscriptions = Subscription.all(listening);
 
-		return subscriptions::close;
+		return listening;
 	}
 
 	/**

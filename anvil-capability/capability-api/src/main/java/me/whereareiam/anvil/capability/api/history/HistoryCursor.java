@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.api.history;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -18,9 +19,19 @@ import java.util.function.Supplier;
  * String message = cursor.take(matcher);
  * }</pre>
  *
+ * <p>A capability whose history has no channel to wait through, such as one a process's agent reports, waits with
+ * {@link #await}, which reads the history again until a matching entry arrives:</p>
+ *
+ * <pre>{@code
+ * cursor.await(matcher, timeout, () -> "Player 'Alice' did not join 'lobby' within " + timeout);
+ * PlatformEvent join = cursor.take(matcher);
+ * }</pre>
+ *
  * @param <T> history entry
  */
 public final class HistoryCursor<T> {
+	private static final Duration READ_INTERVAL = Duration.ofMillis(25);
+
 	private final Supplier<List<T>> history;
 	private int position;
 
@@ -67,6 +78,33 @@ public final class HistoryCursor<T> {
 	}
 
 	/**
+	 * Waits until an entry after the cursor satisfies a condition, without moving the cursor, as {@link #find} does;
+	 * {@link #take} then moves past it. The history is read again every 25 milliseconds, without holding the cursor in
+	 * between, and once more when the timeout has passed.
+	 *
+	 * @param matcher condition on an entry
+	 * @param timeout maximum positive wait
+	 * @param failure the whole message of the failure when no entry matched in time, read only then, so it can
+	 * describe what the history held at that moment
+	 * @return the first matching entry
+	 * @throws IllegalArgumentException when the timeout is not positive
+	 * @throws IllegalStateException with the failure's message when no entry matched within the timeout, or when the
+	 * waiting thread was interrupted, whose interrupt status stays set
+	 */
+	public @NotNull T await(@NotNull Predicate<T> matcher, @NotNull Duration timeout, @NotNull Supplier<String> failure) {
+		if (timeout.isNegative() || timeout.isZero()) throw new IllegalArgumentException("timeout must be positive");
+
+		long deadline = System.nanoTime() + timeout.toNanos();
+		while (true) {
+			T entry = find(matcher);
+			if (entry != null) return entry;
+			if (System.nanoTime() >= deadline) throw new IllegalStateException(failure.get());
+
+			pause();
+		}
+	}
+
+	/**
 	 * Returns the entries after the cursor without moving it.
 	 *
 	 * @return entries recorded after the cursor, oldest first
@@ -74,5 +112,14 @@ public final class HistoryCursor<T> {
 	public synchronized @NotNull List<T> unread() {
 		List<T> entries = history.get();
 		return List.copyOf(entries.subList(Math.min(position, entries.size()), entries.size()));
+	}
+
+	private static void pause() {
+		try {
+			Thread.sleep(READ_INTERVAL.toMillis());
+		} catch (InterruptedException exception) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException("Interrupted while waiting for an entry of a history", exception);
+		}
 	}
 }
