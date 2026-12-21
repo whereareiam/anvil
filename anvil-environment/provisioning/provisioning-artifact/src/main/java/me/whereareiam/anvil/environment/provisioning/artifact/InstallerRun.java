@@ -2,11 +2,11 @@ package me.whereareiam.anvil.environment.provisioning.artifact;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
+import me.whereareiam.anvil.environment.output.OutputTail;
 import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactInstallerCommand;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,13 +15,12 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * One run of a vendor installer into a staging directory, on the Java of this JVM. Its output goes to a log file,
- * and a run that fails, times out or writes no product throws a failure carrying the last lines of that output, so
- * the reason reaches a build whose cache, and the log with it, is discarded.
+ * and a run that fails, times out or writes no product throws a failure carrying the end of that output through
+ * {@link OutputTail}.
  */
 @RequiredArgsConstructor
 final class InstallerRun {
 	private static final long TIMEOUT_MINUTES = 15;
-	private static final int OUTPUT_TAIL_LINES = 40;
 
 	private final @NotNull ArtifactInstallerCommand command;
 	private final @NotNull Path log;
@@ -65,25 +64,7 @@ final class InstallerRun {
 		return line;
 	}
 
-	/**
-	 * A failure of the installer, carrying the last lines of its output.
-	 */
 	private ProvisioningException failure(String outcome) {
-		String reason = command.name() + " " + outcome;
-		List<String> lines;
-		try {
-			lines = new String(Files.readAllBytes(log), StandardCharsets.UTF_8).lines().toList();
-		} catch (IOException unreadable) {
-			ProvisioningException failure = new ProvisioningException(reason + "; its output " + log + " could not be read");
-			failure.addSuppressed(unreadable);
-			return failure;
-		}
-
-		if (lines.isEmpty()) return new ProvisioningException(reason + "; it wrote no output to " + log);
-
-		List<String> tail = lines.subList(Math.max(0, lines.size() - OUTPUT_TAIL_LINES), lines.size());
-
-		return new ProvisioningException(reason + "; last " + tail.size() + " of " + lines.size() + " lines of "
-				+ log + ":\n" + String.join("\n", tail));
+		return OutputTail.failure(command.name() + " " + outcome, log, ProvisioningException::new);
 	}
 }

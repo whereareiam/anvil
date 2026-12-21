@@ -5,7 +5,14 @@ plugins {
 
 description = "HTTP artifact acquisition and verification for Anvil"
 
+// An installer that fails reports the end of its output through the environment's one OutputTail.
+architecture {
+	sharedApis = setOf(projects.anvilEnvironment.environmentOutput.path)
+}
+
 dependencies {
+	implementation(projects.anvilEnvironment.environmentOutput)
+
 	compileOnly(projects.anvilApi)
 	compileOnly(projects.anvilEnvironment.provisioning.provisioningArtifact.artifactApi)
 
