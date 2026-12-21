@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.KeyDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.SerializerProvider;
@@ -116,6 +117,7 @@ public final class JavaProtocolJson {
 		SimpleModule values = new SimpleModule("anvil-java-protocol");
 		values.setSerializers(writers);
 		values.setDeserializers(readers);
+		values.addKeyDeserializer(Key.class, new KeyNameReader());
 		mapper.registerModule(values);
 
 		return mapper;
@@ -251,6 +253,20 @@ public final class JavaProtocolJson {
 				return Key.parse(text);
 			} catch (IllegalArgumentException invalid) {
 				return context.reportInputMismatch(Key.class, "Invalid key: %s", invalid.getMessage());
+			}
+		}
+	}
+
+	/**
+	 * Reads a key that names an entry of a map, such as a cookie's, from the same text.
+	 */
+	private static final class KeyNameReader extends KeyDeserializer {
+		@Override
+		public Object deserializeKey(String name, DeserializationContext context) throws IOException {
+			try {
+				return Key.parse(name);
+			} catch (IllegalArgumentException invalid) {
+				return context.handleWeirdKey(Key.class, name, "Invalid key: %s", invalid.getMessage());
 			}
 		}
 	}
