@@ -31,9 +31,10 @@ class ConsoleProcessRenderer(
 		setIconTextGap(JBUI.scale(4))
 		setBorder(JBUI.Borders.empty())
 
-		val snapshot = session.snapshot
+		val environment = session.state
+		val snapshot = environment.snapshot
 		if (choice.name() == null) {
-			val state = session.status
+			val state = environment.status
 			val statusLabel = StatusPresentation.environmentLabel(state)
 			icon = StatusIcon.overlay(StatusPresentation.environmentTone(state), statusLabel, ScenarioPresentation.scenarioIcon())
 			append("", SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
@@ -42,7 +43,7 @@ class ConsoleProcessRenderer(
 			val label = if (list.width > 0 && preferredSize.width + labelWidth > list.width) "All" else choice.displayName()
 			append(label, SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
 
-			toolTipText = "${choice.displayName()} · ${StatusPresentation.environmentDescription(session.scenario, snapshot, state)}"
+			toolTipText = "${choice.displayName()} · ${StatusPresentation.environmentDescription(environment.scenario, snapshot, state)}"
 
 			return
 		}

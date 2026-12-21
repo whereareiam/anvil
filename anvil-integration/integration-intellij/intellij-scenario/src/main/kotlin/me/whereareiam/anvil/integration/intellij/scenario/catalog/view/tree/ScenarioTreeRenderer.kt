@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import com.intellij.ui.ColoredTreeCellRenderer
 import com.intellij.ui.SimpleTextAttributes
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusIcon
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation
@@ -19,9 +19,9 @@ import javax.swing.tree.DefaultMutableTreeNode
 class ScenarioTreeRenderer : ColoredTreeCellRenderer() {
 	private var executionScenario: ScenarioDescriptor? = null
 	private var executionSnapshot: SessionSnapshot? = null
-	private var executionEnvironmentState: EnvironmentSession.Status? = null
+	private var executionEnvironmentState: EnvironmentStatus? = null
 
-	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, state: EnvironmentSession.Status?) {
+	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, state: EnvironmentStatus?) {
 		executionScenario = scenario
 		executionSnapshot = snapshot
 		executionEnvironmentState = state

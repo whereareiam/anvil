@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.status
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
 import me.whereareiam.anvil.tooling.api.type.ProcessState
@@ -47,28 +47,28 @@ object StatusPresentation {
 		SessionState.FAILED -> "Failed"
 	}
 
-	@JvmStatic fun environmentLabel(state: EnvironmentSession.Status): String = when (state) {
-		EnvironmentSession.Status.NOT_STARTED -> "Not started"
-		EnvironmentSession.Status.STARTING -> "Starting"
-		EnvironmentSession.Status.READY_TO_START -> "Ready to start"
-		EnvironmentSession.Status.PARTIALLY_RUNNING -> "Partially running"
-		EnvironmentSession.Status.SETUP_PENDING -> "Setup pending"
-		EnvironmentSession.Status.RUNNING -> "Running"
-		EnvironmentSession.Status.STOPPING -> "Stopping"
-		EnvironmentSession.Status.STOPPED -> "Stopped"
-		EnvironmentSession.Status.FAILED -> "Failed"
+	@JvmStatic fun environmentLabel(state: EnvironmentStatus): String = when (state) {
+		EnvironmentStatus.NOT_STARTED -> "Not started"
+		EnvironmentStatus.STARTING -> "Starting"
+		EnvironmentStatus.READY_TO_START -> "Ready to start"
+		EnvironmentStatus.PARTIALLY_RUNNING -> "Partially running"
+		EnvironmentStatus.SETUP_PENDING -> "Setup pending"
+		EnvironmentStatus.RUNNING -> "Running"
+		EnvironmentStatus.STOPPING -> "Stopping"
+		EnvironmentStatus.STOPPED -> "Stopped"
+		EnvironmentStatus.FAILED -> "Failed"
 	}
 
-	@JvmStatic fun environmentTone(state: EnvironmentSession.Status): Tone = when (state) {
-		EnvironmentSession.Status.STARTING,
-		EnvironmentSession.Status.PARTIALLY_RUNNING,
-		EnvironmentSession.Status.SETUP_PENDING,
-		EnvironmentSession.Status.STOPPING -> Tone.TRANSITION
-		EnvironmentSession.Status.RUNNING -> Tone.RUNNING
-		EnvironmentSession.Status.FAILED -> Tone.FAILURE
-		EnvironmentSession.Status.NOT_STARTED,
-		EnvironmentSession.Status.READY_TO_START,
-		EnvironmentSession.Status.STOPPED -> Tone.NEUTRAL
+	@JvmStatic fun environmentTone(state: EnvironmentStatus): Tone = when (state) {
+		EnvironmentStatus.STARTING,
+		EnvironmentStatus.PARTIALLY_RUNNING,
+		EnvironmentStatus.SETUP_PENDING,
+		EnvironmentStatus.STOPPING -> Tone.TRANSITION
+		EnvironmentStatus.RUNNING -> Tone.RUNNING
+		EnvironmentStatus.FAILED -> Tone.FAILURE
+		EnvironmentStatus.NOT_STARTED,
+		EnvironmentStatus.READY_TO_START,
+		EnvironmentStatus.STOPPED -> Tone.NEUTRAL
 	}
 
 	@JvmStatic fun processDescription(state: ProcessState?, session: SessionState): String {
@@ -83,10 +83,10 @@ object StatusPresentation {
 	@JvmStatic fun environmentDescription(
 		scenario: ScenarioDescriptor,
 		snapshot: SessionSnapshot,
-		state: EnvironmentSession.Status
+		state: EnvironmentStatus
 	): String {
-		if (state == EnvironmentSession.Status.NOT_STARTED || state == EnvironmentSession.Status.STOPPED ||
-			state == EnvironmentSession.Status.STOPPING || state == EnvironmentSession.Status.FAILED) return environmentLabel(state)
+		if (state == EnvironmentStatus.NOT_STARTED || state == EnvironmentStatus.STOPPED ||
+			state == EnvironmentStatus.STOPPING || state == EnvironmentStatus.FAILED) return environmentLabel(state)
 
 		val total = processCount(scenario, snapshot)
 		return environmentLabel(state) + if (total == 0) "" else " · ${runningCount(snapshot)} of $total processes running"

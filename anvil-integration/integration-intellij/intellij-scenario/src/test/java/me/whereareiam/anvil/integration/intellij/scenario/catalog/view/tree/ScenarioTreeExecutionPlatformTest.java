@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.ui.ColoredTreeCellRenderer;
 import com.intellij.ui.icons.IconWithToolTip;
 
@@ -14,7 +15,6 @@ import javax.swing.tree.TreePath;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusIcon;
@@ -201,7 +201,7 @@ public class ScenarioTreeExecutionPlatformTest extends ScenarioPlatformTestCase 
 			tree.showExecution(scenario, snapshot, null);
 			return;
 		}
-		tree.showExecution(scenario, snapshot, EnvironmentSession.Status.of(scenario, snapshot));
+		tree.showExecution(scenario, snapshot, EnvironmentStatus.of(scenario, snapshot));
 	}
 
 	private static ScenarioTree tree(ScenarioDescriptor... scenarios) {

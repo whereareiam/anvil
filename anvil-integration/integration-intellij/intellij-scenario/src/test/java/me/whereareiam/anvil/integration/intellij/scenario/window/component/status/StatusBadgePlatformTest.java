@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.status;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.util.ui.JBUI;
 
 import java.util.List;
 
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
@@ -22,7 +22,7 @@ public class StatusBadgePlatformTest extends ScenarioPlatformTestCase {
 						.processes(List.of(live("paper", "READY")))
 						.build();
 		StatusBadge badge = new StatusBadge();
-		badge.update(scenario, snapshot, EnvironmentSession.Status.PARTIALLY_RUNNING);
+		badge.update(scenario, snapshot, EnvironmentStatus.PARTIALLY_RUNNING);
 		assertEquals("Partially running", badge.getText());
 		assertEquals(badge.getText(), badge.getAccessibleContext().getAccessibleName());
 		assertEquals("Partially running · 1 of 2 processes running", badge.getToolTipText());

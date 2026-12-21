@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import com.intellij.ui.TreeSpeedSearch
 import com.intellij.ui.treeStructure.Tree
 import com.intellij.util.ui.JBUI
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition
@@ -47,7 +47,7 @@ class ScenarioTree : Tree() {
 		expansion.restore(this, content.root(), ScenarioTreeModel::identity)
 	}
 
-	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, status: EnvironmentSession.Status?) {
+	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, status: EnvironmentStatus?) {
 		renderer.showExecution(scenario, snapshot, status)
 		repaint()
 	}

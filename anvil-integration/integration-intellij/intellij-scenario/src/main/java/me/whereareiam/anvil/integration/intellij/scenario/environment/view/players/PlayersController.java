@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.players;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBList;
 
@@ -11,7 +12,6 @@ import javax.swing.DefaultListModel;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution.ContributionsPanel;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
-import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
 import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
 import org.jetbrains.annotations.NotNull;
@@ -44,20 +44,20 @@ final class PlayersController {
 		info = view.info;
 		contributions = view.contributions;
 
-		players.setCellRenderer(new PlayerRenderer(player -> status(player, session.getSnapshot())));
+		players.setCellRenderer(new PlayerRenderer(player -> status(player, session.getState())));
 		players.addListSelectionListener(event -> {
-			if (!updatingList) updateControls(session.getSnapshot());
+			if (!updatingList) updateControls(session.getState());
 		});
 	}
 
 	void update() {
-		SessionSnapshot snapshot = session.getSnapshot();
-		retainedPlayers.putAll(index(snapshot.players()));
+		EnvironmentState state = session.getState();
+		retainedPlayers.putAll(index(state.getSnapshot().players()));
 		List<PlayerDescriptor> current = List.copyOf(retainedPlayers.values());
 
 		if (!current.equals(displayedPlayers)) refreshList(current);
 		players.repaint();
-		updateControls(snapshot);
+		updateControls(state);
 	}
 
 	private static @NotNull Map<String, PlayerDescriptor> index(
@@ -92,13 +92,13 @@ final class PlayersController {
 		if (!model.isEmpty()) players.setSelectedIndex(0);
 	}
 
-	private void updateControls(@NotNull SessionSnapshot snapshot) {
+	private void updateControls(@NotNull EnvironmentState state) {
 		PlayerDescriptor selected = players.getSelectedValue();
 		updateContributions(selected);
 		title.setText(selected == null ? "No player selected" : selected.displayName());
 		info.setText(selected == null
 				? "Players appear when the scenario creates them."
-				: status(selected, snapshot).getLabel());
+				: status(selected, state).getLabel());
 	}
 
 	private void updateContributions(@Nullable PlayerDescriptor selected) {
@@ -116,10 +116,10 @@ final class PlayersController {
 
 	private @NotNull PlayerStatus status(
 			@NotNull PlayerDescriptor player,
-			@NotNull SessionSnapshot snapshot
+			@NotNull EnvironmentState state
 	) {
-		if (!session.isActive()) return PlayerStatus.COMPLETED;
-		if (snapshot.players().stream().noneMatch(present -> present.name().equals(player.name())))
+		if (!state.isActive()) return PlayerStatus.COMPLETED;
+		if (state.getSnapshot().players().stream().noneMatch(present -> present.name().equals(player.name())))
 			return PlayerStatus.LEFT;
 
 		return PlayerStatus.PRESENT;

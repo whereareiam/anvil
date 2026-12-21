@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.action;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
@@ -29,15 +30,16 @@ public final class RebuildRestartAction extends DumbAwareAction {
 		presentation.setIcon(AllIcons.Actions.ForceRefresh);
 		Selection selection = Selection.of(event);
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
+		EnvironmentState state = running == null ? null : running.getState();
 		boolean process = selection != null && selection.getProcess() != null;
 		presentation.setText(process ? "Rebuild and Restart " + selection.role() : "Rebuild and Restart");
-		if (running != null && running.isRebuilding()) {
+		if (state != null && state.isRebuilding()) {
 			presentation.setEnabled(false);
 			presentation.setDescription("The project is being rebuilt");
 			return;
 		}
 
-		presentation.setEnabled(running != null && process && running.isReady(selection.getProcess()));
+		presentation.setEnabled(state != null && process && state.isReady(selection.getProcess()));
 		presentation.setDescription(presentation.isEnabled()
 				? "Rebuild the project, then restart " + selection.getProcess() + " with the rebuilt artifacts"
 				: "Select a running server or proxy");
@@ -48,9 +50,12 @@ public final class RebuildRestartAction extends DumbAwareAction {
 		Selection selection = Selection.of(event);
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
 		String process = selection == null ? null : selection.getProcess();
-		if (running == null || process == null || !running.isReady(process) || running.isRebuilding()) return;
+		if (running == null || process == null) return;
 
-		running.rebuildAndRestart(process).whenComplete((ignored, failure) -> {
+		EnvironmentState state = running.getState();
+		if (!state.isReady(process) || state.isRebuilding()) return;
+
+		running.getCommands().rebuildAndRestart(process).whenComplete((ignored, failure) -> {
 			if (failure == null) return;
 
 			Throwable cause = failure instanceof CompletionException && failure.getCause() != null ? failure.getCause() : failure;

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.Availability;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
@@ -46,7 +47,7 @@ public final class EnvironmentLifecycle implements Disposable {
 	 * @param process declared process name, or null for the whole scenario
 	 * @return whether running is possible, with the reason when it is not
 	 */
-	public @NotNull EnvironmentSession.Availability availability(
+	public @NotNull Availability availability(
 			@NotNull ScenarioSource source,
 			@NotNull ScenarioDescriptor scenario,
 			@Nullable String process
@@ -55,15 +56,15 @@ public final class EnvironmentLifecycle implements Disposable {
 		if (current == null) {
 			EnvironmentSession closing = active;
 			if (closing != null && closing.isActive())
-				return EnvironmentSession.Availability.unavailable("Wait until “" + closing.getScenario().displayName() + "” has stopped");
+				return Availability.unavailable("Wait until “" + closing.getScenario().displayName() + "” has stopped");
 
-			return EnvironmentSession.Availability.AVAILABLE;
+			return Availability.AVAILABLE;
 		}
 
 		if (!current.runs(source, scenario))
-			return EnvironmentSession.Availability.unavailable("Stop “" + current.getScenario().displayName() + "” to run another scenario");
+			return Availability.unavailable("Stop “" + current.getScenario().displayName() + "” to run another scenario");
 
-		return current.availability(process);
+		return current.getState().availability(process);
 	}
 
 	/**
@@ -79,14 +80,14 @@ public final class EnvironmentLifecycle implements Disposable {
 			@NotNull ScenarioDescriptor scenario,
 			@Nullable String process
 	) {
-		EnvironmentSession.Availability availability = availability(source, scenario, process);
-		if (!availability.available()) throw new IllegalStateException(availability.reason() + ".");
+		Availability availability = availability(source, scenario, process);
+		if (!availability.isAvailable()) throw new IllegalStateException(availability.getReason() + ".");
 
 		EnvironmentSession current = getActiveSession();
 		if (current == null) return open(source, scenario, process);
 
-		if (process == null) current.startAll();
-		else current.startProcess(process);
+		if (process == null) current.getCommands().startAll();
+		else current.getCommands().startProcess(process);
 
 		return current;
 	}
@@ -97,9 +98,10 @@ public final class EnvironmentLifecycle implements Disposable {
 		// The catalog observes launches; it must exist before a cold start allocates one.
 		ScenarioCatalog.getInstance(project);
 		var launch = project.getService(ToolingHost.class).reserve(source);
-		var session = new EnvironmentSession(project, launch, scenario, process, this::removeDisposed, this::changed);
+		var session = new EnvironmentSession(project, launch, scenario, process, this::changed);
 
 		Disposer.register(this, session);
+		Disposer.register(session, () -> closed(session));
 		sessions.add(session);
 		active = session;
 		session.start();
@@ -138,8 +140,8 @@ public final class EnvironmentLifecycle implements Disposable {
 		listeners.add(listener, owner);
 	}
 
-	private void removeDisposed() {
-		sessions.removeIf(EnvironmentSession::isDisposed);
+	private void closed(EnvironmentSession session) {
+		sessions.remove(session);
 		changed();
 	}
 

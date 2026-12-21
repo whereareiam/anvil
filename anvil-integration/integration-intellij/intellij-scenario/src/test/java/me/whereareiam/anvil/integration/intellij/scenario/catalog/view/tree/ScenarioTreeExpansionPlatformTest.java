@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.ui.OnePixelSplitter;
@@ -12,7 +13,6 @@ import javax.swing.tree.TreePath;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.OverviewPanel;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
@@ -202,7 +202,7 @@ public class ScenarioTreeExpansionPlatformTest extends ScenarioPlatformTestCase 
 	}
 
 	private static void showExecution(ScenarioTree tree, ScenarioDescriptor scenario, SessionSnapshot snapshot) {
-		tree.showExecution(scenario, snapshot, EnvironmentSession.Status.of(scenario, snapshot));
+		tree.showExecution(scenario, snapshot, EnvironmentStatus.of(scenario, snapshot));
 	}
 
 	private static TreePath group(ScenarioTree tree, int index) {

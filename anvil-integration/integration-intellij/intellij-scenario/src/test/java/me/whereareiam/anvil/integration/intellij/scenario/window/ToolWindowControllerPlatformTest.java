@@ -17,6 +17,7 @@ import com.intellij.ui.content.ContentManager;
 import com.intellij.util.ui.UIUtil;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -160,13 +161,13 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSessionFixture.append(failed, "paper", "ERROR an ordinary server log line\n", true);
 
 				EnvironmentSessionFixture.update(failed,
-				failed.getSnapshot().toBuilder().state(SessionState.RUNNING).build());
+				failed.getState().getSnapshot().toBuilder().state(SessionState.RUNNING).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals("Scenarios", contents.getSelectedContent().getDisplayName());
 		assertEquals(2, panel.tabs().getSelectedIndex());
 
 				EnvironmentSessionFixture.update(failed,
-				failed.getSnapshot().toBuilder()
+				failed.getState().getSnapshot().toBuilder()
 						.state(SessionState.FAILED)
 						.failure("Process failed")
 						.build());
@@ -177,7 +178,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 				ScenarioSettings.Section.PLAYERS, getProject().getService(SectionMemory.class).getLastSection());
 		panel.tabs().setSelectedIndex(0);
 		contents.setSelectedContent(contents.getContent(0), false);
-		EnvironmentSessionFixture.update(failed, failed.getSnapshot());
+		EnvironmentSessionFixture.update(failed, failed.getState().getSnapshot());
 		EnvironmentSessionFixture.finish(failed, 1);
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals("Scenarios", contents.getSelectedContent().getDisplayName());
@@ -191,12 +192,12 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		contents.setSelectedContent(contents.getContent(0), false);
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder().state(SessionState.FAILED).failure("Failed").build());
+				run.getState().getSnapshot().toBuilder().state(SessionState.FAILED).failure("Failed").build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(0, ((EnvironmentTab) tab.getComponent()).tabs().getSelectedIndex());
 		assertEquals("Scenarios", contents.getSelectedContent().getDisplayName());
 		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().revealConsoleOnFailure(true).build());
-		EnvironmentSessionFixture.update(run, run.getSnapshot());
+		EnvironmentSessionFixture.update(run, run.getState().getSnapshot());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(0, ((EnvironmentTab) tab.getComponent()).tabs().getSelectedIndex());
 		assertEquals("Scenarios", contents.getSelectedContent().getDisplayName());
@@ -216,7 +217,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		coordinator.addSession(run);
 		contents.setSelectedContent(contents.getContent(0), false);
 
-		EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.FAILED).failure("Port 25565 is in use").build());
+		EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.FAILED).failure("Port 25565 is in use").build());
 		UIUtil.dispatchAllInvocationEvents();
 
 		assertEquals(1, notifications.size());
@@ -229,7 +230,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession run = fixtureRun();
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
+				run.getState().getSnapshot().toBuilder()
 						.state(SessionState.FAILED)
 						.failure("Fast preparation failure")
 						.build());
@@ -239,10 +240,14 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testDefaultRetentionDisposesOldestSuccessAndPreservesFailedRuns() {
+		List<EnvironmentSession> disposed = new ArrayList<>();
 		EnvironmentSession oldest = fixtureRun();
+		Disposer.register(oldest, () -> disposed.add(oldest));
 		Content oldestTab = coordinator.addSession(oldest);
 		complete(oldest, SessionState.STOPPED, 0);
+
 		EnvironmentSession failure = fixtureRun();
+		Disposer.register(failure, () -> disposed.add(failure));
 		Content failureTab = coordinator.addSession(failure);
 		complete(failure, SessionState.FAILED, 1);
 		for (int index = 0; index < 5; index++) {
@@ -252,9 +257,8 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		}
 		assertEquals(7, contents.getContentCount());
 		assertTrue(removed(oldestTab));
-		assertTrue(EnvironmentSessionFixture.disposed(oldest));
+		assertEquals(List.of(oldest), disposed);
 		assertFalse(removed(failureTab));
-		assertFalse(EnvironmentSessionFixture.disposed(failure));
 	}
 
 	public void testRetentionWaitsForCleanupAndReactsToSettingsChanges() {
@@ -269,7 +273,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		Content cleaningTab = coordinator.addSession(cleaning);
 
 				EnvironmentSessionFixture.update(cleaning,
-				cleaning.getSnapshot().toBuilder().state(SessionState.STOPPED).build());
+				cleaning.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(4, contents.getContentCount());
 		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(1).build());
@@ -306,7 +310,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		Content diagnosticTab = coordinator.addSession(diagnostic);
 
 				EnvironmentSessionFixture.update(diagnostic,
-				diagnostic.getSnapshot().toBuilder().failure("Cleanup incomplete").build());
+				diagnostic.getState().getSnapshot().toBuilder().failure("Cleanup incomplete").build());
 		complete(diagnostic, SessionState.STOPPED, 0);
 		for (int index = 0; index < 2; index++) {
 			EnvironmentSession run = fixtureRun();
@@ -324,14 +328,14 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		Content failedTab = coordinator.addSession(failed);
 
 				EnvironmentSessionFixture.update(failed,
-				failed.getSnapshot().toBuilder()
+				failed.getState().getSnapshot().toBuilder()
 						.state(SessionState.FAILED)
 						.failure("Original failure")
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
 
 				EnvironmentSessionFixture.update(failed,
-				failed.getSnapshot().toBuilder().state(SessionState.STOPPED).failure(null).build());
+				failed.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).failure(null).build());
 		EnvironmentSessionFixture.finish(failed, 0);
 		UIUtil.dispatchAllInvocationEvents();
 		EnvironmentSession success = fixtureRun();
@@ -351,7 +355,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 
 	private void complete(EnvironmentSession run, SessionState state, int exitCode) {
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(state).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(state).build());
 		EnvironmentSessionFixture.finish(run, exitCode);
 		UIUtil.dispatchAllInvocationEvents();
 	}

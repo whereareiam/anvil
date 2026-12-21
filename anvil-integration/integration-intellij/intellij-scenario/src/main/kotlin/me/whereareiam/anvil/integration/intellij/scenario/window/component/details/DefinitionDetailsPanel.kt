@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.details
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import com.intellij.util.ui.JBUI
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowPanel
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
@@ -46,13 +46,13 @@ class DefinitionDetailsPanel(
 		finish()
 	}
 
-	fun showEnvironment(scenario: ScenarioDescriptor, snapshot: SessionSnapshot, state: EnvironmentSession.Status) {
+	fun showEnvironment(scenario: ScenarioDescriptor, snapshot: SessionSnapshot, state: EnvironmentStatus) {
 		if (!begin(ScenarioView(scenario, snapshot), scenario.displayName(), scenario.description())) return
 		scenarioSections(scenario, snapshot, state)
 		finish()
 	}
 
-	private fun scenarioSections(scenario: ScenarioDescriptor, live: SessionSnapshot?, state: EnvironmentSession.Status?) {
+	private fun scenarioSections(scenario: ScenarioDescriptor, live: SessionSnapshot?, state: EnvironmentStatus?) {
 		val overview = section("Overview", true)
 		if (live != null && state != null) {
 			overview.status(

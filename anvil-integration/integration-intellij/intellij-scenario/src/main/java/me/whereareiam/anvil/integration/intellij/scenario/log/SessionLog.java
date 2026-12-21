@@ -90,6 +90,13 @@ public final class SessionLog {
 		List.copyOf(listeners).forEach(listener -> listener.appended(entry));
 	}
 
+	/**
+	 * Appends a line of Anvil's own, which belongs to no process.
+	 */
+	public void diagnostic(@NotNull String line, boolean error) {
+		append(null, null, 0, line + "\n", error);
+	}
+
 	public synchronized void clear() {
 		if (exitCode != null) return;
 

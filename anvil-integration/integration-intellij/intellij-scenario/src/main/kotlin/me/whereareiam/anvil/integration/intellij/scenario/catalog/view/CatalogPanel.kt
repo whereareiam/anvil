@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.ActionToolbar
@@ -19,7 +20,6 @@ import com.intellij.util.ui.UIUtil
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree.ScenarioTree
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowActions
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowPanel
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowScrollPane
@@ -137,7 +137,7 @@ class CatalogPanel(project: Project) : ToolWindowPanel(BorderLayout()), UiDataPr
 
 	fun setAutoExpand(expanded: Boolean) = tree.setAutoExpand(expanded)
 
-	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, status: EnvironmentSession.Status?) =
+	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, status: EnvironmentStatus?) =
 		tree.showExecution(scenario, snapshot, status)
 
 	fun renderSources(available: List<ScenarioSource>, selected: ScenarioSource?, enabled: Boolean) {

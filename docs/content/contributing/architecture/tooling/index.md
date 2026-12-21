@@ -70,7 +70,8 @@ settled. Readiness and discovery callbacks remain separate from resource acquisi
 
 An `EnvironmentSession` stays bound to its original execution. Stopped sessions retain their state and
 output, and their controls cannot reach a newer environment. Closing a session's tab removes it from
-the retained list, but the project remains busy until its execution finishes cleanup. Session controls
+the retained list, but the project remains busy until its execution finishes cleanup. `getState()` returns
+one moment of the session and says what is possible in it. The controls in `EnvironmentCommands`
 report transport submission asynchronously; contributed actions return their remote results.
 
 `ToolingClient.request(operation, payload)` serializes writes, correlates replies, and completes

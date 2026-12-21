@@ -25,7 +25,7 @@ public final class RestartProcessAction extends DumbAwareAction {
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
 		boolean process = selection != null && selection.getProcess() != null;
 		presentation.setText(process ? "Restart " + selection.role() : "Restart Process");
-		presentation.setEnabled(running != null && process && running.isReady(selection.getProcess()));
+		presentation.setEnabled(running != null && process && running.getState().isReady(selection.getProcess()));
 		presentation.setDescription(presentation.isEnabled() ? "Stop and start " + selection.getProcess() + " with its workspace"
 				: "Select a running server or proxy");
 	}
@@ -34,8 +34,8 @@ public final class RestartProcessAction extends DumbAwareAction {
 	public void actionPerformed(@NotNull AnActionEvent event) {
 		Selection selection = Selection.of(event);
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
-		if (running == null || selection.getProcess() == null || !running.isReady(selection.getProcess())) return;
+		if (running == null || selection.getProcess() == null || !running.getState().isReady(selection.getProcess())) return;
 
-		running.restartProcess(selection.getProcess());
+		running.getCommands().restartProcess(selection.getProcess());
 	}
 }

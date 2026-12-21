@@ -56,7 +56,7 @@ public class SidebarRowsPlatformTest extends ScenarioPlatformTestCase {
 			}
 		}
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.STOPPED).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		environment.update();
 		console.update();
 		assertEquals("Paper backend", treeRow(tree, 1).getCharSequence(false).toString());

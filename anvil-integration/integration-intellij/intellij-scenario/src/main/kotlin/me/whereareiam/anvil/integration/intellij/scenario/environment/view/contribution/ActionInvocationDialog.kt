@@ -29,7 +29,7 @@ class ActionInvocationDialog(
 		form = ActionInvocationForm(
 			action,
 			"${ContributionsPanel.kind(action.target())}: ${action.target().name()}",
-			session.actionDraft(action),
+			session.drafts.of(action),
 			histories,
 			history.limit()
 		)

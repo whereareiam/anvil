@@ -128,7 +128,7 @@ public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 		run = session.run(source, scenario, null);
 		presentation = new ConsolePresentation(getProject(), run.getLog(), run::stop, run);
 		presentation.start();
-		SwingTestSupport.await(() -> run.getSnapshot().state() == SessionState.RUNNING);
+		SwingTestSupport.await(() -> run.getState().getSnapshot().state() == SessionState.RUNNING);
 		runner = processes.getLast();
 		SessionSnapshot ready =
 				SessionSnapshot.builder()
@@ -155,7 +155,7 @@ public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 						.build();
 		runner.emit(
 				ToolingJson.builder().build().writeValueAsString(Map.of("type", "snapshot", "snapshot", ready)));
-		SwingTestSupport.await(() -> "fixture-session".equals(run.getSnapshot().sessionId()));
+		SwingTestSupport.await(() -> "fixture-session".equals(run.getState().getSnapshot().sessionId()));
 	}
 
 	public void testPickingNativeHistoryNeverSendsUntilExplicitEditorEnter() throws Exception {
@@ -330,7 +330,7 @@ public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 		input.setText("/status");
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
+				run.getState().getSnapshot().toBuilder()
 						.actions(
 								List.of(
 										action.toBuilder()
@@ -400,7 +400,7 @@ public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 		SwingTestSupport.find(password.createCenterPanel(), JPasswordField.class)
 				.setText("private-value");
 		password.close(0);
-		assertTrue(run.actionDraft(sensitive).isEmpty());
+		assertTrue(run.getDrafts().of(sensitive).isEmpty());
 		assertTrue(history.history(key("PLAYER:alice", "fixture.secret:token")).isEmpty());
 	}
 

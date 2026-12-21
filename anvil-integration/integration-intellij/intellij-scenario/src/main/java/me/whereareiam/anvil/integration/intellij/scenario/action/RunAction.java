@@ -51,8 +51,8 @@ public final class RunAction extends DumbAwareAction {
 		try {
 			EnvironmentSession running = selection.runningSession();
 			if (running != null) {
-				if (selection.getProcess() == null) running.startAll();
-				else running.startProcess(selection.getProcess());
+				if (selection.getProcess() == null) running.getCommands().startAll();
+				else running.getCommands().startProcess(selection.getProcess());
 				return;
 			}
 
@@ -74,11 +74,11 @@ public final class RunAction extends DumbAwareAction {
 
 		EnvironmentSession running = selection.runningSession();
 		var availability = running != null
-				? running.availability(selection.getProcess())
+				? running.getState().availability(selection.getProcess())
 				: EnvironmentLifecycle.getInstance(selection.getProject())
 						.availability(selection.getSource(), selection.getScenario(), selection.getProcess());
 
-		return availability.available() ? null : availability.reason();
+		return availability.isAvailable() ? null : availability.getReason();
 	}
 
 	private static @NotNull String description(@NotNull Selection selection) {

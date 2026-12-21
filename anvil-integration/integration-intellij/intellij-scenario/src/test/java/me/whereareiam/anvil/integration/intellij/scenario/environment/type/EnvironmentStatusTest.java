@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.integration.intellij.scenario.environment;
+package me.whereareiam.anvil.integration.intellij.scenario.environment.type;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -15,35 +15,35 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class EnvironmentSessionTest {
+class EnvironmentStatusTest {
 	@Test
 	void sessionLifecycleTakesPrecedenceOverRetainedProcessReports() {
 		ScenarioDescriptor scenario = scenario(false);
 
-		assertEquals(EnvironmentSession.Status.STARTING,
-				EnvironmentSession.Status.of(scenario, snapshot(SessionState.STARTING, process("paper", ProcessState.READY))));
-		assertEquals(EnvironmentSession.Status.STOPPED,
-				EnvironmentSession.Status.of(scenario, snapshot(SessionState.STOPPED, process("paper", ProcessState.READY))));
-		assertEquals(EnvironmentSession.Status.FAILED,
-				EnvironmentSession.Status.of(scenario, snapshot(SessionState.FAILED, process("paper", ProcessState.READY))));
+		assertEquals(EnvironmentStatus.STARTING,
+				EnvironmentStatus.of(scenario, snapshot(SessionState.STARTING, process("paper", ProcessState.READY))));
+		assertEquals(EnvironmentStatus.STOPPED,
+				EnvironmentStatus.of(scenario, snapshot(SessionState.STOPPED, process("paper", ProcessState.READY))));
+		assertEquals(EnvironmentStatus.FAILED,
+				EnvironmentStatus.of(scenario, snapshot(SessionState.FAILED, process("paper", ProcessState.READY))));
 	}
 
 	@Test
 	void runningEnvironmentReportsPartialSetupAndFailureStates() {
 		ScenarioDescriptor scenario = scenario(true);
 		SessionSnapshot partial = snapshot(SessionState.RUNNING, process("paper", ProcessState.READY));
-		assertEquals(EnvironmentSession.Status.PARTIALLY_RUNNING,
-				EnvironmentSession.Status.of(scenario, partial));
+		assertEquals(EnvironmentStatus.PARTIALLY_RUNNING,
+				EnvironmentStatus.of(scenario, partial));
 
 		SessionSnapshot complete = partial.toBuilder()
 				.processes(List.of(process("paper", ProcessState.READY), process("proxy", ProcessState.READY)))
 				.build();
-		assertEquals(EnvironmentSession.Status.SETUP_PENDING,
-				EnvironmentSession.Status.of(scenario, complete));
-		assertEquals(EnvironmentSession.Status.RUNNING,
-				EnvironmentSession.Status.of(scenario, complete.toBuilder().setupComplete(true).build()));
-		assertEquals(EnvironmentSession.Status.FAILED,
-				EnvironmentSession.Status.of(scenario,
+		assertEquals(EnvironmentStatus.SETUP_PENDING,
+				EnvironmentStatus.of(scenario, complete));
+		assertEquals(EnvironmentStatus.RUNNING,
+				EnvironmentStatus.of(scenario, complete.toBuilder().setupComplete(true).build()));
+		assertEquals(EnvironmentStatus.FAILED,
+				EnvironmentStatus.of(scenario,
 						complete.toBuilder().processes(List.of(process("paper", ProcessState.FAILED))).build()));
 	}
 

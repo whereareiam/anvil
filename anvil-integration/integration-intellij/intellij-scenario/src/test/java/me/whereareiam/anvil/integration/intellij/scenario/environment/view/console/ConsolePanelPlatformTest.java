@@ -62,7 +62,7 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 		assertTrue(consoleText(panel).contains("Shared diagnostic"));
 		assertFalse(consoleText(panel).contains("Paper command output"));
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.STOPPED).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		EnvironmentSessionFixture.finish(run, 0);
 		UIUtil.dispatchAllInvocationEvents();
 		sources.setSelectedIndex(0);
@@ -86,11 +86,11 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 		String selection = editor.getSelectionModel().getSelectedText();
 		long stamp = editor.getDocument().getModificationStamp();
 		Object selected = sources.getSelectedValue();
-		var stopped = run.getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
+		var stopped = run.getState().getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
-						.processes(List.of(stopped, run.getSnapshot().processes().getLast()))
+				run.getState().getSnapshot().toBuilder()
+						.processes(List.of(stopped, run.getState().getSnapshot().processes().getLast()))
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
 		consoleText(panel);
@@ -107,8 +107,8 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 		var extra = live("worker", "Fixture worker", "READY");
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
-						.processes(List.of(stopped, run.getSnapshot().processes().getLast(), extra))
+				run.getState().getSnapshot().toBuilder()
+						.processes(List.of(stopped, run.getState().getSnapshot().processes().getLast(), extra))
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
 		consoleText(panel);
@@ -158,11 +158,11 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 		sources(panel).setSelectedIndex(1);
 		target(panel).setSelectedIndex(2);
 		command(panel).setText("send Alice game");
-		var stopped = run.getSnapshot().processes().getLast().toBuilder().state(ProcessState.STOPPED).build();
+		var stopped = run.getState().getSnapshot().processes().getLast().toBuilder().state(ProcessState.STOPPED).build();
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
-						.processes(List.of(run.getSnapshot().processes().getFirst(), stopped))
+				run.getState().getSnapshot().toBuilder()
+						.processes(List.of(run.getState().getSnapshot().processes().getFirst(), stopped))
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals("Paper backend", sources(panel).getSelectedValue().toString());
@@ -175,10 +175,10 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
+				run.getState().getSnapshot().toBuilder()
 						.processes(
 								List.of(
-										run.getSnapshot().processes().getFirst(),
+										run.getState().getSnapshot().processes().getFirst(),
 										stopped.toBuilder().state(ProcessState.READY).build()))
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
@@ -193,11 +193,11 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 		sources(panel).setSelectedIndex(1);
 		command(panel).setText("list");
 		assertTrue(send(panel).isEnabled());
-		var stopped = run.getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
+		var stopped = run.getState().getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
-						.processes(List.of(stopped, run.getSnapshot().processes().getLast()))
+				run.getState().getSnapshot().toBuilder()
+						.processes(List.of(stopped, run.getState().getSnapshot().processes().getLast()))
 						.build());
 		assertTrue("The queued UI refresh has not run yet", send(panel).isEnabled());
 		command(panel).postActionEvent();
