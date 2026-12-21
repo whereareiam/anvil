@@ -6,13 +6,15 @@ pluginManagement {
     }
     includeBuild("build-logic")
 
+    // The Gradle Plugin Portal serves every plugin; the others serve only Anvil's and the toolkit's.
     repositories {
-        mavenLocal()
+        mavenLocal {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
         gradlePluginPortal()
-        mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
-        maven("https://repo.opencollab.dev/main/")
-        maven("https://repo.opencollab.dev/maven-snapshots/")
+        maven("https://registry.whereareiam.me/maven/packages") {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
     }
 
     plugins {
@@ -41,7 +43,6 @@ plugins {
 libraryRepositories {
     url("https://repo1.maven.org/maven2/")
     url("https://repo.opencollab.dev/main/")
-    url("https://repo.opencollab.dev/maven-snapshots/")
     url("https://jitpack.io/")
 }
 
@@ -70,16 +71,64 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
+    // Gradle asks every repository whose content admits a module for it, in order, and fails the resolution when one
+    // of them fails. So Maven Central is the one repository asked for every group, ahead of the repositories that
+    // mirror some of its groups, and every other repository serves only its own groups: an outage of one fails only
+    // the modules it serves.
     repositories {
-        intellijPlatform { defaultRepositories() }
-        mavenLocal()
+        // net.neoforged.moddev.repositories adds this one without a filter, although it mirrors Maven Central, and
+        // filters the two Mojang repositories it adds itself.
+        named<MavenArtifactRepository>("NeoForged Releases") {
+            content {
+                includeGroupAndSubgroups("net.neoforged")
+                includeGroup("cpw.mods")
+                includeGroup("net.minecraftforge")
+            }
+        }
+        // Anvil and toolkit builds published from a local checkout, such as the Anvil plugin a bootstrap build
+        // publishes.
+        mavenLocal {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
-        maven("https://repo.papermc.io/repository/maven-public/")
-        maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
-        maven("https://oss.sonatype.org/content/repositories/snapshots/")
-        maven("https://repo.opencollab.dev/main/")
-        maven("https://repo.opencollab.dev/maven-snapshots/")
+        // The IntelliJ Platform plugin's repositories: the IDEs from the installers, the platform's own modules, such
+        // as its test framework, from the releases, and their dependencies, JetBrains' groups and JetBrains builds of a
+        // few others such as jsvg 1.3.0-jb.8, from the dependencies repository. It filters the local artifacts itself.
+        intellijPlatform {
+            localPlatformArtifacts()
+            jetbrainsIdeInstallers {
+                content { includeGroup("idea") }
+            }
+            releases {
+                content { includeGroupAndSubgroups("com.jetbrains.intellij") }
+            }
+            intellijDependencies {
+                content {
+                    includeGroupAndSubgroups("com.jetbrains")
+                    includeGroupAndSubgroups("org.jetbrains")
+                    includeGroup("com.github.weisj")
+                    includeGroup("com.google.protobuf")
+                }
+            }
+        }
+        maven("https://registry.whereareiam.me/maven/packages") {
+            content { includeGroupAndSubgroups("me.whereareiam") }
+        }
+        maven("https://repo.papermc.io/repository/maven-public/") {
+            content {
+                includeGroup("com.velocitypowered")
+                includeGroup("org.spigotmc")
+                includeGroup("net.md-5")
+            }
+        }
+        maven("https://repo.opencollab.dev/main/") {
+            content {
+                includeGroupAndSubgroups("org.geysermc")
+                includeGroup("org.cloudburstmc.math")
+                includeGroup("com.nukkitx.fastutil")
+                includeGroup("com.github.steveice10")
+            }
+        }
         // The dependencies of the MCProtocolLib release for 1.18.2 are published only here.
         maven("https://jitpack.io") {
             content {

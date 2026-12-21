@@ -927,6 +927,11 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   common project (`LibraryRegistry.commonProjectPath`) applies `module-library-common` and each folder holding
   segments applies `module-adapter`. Its `build-platforms` plugin checks that each project shipping
   platform agent data applies `module-platform-provider`.
+- Every repository in the settings' `dependencyResolutionManagement` and `pluginManagement`, except Maven Central
+  and the Gradle Plugin Portal, names the groups it serves in a Gradle `content { }` filter, because Gradle asks every
+  repository that admits a module and fails when one of them fails. A repository a plugin adds is filtered through
+  that plugin's hook (the IntelliJ Platform repositories) or by its name where it offers none
+  (`net.neoforged.moddev.repositories`' `NeoForged Releases`).
 - Segments check their linkage against the locked `[[release.artifact]]` closures that workers download, not the
   release module's dependency graph; worker tests run on the same closures through the `test-library-closures`
   convention. Linkage belongs to Toolkit's linkage library (`me.whereareiam.toolkit:linkage`, catalog
