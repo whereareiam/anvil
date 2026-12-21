@@ -1,36 +1,27 @@
 package me.whereareiam.anvil.runner;
 
-
-import me.whereareiam.anvil.api.model.PresentationMetadata;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
+import me.whereareiam.anvil.api.type.ProcessState;
 import me.whereareiam.anvil.runner.extension.ToolingExtensionRegistry;
-import me.whereareiam.anvil.runner.scenario.DisplayNameResolver;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
-import me.whereareiam.anvil.runner.session.SessionConsole;
+import me.whereareiam.anvil.runner.session.ScenarioRun;
+import me.whereareiam.anvil.runner.session.SessionProjection;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.LogEvent;
-import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionRequest;
 import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import me.whereareiam.anvil.tooling.extension.api.ToolingRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.UUID;
-import java.util.concurrent.CancellationException;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -42,15 +33,12 @@ import java.util.stream.Stream;
  */
 public final class RunnerSession implements ToolingSession {
 
-	private final Supplier<ScenarioEngine> engineFactory;
 	private final ToolingRegistry extensions;
-	private @Nullable ScenarioEngine engine;
 	private final ScenarioRepository scenarios;
 	private final ReentrantLock lifecycle = new ReentrantLock();
-	private volatile SessionSnapshot latest = SessionSnapshot.builder().state(SessionState.IDLE).build();
-	private @Nullable ScenarioContext context;
+	private final SessionProjection projection;
+	private final ScenarioRun run;
 	private boolean closed;
-	private final SessionConsole consoleOutput;
 
 	/**
 	 * Retains a lazy engine factory and definitions previously evaluated on the consumer classpath.
@@ -91,10 +79,10 @@ public final class RunnerSession implements ToolingSession {
 			@NotNull ScenarioRepository scenarios,
 			@NotNull ToolingRegistry extensions
 	) {
-		this.engineFactory = engineFactory;
 		this.scenarios = scenarios;
 		this.extensions = extensions;
-		this.consoleOutput = new SessionConsole(() -> latest.sessionId());
+		this.projection = new SessionProjection(extensions);
+		this.run = new ScenarioRun(engineFactory, projection);
 	}
 
 	@Override
@@ -109,36 +97,11 @@ public final class RunnerSession implements ToolingSession {
 			ensureOpen();
 			// The process only narrows the start; it never selects a scenario.
 			ScenarioRepository.Entry selected = scenarios.require(definition);
-			AnvilScenario scenario = selected.scenario();
-			if (process != null) requireDeclaredProcess(scenario, process);
-			stop();
-
-			Map<String, PresentationMetadata> labels = new LinkedHashMap<>();
-			Stream.concat(scenario.servers().stream(), scenario.proxies().stream())
-					.filter(component -> component.metadata() != null)
-					.forEach(component -> labels.put(component.name(), component.metadata()));
-			consoleOutput.beginRun(labels);
-			latest = SessionSnapshot.builder()
-					.sessionId(UUID.randomUUID().toString())
-					.definition(selected.definition())
-					.scenario(scenario.name())
-					.entrypoint(scenario.entrypoint())
-					.displayName(DisplayNameResolver.resolve(scenario.name(), scenario.metadata()))
-					.state(SessionState.STARTING)
-					.build();
-			CleanupFailures.reporting(this::startupFailed, () -> {
-				if (engine == null) engine = engineFactory.get();
-				ScenarioContext acquired = engine.prepare(scenario, consoleOutput::processCreated);
-				context = acquired;
-				CleanupFailures.undoing(() -> abandon(acquired), () -> {
-					if (process == null) acquired.start();
-					else acquired.processes().start(process);
-					latest = latest.toBuilder().state(SessionState.RUNNING).setupComplete(process == null).build();
-				});
-			});
+			if (process != null) requireDeclaredProcess(selected.scenario(), process);
+			run.start(selected, process);
 
 			// Projecting the snapshot is not part of the lifecycle; its failures must not finalize the environment.
-			refresh();
+			run.refresh();
 		} finally {
 			lifecycle.unlock();
 		}
@@ -148,7 +111,7 @@ public final class RunnerSession implements ToolingSession {
 	public void startAll() {
 		mutateProcesses(null, SessionState.STARTING, current -> {
 			current.start();
-			latest = latest.toBuilder().setupComplete(true).build();
+			projection.completeSetup();
 		});
 	}
 
@@ -167,13 +130,13 @@ public final class RunnerSession implements ToolingSession {
 		try {
 			ScenarioContext current = requireRunning();
 			if (process != null) requireDeclaredProcess(current.definition(), process);
-			latest = latest.toBuilder().state(progress).build();
-			abandoningOnFailure(current, () -> {
+			projection.state(progress);
+			run.abandoningOnFailure(current, () -> {
 				action.accept(current);
-				latest = latest.toBuilder().state(SessionState.RUNNING).build();
+				projection.state(SessionState.RUNNING);
 			});
 
-			refresh();
+			run.refresh();
 		} finally {
 			lifecycle.unlock();
 		}
@@ -187,10 +150,10 @@ public final class RunnerSession implements ToolingSession {
 
 	@Override
 	public @NotNull SessionSnapshot snapshot() {
-		if (!lifecycle.tryLock()) return latest.toBuilder().processes(consoleOutput.descriptors()).build();
+		if (!lifecycle.tryLock()) return projection.snapshot();
 		try {
-			refresh();
-			return latest.toBuilder().processes(consoleOutput.descriptors()).build();
+			run.refresh();
+			return projection.snapshot();
 		} finally {
 			lifecycle.unlock();
 		}
@@ -202,8 +165,7 @@ public final class RunnerSession implements ToolingSession {
 		lifecycle.lock();
 		try {
 			RunningProcess target = requireRunning().processes().get(process);
-			if (target.state() != me.whereareiam.anvil.api.type.ProcessState.READY)
-				throw new IllegalStateException("Process is not ready: " + process);
+			if (target.state() != ProcessState.READY) throw new IllegalStateException("Process is not ready: " + process);
 			target.console().sendCommand(command);
 		} finally {
 			lifecycle.unlock();
@@ -215,10 +177,10 @@ public final class RunnerSession implements ToolingSession {
 		lifecycle.lock();
 		try {
 			ScenarioContext current = requireRunning();
-			if (!request.sessionId().equals(latest.sessionId()))
+			if (!request.sessionId().equals(projection.latest().sessionId()))
 				throw new IllegalStateException("Action belongs to a different environment");
 			ActionResult result = extensions.invoke(current, request);
-			refresh();
+			run.refresh();
 			return result;
 		} finally {
 			lifecycle.unlock();
@@ -231,9 +193,9 @@ public final class RunnerSession implements ToolingSession {
 		try {
 			ScenarioContext current = requireRunning();
 			current.processes().get(process);
-			abandoningOnFailure(current, () -> current.processes().restart(process));
+			run.abandoningOnFailure(current, () -> current.processes().restart(process));
 
-			refresh();
+			run.refresh();
 		} finally {
 			lifecycle.unlock();
 		}
@@ -248,34 +210,18 @@ public final class RunnerSession implements ToolingSession {
 	 */
 	public @NotNull List<String> logs(@NotNull String process, int maximumLines) {
 		lifecycle.lock();
-		try { return consoleOutput.tail(process, maximumLines); }
+		try { return projection.console().tail(process, maximumLines); }
 		finally { lifecycle.unlock(); }
 	}
 
 	@Override
-	public @NotNull List<LogEvent> drainLogs() { return consoleOutput.drain(); }
+	public @NotNull List<LogEvent> drainLogs() { return projection.console().drain(); }
 
 	@Override
 	public void stop() {
 		lifecycle.lock();
 		try {
-			if (context == null) return;
-			ScenarioContext current = context;
-			latest = latest.toBuilder().state(SessionState.STOPPING).build();
-			try {
-				CleanupFailures.reporting(this::fail, () -> {
-					current.finish(latest.failure() == null);
-					latest = latest.toBuilder().state(latest.failure() == null ? SessionState.STOPPED : SessionState.FAILED)
-							.processes(latest.processes().stream()
-									.map(process -> process.toBuilder()
-											.state(me.whereareiam.anvil.tooling.api.type.ProcessState.STOPPED)
-											.build())
-									.toList())
-							.players(List.of()).actions(List.of()).observations(List.of()).build();
-				});
-			} finally {
-				context = null;
-			}
+			run.stop();
 		} finally {
 			lifecycle.unlock();
 		}
@@ -287,9 +233,7 @@ public final class RunnerSession implements ToolingSession {
 		try {
 			if (closed) return;
 			closed = true;
-			try (ScenarioEngine owned = engine) {
-				stop();
-			}
+			run.close();
 		} finally {
 			lifecycle.unlock();
 		}
@@ -297,65 +241,11 @@ public final class RunnerSession implements ToolingSession {
 
 	private ScenarioContext requireRunning() {
 		ensureOpen();
-		if (context == null || latest.state() != SessionState.RUNNING) throw new IllegalStateException("No scenario is ready for commands");
-		return context;
+		return run.running();
 	}
 
 	private void ensureOpen() {
 		if (closed) throw new IllegalStateException("Tooling session is closed");
-	}
-
-	private void refresh() {
-		if (context == null) return;
-		context.processes().all().forEach(consoleOutput::processCreated);
-		List<ProcessSnapshot> processes = consoleOutput.descriptors();
-		List<PlayerDescriptor> players = context.players().all().stream().map(player -> PlayerDescriptor.builder()
-				.name(player.name()).displayName(DisplayNameResolver.resolve(player.name(), player.metadata()))
-				.build()).toList();
-		latest = latest.toBuilder().processes(processes).players(players)
-				.actions(extensions.actions(context)).observations(extensions.observations(context)).build();
-		if (latest.state() == SessionState.RUNNING
-				&& processes.stream().anyMatch(process -> process.state() == me.whereareiam.anvil.tooling.api.type.ProcessState.FAILED))
-			latest = latest.toBuilder().state(SessionState.FAILED).failure("A scenario process failed; inspect retained logs.").build();
-	}
-
-	private void startupFailed(Throwable failure) {
-		if (cancelled(failure)) {
-			latest = latest.toBuilder().state(SessionState.STOPPED).failure(null).build();
-			return;
-		}
-		fail(failure);
-	}
-
-	/**
-	 * Runs work on the running scenario; when it fails, the session gives the scenario up as failed and records why.
-	 */
-	private void abandoningOnFailure(ScenarioContext current, Runnable work) {
-		CleanupFailures.reporting(this::startupFailed, () -> CleanupFailures.undoing(() -> abandon(current), work::run));
-	}
-
-	/**
-	 * Gives up a scenario whose work failed: the session forgets it and finishes it as failed.
-	 */
-	private void abandon(ScenarioContext failed) {
-		context = null;
-		failed.finish(false);
-	}
-
-	private static boolean cancelled(Throwable failure) {
-		boolean interrupted = false;
-		for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-			if (cause.getSuppressed().length != 0) return false;
-			if (cause instanceof InterruptedException || cause instanceof CancellationException) interrupted = true;
-		}
-
-		return interrupted;
-	}
-
-	private void fail(Throwable failure) {
-		StringWriter text = new StringWriter();
-		failure.printStackTrace(new PrintWriter(text));
-		latest = latest.toBuilder().state(SessionState.FAILED).failure(text.toString()).build();
 	}
 
 	private static void validateText(String text) {
