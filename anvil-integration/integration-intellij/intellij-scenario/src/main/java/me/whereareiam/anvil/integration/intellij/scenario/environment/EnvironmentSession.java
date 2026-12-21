@@ -2,68 +2,60 @@ package me.whereareiam.anvil.integration.intellij.scenario.environment;
 
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
-import com.intellij.util.concurrency.annotations.RequiresEdt;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-
+import lombok.AccessLevel;
 import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLog;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
-import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessState;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 /**
  * Stable handle for one scenario execution and its output, retained after the environment stops.
  * <p>
- * The session is bound to one tooling launch for its whole life. Disposing it releases its output and requests
- * cleanup while its environment is still active; a newer session is never affected.
+ * The session is bound to one tooling launch for its whole life. {@link #getState()} says what is possible now and
+ * {@link #getCommands()} asks for it. Disposing the session releases its output and requests cleanup while its
+ * environment is still active; a newer session is never affected.
  */
+@Getter
 public final class EnvironmentSession implements Disposable {
-	private final @NotNull EnvironmentExecution execution;
-	private final @NotNull Runnable onDispose;
-	private final Map<ActionScope, Map<String, String>> actionDrafts = new HashMap<>();
-	private final @NotNull SessionLog log = new SessionLog();
-	private final ChangeListeners listeners = new ChangeListeners();
+	/**
+	 * Stable IDE identity, allocated before preparation starts.
+	 */
+	private final @NotNull String id = UUID.randomUUID().toString();
 
 	/**
 	 * The IntelliJ project that owns this session.
 	 */
-	@Getter
 	private final @NotNull Project ideProject;
 
 	/**
-	 * The scenario source this session was prepared from.
+	 * Retained preparation, process, and cleanup output.
 	 */
-	@Getter
-	private final @NotNull ScenarioSource source;
+	private final @NotNull SessionLog log = new SessionLog();
 
 	/**
-	 * Stable IDE identity, allocated before preparation starts.
+	 * What can be asked of the running environment.
 	 */
-	@Getter
-	private final @NotNull String id = UUID.randomUUID().toString();
+	private final @NotNull EnvironmentCommands commands;
 
 	/**
-	 * The selected scenario, enriched once a cold launch has loaded the source's scenarios.
+	 * Action inputs entered and not sent yet.
 	 */
-	@Getter
-	private volatile @NotNull ScenarioDescriptor scenario;
+	private final @NotNull ActionDrafts drafts = new ActionDrafts();
 
-	private volatile boolean rebuilding;
+	@Getter(AccessLevel.PACKAGE)
+	private final @NotNull EnvironmentExecution execution;
+
+	@Getter(AccessLevel.NONE)
+	private final @NotNull ChangeListeners listeners = new ChangeListeners();
+
+	@Getter(AccessLevel.NONE)
 	private volatile boolean disposed;
 
 	EnvironmentSession(
@@ -71,21 +63,14 @@ public final class EnvironmentSession implements Disposable {
 			@NotNull ToolingLaunch launch,
 			@NotNull ScenarioDescriptor scenario,
 			@Nullable String process,
-			@NotNull Runnable onDispose,
 			@NotNull Runnable onChange
 	) {
 		this.ideProject = ideProject;
-		this.source = launch.source();
-		this.scenario = scenario;
-		this.onDispose = onDispose;
 		execution = new EnvironmentExecution(launch, scenario, process, log, () -> {
 			changed();
 			onChange.run();
-		}, this::scenario);
-	}
-
-	boolean isDisposed() {
-		return disposed;
+		});
+		commands = new EnvironmentCommands(launch, execution, log, this::changed);
 	}
 
 	void start() {
@@ -94,24 +79,32 @@ public final class EnvironmentSession implements Disposable {
 	}
 
 	/**
-	 * Returns retained preparation, process, and cleanup output.
+	 * Returns the scenario source this session was prepared from.
 	 */
-	public @NotNull SessionLog getLog() {
-		return log;
+	public @NotNull ScenarioSource getSource() {
+		return execution.source();
 	}
 
 	/**
-	 * Returns the latest lifecycle and target snapshot, retained after completion.
+	 * Returns the selected scenario, enriched once a cold launch has loaded the source's scenarios.
 	 */
-	public @NotNull SessionSnapshot getSnapshot() {
-		return execution.snapshot();
+	public @NotNull ScenarioDescriptor getScenario() {
+		return execution.getScenario();
 	}
 
 	/**
-	 * Returns the overall status of the environment, its processes, and its setup.
+	 * Returns the environment's current state, retained after completion.
 	 */
-	public @NotNull Status getStatus() {
-		return Status.of(scenario, execution.snapshot());
+	public @NotNull EnvironmentState getState() {
+		// Read before the snapshot: an environment ends after its last snapshot, so an active state is never too late.
+		boolean active = execution.isActive();
+
+		return EnvironmentState.builder()
+				.scenario(execution.getScenario())
+				.snapshot(execution.getSnapshot())
+				.active(active)
+				.rebuilding(commands.isRebuilding())
+				.build();
 	}
 
 	/**
@@ -125,190 +118,7 @@ public final class EnvironmentSession implements Disposable {
 	 * Reports whether this session executes the given scenario of the given source.
 	 */
 	public boolean runs(@NotNull ScenarioSource source, @NotNull ScenarioDescriptor scenario) {
-		return this.source.getId().equals(source.getId()) && this.scenario.definition().equals(scenario.definition());
-	}
-
-	/**
-	 * Reports whether starting the whole scenario has work left: setup, or a process that is not ready.
-	 */
-	public boolean canStartAll() {
-		SessionSnapshot snapshot = execution.snapshot();
-		if (!isActive() || snapshot.state() != SessionState.RUNNING) return false;
-
-		return !snapshot.setupComplete() || scenario.processes().stream().anyMatch(definition ->
-				snapshot.processes().stream().noneMatch(process ->
-						process.name().equals(definition.name()) && process.state() == ProcessState.READY));
-	}
-
-	/**
-	 * Reports whether a declared process can be started from its current state.
-	 */
-	public boolean canStartProcess(@NotNull String process) {
-		SessionSnapshot snapshot = execution.snapshot();
-		if (!isActive() || snapshot.state() != SessionState.RUNNING) return false;
-
-		ProcessSnapshot live = process(process);
-		return live == null || live.state() == ProcessState.CREATED || live.state() == ProcessState.STOPPED
-				|| live.state() == ProcessState.FAILED;
-	}
-
-	/**
-	 * Reports whether this running environment can start the whole scenario's remaining work, or one process.
-	 *
-	 * @param process declared process name, or null for the whole scenario
-	 * @return whether starting is possible, with the reason when it is not
-	 */
-	public @NotNull Availability availability(@Nullable String process) {
-		String name = "“" + scenario.displayName() + "”";
-		if (!isActive()) return Availability.unavailable(name + " has ended");
-
-		SessionState state = execution.snapshot().state();
-		if (state == SessionState.STARTING) return Availability.unavailable(name + " is starting");
-		if (state != SessionState.RUNNING) return Availability.unavailable(name + " is stopping");
-		if (process == null) return canStartAll() ? Availability.AVAILABLE : Availability.unavailable(name + " is already running");
-
-		return canStartProcess(process) ? Availability.AVAILABLE : Availability.unavailable("This process is already running");
-	}
-
-	/**
-	 * Reports whether a process is ready, so it can be stopped, restarted, or sent commands.
-	 */
-	public boolean isReady(@NotNull String process) {
-		ProcessSnapshot live = process(process);
-		return isActive() && execution.snapshot().state() == SessionState.RUNNING
-				&& live != null && live.state() == ProcessState.READY;
-	}
-
-	/**
-	 * Reports whether the environment can be stopped: it is preparing, starting, or running.
-	 */
-	public boolean canStop() {
-		SessionState state = execution.snapshot().state();
-		return isActive() && (state == SessionState.STARTING || state == SessionState.RUNNING);
-	}
-
-	/**
-	 * Returns the latest snapshot of one process, or null before it is created.
-	 */
-	public @Nullable ProcessSnapshot process(@NotNull String name) {
-		return execution.snapshot().processes().stream().filter(process -> process.name().equals(name)).findFirst().orElse(null);
-	}
-
-	/**
-	 * Starts the remaining processes and the scenario setup.
-	 *
-	 * @return whether the transport accepted the request, without waiting for execution
-	 */
-	public @NotNull CompletableFuture<Boolean> startAll() {
-		return disposed ? CompletableFuture.completedFuture(false) : execution.startAll();
-	}
-
-	/**
-	 * Starts a process and its dependencies.
-	 *
-	 * @param process declared process name
-	 * @return whether the transport accepted the request, without waiting for execution
-	 */
-	public @NotNull CompletableFuture<Boolean> startProcess(@NotNull String process) {
-		return disposed ? CompletableFuture.completedFuture(false) : execution.startProcess(process);
-	}
-
-	/**
-	 * Stops one process while keeping the environment.
-	 *
-	 * @param process declared process name
-	 * @return whether the transport accepted the request, without waiting for execution
-	 */
-	public @NotNull CompletableFuture<Boolean> stopProcess(@NotNull String process) {
-		return disposed ? CompletableFuture.completedFuture(false) : execution.stopProcess(process);
-	}
-
-	/**
-	 * Restarts one process with its retained workspace.
-	 *
-	 * @param process declared process name
-	 * @return whether the transport accepted the request, without waiting for execution
-	 */
-	public @NotNull CompletableFuture<Boolean> restartProcess(@NotNull String process) {
-		return disposed ? CompletableFuture.completedFuture(false) : execution.restartProcess(process);
-	}
-
-	/**
-	 * Rebuilds the project's artifacts, then restarts one process, which installs its assets again from the
-	 * rebuilt files. Only one rebuild runs at a time.
-	 *
-	 * @param process declared process name
-	 * @return whether the transport accepted the restart; completes exceptionally when the rebuild failed
-	 */
-	public @NotNull CompletableFuture<Boolean> rebuildAndRestart(@NotNull String process) {
-		if (disposed) return CompletableFuture.completedFuture(false);
-		if (rebuilding) return CompletableFuture.failedFuture(new IllegalStateException("The project is already being rebuilt."));
-
-		rebuilding = true;
-		changed();
-		return execution.rebuild()
-				.whenComplete((ignored, failure) -> {
-					rebuilding = false;
-					changed();
-				})
-				.thenCompose(ignored -> restartProcess(process));
-	}
-
-	/**
-	 * Reports whether a {@link #rebuildAndRestart rebuild} is running.
-	 */
-	public boolean isRebuilding() {
-		return rebuilding;
-	}
-
-	/**
-	 * Submits text to a process console.
-	 *
-	 * @param process declared process name
-	 * @param text console command
-	 * @return whether the transport accepted the request; this does not confirm execution in the game
-	 */
-	public @NotNull CompletableFuture<Boolean> console(@NotNull String process, @NotNull String text) {
-		return disposed ? CompletableFuture.completedFuture(false) : execution.console(process, text);
-	}
-
-	/**
-	 * Invokes a contributed action and awaits its result.
-	 *
-	 * @param action selected descriptor; the runtime checks its availability again
-	 * @param arguments entered values
-	 * @return completed outcome, or a transport or validation failure
-	 */
-	public @NotNull CompletableFuture<ActionResult> invoke(
-			@NotNull ActionDescriptor action,
-			@NotNull Map<String, String> arguments
-	) {
-		return disposed
-				? CompletableFuture.failedFuture(new IllegalStateException("The environment is closed."))
-				: execution.invoke(action, arguments);
-	}
-
-	/**
-	 * Returns the unsent values retained for one action and target.
-	 */
-	@RequiresEdt
-	public @NotNull Map<String, String> actionDraft(@NotNull ActionDescriptor action) {
-		return actionDrafts.getOrDefault(new ActionScope(action.definition().id(), action.target()), Map.of());
-	}
-
-	/**
-	 * Retains unsent values of non-sensitive inputs for as long as this session is open.
-	 */
-	@RequiresEdt
-	public void actionDraft(@NotNull ActionDescriptor action, @NotNull Map<String, String> values) {
-		if (disposed) return;
-
-		Map<String, String> safe = new HashMap<>();
-		action.definition().inputs().forEach(input -> {
-			if (!input.sensitive() && values.containsKey(input.name()))
-				safe.put(input.name(), values.get(input.name()));
-		});
-		actionDrafts.put(new ActionScope(action.definition().id(), action.target()), Map.copyOf(safe));
+		return getSource().getId().equals(source.getId()) && getScenario().definition().equals(scenario.definition());
 	}
 
 	/**
@@ -325,21 +135,6 @@ public final class EnvironmentSession implements Disposable {
 		listeners.add(listener, subscriber);
 	}
 
-	void update(@NotNull SessionSnapshot snapshot) {
-		execution.update(snapshot);
-	}
-
-	void scenario(@NotNull ScenarioDescriptor scenario) {
-		if (this.scenario.equals(scenario)) return;
-
-		this.scenario = scenario;
-		changed();
-	}
-
-	void finished(int exitCode) {
-		execution.finish(exitCode);
-	}
-
 	private void changed() {
 		if (disposed || ideProject.isDisposed()) return;
 
@@ -353,99 +148,8 @@ public final class EnvironmentSession implements Disposable {
 	public synchronized void dispose() {
 		disposed = true;
 		listeners.clear();
-		actionDrafts.clear();
+		drafts.close();
 		stop();
-		onDispose.run();
 		log.releaseHistory();
-	}
-
-	private record ActionScope(String id, ActionTarget target) {}
-
-	/**
-	 * Whether a scenario or process can run now.
-	 *
-	 * @param reason why it cannot run, as a short sentence without a final period; null when it can
-	 */
-	public record Availability(boolean available, @Nullable String reason) {
-		/**
-		 * Running is possible.
-		 */
-		public static final Availability AVAILABLE = new Availability(true, null);
-
-		/**
-		 * Running is not possible, for the given reason.
-		 */
-		public static @NotNull Availability unavailable(@NotNull String reason) {
-			return new Availability(false, reason);
-		}
-	}
-
-	/**
-	 * Overall status of an environment, its processes, and its setup. A running session may still have stopped
-	 * processes or pending setup.
-	 */
-	public enum Status {
-		/**
-		 * No environment has been started.
-		 */
-		NOT_STARTED,
-		/**
-		 * The session or one of its processes is starting.
-		 */
-		STARTING,
-		/**
-		 * The session is available but no process is ready.
-		 */
-		READY_TO_START,
-		/**
-		 * At least one, but not every process is ready.
-		 */
-		PARTIALLY_RUNNING,
-		/**
-		 * Every process is ready while scenario setup is still pending.
-		 */
-		SETUP_PENDING,
-		/**
-		 * The environment is ready for interaction.
-		 */
-		RUNNING,
-		/**
-		 * The environment is releasing its resources.
-		 */
-		STOPPING,
-		/**
-		 * Cleanup completed.
-		 */
-		STOPPED,
-		/**
-		 * Startup or cleanup failed.
-		 */
-		FAILED;
-
-		/**
-		 * Derives the status from a scenario's declaration and its latest snapshot.
-		 */
-		public static @NotNull Status of(@NotNull ScenarioDescriptor scenario, @NotNull SessionSnapshot snapshot) {
-			switch (snapshot.state()) {
-				case IDLE: return NOT_STARTED;
-				case STARTING: return STARTING;
-				case STOPPING: return STOPPING;
-				case STOPPED: return STOPPED;
-				case FAILED: return FAILED;
-				case RUNNING: break;
-			}
-
-			List<ProcessSnapshot> processes = snapshot.processes();
-			if (processes.stream().anyMatch(process -> process.state() == ProcessState.FAILED)) return FAILED;
-			if (processes.stream().anyMatch(process -> process.state() == ProcessState.STOPPING)) return STOPPING;
-			if (processes.stream().anyMatch(process -> process.state() == ProcessState.STARTING)) return STARTING;
-
-			long ready = processes.stream().filter(process -> process.state() == ProcessState.READY).count();
-			if (ready == 0) return READY_TO_START;
-			if (ready < Math.max(scenario.processes().size(), processes.size())) return PARTIALLY_RUNNING;
-			if (scenario.setupAvailable() && !snapshot.setupComplete()) return SETUP_PENDING;
-
-			return RUNNING;
-		}
 	}
 }

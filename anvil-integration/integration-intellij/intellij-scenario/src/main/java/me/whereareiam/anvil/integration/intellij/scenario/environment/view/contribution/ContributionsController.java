@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.ui.components.JBLabel;
 
 import java.util.Arrays;
@@ -16,7 +17,6 @@ import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDescriptor;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,7 +58,8 @@ final class ContributionsController {
 		Set<ActionTarget> targets = new HashSet<>(Arrays.asList(additional));
 		if (target != null) targets.add(target);
 
-		SessionSnapshot snapshot = session.getSnapshot();
+		EnvironmentState state = session.getState();
+		SessionSnapshot snapshot = state.getSnapshot();
 		view.setMultipleScopes(targets.size() > 1);
 		List<ActionDescriptor> currentActions =
 				snapshot.actions().stream()
@@ -72,7 +73,7 @@ final class ContributionsController {
 		updateActions(currentActions);
 		updateObservations(currentObservations);
 		updateVisibility(!currentActions.isEmpty() || !currentObservations.isEmpty(), !currentActions.isEmpty());
-		updateAvailability(snapshot);
+		updateAvailability(state);
 	}
 
 	private void updateVisibility(boolean contributionsVisible, boolean actionControlsVisible) {
@@ -128,14 +129,12 @@ final class ContributionsController {
 	}
 
 	private void updateAvailability() {
-		updateAvailability(session.getSnapshot());
+		updateAvailability(session.getState());
 	}
 
-	private void updateAvailability(@NotNull SessionSnapshot snapshot) {
+	private void updateAvailability(@NotNull EnvironmentState state) {
 		ActionDescriptor action = (ActionDescriptor) actions.getSelectedItem();
-		boolean active = session.isActive()
-				&& snapshot.sessionId() != null
-				&& snapshot.state() == SessionState.RUNNING;
+		boolean active = state.isRunning() && state.getSnapshot().sessionId() != null;
 
 		invoke.setEnabled(active && action != null && action.availability().enabled());
 		String reason = action == null || action.availability().enabled()

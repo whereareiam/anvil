@@ -86,7 +86,7 @@ class CommandInput(
 		val pending = PendingSubmission(submittedScope, submitted.revision, submitted.text)
 		if (!pendingSubmissions.add(pending)) return
 
-		session.console(submittedScope.target, submitted.text).whenComplete { accepted, failure ->
+		session.commands.console(submittedScope.target, submitted.text).whenComplete { accepted, failure ->
 			ApplicationManager.getApplication().invokeLater({
 				pendingSubmissions.remove(pending)
 				if (failure != null || accepted != true || session.ideProject.isDisposed) return@invokeLater

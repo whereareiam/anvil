@@ -57,7 +57,7 @@ public class EnvironmentSessionFixture {
 			boolean notifyPresentation) {
 		EnvironmentSession run =
 				new EnvironmentSession(
-						project, new ToolingLaunch(source, LaunchRun.Inputs.of(project), ProcessBuilder::start), scenario, null, () -> {}, () -> {});
+						project, new ToolingLaunch(source, LaunchRun.Inputs.of(project), ProcessBuilder::start), scenario, null, () -> {});
 		Disposer.register(owner, run);
 		var presentation = new ConsolePresentation(project, run.getLog(), run::stop, run);
 		synchronized (PRESENTATIONS) {
@@ -103,20 +103,13 @@ public class EnvironmentSessionFixture {
 		throw new AssertionError("Missing actual ConsoleView attributes for " + marker);
 	}
 
-	/**
-	 * Reports whether the retained handle was disposed, for example by closing its tab.
-	 */
-	public static boolean disposed(@NotNull EnvironmentSession session) {
-		return session.isDisposed();
-	}
-
 	public static void update(
 			@NotNull EnvironmentSession run, @NotNull SessionSnapshot snapshot) {
-		run.update(snapshot);
+		run.getExecution().update(snapshot);
 	}
 
 	public static void scenario(@NotNull EnvironmentSession run, @NotNull ScenarioDescriptor scenario) {
-		run.scenario(scenario);
+		run.getExecution().enrich(scenario);
 	}
 
 	public static void append(
@@ -140,6 +133,6 @@ public class EnvironmentSessionFixture {
 	}
 
 	public static void finish(@NotNull EnvironmentSession run, int exitCode) {
-		run.finished(exitCode);
+		run.getExecution().finish(exitCode);
 	}
 }

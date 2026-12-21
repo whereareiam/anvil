@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.console;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.ui.components.JBList;
 
 import java.util.LinkedHashMap;
@@ -19,8 +20,6 @@ import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessRole;
-import me.whereareiam.anvil.tooling.api.type.ProcessState;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,15 +71,15 @@ public final class ConsoleController {
 	}
 
 	public void update() {
-		ScenarioDescriptor scenario = session.getScenario();
-		SessionSnapshot snapshot = session.getSnapshot();
-		Map<String, ProcessChoice> choicesByName = processChoices(scenario, snapshot);
+		EnvironmentState state = session.getState();
+		SessionSnapshot snapshot = state.getSnapshot();
+		Map<String, ProcessChoice> choicesByName = processChoices(state.getScenario(), snapshot);
 		liveProcesses = liveProcesses(snapshot);
 		List<ProcessChoice> choices = List.copyOf(choicesByName.values());
 		if (!choices.equals(displayedChoices)) refreshChoices(choicesByName, choices);
 
 		sources.repaint();
-		updateControls(snapshot);
+		updateControls(state);
 	}
 
 	private static @NotNull Map<String, ProcessChoice> processChoices(
@@ -154,18 +153,15 @@ public final class ConsoleController {
 	}
 
 	private void updateControls() {
-		updateControls(session.getSnapshot());
+		updateControls(session.getState());
 	}
 
-	private void updateControls(@NotNull SessionSnapshot snapshot) {
+	private void updateControls(@NotNull EnvironmentState state) {
 		ProcessChoice selected = selectedTarget();
 		String selectedName = selected == null ? null : selected.name();
 		command.scope(selectedName, "console");
-		ProcessSnapshot process = selectedName == null ? null : session.process(selectedName);
-		boolean available = session.isActive()
-				&& snapshot.state() == SessionState.RUNNING
-				&& process != null
-				&& process.state() == ProcessState.READY;
+		ProcessSnapshot process = selectedName == null ? null : state.process(selectedName);
+		boolean available = selectedName != null && state.isReady(selectedName);
 
 		command.setEnabled(available);
 		send.setEnabled(available);
@@ -175,7 +171,7 @@ public final class ConsoleController {
 				: selected.displayName()
 				+ " · "
 				+ StatusPresentation.processDescription(
-				process == null ? null : process.state(), snapshot.state()));
+				process == null ? null : process.state(), state.getSnapshot().state()));
 	}
 
 	private @Nullable ProcessChoice selectedTarget() {
@@ -183,8 +179,7 @@ public final class ConsoleController {
 	}
 
 	private void send() {
-		SessionSnapshot snapshot = session.getSnapshot();
-		updateControls(snapshot);
+		updateControls();
 		ProcessChoice selected = selectedTarget();
 		if (!send.isEnabled()
 				|| selected == null

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.openapi.actionSystem.ActionToolbar;
 import com.intellij.openapi.project.Project;
 import com.intellij.ui.treeStructure.Tree;
@@ -114,7 +115,7 @@ final class OverviewController {
 
 	void update() {
 		ScenarioDescriptor scenario = session.getScenario();
-		SessionSnapshot snapshot = session.getSnapshot();
+		SessionSnapshot snapshot = session.getState().getSnapshot();
 		SessionSnapshot presentationSnapshot = snapshotForTree(snapshot);
 		if (!scenario.equals(shownScenario) || !presentationSnapshot.equals(shownSnapshot)) {
 			shownScenario = scenario;
@@ -178,7 +179,7 @@ final class OverviewController {
 			@NotNull ScenarioDescriptor scenario,
 			@NotNull SessionSnapshot snapshot
 	) {
-		EnvironmentSession.Status state = session.getStatus();
+		EnvironmentStatus state = session.getState().getStatus();
 		return new ScenarioItem(
 				scenario.displayName(),
 				state,
@@ -209,7 +210,7 @@ final class OverviewController {
 
 	private void updateSelection() {
 		ScenarioDescriptor scenario = session.getScenario();
-		SessionSnapshot snapshot = session.getSnapshot();
+		SessionSnapshot snapshot = session.getState().getSnapshot();
 		updateSelection(scenario, snapshot, snapshotForTree(snapshot));
 	}
 
@@ -240,7 +241,7 @@ final class OverviewController {
 			@Nullable ProcessItem selected
 	) {
 		if (selected == null) {
-			details.showEnvironment(scenario, presentationSnapshot, session.getStatus());
+			details.showEnvironment(scenario, presentationSnapshot, session.getState().getStatus());
 			return;
 		}
 		if (selected.definition() != null) {
@@ -299,7 +300,7 @@ final class OverviewController {
 
 	record ScenarioItem(
 			@NotNull String name,
-			@NotNull EnvironmentSession.Status status,
+			@NotNull EnvironmentStatus status,
 			@NotNull String description
 	) {
 	}

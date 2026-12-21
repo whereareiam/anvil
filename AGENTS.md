@@ -851,7 +851,7 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
 - Every entry point that runs a scenario goes through `EnvironmentLifecycle`: the catalog, the editor
   gutter (`ScenarioLineMarker` with `ScenarioConfigurationProducer`), run configurations, and environment
   tabs, which act on their own `EnvironmentSession` when it already runs the scenario. `availability`
-  returns an `EnvironmentSession.Availability` whose reason the action shows; `run` applies the same rule.
+  returns an `Availability` whose reason the action shows; `run` applies the same rule.
   A failed request or a failed environment out of view becomes a notification in the `Anvil` group, never a
   replacement of the catalog.
 - The console classifies output with `console.ConsoleLevel`: a line's declared level, its continuation lines
@@ -861,12 +861,13 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
 - `intellij-scenario` groups packages by what they own, with a `view` subpackage for Swing screens:
   `tooling` (`ToolingHost`, `ToolingLaunch`, `tooling.process`, and `tooling.protocol`), `catalog`
   (`ScenarioCatalog`, `catalog.source.SourceDiscovery` with `ImportRefreshPolicy`, `catalog.view` with the
-  tree), `environment` (`EnvironmentLifecycle`, `EnvironmentSession`, `EnvironmentExecution`, and the tab
+  tree), `environment` (`EnvironmentLifecycle`, `EnvironmentSession`, its `EnvironmentState` and `EnvironmentCommands`, and the tab
   pages in `environment.view`), `action`, `editor`, `runconfiguration`, `log`, `console`, `navigation`,
   `settings`, and `window` (tool-window factory, `ToolWindowController`, `ScenarioPresentation`, shared
   components). Concrete project and application services are light services (`@Service`); only shared
-  contracts are interfaces. Types another package family needs are nested in their owner:
-  `ScenarioCatalog.Snapshot`/`State`, `SourceDiscovery.Snapshot`/`State`, `EnvironmentSession.Status`,
+  contracts are interfaces. Values and closed types another package family needs live in their area's `model` and
+  `type` packages, such as `environment.model.EnvironmentState` and `environment.type.EnvironmentStatus`; a small
+  one is nested in its owner: `ScenarioCatalog.Snapshot`/`State`, `SourceDiscovery.Snapshot`/`State`,
   `CommandHistory.Scope`, `ScenarioSettings.Values`/`Section`/`History`.
 - `ToolingHost` arbitrates reuse, reservation, and replacement of the project's one tooling launch, and
   `ToolingLaunch` is one launch's door: it orders the steps, and decides what a stop or a failure does.
@@ -879,9 +880,10 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   discovery only when asked; listener failures cannot skip resource release or pending-future completion.
   A replacement waits for the previous launch's cleanup. `ToolingLaunch.rebuild` reruns the source's preparation
   beside a ready runner so its artifacts are rebuilt, and `ToolingConnection` owns that one rebuild process
-  and terminates it on stop; `EnvironmentSession.rebuildAndRestart` restarts the process only after the
+  and terminates it on stop; `EnvironmentCommands.rebuildAndRestart` restarts the process only after the
   build succeeded. An `EnvironmentSession` stays bound to its
-  execution; commands never look up a replacement through a project service. `SourceDiscovery`, once
+  execution: `getState()` is one moment of it, which a view that asks several questions reads once, and
+  `getCommands()` sends requests; commands never look up a replacement through a project service. `SourceDiscovery`, once
   initialized, observes the project independently of open views, and reloads wait for environment cleanup.
 - `ToolingClient` owns handshake, ordered request submission, response correlation, and pending-result
   completion on closure or failure. `ToolingMessageCodec` owns typed JSON binding and version checks over the

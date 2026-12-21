@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.build.BuildContentManager;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.Disposable;
@@ -195,10 +196,11 @@ final class CatalogController implements Disposable {
 			return;
 		}
 
+		EnvironmentState state = execution == null ? null : execution.getState();
 		view.showExecution(
-				execution == null ? null : execution.getScenario(),
-				execution == null ? null : execution.getSnapshot(),
-				execution == null ? null : execution.getStatus());
+				state == null ? null : state.getScenario(),
+				state == null ? null : state.getSnapshot(),
+				state == null ? null : state.getStatus());
 		selectionChanged();
 	}
 
@@ -219,10 +221,11 @@ final class CatalogController implements Disposable {
 			return;
 		}
 
-		ScenarioDescriptor scenario = execution.getScenario();
-		var snapshot = execution.getSnapshot();
+		EnvironmentState state = execution.getState();
+		ScenarioDescriptor scenario = state.getScenario();
+		var snapshot = state.getSnapshot();
 		if (process == null) {
-			view.details.showEnvironment(scenario, snapshot, execution.getStatus());
+			view.details.showEnvironment(scenario, snapshot, state.getStatus());
 			return;
 		}
 
@@ -235,7 +238,7 @@ final class CatalogController implements Disposable {
 			return;
 		}
 
-		view.details.showProcess(scenario, current, execution.process(current.name()), snapshot.state());
+		view.details.showProcess(scenario, current, state.process(current.name()), snapshot.state());
 	}
 
 	private void showDeclaration(@NotNull ScenarioDescriptor scenario, @Nullable ProcessDefinition process) {

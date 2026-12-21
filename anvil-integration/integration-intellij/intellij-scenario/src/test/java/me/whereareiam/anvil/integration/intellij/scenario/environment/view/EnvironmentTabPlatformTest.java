@@ -160,7 +160,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		String selected = text.getSelectedText();
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
+				run.getState().getSnapshot().toBuilder()
 						.observations(
 								List.of(
 										ObservationDescriptor.builder()
@@ -186,7 +186,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSessionFixture.append(run, "paper", "Alice registered\n", false);
 		EnvironmentSessionFixture.append(run, "proxy", "Proxy transfer complete\n", false);
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.STOPPED).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		EnvironmentSessionFixture.finish(run, 0);
 		UIUtil.dispatchAllInvocationEvents();
 		assertTrue(SwingTestSupport.text(panel).contains("Pinned Paper distribution"));
@@ -227,7 +227,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		assertTrue(SwingTestSupport.button(players, "Open action…").isEnabled());
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
+				run.getState().getSnapshot().toBuilder()
 						.players(List.of())
 						.actions(List.of())
 						.observations(List.of())
@@ -246,15 +246,15 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession run = createRun();
 		EnvironmentTab panel = panel(run);
 		JTree tree = SwingTestSupport.find(panel, JTree.class);
-		SessionSnapshot ready = run.getSnapshot();
+		SessionSnapshot ready = run.getState().getSnapshot();
 		tree.expandRow(0);
 		tree.setSelectionRow(1);
 		assertFalse(SwingTestSupport.actionEnabled(panel, "Start Server"));
 		assertTrue(SwingTestSupport.actionEnabled(panel, "Stop Server"));
 		assertTrue(SwingTestSupport.actionEnabled(panel, "Restart Server"));
-		var stopped = run.getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
+		var stopped = run.getState().getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().processes(List.of(stopped)).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().processes(List.of(stopped)).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertTrue(SwingTestSupport.actionEnabled(panel, "Start Server"));
 		assertFalse(SwingTestSupport.actionEnabled(panel, "Stop Server"));
@@ -262,7 +262,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		tree.setSelectionRow(0);
 		assertTrue(SwingTestSupport.actionEnabled(panel, "Run Scenario"));
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().setupComplete(true).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().setupComplete(true).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertTrue(
 				"Start scenario must restart remaining components without repeating setup",
@@ -293,9 +293,9 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession run = createRun();
 		EnvironmentTab panel = panel(run);
 		JTree tree = SwingTestSupport.find(panel, JTree.class);
-		var onlyServer = run.getSnapshot().processes().getFirst();
+		var onlyServer = run.getState().getSnapshot().processes().getFirst();
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().processes(List.of(onlyServer)).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().processes(List.of(onlyServer)).build());
 		UIUtil.dispatchAllInvocationEvents();
 		tree.setSelectionRow(0);
 		assertTrue(
@@ -309,7 +309,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		tree.setSelectionRow(0);
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
+				run.getState().getSnapshot().toBuilder()
 						.processes(List.of(onlyServer.toBuilder().state(ProcessState.STOPPED).build()))
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
@@ -317,11 +317,11 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 				"Stopping the root must still release prepared workspaces and other owned resources",
 				SwingTestSupport.actionEnabled(panel, "Stop \u201cPlayer registration\u201d"));
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.STOPPING).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.STOPPING).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertFalse(SwingTestSupport.actionEnabled(panel, "Stop \u201cPlayer registration\u201d"));
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.STOPPED).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		EnvironmentSessionFixture.finish(run, 0);
 		UIUtil.dispatchAllInvocationEvents();
 		assertFalse(SwingTestSupport.actionEnabled(panel, "Stop \u201cPlayer registration\u201d"));
@@ -411,8 +411,8 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession run = createRun();
 
 				EnvironmentSessionFixture.update(run,
-				run.getSnapshot().toBuilder()
-						.processes(List.of(run.getSnapshot().processes().getFirst()))
+				run.getState().getSnapshot().toBuilder()
+						.processes(List.of(run.getState().getSnapshot().processes().getFirst()))
 						.build());
 		EnvironmentTab panel = panel(run);
 		int narrow = widthWithoutLabelRoom(panel);
@@ -429,7 +429,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 				assertNotNull(badge.getIcon());
 			}
 
-				EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().state(SessionState.STOPPED).build());
+				EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		UIUtil.dispatchAllInvocationEvents();
 		var badge = SwingTestSupport.find(panel, StatusBadge.class);
 		assertEquals("Stopped", badge.getAccessibleContext().getAccessibleName());

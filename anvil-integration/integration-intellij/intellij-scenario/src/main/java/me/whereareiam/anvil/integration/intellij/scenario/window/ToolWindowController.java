@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
@@ -164,7 +165,7 @@ public final class ToolWindowController implements Disposable {
 	private void updateTab(@NotNull SessionTab entry) {
 		if (disposed || contents.isDisposed() || !tabs.containsKey(entry.session.getId())) return;
 
-		if (!entry.failureObserved && entry.session.getSnapshot().state() == SessionState.FAILED) {
+		if (!entry.failureObserved && entry.session.getState().getSnapshot().state() == SessionState.FAILED) {
 			entry.failureObserved = true;
 			failed(entry);
 		}
@@ -182,7 +183,7 @@ public final class ToolWindowController implements Disposable {
 		}
 		if (inView) return;
 
-		String failure = entry.session.getSnapshot().failure();
+		String failure = entry.session.getState().getSnapshot().failure();
 		ScenarioNotifications.error(
 				project,
 				"“" + entry.session.getScenario().displayName() + "” failed",
@@ -202,17 +203,17 @@ public final class ToolWindowController implements Disposable {
 	}
 
 	private static boolean completedSuccessfully(@NotNull SessionTab entry) {
-		EnvironmentSession session = entry.session;
+		EnvironmentState state = entry.session.getState();
 		ProcessHandler handler = entry.panel.consolePresentation().getProcessHandler();
 		Integer exitCode = handler.getExitCode();
 
 		return !entry.failureObserved
-				&& !session.isActive()
+				&& !state.isActive()
 				&& handler.isProcessTerminated()
 				&& exitCode != null
 				&& exitCode == 0
-				&& session.getSnapshot().state() == SessionState.STOPPED
-				&& session.getSnapshot().failure() == null;
+				&& state.getSnapshot().state() == SessionState.STOPPED
+				&& state.getSnapshot().failure() == null;
 	}
 
 	private static @NotNull String title(@NotNull EnvironmentSession session, int count) {

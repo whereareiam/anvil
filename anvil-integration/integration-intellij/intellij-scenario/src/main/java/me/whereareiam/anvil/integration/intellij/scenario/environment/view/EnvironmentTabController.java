@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
@@ -8,8 +9,6 @@ import java.util.List;
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
-import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -68,9 +67,8 @@ final class EnvironmentTabController implements Disposable {
 	private void update() {
 		if (disposed) return;
 
-		ScenarioDescriptor scenario = session.getScenario();
-		SessionSnapshot snapshot = session.getSnapshot();
-		panel.status.update(scenario, snapshot, session.getStatus());
+		EnvironmentState state = session.getState();
+		panel.status.update(state.getScenario(), state.getSnapshot(), state.getStatus());
 		panel.environment.update();
 		panel.console.update();
 		panel.players.update();

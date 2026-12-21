@@ -227,13 +227,13 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		JTextArea distribution = textValue(details, "Pinned Paper distribution");
 		distribution.select(0, 6);
 
-		EnvironmentSessionFixture.update(run, run.getSnapshot());
+		EnvironmentSessionFixture.update(run, run.getState().getSnapshot());
 		UIUtil.dispatchAllInvocationEvents();
 		assertSame(distribution, textValue(details, "Pinned Paper distribution"));
 		assertEquals("Pinned", distribution.getSelectedText());
 
-		var stopped = run.getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
-		EnvironmentSessionFixture.update(run, run.getSnapshot().toBuilder().processes(List.of(stopped)).build());
+		var stopped = run.getState().getSnapshot().processes().getFirst().toBuilder().state(ProcessState.STOPPED).build();
+		EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().processes(List.of(stopped)).build());
 		SwingTestSupport.await(() -> "Stopped".equals(SwingTestSupport.find(details, StatusBadge.class).getText()));
 		assertEquals("paper", tree.selectedProcess().name());
 

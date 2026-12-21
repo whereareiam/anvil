@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.status
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
 import java.awt.Color
@@ -38,7 +38,7 @@ class StatusBadge : JBLabel() {
 		border = JBUI.Borders.empty(2, 6)
 	}
 
-	fun update(scenario: ScenarioDescriptor, snapshot: SessionSnapshot, state: EnvironmentSession.Status) =
+	fun update(scenario: ScenarioDescriptor, snapshot: SessionSnapshot, state: EnvironmentStatus) =
 		show(
 			StatusPresentation.environmentTone(state),
 			StatusPresentation.environmentLabel(state),

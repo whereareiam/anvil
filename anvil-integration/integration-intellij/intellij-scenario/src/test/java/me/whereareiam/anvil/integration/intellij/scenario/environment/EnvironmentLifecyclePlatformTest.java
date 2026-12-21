@@ -96,10 +96,10 @@ public class EnvironmentLifecyclePlatformTest extends ScenarioPlatformTestCase {
 						+ " run log\"}");
 		firstRuntime.emit(
 				"{\"type\":\"snapshot\",\"snapshot\":{\"state\":\"RUNNING\",\"displayName\":\"Registration\"}}");
-		await(() -> first.getSnapshot().state() == SessionState.RUNNING);
+		await(() -> first.getState().getSnapshot().state() == SessionState.RUNNING);
 		first.stop();
 		await(() -> !session.hasActiveSession());
-		assertEquals(SessionState.STOPPED, first.getSnapshot().state());
+		assertEquals(SessionState.STOPPED, first.getState().getSnapshot().state());
 		assertTrue(recorded(first.getLog()).waitFor(5000));
 		assertFalse(first.isActive());
 		String retainedOutput = outputText(first);
@@ -108,10 +108,10 @@ public class EnvironmentLifecyclePlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession second = start(session, directory, secondBuild, secondRuntime);
 		first.stop();
 		assertFalse(
-				first.console("lobby", "must not reach the newer run").get(5, TimeUnit.SECONDS));
+				first.getCommands().console("lobby", "must not reach the newer run").get(5, TimeUnit.SECONDS));
 		assertTrue(second.isActive());
 		assertTrue(secondRuntime.requests.isEmpty());
-		assertEquals(SessionState.STOPPED, first.getSnapshot().state());
+		assertEquals(SessionState.STOPPED, first.getState().getSnapshot().state());
 		assertEquals(retainedOutput, outputText(first));
 		assertFalse(outputText(second).contains("First run log"));
 		assertEquals(2, session.getSessions().size());

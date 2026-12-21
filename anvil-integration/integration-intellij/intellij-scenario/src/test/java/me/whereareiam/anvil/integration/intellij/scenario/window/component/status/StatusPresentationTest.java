@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.status;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import java.util.List;
 
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
@@ -36,7 +36,7 @@ class StatusPresentationTest {
 				.build();
 
 		assertEquals("Partially running · 1 of 2 processes running",
-				StatusPresentation.environmentDescription(scenario, snapshot, EnvironmentSession.Status.PARTIALLY_RUNNING));
+				StatusPresentation.environmentDescription(scenario, snapshot, EnvironmentStatus.PARTIALLY_RUNNING));
 		assertEquals("0 of 2 running",
 				StatusPresentation.processSummary(scenario,
 						snapshot.toBuilder().state(SessionState.STOPPED).build()));

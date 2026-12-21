@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.ui.ValidationInfo;
@@ -15,7 +16,6 @@ import me.whereareiam.anvil.integration.intellij.scenario.environment.Environmen
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
 import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
 import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
 import org.jetbrains.annotations.Nullable;
 
@@ -79,7 +79,7 @@ final class ActionInvocationController {
 		submitting = true;
 		errors.accept(null);
 		updateAvailability();
-		session.invoke(action, arguments).whenComplete((result, failure) ->
+		session.getCommands().invoke(action, arguments).whenComplete((result, failure) ->
 				ApplicationManager.getApplication().invokeLater(
 						() -> complete(arguments, result, failure), ModalityState.any()));
 	}
@@ -114,10 +114,11 @@ final class ActionInvocationController {
 	}
 
 	private boolean canInvoke() {
-		return session.isActive()
-				&& session.getSnapshot().sessionId() != null
-				&& session.getSnapshot().state() == SessionState.RUNNING
-				&& session.getSnapshot().actions()
+		EnvironmentState state = session.getState();
+
+		return state.isRunning()
+				&& state.getSnapshot().sessionId() != null
+				&& state.getSnapshot().actions()
 					.stream()
 					.anyMatch(current ->
 							current.target().equals(action.target())
@@ -130,6 +131,6 @@ final class ActionInvocationController {
 	}
 
 	void close() {
-		session.actionDraft(action, form.draft());
+		session.getDrafts().keep(action, form.draft());
 	}
 }

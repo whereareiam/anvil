@@ -27,7 +27,7 @@ public final class StopAction extends DumbAwareAction {
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
 		if (running != null && selection.getProcess() != null) {
 			presentation.setText("Stop " + selection.role());
-			presentation.setEnabled(running.isReady(selection.getProcess()));
+			presentation.setEnabled(running.getState().isReady(selection.getProcess()));
 			presentation.setDescription(presentation.isEnabled() ? "Stop " + selection.getProcess() + " and keep the environment"
 					: "This process is not running");
 			return;
@@ -35,7 +35,7 @@ public final class StopAction extends DumbAwareAction {
 
 		EnvironmentSession session = session(event);
 		presentation.setText(session == null ? "Stop Environment" : "Stop “" + session.getScenario().displayName() + "”");
-		presentation.setEnabled(session != null && session.canStop());
+		presentation.setEnabled(session != null && session.getState().canStop());
 		presentation.setDescription(session == null ? "No environment is running" : "Stop every process and clean up");
 	}
 
@@ -44,12 +44,12 @@ public final class StopAction extends DumbAwareAction {
 		Selection selection = Selection.of(event);
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
 		if (running != null && selection.getProcess() != null) {
-			if (running.isReady(selection.getProcess())) running.stopProcess(selection.getProcess());
+			if (running.getState().isReady(selection.getProcess())) running.getCommands().stopProcess(selection.getProcess());
 			return;
 		}
 
 		EnvironmentSession session = session(event);
-		if (session != null && session.canStop()) session.stop();
+		if (session != null && session.getState().canStop()) session.stop();
 	}
 
 	private static @Nullable EnvironmentSession session(@NotNull AnActionEvent event) {

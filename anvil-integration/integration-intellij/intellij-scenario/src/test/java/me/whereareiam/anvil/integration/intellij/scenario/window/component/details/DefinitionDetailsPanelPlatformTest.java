@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.details;
 
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.ui.TitledSeparator;
 import com.intellij.ui.components.labels.LinkLabel;
@@ -24,7 +25,6 @@ import me.whereareiam.anvil.api.model.ScenarioCategory;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusBadge;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
@@ -220,7 +220,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 						.entrypoint("proxy")
 						.processes(List.of(live("proxy", "/work/proxy")))
 						.build(),
-				EnvironmentSession.Status.PARTIALLY_RUNNING);
+				EnvironmentStatus.PARTIALLY_RUNNING);
 		for (int width : new int[] {1500, 1100, 760, 360}) {
 			arrange(details, width);
 			assertTheme(details, scenario);
@@ -256,7 +256,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 						.entrypoint("proxy")
 						.processes(List.of(live("paper", "/work/paper")))
 						.build();
-		details.showEnvironment(scenario, partial, EnvironmentSession.Status.PARTIALLY_RUNNING);
+		details.showEnvironment(scenario, partial, EnvironmentStatus.PARTIALLY_RUNNING);
 		String text = SwingTestSupport.text(details);
 		assertTrue(text.contains("1 of 2 running"));
 		assertTrue(text.contains("Partially running"));
@@ -271,7 +271,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 										live("paper", "/work/paper"),
 										live("proxy", "/work/proxy").toBuilder().state(ProcessState.STOPPED).build()))
 						.build(),
-				EnvironmentSession.Status.PARTIALLY_RUNNING);
+				EnvironmentStatus.PARTIALLY_RUNNING);
 		assertFalse(
 				"A retained stopped entrypoint is not a joinable address",
 				SwingTestSupport.text(details).contains("Join address"));
@@ -282,7 +282,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 						.setupComplete(true)
 						.processes(List.of(live("paper", "/work/paper"), live("proxy", "/work/proxy")))
 						.build(),
-				EnvironmentSession.Status.RUNNING);
+				EnvironmentStatus.RUNNING);
 		assertTrue(SwingTestSupport.text(details).contains("Completed"));
 		assertTrue(SwingTestSupport.text(details).contains("Join address"));
 
@@ -348,7 +348,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 						.entrypoint("proxy")
 						.processes(List.of(process))
 						.build();
-		details.showEnvironment(scenario, snapshot, EnvironmentSession.Status.STOPPED);
+		details.showEnvironment(scenario, snapshot, EnvironmentStatus.STOPPED);
 		assertTrue(SwingTestSupport.text(details).contains("0 of 2 running"));
 		assertFalse(SwingTestSupport.text(details).contains("Join address"));
 		details.showProcess(scenario, scenario.processes().getLast(), process, SessionState.RUNNING);
@@ -356,7 +356,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 		details.showProcess(scenario, scenario.processes().getLast(), process, SessionState.STOPPED);
 		assertTrue(SwingTestSupport.text(details).contains("Stopped"));
 		assertFalse(SwingTestSupport.text(details).contains("Running"));
-		details.showEnvironment(scenario, snapshot.toBuilder().state(SessionState.FAILED).build(), EnvironmentSession.Status.FAILED);
+		details.showEnvironment(scenario, snapshot.toBuilder().state(SessionState.FAILED).build(), EnvironmentStatus.FAILED);
 		assertTrue(SwingTestSupport.text(details).contains("2 configured"));
 		assertFalse(SwingTestSupport.text(details).contains("Join address"));
 	}
@@ -371,7 +371,7 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 		for (boolean dark : List.of(true, false)) {
 			SwingTestSupport.useTheme(getTestRootDisposable(), dark);
 			DefinitionDetailsPanel details = details();
-			details.showEnvironment(scenario, snapshot, EnvironmentSession.Status.PARTIALLY_RUNNING);
+			details.showEnvironment(scenario, snapshot, EnvironmentStatus.PARTIALLY_RUNNING);
 			for (int width : new int[] {1100, 360, 320, 280, 240}) {
 				arrange(details, width);
 				StatusBadge badge = SwingTestSupport.find(details, StatusBadge.class);
