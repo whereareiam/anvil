@@ -1,10 +1,5 @@
 package me.whereareiam.anvil.environment.yggdrasil;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import me.whereareiam.anvil.api.model.player.SessionIdentity;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,16 +8,7 @@ import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * A test-only server for Yggdrasil, the protocol behind online-mode logins: the session server that verifies a
@@ -53,24 +39,11 @@ import java.util.concurrent.Executors;
  * serves no skins and must never be reachable from outside the test machine.</p>
  */
 public final class YggdrasilMock implements AutoCloseable {
-	private static final String PROFILES = "/users/profiles/minecraft/";
-	private static final String SESSION = "/session/minecraft";
-
-	private final ObjectMapper json = new ObjectMapper();
-	private final Map<String, SessionIdentity> profiles = new ConcurrentHashMap<>();
-	private final Set<String> joins = ConcurrentHashMap.newKeySet();
-	private final HttpServer server;
-	private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-
-	private volatile boolean available = true;
+	private final YggdrasilAccounts accounts = new YggdrasilAccounts();
+	private final YggdrasilEndpoints endpoints;
 
 	private YggdrasilMock(InetSocketAddress address) throws IOException {
-		server = HttpServer.create(address, 0);
-		server.createContext(PROFILES, exchange -> answer(exchange, this::lookup));
-		server.createContext(SESSION + "/join", exchange -> answer(exchange, this::join));
-		server.createContext(SESSION + "/hasJoined", exchange -> answer(exchange, this::hasJoined));
-		server.setExecutor(executor);
-		server.start();
+		endpoints = new YggdrasilEndpoints(address, accounts);
 	}
 
 	/**
@@ -103,7 +76,7 @@ public final class YggdrasilMock implements AutoCloseable {
 	 * @return base address of the {@code join} and {@code hasJoined} endpoints
 	 */
 	public @NotNull URI sessionServer() {
-		return URI.create(origin() + SESSION);
+		return endpoints.sessionServer();
 	}
 
 	/**
@@ -112,7 +85,7 @@ public final class YggdrasilMock implements AutoCloseable {
 	 * @return address ending in a slash, answering 200 for a registered username and 404 otherwise
 	 */
 	public @NotNull URI profileLookup() {
-		return URI.create(origin() + PROFILES);
+		return endpoints.profileLookup();
 	}
 
 	/**
@@ -132,16 +105,8 @@ public final class YggdrasilMock implements AutoCloseable {
 	 * @param uniqueId profile identity
 	 * @return identity a player signs in with
 	 */
-	public synchronized @NotNull SessionIdentity register(@NotNull String username, @NotNull UUID uniqueId) {
-		SessionIdentity identity = SessionIdentity.builder()
-				.username(username)
-				.uniqueId(uniqueId)
-				.accessToken(UUID.randomUUID().toString())
-				.sessionServer(sessionServer())
-				.build();
-		profiles.put(key(username), identity);
-
-		return identity;
+	public @NotNull SessionIdentity register(@NotNull String username, @NotNull UUID uniqueId) {
+		return accounts.register(username, uniqueId, sessionServer());
 	}
 
 	/**
@@ -159,25 +124,8 @@ public final class YggdrasilMock implements AutoCloseable {
 	 * @return identity a player signs in with under the new name
 	 * @throws IllegalArgumentException when no account has the identity, or another account has the name
 	 */
-	public synchronized @NotNull SessionIdentity rename(@NotNull UUID uniqueId, @NotNull String username) {
-		SessionIdentity current = profiles.values().stream()
-				.filter(profile -> profile.uniqueId().equals(uniqueId))
-				.findFirst()
-				.orElseThrow(() -> new IllegalArgumentException("No account is registered as " + uniqueId));
-		SessionIdentity holder = profiles.get(key(username));
-		if (holder != null && holder != current)
-			throw new IllegalArgumentException("The name " + username + " belongs to the account " + holder.uniqueId());
-
-		SessionIdentity renamed = SessionIdentity.builder()
-				.username(username)
-				.uniqueId(uniqueId)
-				.accessToken(current.accessToken())
-				.sessionServer(current.sessionServer())
-				.build();
-		profiles.remove(key(current.username()));
-		profiles.put(key(username), renamed);
-
-		return renamed;
+	public @NotNull SessionIdentity rename(@NotNull UUID uniqueId, @NotNull String username) {
+		return accounts.rename(uniqueId, username);
 	}
 
 	/**
@@ -186,16 +134,15 @@ public final class YggdrasilMock implements AutoCloseable {
 	 * @param available false to simulate the outage
 	 */
 	public void available(boolean available) {
-		this.available = available;
+		endpoints.available(available);
 	}
 
 	/**
 	 * Forgets every registered account and reported login and ends a simulated outage.
 	 */
-	public synchronized void reset() {
-		profiles.clear();
-		joins.clear();
-		available = true;
+	public void reset() {
+		accounts.reset();
+		endpoints.available(true);
 	}
 
 	/**
@@ -203,113 +150,6 @@ public final class YggdrasilMock implements AutoCloseable {
 	 */
 	@Override
 	public void close() {
-		server.stop(0);
-		executor.shutdownNow();
-	}
-
-	private String origin() {
-		InetSocketAddress address = server.getAddress();
-		String host = address.getAddress().getHostAddress();
-
-		return "http://" + (host.contains(":") ? "[" + host + "]" : host) + ":" + address.getPort();
-	}
-
-	private Response lookup(HttpExchange exchange) {
-		String path = exchange.getRequestURI().getPath();
-		SessionIdentity profile = profiles.get(key(path.substring(PROFILES.length())));
-
-		return profile == null ? Response.status(404) : Response.profile(json, profile);
-	}
-
-	/**
-	 * A client reports the login it is about to complete; only the profile's own token may do so.
-	 */
-	private Response join(HttpExchange exchange) throws IOException {
-		JsonNode request = json.readTree(exchange.getRequestBody());
-		String selected = request.path("selectedProfile").asText();
-		String serverId = request.path("serverId").asText();
-		for (SessionIdentity profile : profiles.values()) {
-			if (!undashed(profile.uniqueId()).equals(selected)) continue;
-			if (!profile.accessToken().equals(request.path("accessToken").asText())) break;
-
-			joins.add(login(profile, serverId));
-			return Response.status(204);
-		}
-
-		return Response.status(403);
-	}
-
-	/**
-	 * A server asks whether the named player reported this login; each reported login verifies once.
-	 */
-	private Response hasJoined(HttpExchange exchange) {
-		Map<String, String> query = query(exchange.getRequestURI().getRawQuery());
-		String username = query.getOrDefault("username", "");
-		SessionIdentity profile = profiles.get(key(username));
-		if (profile == null || !joins.remove(login(profile, query.getOrDefault("serverId", "")))) return Response.status(204);
-
-		return Response.profile(json, profile);
-	}
-
-	private void answer(HttpExchange exchange, Endpoint endpoint) throws IOException {
-		try (exchange) {
-			Response response = available ? endpoint.answer(exchange) : Response.status(503);
-			if (response.body.length == 0) {
-				exchange.sendResponseHeaders(response.status, -1);
-				return;
-			}
-
-			exchange.getResponseHeaders().set("Content-Type", "application/json");
-			exchange.sendResponseHeaders(response.status, response.body.length);
-			exchange.getResponseBody().write(response.body);
-		}
-	}
-
-	private static Map<String, String> query(String raw) {
-		Map<String, String> parameters = new HashMap<>();
-		if (raw == null) return parameters;
-
-		for (String pair : raw.split("&")) {
-			int separator = pair.indexOf('=');
-			if (separator < 0) continue;
-			parameters.put(URLDecoder.decode(pair.substring(0, separator), StandardCharsets.UTF_8),
-					URLDecoder.decode(pair.substring(separator + 1), StandardCharsets.UTF_8));
-		}
-
-		return parameters;
-	}
-
-	/**
-	 * A reported login belongs to the account, not to its name, so it survives a rename until it is verified.
-	 */
-	private static String login(SessionIdentity profile, String serverId) {
-		return undashed(profile.uniqueId()) + '\n' + serverId;
-	}
-
-	private static String key(String username) {
-		return username.toLowerCase(Locale.ROOT);
-	}
-
-	private static String undashed(UUID uniqueId) {
-		return uniqueId.toString().replace("-", "");
-	}
-
-	private interface Endpoint {
-		@NotNull Response answer(@NotNull HttpExchange exchange) throws IOException;
-	}
-
-	private record Response(int status, byte[] body) {
-		private static Response status(int status) {
-			return new Response(status, new byte[0]);
-		}
-
-		private static Response profile(ObjectMapper json, SessionIdentity profile) {
-			ObjectNode body = json.createObjectNode()
-					.put("id", undashed(profile.uniqueId()))
-					.put("name", profile.username());
-			body.putArray("properties");
-
-			return new Response(200, body.toString().getBytes(StandardCharsets.UTF_8));
-		}
+		endpoints.close();
 	}
 }
