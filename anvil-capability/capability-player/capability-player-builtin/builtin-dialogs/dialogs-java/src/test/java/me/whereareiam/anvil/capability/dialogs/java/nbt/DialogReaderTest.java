@@ -1,6 +1,5 @@
-package me.whereareiam.anvil.capability.dialogs.java;
+package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
-import me.whereareiam.anvil.capability.dialogs.java.ShownActions.RetainedAction;
 import me.whereareiam.anvil.capability.dialogs.model.action.ChangePageAction;
 import me.whereareiam.anvil.capability.dialogs.model.action.CopyToClipboardAction;
 import me.whereareiam.anvil.capability.dialogs.model.action.CustomAction;
@@ -42,9 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DialogReaderTest {
-	private final List<RetainedAction> retained = new ArrayList<>();
+	private final List<Retained> retained = new ArrayList<>();
 	private final DialogReader reader = new DialogReader((id, payload) -> {
-		retained.add(new RetainedAction(id, payload));
+		retained.add(new Retained(id, payload));
 		return retained.size();
 	});
 
@@ -109,7 +108,7 @@ class DialogReaderTest {
 				.closeWithEscape(false)
 				.afterAction(DialogAfterAction.WAIT_FOR_RESPONSE)
 				.build(), reader.read(form));
-		assertEquals(List.of(new RetainedAction(Key.of("example", "help"),
+		assertEquals(List.of(new Retained(Key.of("example", "help"),
 				compound(entry("source", text("dialog")), entry("page", new NbtInt(2))))),
 				retained);
 	}
@@ -201,7 +200,7 @@ class DialogReaderTest {
 				new CustomAction(Key.of("example", "ping"), 1),
 				new UnknownAction(Key.of("example", "wave"))
 		), reader.read(actions).buttons().stream().map(DialogButton::action).toList());
-		assertEquals(List.of(new RetainedAction(Key.of("example", "ping"), compound(entry("ping", NbtByte.of(true))))), retained);
+		assertEquals(List.of(new Retained(Key.of("example", "ping"), compound(entry("ping", NbtByte.of(true))))), retained);
 	}
 
 	@Test
@@ -258,5 +257,11 @@ class DialogReaderTest {
 
 	private static NbtString text(String value) {
 		return new NbtString(value);
+	}
+
+	/**
+	 * A custom action the reader handed to its retention.
+	 */
+	private record Retained(Key id, NbtTag payload) {
 	}
 }

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
 import me.whereareiam.anvil.capability.dialogs.channel.DialogsChannel;
+import me.whereareiam.anvil.capability.dialogs.java.nbt.DialogReader;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
 import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;

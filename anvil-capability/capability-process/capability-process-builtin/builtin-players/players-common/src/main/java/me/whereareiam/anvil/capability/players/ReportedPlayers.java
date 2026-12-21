@@ -22,7 +22,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -37,8 +36,6 @@ import java.util.stream.Collectors;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class ReportedPlayers implements Players {
-	private static final Duration POLL_INTERVAL = Duration.ofMillis(25);
-
 	private final @NotNull String process;
 	private final @NotNull ProcessPlatform platform;
 
@@ -158,32 +155,6 @@ final class ReportedPlayers implements Players {
 	}
 
 	/**
-	 * Checks a condition until it holds, failing with who is on the process once the timeout has passed.
-	 */
-	private void poll(@NotNull BooleanSupplier condition, @NotNull Duration timeout, @NotNull String failure) {
-		if (timeout.isNegative() || timeout.isZero()) throw new IllegalArgumentException("timeout must be positive");
-
-		long deadline = System.nanoTime() + timeout.toNanos();
-		while (System.nanoTime() < deadline) {
-			if (condition.getAsBoolean()) return;
-
-			sleep();
-		}
-		if (condition.getAsBoolean()) return;
-
-		throw new IllegalStateException(failure + " within " + timeout + "; " + whoIsOn());
-	}
-
-	private void sleep() {
-		try {
-			Thread.sleep(POLL_INTERVAL.toMillis());
-		} catch (InterruptedException exception) {
-			Thread.currentThread().interrupt();
-			throw new IllegalStateException("Interrupted while watching the players of '" + process + "'", exception);
-		}
-	}
-
-	/**
 	 * A watch over the joins and leaves the process reports.
 	 */
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -239,7 +210,7 @@ final class ReportedPlayers implements Players {
 
 		private void never(@NotNull Predicate<PlatformEvent> join, @NotNull Duration duration, @NotNull String failure) {
 			try {
-				poll(() -> cursor.find(join) != null, duration, "joined");
+				cursor.await(join, duration, () -> "joined");
 			} catch (IllegalStateException quiet) {
 				if (cursor.find(join) == null) return;
 			}
@@ -252,7 +223,7 @@ final class ReportedPlayers implements Players {
 		}
 
 		private @NotNull PlayerVisit next(@NotNull Predicate<PlatformEvent> matcher, @NotNull Duration timeout, @NotNull String failure) {
-			poll(() -> cursor.find(matcher) != null, timeout, failure);
+			cursor.await(matcher, timeout, () -> failure + " within " + timeout + "; " + whoIsOn());
 			PlatformEvent event = Objects.requireNonNull(cursor.take(matcher));
 			List<PlatformEvent> events = platform.events();
 			if (event.type() == PlatformEventType.JOINED) return Objects.requireNonNull(visits(events).get(event.position()));

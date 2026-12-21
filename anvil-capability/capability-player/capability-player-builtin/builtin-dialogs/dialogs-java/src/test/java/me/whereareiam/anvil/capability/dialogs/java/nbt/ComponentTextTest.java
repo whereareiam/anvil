@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.capability.dialogs.java;
+package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
 import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;

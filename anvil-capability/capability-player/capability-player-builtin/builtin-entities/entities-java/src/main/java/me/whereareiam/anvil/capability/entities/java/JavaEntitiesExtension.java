@@ -6,7 +6,6 @@ import me.whereareiam.anvil.capability.entities.model.EntityChange;
 import me.whereareiam.anvil.capability.entities.model.KnownEntities;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
@@ -51,6 +50,11 @@ import java.util.function.Consumer;
  * where the player's release carries it.</p>
  */
 public final class JavaEntitiesExtension implements WorkerExtension {
+	/**
+	 * The axes a move by a delta adds to the entity's position.
+	 */
+	private static final Set<Relative> RELATIVE_POSITION = Set.of(Relative.X, Relative.Y, Relative.Z);
+
 	@Override
 	public @NotNull String id() {
 		return EntitiesChannel.ID;
@@ -89,8 +93,7 @@ public final class JavaEntitiesExtension implements WorkerExtension {
 			facts(ClientboundLogin.class, (tracker, login) -> tracker.join(login.entityId().value()));
 			facts(ClientboundRespawn.class, (tracker, respawn) -> tracker.clear());
 			optionalFacts(ClientboundStartConfiguration.class, (tracker, configuration) -> tracker.clear());
-			facts(ClientboundAddEntity.class, (tracker, add) -> tracker.spawn(add.entityId().value(),
-					add.uniqueId(), add.type(), add.position(), add.yaw(), add.pitch()));
+			facts(ClientboundAddEntity.class, EntityTracker::spawn);
 
 			moves();
 			facts(ClientboundSetEntityData.class, (tracker, data) ->
@@ -122,43 +125,29 @@ public final class JavaEntitiesExtension implements WorkerExtension {
 		}
 
 		private void moves() {
-			state(ClientboundMoveEntityPos.class, (tracker, move) -> {
-				Vec3d delta = move.delta();
-				tracker.move(move.entityId().value(), delta.x(), delta.y(), delta.z(), true, true, true);
-			});
+			state(ClientboundMoveEntityPos.class, (tracker, move) ->
+					tracker.move(move.entityId().value(), move.delta(), RELATIVE_POSITION));
 			state(ClientboundMoveEntityPosRot.class, (tracker, move) -> {
-				Vec3d delta = move.delta();
-				tracker.move(move.entityId().value(), delta.x(), delta.y(), delta.z(), true, true, true);
+				tracker.move(move.entityId().value(), move.delta(), RELATIVE_POSITION);
 				tracker.turn(move.entityId().value(), move.yaw(), move.pitch(), false, false);
 			});
 			state(ClientboundMoveEntityRot.class, (tracker, turn) ->
 					tracker.turn(turn.entityId().value(), turn.yaw(), turn.pitch(), false, false));
 			state(ClientboundTeleportEntity.class, (tracker, teleport) -> {
-				Vec3d position = teleport.position();
 				Set<Relative> relatives = teleport.relatives();
-				tracker.move(teleport.entityId().value(), position.x(), position.y(), position.z(),
-						relatives.contains(Relative.X), relatives.contains(Relative.Y), relatives.contains(Relative.Z));
+				tracker.move(teleport.entityId().value(), teleport.position(), relatives);
 				tracker.turn(teleport.entityId().value(), teleport.yaw(), teleport.pitch(),
 						relatives.contains(Relative.YAW), relatives.contains(Relative.PITCH));
 			});
 			if (protocol.supports(ClientboundEntityPositionSync.class))
 				state(ClientboundEntityPositionSync.class, (tracker, sync) -> {
-					Vec3d position = sync.position();
-					tracker.move(sync.entityId().value(), position.x(), position.y(), position.z(),
-							false, false, false);
+					tracker.move(sync.entityId().value(), sync.position(), Set.of());
 					tracker.turn(sync.entityId().value(), sync.yaw(), sync.pitch(), false, false);
 				});
 
-			state(ClientboundPlayerPosition.class, (tracker, placed) -> {
-				Vec3d position = placed.position();
-				Set<Relative> relatives = placed.relatives();
-				tracker.movePlayer(position.x(), position.y(), position.z(), relatives.contains(Relative.X),
-						relatives.contains(Relative.Y), relatives.contains(Relative.Z));
-			});
-			listening.add(protocol.listenSent(ServerboundMovePlayerPosRot.class, move -> withTracker(tracker -> {
-				Vec3d position = move.position();
-				tracker.movePlayer(position.x(), position.y(), position.z(), false, false, false);
-			})));
+			state(ClientboundPlayerPosition.class, (tracker, placed) -> tracker.movePlayer(placed.position(), placed.relatives()));
+			listening.add(protocol.listenSent(ServerboundMovePlayerPosRot.class, move ->
+					withTracker(tracker -> tracker.movePlayer(move.position(), Set.of()))));
 		}
 
 		/**

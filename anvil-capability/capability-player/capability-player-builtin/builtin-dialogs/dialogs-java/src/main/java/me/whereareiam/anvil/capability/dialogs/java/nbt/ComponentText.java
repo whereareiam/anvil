@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.capability.dialogs.java;
+package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
