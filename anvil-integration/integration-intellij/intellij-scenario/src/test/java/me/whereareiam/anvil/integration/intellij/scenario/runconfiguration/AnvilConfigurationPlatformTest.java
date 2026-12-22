@@ -11,6 +11,7 @@ import com.intellij.execution.runners.ProgramRunner;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.util.Disposer;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
@@ -163,7 +164,7 @@ public class AnvilConfigurationPlatformTest extends ScenarioPlatformTestCase {
 		var source = project.source("authentication");
 		var catalog = ScenarioCatalog.getInstance(getProject());
 		catalog.load(source);
-		ControlledProject.await(() -> catalog.snapshot().getState() == ScenarioCatalog.State.READY);
+		SwingTestSupport.await(() -> catalog.snapshot().getState() == ScenarioCatalog.State.READY);
 		var configuration = configuration();
 		configuration.setSourceId(source.getId());
 		configuration.setProcessId("lobby");
@@ -171,7 +172,7 @@ public class AnvilConfigurationPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession session = service().launch(configuration);
 
 		assertSame(catalog.snapshot().getScenarios().getFirst(), session.getScenario());
-		ControlledProject.await(() -> project.startRequests().size() == 1);
+		SwingTestSupport.await(() -> project.startRequests().size() == 1);
 		var start = project.startRequests().getFirst();
 		assertEquals(DEFINITION, start.path("definition").asText());
 		assertEquals("lobby", start.path("target").asText());
@@ -188,7 +189,7 @@ public class AnvilConfigurationPlatformTest extends ScenarioPlatformTestCase {
 
 		assertEquals(DEFINITION, session.getScenario().definition());
 		assertEquals("Saved launcher", session.getScenario().displayName());
-		ControlledProject.await(() -> project.startRequests().size() == 1);
+		SwingTestSupport.await(() -> project.startRequests().size() == 1);
 		assertEquals(DEFINITION, project.startRequests().getFirst().path("definition").asText());
 		assertTrue(project.startRequests().getFirst().path("target").isMissingNode());
 		session.stop();

@@ -26,9 +26,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
@@ -54,7 +52,7 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 	public void testOpeningWindowSyncsMissingModelAndLoadsAfterImport() throws Exception {
 		SyncProvider provider = new SyncProvider();
 		CatalogPanel panel = panel(provider);
-		await(() -> provider.syncs.get() == 1);
+		SwingTestSupport.await(() -> provider.syncs.get() == 1);
 		assertEquals(1, provider.syncs.get());
 		assertTrue(hasText(panel, "Syncing project"));
 		assertEquals(0, provider.preparations.get());
@@ -63,7 +61,7 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 		provider.changed();
 		provider.completion.complete(null);
 		provider.changed();
-		await(() -> provider.preparations.get() == 1);
+		SwingTestSupport.await(() -> provider.preparations.get() == 1);
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(1, provider.preparations.get());
 	}
@@ -72,10 +70,10 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 		SyncProvider provider = new SyncProvider();
 		provider.discovery = importedProject();
 		CatalogPanel panel = panel(provider);
-		await(() -> provider.preparations.get() == 1);
+		SwingTestSupport.await(() -> provider.preparations.get() == 1);
 		provider.changed();
 		provider.changed();
-		await(() -> hasText(panel, "Could not load scenarios"));
+		SwingTestSupport.await(() -> hasText(panel, "Could not load scenarios"));
 		assertEquals(0, provider.syncs.get());
 		assertEquals(
 				"A failed preparation must await an explicit retry", 1, provider.preparations.get());
@@ -85,12 +83,12 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 		SyncProvider provider = new SyncProvider();
 		provider.discovery = importedProject().toBuilder().activeSync(provider.completion).build();
 		CatalogPanel panel = panel(provider);
-		await(() -> hasText(panel, "Syncing project"));
+		SwingTestSupport.await(() -> hasText(panel, "Syncing project"));
 		assertTrue(hasText(panel, "Syncing project"));
 		assertEquals(0, provider.preparations.get());
 		provider.discovery = importedProject();
 		provider.completion.complete(null);
-		await(() -> provider.preparations.get() == 1);
+		SwingTestSupport.await(() -> provider.preparations.get() == 1);
 		assertEquals(
 				"Awaiting a captured native import must not request another sync",
 				0,
@@ -100,14 +98,14 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 	public void testSuccessfulImportWithoutAnvilDoesNotRepeatSync() throws Exception {
 		SyncProvider provider = new SyncProvider();
 		CatalogPanel panel = panel(provider);
-		await(() -> provider.syncs.get() == 1);
+		SwingTestSupport.await(() -> provider.syncs.get() == 1);
 		provider.discovery =
 				SourceListing.builder()
 						.status(SourceListingStatus.NOT_CONFIGURED)
 						.message("No Anvil sources are configured")
 						.build();
 		provider.completion.complete(null);
-		await(() -> hasText(panel, "Set up Anvil"));
+		SwingTestSupport.await(() -> hasText(panel, "Set up Anvil"));
 		provider.changed();
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(1, provider.syncs.get());
@@ -122,11 +120,11 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 						.message("No Anvil sources are configured")
 						.build();
 		CatalogPanel panel = panel(provider);
-		await(() -> hasText(panel, "Set up Anvil"));
+		SwingTestSupport.await(() -> hasText(panel, "Set up Anvil"));
 		assertEquals(0, provider.syncs.get());
 		provider.discovery = importedProject();
 		provider.changed();
-		await(() -> provider.preparations.get() == 1);
+		SwingTestSupport.await(() -> provider.preparations.get() == 1);
 		assertEquals(0, provider.syncs.get());
 	}
 
@@ -134,7 +132,7 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 		SyncProvider provider = new SyncProvider();
 		provider.linked = false;
 		CatalogPanel panel = panel(provider);
-		await(() -> hasText(panel, "Sync to discover scenarios"));
+		SwingTestSupport.await(() -> hasText(panel, "Sync to discover scenarios"));
 		assertEquals(0, provider.syncs.get());
 		assertEquals(0, provider.preparations.get());
 	}
@@ -145,14 +143,14 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 		TrustedProjects.setProjectTrusted(getProject(), false);
 		try {
 			CatalogPanel panel = panel(provider);
-			await(() -> hasText(panel, "Project is in Safe Mode"));
+			SwingTestSupport.await(() -> hasText(panel, "Project is in Safe Mode"));
 			assertFalse(SwingTestSupport.actionEnabled(panel, "Sync Project"));
 			assertFalse(SwingTestSupport.actionEnabled(panel, "Load Scenarios"));
 			assertFalse(SwingTestSupport.find(panel, JComboBox.class).isEnabled());
 			assertEquals(0, provider.preparations.get());
 			assertEquals(0, provider.syncs.get());
 			TrustedProjects.setProjectTrusted(getProject(), true);
-			await(() -> provider.preparations.get() == 1);
+			SwingTestSupport.await(() -> provider.preparations.get() == 1);
 		} finally {
 			TrustedProjects.setProjectTrusted(getProject(), true);
 		}
@@ -161,11 +159,11 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 	public void testFailedSyncOffersRetryWithoutPreparingStaleData() throws Exception {
 		SyncProvider provider = new SyncProvider();
 		CatalogPanel panel = panel(provider);
-		await(() -> provider.syncs.get() == 1);
+		SwingTestSupport.await(() -> provider.syncs.get() == 1);
 		provider.discovery = importedProject();
 		provider.completion.completeExceptionally(
 				new IllegalStateException("Build configuration failed"));
-		await(() -> button(panel, "Retry Sync") != null);
+		SwingTestSupport.await(() -> button(panel, "Retry Sync") != null);
 		assertNotNull(button(panel, "View Sync Details"));
 		assertTrue(hasText(panel, "Project sync needs attention"));
 		provider.listeners.forEach(listener -> listener.accept(ProjectChange.IMPORT_FAILED));
@@ -178,7 +176,7 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 	public void testSyncEmptyStateIsCenteredInDarkAndLightThemes() throws Exception {
 		SyncProvider provider = new SyncProvider();
 		CatalogPanel panel = panel(provider);
-		await(() -> hasText(panel, "Syncing project"));
+		SwingTestSupport.await(() -> hasText(panel, "Syncing project"));
 		for (boolean dark : List.of(true, false)) {
 			SwingTestSupport.useTheme(getTestRootDisposable(), dark);
 			String theme = dark ? "dark" : "light";
@@ -194,13 +192,13 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 	public void testSuccessfulExternalReloadRecoversAfterFailedAutomaticSync() throws Exception {
 		SyncProvider provider = new SyncProvider();
 		CatalogPanel panel = panel(provider);
-		await(() -> provider.syncs.get() == 1);
+		SwingTestSupport.await(() -> provider.syncs.get() == 1);
 		provider.completion.completeExceptionally(
 				new IllegalStateException("Build configuration failed"));
-		await(() -> hasText(panel, "Project sync needs attention"));
+		SwingTestSupport.await(() -> hasText(panel, "Project sync needs attention"));
 		provider.discovery = importedProject();
 		provider.changed();
-		await(() -> provider.preparations.get() == 1);
+		SwingTestSupport.await(() -> provider.preparations.get() == 1);
 		assertEquals(1, provider.syncs.get());
 	}
 
@@ -236,15 +234,6 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 		CatalogPanel panel = new CatalogPanel(getProject());
 		Disposer.register(getTestRootDisposable(), panel);
 		return panel;
-	}
-
-	private static void await(BooleanSupplier condition) throws Exception {
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-		while (!condition.getAsBoolean() && System.nanoTime() < deadline) {
-			UIUtil.dispatchAllInvocationEvents();
-			Thread.sleep(5);
-		}
-		assertTrue("Timed out waiting for the project UI state", condition.getAsBoolean());
 	}
 
 	private static AbstractButton button(Container root, String text) {

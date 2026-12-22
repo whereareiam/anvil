@@ -14,6 +14,7 @@ dependencies {
 	implementation(projects.anvilIntegration.integrationIntellij.intellijApi)
 	implementation(libs.jackson.databind)
 
+	testFixturesImplementation(libs.awaitility)
 	testFixturesImplementation(libs.jackson.databind)
 	testFixturesImplementation(libs.junit.jupiter)
 }
