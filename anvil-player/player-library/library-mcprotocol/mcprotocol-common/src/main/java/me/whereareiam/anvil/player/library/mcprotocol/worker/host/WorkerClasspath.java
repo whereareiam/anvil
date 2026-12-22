@@ -201,6 +201,12 @@ final class WorkerClasspath {
 	/**
 	 * What one host class path entry offers the worker.
 	 */
-	private record Entry(Path path, @Nullable SegmentDescriptor segment, boolean client, Set<String> releasePackages, boolean releaseLibrary) {
+	private record Entry(
+			Path path,
+			@Nullable SegmentDescriptor segment,
+			boolean client,
+			Set<String> releasePackages,
+			boolean releaseLibrary
+	) {
 	}
 }
