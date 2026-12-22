@@ -8,7 +8,7 @@ asm = "9.11.1"
 kotlin = "2.4.21"
 shadow = "9.6.1"
 freefair = "9.8.3"
-toolkit = "0.5.0-dev.25+0e6ead4"
+toolkit = "0.5.0-dev.29+91d0ed6"
 
 # compile time processing
 lombok = "1.18.42"

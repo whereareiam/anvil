@@ -1,7 +1,6 @@
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import me.whereareiam.toolkit.shipshape.rule.language.LanguageRules
-import me.whereareiam.toolkit.shipshape.rule.packages.PackageRules
 import me.whereareiam.toolkit.versioning.extension.ToolkitVersioningExtension
 
 plugins {
@@ -21,13 +20,10 @@ allprojects {
 	version = projectVersion
 }
 
-// Anvil is held to the general rules of the standard. The categories below still have breaches, so their tasks warn
-// with what is wrong instead of failing the build; once a category has none, its defer fails until it is removed.
+// Anvil is held to the general rules of the standard, in every category.
 shipshape {
 	// `channel` holds the contract both ends of a channel share, `mixin` the classes a mixin configuration names by package
 	roleFolders.addAll("channel", "mixin")
-
-	defer(PackageRules.CATEGORY, "The MCProtocolLib library has packages of over seven files, capabilities packages of one")
 
 	// Boundaries that answer whatever is thrown: each family's cleanup owner, listener dispatch, wire request handlers
 	// and threads that must report their own end.
