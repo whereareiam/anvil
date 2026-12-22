@@ -29,7 +29,7 @@ import java.awt.Container;
 import java.util.List;
 import javax.swing.JComboBox;
 
-public class AnvilConfigurationPlatformTest extends ScenarioPlatformTestCase {
+public class AnvilRunConfigurationTest extends ScenarioPlatformTestCase {
 	private static final String DEFINITION = "example.RegistrationScenario";
 	private static final String SCENARIOS = "[{\"definition\":\"" + DEFINITION + "\",\"name\":\"returning-player\","
 			+ "\"displayName\":\"Returning player\",\"entrypoint\":\"lobby\",\"processes\":[{\"name\":\"lobby\","

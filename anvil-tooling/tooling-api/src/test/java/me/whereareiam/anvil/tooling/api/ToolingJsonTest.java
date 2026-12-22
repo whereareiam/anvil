@@ -1,10 +1,9 @@
-package me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol;
+package me.whereareiam.anvil.tooling.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.anvil.api.model.ScenarioCategory;
-import me.whereareiam.anvil.tooling.api.ToolingJson;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
@@ -19,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class ToolingPayloadMappingTest {
+class ToolingJsonTest {
 	private final ObjectMapper json = ToolingJson.builder().build();
 
 	@Test
@@ -204,6 +203,7 @@ class ToolingPayloadMappingTest {
 		var payload = json.readTree("{\"state\":\"UNKNOWN\"}");
 		assertThrows(IllegalArgumentException.class, () -> snapshot(payload));
 	}
+
 	private List<ScenarioDescriptor> scenarios(JsonNode payload) {
 		return json.convertValue(payload, json.getTypeFactory().constructCollectionType(List.class, ScenarioDescriptor.class));
 	}
@@ -211,5 +211,4 @@ class ToolingPayloadMappingTest {
 	private SessionSnapshot snapshot(JsonNode payload) {
 		return json.convertValue(payload, SessionSnapshot.class);
 	}
-
 }
