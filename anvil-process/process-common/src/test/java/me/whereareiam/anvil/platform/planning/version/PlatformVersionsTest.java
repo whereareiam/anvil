@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.platform.planning.version;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.type.SupportLevel;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

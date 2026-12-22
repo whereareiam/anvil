@@ -18,7 +18,7 @@ import com.github.steveice10.packetlib.event.session.PacketSendingEvent;
 import com.github.steveice10.packetlib.event.session.SessionAdapter;
 import com.github.steveice10.packetlib.packet.Packet;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientBrand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;

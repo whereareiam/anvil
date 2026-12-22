@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.snapshot;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
 import me.whereareiam.anvil.environment.paths.PathConfinement;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.snapshot.WorkspaceSnapshotStore;
 import org.jetbrains.annotations.NotNull;

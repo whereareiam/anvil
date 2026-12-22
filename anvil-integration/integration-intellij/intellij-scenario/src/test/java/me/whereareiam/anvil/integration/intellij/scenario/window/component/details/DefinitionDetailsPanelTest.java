@@ -5,7 +5,7 @@ import com.intellij.ui.TitledSeparator;
 import com.intellij.ui.components.labels.LinkLabel;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
-import me.whereareiam.anvil.api.model.ScenarioCategory;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;

@@ -2,8 +2,8 @@ package me.whereareiam.anvil.environment.execution.api.model;
 
 import lombok.Builder;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.NetworkPolicy;
-import me.whereareiam.anvil.api.type.ProcessPriority;
+import me.whereareiam.anvil.api.network.model.NetworkPolicy;
+import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.inventory.java;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.capability.inventory.channel.InventoryChannel;
 import me.whereareiam.anvil.capability.inventory.model.InventoryAction;
 import me.whereareiam.anvil.capability.inventory.model.InventoryItem;

@@ -64,7 +64,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-capability/capability-process/capability-process-builtin/builtin-<feature>/<feature>-<platform>` | A process family's agent extension for one agent platform (`builtin-<feature>-<platform>`), such as `-bukkit` for Paper and Spigot, over that platform's own API |
 | `anvil-capability/capability-process/capability-process-builtin/builtin-network` | Network family: the payload channels a NeoForge server registered, which a NeoForge client claims, with `network-api`, `network-agent`, `network-common` and `network-neoforge`, whose version folders, such as `1.21.11`, each serve the NeoForge releases from one change of Minecraft's names on and read the registrations the NeoForge agent's accessor offers |
 | `anvil-capability/capability-process/capability-process-builtin/builtin-worlds` | Worlds family: a server's worlds, where its players are, moving them and the world changes it reports, with `worlds-bukkit` and `worlds-neoforge`, whose version folders, such as `1.21.11`, each serve the NeoForge releases from one change of Minecraft's names on |
-| `anvil-capability/capability-process/capability-process-builtin/builtin-ticks` | Ticks family: the ticks a server runs, waiting in them until a `Condition` (`anvil-api`'s `api.model`) holds, and the pace the server runs them at, a `TickPace` a test sets until it closes the `Pacing` it gets, which waits never change, with `ticks-agent` and one `ticks-neoforge` side over Minecraft's tick rate manager, whose names every supported NeoForge release keeps |
+| `anvil-capability/capability-process/capability-process-builtin/builtin-ticks` | Ticks family: the ticks a server runs, waiting in them until a `Condition` (`anvil-api`'s `api.wait.model`) holds, and the pace the server runs them at, a `TickPace` a test sets until it closes the `Pacing` it gets, which waits never change, with `ticks-agent` and one `ticks-neoforge` side over Minecraft's tick rate manager, whose names every supported NeoForge release keeps |
 | `anvil-capability/capability-default`                                 | Aggregate of every built-in player and process capability (artifact `default`) |
 | `anvil-edition` | The editions of Minecraft simulated players speak, each an `edition-<edition>` API family of its own that the player family, protocol libraries and capability sides use and that uses nothing of theirs but `player-api`; members are grouped by what each part is (`<edition>-protocol`, `<edition>-data`, `<edition>-physics`), apply `module-edition` and publish as `edition-<edition>-<member>` |
 | `anvil-edition/edition-java/java-protocol/protocol-api` | Java Edition protocol of simulated players: `JavaProtocol` and the packets, models and types it carries, as release-neutral values, the `ClientboundFrame` every received packet also arrives as, the `ClientboundPackets` catalog naming each packet value's kind, and the client's `JavaWorld` that its packets keep (artifact `edition-java-protocol-api`) |
@@ -469,12 +469,13 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - Target Java 21. Use tabs for indentation and spaces only for alignment.
 - Use imports instead of fully qualified type references unless qualification resolves a name collision.
   Keep runtime class-name strings and service-descriptor names fully qualified.
-- Use feature-oriented packages: contracts at the feature root, public reusable
-  values under `model`, and public enums/closed value types under `type`.
+- Group packages by subject first, then by role: a subject's contracts at its root, its public reusable values in
+  `model` below it, its public enums/closed value types in `type` and its options in `config`, such as `api.process`,
+  `api.process.model` and `api.process.type`, never `api.model.process`.
 - Physical paths must match package declarations. Keep API models as separate top-level files.
   Use private inner types for implementation-local state; records are allowed only as small inner records.
 - Add subpackages for coherent responsibilities shared by several files, not merely to classify
-  one implementation; a package holds at least two files. The fixed role packages `model`, `type`,
+  one implementation; a package holds two to seven files. The fixed role packages `config`, `model`, `type`,
   `exception`, `channel` and `mixin` are exempt: every capability with a worker side keeps its host-to-worker contract in
   `.channel`, even when it is the package's only file. A segment's version package (`.v1_18_2`) and an edition
   side's wiring package (`<feature>.java`) hold one class by design and are exempt too. Avoid catch-all

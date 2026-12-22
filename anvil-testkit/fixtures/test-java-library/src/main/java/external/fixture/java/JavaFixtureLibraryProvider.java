@@ -1,6 +1,6 @@
 package external.fixture.java;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;

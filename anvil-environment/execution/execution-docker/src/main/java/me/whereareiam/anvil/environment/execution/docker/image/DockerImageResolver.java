@@ -3,7 +3,7 @@ package me.whereareiam.anvil.environment.execution.docker.image;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.JavaVersionMismatchException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLease;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;

@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.model.process.ProcessAddresses;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessScheduling;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
 import me.whereareiam.anvil.api.process.ProcessFiles;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessScheduling;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
+import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;

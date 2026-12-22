@@ -3,7 +3,7 @@ package me.whereareiam.anvil.testkit.tests.server.scenario;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

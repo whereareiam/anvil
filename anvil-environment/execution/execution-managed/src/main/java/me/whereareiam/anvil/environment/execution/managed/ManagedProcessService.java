@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
 import me.whereareiam.anvil.api.process.ProcessGroup;
-import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;

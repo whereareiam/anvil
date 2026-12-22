@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.api.scenario;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.testkit.tests.server.scenario;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;
 
 /**

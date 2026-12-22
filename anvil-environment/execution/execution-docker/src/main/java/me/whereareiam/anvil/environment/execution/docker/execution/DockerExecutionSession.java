@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.environment.execution.docker.execution;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.type.ProcessPriority;
-import me.whereareiam.anvil.api.type.network.NetworkExposure;
-import me.whereareiam.anvil.api.type.network.NetworkServerAccess;
+import me.whereareiam.anvil.api.network.type.NetworkExposure;
+import me.whereareiam.anvil.api.network.type.NetworkServerAccess;
+import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;

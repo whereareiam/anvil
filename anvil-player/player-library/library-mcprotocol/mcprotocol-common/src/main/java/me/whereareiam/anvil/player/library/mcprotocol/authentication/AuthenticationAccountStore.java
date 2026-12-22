@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

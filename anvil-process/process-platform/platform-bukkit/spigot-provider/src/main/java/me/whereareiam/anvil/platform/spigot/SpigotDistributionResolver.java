@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.platform.spigot;
 
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;

@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client;
 
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
-import me.whereareiam.anvil.api.type.network.ChannelFlow;
-import me.whereareiam.anvil.api.type.network.ChannelPhase;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
+import me.whereareiam.anvil.api.network.type.ChannelFlow;
+import me.whereareiam.anvil.api.network.type.ChannelPhase;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

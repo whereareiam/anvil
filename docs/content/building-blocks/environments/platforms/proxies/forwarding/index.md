@@ -31,7 +31,7 @@ checks the backend. The default capability unit supplies the required Session an
 a smaller installation must add both units.
 
 ```java
-import me.whereareiam.anvil.api.model.player.PlayerConnection;
+import me.whereareiam.anvil.api.player.model.PlayerConnection;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;

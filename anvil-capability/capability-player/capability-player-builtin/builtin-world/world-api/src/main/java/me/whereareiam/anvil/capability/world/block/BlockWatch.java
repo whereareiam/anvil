@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.world.block;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.world.model.block.Block;
 import me.whereareiam.anvil.capability.world.model.block.BlockArea;
 import me.whereareiam.anvil.capability.world.model.block.BlockChange;

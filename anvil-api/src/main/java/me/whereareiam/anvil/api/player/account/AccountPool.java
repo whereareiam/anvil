@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.api.player.account;
 
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

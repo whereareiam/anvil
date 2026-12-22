@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.platform.neoforge;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.type.BuildSelector;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.BuildSelector;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;

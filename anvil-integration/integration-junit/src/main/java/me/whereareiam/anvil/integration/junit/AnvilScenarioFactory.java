@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.integration.junit;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.annotation.Annotation;

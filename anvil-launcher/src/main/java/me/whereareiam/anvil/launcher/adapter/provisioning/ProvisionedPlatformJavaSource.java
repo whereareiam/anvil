@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.launcher.adapter.provisioning;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.java.JavaSource;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaProvisioner;
 import me.whereareiam.anvil.environment.provisioning.java.api.model.JavaInstallation;
 import me.whereareiam.anvil.platform.api.PlatformJavaSource;

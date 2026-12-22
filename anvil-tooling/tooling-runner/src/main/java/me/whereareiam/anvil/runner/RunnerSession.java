@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.runner;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.runner.extension.ToolingExtensionRegistry;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
 import me.whereareiam.anvil.runner.session.ScenarioRun;

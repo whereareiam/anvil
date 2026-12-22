@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.ticks;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
-import me.whereareiam.anvil.api.model.Condition;
+import me.whereareiam.anvil.api.wait.model.Condition;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
 import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import me.whereareiam.anvil.capability.ticks.agent.TicksOperations;

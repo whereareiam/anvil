@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.provisioning.java.distribution;
 
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.environment.provisioning.java.api.model.JavaInstallation;
 import org.jetbrains.annotations.NotNull;
 

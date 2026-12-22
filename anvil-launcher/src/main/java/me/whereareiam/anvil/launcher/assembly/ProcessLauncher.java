@@ -5,7 +5,7 @@ import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.process.ProcessGroup;
-import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
 import me.whereareiam.anvil.environment.execution.managed.ManagedProcessService;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;

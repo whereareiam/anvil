@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
-import me.whereareiam.anvil.api.model.process.ProcessAddresses;
+import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;

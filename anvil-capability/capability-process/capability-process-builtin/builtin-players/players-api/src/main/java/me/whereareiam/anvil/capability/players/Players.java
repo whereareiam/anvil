@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.players;
 
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.capability.players.model.PlayerVisit;
 import org.jetbrains.annotations.NotNull;

@@ -2,7 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.type.ClientLoader;
+import me.whereareiam.anvil.api.player.type.ClientLoader;
 import org.jetbrains.annotations.NotNull;
 
 /**

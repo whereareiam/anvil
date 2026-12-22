@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.engine.config;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.java.JavaArchive;
-import me.whereareiam.anvil.api.model.java.local.LocalJavaExecutable;
-import me.whereareiam.anvil.api.type.ProcessPriority;
-import me.whereareiam.anvil.api.type.SupportPolicy;
+import me.whereareiam.anvil.api.java.local.model.LocalJavaExecutable;
+import me.whereareiam.anvil.api.java.model.JavaArchive;
+import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
+import me.whereareiam.anvil.api.version.type.SupportPolicy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.provisioning.java.api;
 
-import me.whereareiam.anvil.api.model.java.JavaArchive;
+import me.whereareiam.anvil.api.java.model.JavaArchive;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

@@ -2,11 +2,11 @@ package me.whereareiam.anvil.environment.provisioning.java;
 
 import me.whereareiam.anvil.api.exception.JavaVersionMismatchException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.java.JavaArchive;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSource;
-import me.whereareiam.anvil.api.model.java.local.LocalJavaExecutable;
-import me.whereareiam.anvil.api.model.java.local.LocalJavaHome;
+import me.whereareiam.anvil.api.java.local.model.LocalJavaExecutable;
+import me.whereareiam.anvil.api.java.local.model.LocalJavaHome;
+import me.whereareiam.anvil.api.java.model.JavaArchive;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaProvisioner;
 import me.whereareiam.anvil.environment.provisioning.java.api.installatiion.JavaInstallationAccess;

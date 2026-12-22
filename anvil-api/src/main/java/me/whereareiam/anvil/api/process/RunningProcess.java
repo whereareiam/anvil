@@ -2,8 +2,8 @@ package me.whereareiam.anvil.api.process;
 
 import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.exception.CapabilityUnavailableException;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;

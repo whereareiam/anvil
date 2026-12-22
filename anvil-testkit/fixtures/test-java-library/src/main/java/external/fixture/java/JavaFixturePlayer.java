@@ -1,9 +1,9 @@
 package external.fixture.java;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;

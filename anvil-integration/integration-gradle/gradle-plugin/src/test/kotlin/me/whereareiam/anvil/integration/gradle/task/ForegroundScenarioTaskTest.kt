@@ -35,7 +35,7 @@ class ForegroundScenarioTaskTest {
         """.trimIndent())
         write("src/anvil/java/example/Catalog.java", """
             package example;
-            import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+            import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
             import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
             public final class Catalog implements AnvilScenarioDefinition {
                 public AnvilScenario define() {
@@ -96,7 +96,7 @@ class ForegroundScenarioTaskTest {
 
     private fun definition(name: String, scenario: String) = """
         package example;
-        import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+        import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
         import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
         public final class $name implements AnvilScenarioDefinition {
             public AnvilScenario define() {

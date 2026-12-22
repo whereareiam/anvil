@@ -3,8 +3,8 @@ package me.whereareiam.anvil.platform.planning.topology.model;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.NetworkPolicy;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
+import me.whereareiam.anvil.api.network.model.NetworkPolicy;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

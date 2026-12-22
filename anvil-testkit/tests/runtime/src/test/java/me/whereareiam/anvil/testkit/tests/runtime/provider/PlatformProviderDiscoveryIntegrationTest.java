@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.testkit.tests.runtime.provider;
 
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

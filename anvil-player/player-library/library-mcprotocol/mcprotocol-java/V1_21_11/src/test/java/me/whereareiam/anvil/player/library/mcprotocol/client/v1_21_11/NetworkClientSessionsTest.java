@@ -8,7 +8,7 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
 import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.player.api.model.text.Text;

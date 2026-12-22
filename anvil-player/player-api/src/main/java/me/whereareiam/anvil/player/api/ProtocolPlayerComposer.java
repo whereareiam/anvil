@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.api;
 
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.player.PlayerConnection;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.model.PlayerConnection;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

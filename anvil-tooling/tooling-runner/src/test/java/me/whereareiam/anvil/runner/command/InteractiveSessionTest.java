@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.runner.command;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.LogEvent;

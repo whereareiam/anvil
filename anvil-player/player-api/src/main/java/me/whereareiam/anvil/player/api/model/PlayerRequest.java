@@ -2,10 +2,10 @@ package me.whereareiam.anvil.player.api.model;
 
 import lombok.Builder;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
-import me.whereareiam.anvil.api.model.player.PlayerLogin;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
+import me.whereareiam.anvil.api.player.model.PlayerLogin;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import org.jetbrains.annotations.NotNull;
 

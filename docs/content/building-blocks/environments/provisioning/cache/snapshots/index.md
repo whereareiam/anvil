@@ -14,9 +14,9 @@ retains acquired software and resolution metadata.
 In a scenario definition, import:
 
 ```java
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.CachePolicy;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.type.CachePolicy;
 import java.nio.file.Path;
 ```
 
@@ -55,7 +55,7 @@ assets. Declare them with `CacheIdentity.PROCESS` so that rebuilding the plugin 
 		.build())
 ```
 
-Import `me.whereareiam.anvil.api.type.CacheIdentity`. Use an explicit `.key(...)` to separate
+Import `me.whereareiam.anvil.api.workspace.type.CacheIdentity`. Use an explicit `.key(...)` to separate
 dependency sets that must not share a snapshot.
 
 ## Choose a policy

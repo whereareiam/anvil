@@ -13,9 +13,9 @@ A remote distribution names the Minecraft version and, as its build, the NeoForg
 declaration fragment to your scenario definition:
 
 ```java
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.Platforms;
 
 MinecraftServer server = MinecraftServer.builder()
 		.name("server")
@@ -59,9 +59,9 @@ links, and starts through the installer's server starter JAR.
 Install mods into `mods/` with [workspace assets](../../../workspaces/index.md):
 
 ```java
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 
 import java.nio.file.Path;
 

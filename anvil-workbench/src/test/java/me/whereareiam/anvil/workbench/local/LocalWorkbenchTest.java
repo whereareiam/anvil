@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.workbench.local;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.NetworkPolicy;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessScheduling;
-import me.whereareiam.anvil.api.type.ProcessPriority;
+import me.whereareiam.anvil.api.network.model.NetworkPolicy;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessScheduling;
+import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;

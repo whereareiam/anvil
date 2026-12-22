@@ -3,7 +3,7 @@ package me.whereareiam.anvil.environment.execution.api.model.process;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

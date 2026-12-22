@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.snapshot;
 
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.type.AssetInstallMode;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.Platforms;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.type.AssetInstallMode;
 import me.whereareiam.anvil.environment.cache.filesystem.FileCache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

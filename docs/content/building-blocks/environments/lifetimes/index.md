@@ -13,7 +13,7 @@ another.
 In a scenario definition, import:
 
 ```java
-import me.whereareiam.anvil.api.type.ProcessLifetime;
+import me.whereareiam.anvil.api.process.type.ProcessLifetime;
 ```
 
 Add this to the server or proxy builder before `.build()`:

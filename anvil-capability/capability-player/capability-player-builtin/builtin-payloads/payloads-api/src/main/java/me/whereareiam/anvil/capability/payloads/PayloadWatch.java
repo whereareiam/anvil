@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.payloads;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.payloads.model.ChannelPayload;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;

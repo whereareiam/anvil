@@ -20,12 +20,12 @@ Place this definition at `src/anvil/java/com/example/test/ProxyEnvironment.java`
 ```java
 package com.example.test;
 
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.type.Platforms;
 import org.jetbrains.annotations.NotNull;
 
 public final class ProxyEnvironment implements AnvilScenarioDefinition {

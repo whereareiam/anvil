@@ -151,7 +151,7 @@ class AnvilToolingTaskTest {
         """.trimIndent())
         write("src/anvil/java/example/DemoScenario.java", """
             package example;
-            import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+            import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
             import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
             public final class DemoScenario implements AnvilScenarioDefinition {
                 public AnvilScenario define() {

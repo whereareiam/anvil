@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.workbench.requirement;
 
 import me.whereareiam.anvil.api.exception.scenario.ScenarioRequirementsException;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.model.java.JavaSource;
-import me.whereareiam.anvil.api.model.process.ContainerProcess;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
-import me.whereareiam.anvil.api.model.scenario.ScenarioRequirements;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.java.model.JavaSource;
+import me.whereareiam.anvil.api.process.model.ContainerProcess;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
+import me.whereareiam.anvil.api.scenario.model.ScenarioRequirements;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import org.junit.jupiter.api.Test;
 

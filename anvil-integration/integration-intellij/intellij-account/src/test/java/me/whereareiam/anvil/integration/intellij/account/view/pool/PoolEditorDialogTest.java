@@ -3,7 +3,7 @@ package me.whereareiam.anvil.integration.intellij.account.view.pool;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.ui.components.JBTextField;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;

@@ -2,7 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Getter;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;

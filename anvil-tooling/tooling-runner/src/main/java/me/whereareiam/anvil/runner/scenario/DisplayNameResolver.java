@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.runner.scenario;
 
-import me.whereareiam.anvil.api.model.PresentationMetadata;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

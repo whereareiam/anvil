@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.vitals;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.vitals.channel.VitalsChannel;
 import me.whereareiam.anvil.capability.vitals.model.Death;
 import me.whereareiam.anvil.capability.vitals.model.VitalStatus;

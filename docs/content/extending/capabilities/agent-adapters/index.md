@@ -162,7 +162,7 @@ public @NotNull Set<AgentExtension> agentExtensions() {
 ```
 
 `AgentExtension` belongs to `me.whereareiam.anvil.capability.agent.api.model` and `Platforms` to
-`me.whereareiam.anvil.api.type`. Put the handler JAR on the runtime class path of the tests, for example in
+`me.whereareiam.anvil.api.process.type`. Put the handler JAR on the runtime class path of the tests, for example in
 `anvilRuntimeOnly`: Anvil finds it there by the class and copies it into `plugins/anvil-agent-extensions` of
 every process of those platforms before the process starts. Build one JAR per platform agent when the
 handlers use a platform's SDK, so each process links only against its own.

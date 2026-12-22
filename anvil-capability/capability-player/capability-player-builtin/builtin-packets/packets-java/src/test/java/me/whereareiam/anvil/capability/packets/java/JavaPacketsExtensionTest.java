@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.packets.java;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.capability.packets.channel.PacketsChannel;
 import me.whereareiam.anvil.capability.packets.channel.TapRequest;
 import me.whereareiam.anvil.capability.packets.channel.TappedFrame;

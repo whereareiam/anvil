@@ -2,9 +2,9 @@ package me.whereareiam.anvil.launcher.adapter.execution;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.process.ContainerProcess;
-import me.whereareiam.anvil.api.model.process.ProcessAddresses;
 import me.whereareiam.anvil.api.process.ProcessFiles;
+import me.whereareiam.anvil.api.process.model.ContainerProcess;
+import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;

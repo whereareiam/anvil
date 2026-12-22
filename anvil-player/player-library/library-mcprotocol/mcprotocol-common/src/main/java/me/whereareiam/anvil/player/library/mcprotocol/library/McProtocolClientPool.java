@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.library;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.PlayerLogin;
-import me.whereareiam.anvil.api.model.player.SessionIdentity;
+import me.whereareiam.anvil.api.player.model.PlayerLogin;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;

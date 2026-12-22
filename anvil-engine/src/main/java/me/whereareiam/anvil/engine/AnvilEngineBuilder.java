@@ -6,8 +6,8 @@ import me.whereareiam.anvil.api.engine.EngineExtension;
 import me.whereareiam.anvil.api.engine.EngineRegistration;
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
-import me.whereareiam.anvil.api.scenario.ScenarioExtension;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioExtension;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

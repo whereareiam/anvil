@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
 import me.whereareiam.anvil.api.process.RunningProcess;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

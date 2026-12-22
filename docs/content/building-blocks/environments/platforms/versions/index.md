@@ -90,8 +90,8 @@ refused player fails its creation. Set the engine default with `EngineOptions.su
 overrides it:
 
 ```java
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.type.SupportPolicy;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.version.type.SupportPolicy;
 
 AnvilScenario strict = scenario.toBuilder()
 		.supportPolicy(SupportPolicy.STRICT)

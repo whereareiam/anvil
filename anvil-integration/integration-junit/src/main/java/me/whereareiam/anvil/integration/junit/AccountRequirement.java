@@ -2,9 +2,9 @@ package me.whereareiam.anvil.integration.junit;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.api.player.account.AccountPool;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;

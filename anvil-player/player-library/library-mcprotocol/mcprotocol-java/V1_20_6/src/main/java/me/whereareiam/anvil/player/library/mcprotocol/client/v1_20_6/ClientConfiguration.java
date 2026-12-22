@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.api.type.ClientLoader;
+import me.whereareiam.anvil.api.player.type.ClientLoader;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientSettings;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.HandPreference;

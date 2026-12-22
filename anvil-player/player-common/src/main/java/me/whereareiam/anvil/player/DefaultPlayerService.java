@@ -2,10 +2,10 @@ package me.whereareiam.anvil.player;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.player.account.AccountReservations;
 import me.whereareiam.anvil.player.account.ProtocolAccountManager;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;

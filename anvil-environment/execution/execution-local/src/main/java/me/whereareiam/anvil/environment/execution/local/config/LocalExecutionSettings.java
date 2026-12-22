@@ -3,10 +3,10 @@ package me.whereareiam.anvil.environment.execution.local.config;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.java.JavaArchive;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSource;
-import me.whereareiam.anvil.api.model.java.local.LocalJavaHome;
+import me.whereareiam.anvil.api.java.local.model.LocalJavaHome;
+import me.whereareiam.anvil.api.java.model.JavaArchive;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

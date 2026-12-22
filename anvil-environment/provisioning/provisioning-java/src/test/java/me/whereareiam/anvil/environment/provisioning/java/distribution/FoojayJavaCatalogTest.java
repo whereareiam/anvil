@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.provisioning.java.distribution;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.java.JavaArchive;
+import me.whereareiam.anvil.api.java.model.JavaArchive;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
 import me.whereareiam.anvil.environment.provisioning.java.installation.JavaPlatform;
 import org.jetbrains.annotations.NotNull;

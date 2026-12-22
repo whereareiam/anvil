@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.workbench.protocol.model.java;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.environment.provisioning.java.api.model.JavaInstallation;
 import me.whereareiam.anvil.workbench.protocol.model.Done;
 import org.jetbrains.annotations.NotNull;

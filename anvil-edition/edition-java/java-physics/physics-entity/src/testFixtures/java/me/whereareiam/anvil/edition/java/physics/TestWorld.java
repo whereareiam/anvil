@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.data.block.BlockRegistry;
 import me.whereareiam.anvil.edition.java.data.block.JavaBlockData;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;

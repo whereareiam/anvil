@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
-import me.whereareiam.anvil.api.type.ClientLoader;
+import me.whereareiam.anvil.api.player.type.ClientLoader;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientBrand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientSettings;
 import org.geysermc.mcprotocollib.auth.GameProfile;

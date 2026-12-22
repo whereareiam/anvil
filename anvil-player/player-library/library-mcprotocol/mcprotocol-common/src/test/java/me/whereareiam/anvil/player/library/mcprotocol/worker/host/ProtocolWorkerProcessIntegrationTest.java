@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.capability.messages.model.MessageText;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;

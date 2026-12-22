@@ -3,8 +3,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.model.worker;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
-import me.whereareiam.anvil.api.type.network.ChannelFlow;
-import me.whereareiam.anvil.api.type.network.ChannelPhase;
+import me.whereareiam.anvil.api.network.type.ChannelFlow;
+import me.whereareiam.anvil.api.network.type.ChannelPhase;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

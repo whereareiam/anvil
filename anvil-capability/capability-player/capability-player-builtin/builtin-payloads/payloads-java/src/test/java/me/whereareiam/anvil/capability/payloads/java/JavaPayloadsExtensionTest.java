@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.capability.payloads.java;
 
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
-import me.whereareiam.anvil.api.type.network.ChannelFlow;
-import me.whereareiam.anvil.api.type.network.ChannelPhase;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
+import me.whereareiam.anvil.api.network.type.ChannelFlow;
+import me.whereareiam.anvil.api.network.type.ChannelPhase;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
 import me.whereareiam.anvil.capability.payloads.channel.PayloadsChannel;
 import me.whereareiam.anvil.capability.payloads.model.ChannelPayload;
 import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;

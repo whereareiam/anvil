@@ -2,7 +2,7 @@ package me.whereareiam.anvil.environment.execution.managed.process;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProcessException;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.managed.FirstFailure;
 import me.whereareiam.anvil.environment.execution.managed.process.console.ManagedProcessConsole;

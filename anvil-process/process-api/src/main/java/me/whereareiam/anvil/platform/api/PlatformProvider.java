@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.platform.api;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
-import me.whereareiam.anvil.api.type.CachePolicy;
-import me.whereareiam.anvil.api.type.SupportLevel;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.type.SupportLevel;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
+import me.whereareiam.anvil.api.workspace.type.CachePolicy;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;

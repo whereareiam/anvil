@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.capability.session;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.session.model.SessionState;
 import org.jetbrains.annotations.NotNull;
 

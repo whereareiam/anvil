@@ -2,12 +2,12 @@ package me.whereareiam.anvil.engine;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
-import me.whereareiam.anvil.api.scenario.ScenarioExtension;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
-import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioExtension;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.engine.scenario.ObserverGuard;
 import me.whereareiam.anvil.engine.scenario.ScenarioSession;
 import me.whereareiam.anvil.engine.scenario.ScenarioValidator;

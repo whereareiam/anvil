@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.worker;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;

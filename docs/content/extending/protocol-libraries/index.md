@@ -41,7 +41,7 @@ reads it to select a library before any library exists, so keep it cheap and fre
 release speaks exactly one wire protocol and lists every Minecraft version that speaks it:
 
 ```java
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.type.ProtocolFeature;
 
@@ -211,12 +211,12 @@ The installed `ProtocolPlayerComposer` wraps a library-owned `ProtocolPlayer` as
 ```
 
 `ProtocolPlayer` belongs to `me.whereareiam.anvil.player.api`. `SimulatedPlayer` belongs to
-`me.whereareiam.anvil.api.player`, `PlayerConnection` to `me.whereareiam.anvil.api.model.player`; `PresentationMetadata` belongs to
-`me.whereareiam.anvil.api.model`. The destruction callback uses `java.util.function.Consumer`,
+`me.whereareiam.anvil.api.player`, `PlayerConnection` to `me.whereareiam.anvil.api.player.model`; `PresentationMetadata` belongs to
+`me.whereareiam.anvil.api.presentation.model`. The destruction callback uses `java.util.function.Consumer`,
 with JetBrains nullability annotations on the signature.
 
 The protocol player manager passes metadata from `PlayerOptions` alongside the native player and its
-`PlayerConnection` (`me.whereareiam.anvil.api.model.player`), with the target process named also for the
+`PlayerConnection` (`me.whereareiam.anvil.api.player.model`), with the target process named also for the
 entrypoint, which capabilities that follow the player's connection receive as
 `PlayerCapabilityContext.connection()`. Preserve the optional metadata in `SimulatedPlayer.metadata()` while
 retaining the library's connection identity. The launcher binds the bundled capability composer

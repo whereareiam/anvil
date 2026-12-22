@@ -3,7 +3,7 @@ package me.whereareiam.anvil.environment.provisioning.workspace.preparation;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.type.WorkspaceMode;
+import me.whereareiam.anvil.api.workspace.type.WorkspaceMode;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

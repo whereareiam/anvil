@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import me.whereareiam.anvil.api.model.player.SessionIdentity;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

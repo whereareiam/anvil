@@ -2,11 +2,11 @@ package me.whereareiam.anvil.api.player;
 
 import me.whereareiam.anvil.api.capability.CapabilityOwner;
 import me.whereareiam.anvil.api.exception.CapabilityUnavailableException;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
-import me.whereareiam.anvil.api.model.player.PlayerState;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerState;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

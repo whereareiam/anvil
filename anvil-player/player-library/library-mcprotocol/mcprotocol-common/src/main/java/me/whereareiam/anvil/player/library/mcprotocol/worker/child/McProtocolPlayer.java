@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.worker.JavaPacketDispatcher;
 import me.whereareiam.anvil.player.api.channel.Subscription;

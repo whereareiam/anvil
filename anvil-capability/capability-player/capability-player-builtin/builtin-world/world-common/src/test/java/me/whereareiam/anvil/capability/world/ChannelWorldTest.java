@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.world;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;
 import me.whereareiam.anvil.capability.world.model.environment.SpawnPoint;
 import me.whereareiam.anvil.capability.world.model.environment.Weather;

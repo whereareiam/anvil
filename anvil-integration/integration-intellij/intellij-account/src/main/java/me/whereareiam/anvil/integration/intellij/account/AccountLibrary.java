@@ -12,7 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
 import me.whereareiam.anvil.integration.intellij.account.storage.AccountDirectoryRepository;
 import me.whereareiam.anvil.integration.intellij.account.storage.AccountPoolRepository;

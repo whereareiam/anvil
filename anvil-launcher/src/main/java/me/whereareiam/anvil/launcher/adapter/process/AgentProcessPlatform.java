@@ -12,7 +12,7 @@ import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRes
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.capability.api.exception.ChannelUnavailableException;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
 import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;

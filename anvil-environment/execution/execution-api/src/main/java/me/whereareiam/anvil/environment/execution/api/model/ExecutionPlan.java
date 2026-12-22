@@ -3,8 +3,8 @@ package me.whereareiam.anvil.environment.execution.api.model;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessScheduling;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessScheduling;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 

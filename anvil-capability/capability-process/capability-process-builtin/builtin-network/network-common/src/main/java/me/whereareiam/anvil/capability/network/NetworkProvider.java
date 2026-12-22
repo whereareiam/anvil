@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.network;
 
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.capability.agent.api.model.AgentExtension;
 import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityContext;
 import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityProvider;

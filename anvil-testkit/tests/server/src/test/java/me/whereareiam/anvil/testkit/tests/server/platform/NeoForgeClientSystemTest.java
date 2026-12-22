@@ -2,13 +2,13 @@ package me.whereareiam.anvil.testkit.tests.server.platform;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
+import me.whereareiam.anvil.api.network.type.ChannelPhase;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
-import me.whereareiam.anvil.api.type.network.ChannelPhase;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.capability.dispatch.Dispatch;
 import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.network.Network;

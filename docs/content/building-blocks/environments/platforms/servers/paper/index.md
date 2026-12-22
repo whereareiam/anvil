@@ -12,9 +12,9 @@ Complete [installation](../../../../../getting-started/installation/index.md), t
 Place this fragment inside your scenario definition:
 
 ```java
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.Platforms;
 
 MinecraftServer server = MinecraftServer.builder()
 		.name("server")

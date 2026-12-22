@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScenarioDefinitionScannerTest {
 	private static final String SCENARIO = """
-			public me.whereareiam.anvil.api.model.scenario.AnvilScenario define() {
-				return me.whereareiam.anvil.api.model.scenario.AnvilScenario.builder().name("x").entrypoint("s").build();
+			public me.whereareiam.anvil.api.scenario.model.AnvilScenario define() {
+				return me.whereareiam.anvil.api.scenario.model.AnvilScenario.builder().name("x").entrypoint("s").build();
 			}
 			""";
 

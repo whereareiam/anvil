@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.network;
 
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import org.jetbrains.annotations.NotNull;
 

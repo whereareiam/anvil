@@ -2,7 +2,7 @@ package me.whereareiam.anvil.environment.execution.managed.process;
 
 import lombok.Getter;
 import lombok.Setter;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

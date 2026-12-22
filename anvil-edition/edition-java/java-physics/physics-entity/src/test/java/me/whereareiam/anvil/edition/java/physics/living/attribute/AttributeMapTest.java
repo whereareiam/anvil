@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.living.attribute;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeModifier;
 import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeSnapshot;
 import me.whereareiam.anvil.edition.java.protocol.entity.state.type.AttributeOperation;

@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.engine.scenario;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.process.ProcessGroup;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;

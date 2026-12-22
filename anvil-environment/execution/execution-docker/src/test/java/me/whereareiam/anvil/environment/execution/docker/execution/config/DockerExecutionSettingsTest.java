@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.execution.docker.execution.config;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -15,7 +15,7 @@ Most scenarios declare nothing. Declare a requirement only when the scenario dep
 In a scenario definition, import:
 
 ```java
-import me.whereareiam.anvil.api.model.scenario.ScenarioRequirements;
+import me.whereareiam.anvil.api.scenario.model.ScenarioRequirements;
 ```
 
 Add the requirements to the scenario builder:

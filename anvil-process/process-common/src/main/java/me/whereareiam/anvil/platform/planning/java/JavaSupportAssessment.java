@@ -2,9 +2,9 @@ package me.whereareiam.anvil.platform.planning.java;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.type.SupportLevel;
-import me.whereareiam.anvil.api.type.SupportPolicy;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.type.SupportLevel;
+import me.whereareiam.anvil.api.version.type.SupportPolicy;
 import me.whereareiam.anvil.platform.planning.version.PlatformVersions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

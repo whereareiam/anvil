@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.model;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

@@ -18,9 +18,9 @@ shown in `.distribution(...)`. It belongs inside the definition's `define()` met
 registers its result with `.server(server)`. The setup to run it comes after this concept tour.
 
 ```java
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.Platforms;
 ```
 
 ```java

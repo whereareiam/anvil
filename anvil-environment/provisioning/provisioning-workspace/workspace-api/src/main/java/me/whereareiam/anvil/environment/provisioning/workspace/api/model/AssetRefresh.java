@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.api.model;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

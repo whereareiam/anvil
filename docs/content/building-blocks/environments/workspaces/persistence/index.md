@@ -12,8 +12,8 @@ remain the default for independent automated tests.
 In a scenario definition, import:
 
 ```java
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.WorkspaceMode;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.type.WorkspaceMode;
 ```
 
 Add this to the server or proxy builder before `.build()`:
@@ -42,7 +42,7 @@ builder:
 .mode(AssetInstallMode.SEED_ONCE)
 ```
 
-Import `me.whereareiam.anvil.api.type.AssetInstallMode`. Anvil copies the source when the target is
+Import `me.whereareiam.anvil.api.workspace.type.AssetInstallMode`. Anvil copies the source when the target is
 absent and leaves an existing target in place. Continue using `ALWAYS` for the plugin JAR when every
 execution should load the newly built plugin. See [assets](../assets/index.md) for the full declaration.
 

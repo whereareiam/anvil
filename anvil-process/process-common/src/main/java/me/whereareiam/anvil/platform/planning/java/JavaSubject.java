@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.platform.planning.java;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.type.SupportLevel;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.planning.version.PlatformVersions;
 import org.jetbrains.annotations.NotNull;

@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.runner.extension;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.scenario.ScenarioAccess;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionAvailability;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;

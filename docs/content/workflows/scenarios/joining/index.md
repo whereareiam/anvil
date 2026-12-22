@@ -35,7 +35,7 @@ give them distinct names so they do not compete with your client for the same pl
 ## Join from another machine
 
 Game listeners default to loopback. To expose a local prepared environment, configure manual mode and the network policy
-on its `AnvilScenario` builder in the definition. Import `me.whereareiam.anvil.api.model.NetworkPolicy`:
+on its `AnvilScenario` builder in the definition. Import `me.whereareiam.anvil.api.network.model.NetworkPolicy`:
 
 ```java
 .manual(true)

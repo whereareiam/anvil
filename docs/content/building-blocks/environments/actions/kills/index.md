@@ -21,8 +21,8 @@ Place this helper at `src/anvil/java/com/example/test/ProxyCrashChecks.java`. Ca
 package com.example.test;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.api.type.DisconnectCause;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
