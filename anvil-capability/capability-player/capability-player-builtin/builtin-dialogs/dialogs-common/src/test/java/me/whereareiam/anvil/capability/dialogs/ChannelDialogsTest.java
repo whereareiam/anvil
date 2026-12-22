@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.dialogs;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.commands.Commands;
 import me.whereareiam.anvil.capability.commands.model.CommandTree;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;

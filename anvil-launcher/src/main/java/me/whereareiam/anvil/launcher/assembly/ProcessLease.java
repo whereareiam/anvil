@@ -6,7 +6,7 @@ import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.AgentDirectory;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.process.ProcessGroup;
-import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.process.JoinedProcessGroup;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;

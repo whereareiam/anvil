@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.api.type.ClientLoader;
+import me.whereareiam.anvil.api.player.type.ClientLoader;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientBrand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientSettings;
 import net.kyori.adventure.key.Key;

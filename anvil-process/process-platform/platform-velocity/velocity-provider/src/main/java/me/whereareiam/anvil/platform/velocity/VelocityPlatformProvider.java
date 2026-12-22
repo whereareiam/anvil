@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.platform.velocity;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
-import me.whereareiam.anvil.api.type.CacheIdentity;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.type.Platforms;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
+import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;

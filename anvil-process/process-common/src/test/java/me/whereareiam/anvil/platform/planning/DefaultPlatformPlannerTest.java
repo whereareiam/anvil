@@ -1,16 +1,16 @@
 package me.whereareiam.anvil.platform.planning;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.NetworkPolicy;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.model.java.JavaSource;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.type.network.NetworkExposure;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.java.model.JavaSource;
+import me.whereareiam.anvil.api.network.model.NetworkPolicy;
+import me.whereareiam.anvil.api.network.type.NetworkExposure;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;

@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.snapshot;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

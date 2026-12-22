@@ -2,7 +2,7 @@ package me.whereareiam.anvil.engine.process;
 
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.RunningProcess;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.engine.CleanupFailures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

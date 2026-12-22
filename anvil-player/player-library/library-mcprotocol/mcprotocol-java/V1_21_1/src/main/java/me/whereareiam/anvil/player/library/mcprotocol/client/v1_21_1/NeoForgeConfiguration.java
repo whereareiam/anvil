@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1;
 
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.NeoForgeHandshake;
 import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.network.Session;

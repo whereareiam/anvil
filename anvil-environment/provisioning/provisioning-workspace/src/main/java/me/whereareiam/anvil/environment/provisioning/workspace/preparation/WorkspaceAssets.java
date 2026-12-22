@@ -2,10 +2,10 @@ package me.whereareiam.anvil.environment.provisioning.workspace.preparation;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.AssetInstallMode;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.type.AssetInstallMode;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.AssetRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;

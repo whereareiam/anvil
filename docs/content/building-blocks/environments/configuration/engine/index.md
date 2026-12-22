@@ -108,8 +108,8 @@ For direct embedding, configure the groups explicitly:
 
 ```java
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessScheduling;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessScheduling;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
 import java.time.Duration;
 
 EngineOptions options = EngineOptions.builder()

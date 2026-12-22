@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.testkit.tests.runtime.provider;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.type.SupportPolicy;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.type.SupportPolicy;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;

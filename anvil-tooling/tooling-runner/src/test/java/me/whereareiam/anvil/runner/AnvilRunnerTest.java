@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.runner;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
-import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;

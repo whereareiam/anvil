@@ -2,7 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.model;
 
 import lombok.Builder;
 import lombok.Value;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

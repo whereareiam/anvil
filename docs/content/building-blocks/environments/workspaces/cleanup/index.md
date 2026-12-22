@@ -11,9 +11,9 @@ asset or create a cache. Choose paths that leave the evidence you need to diagno
 In a scenario definition, import:
 
 ```java
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCleanup;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.CleanupPhase;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCleanup;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.type.CleanupPhase;
 import java.nio.file.Path;
 ```
 

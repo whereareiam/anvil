@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.preparation;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCache;
-import me.whereareiam.anvil.api.type.CachePolicy;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
+import me.whereareiam.anvil.api.workspace.type.CachePolicy;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.snapshot.WorkspaceSnapshotCache;
 import org.jetbrains.annotations.NotNull;

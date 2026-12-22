@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.engine.process;
 
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

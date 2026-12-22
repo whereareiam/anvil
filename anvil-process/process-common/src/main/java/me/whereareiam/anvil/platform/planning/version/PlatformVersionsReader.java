@@ -2,7 +2,7 @@ package me.whereareiam.anvil.platform.planning.version;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

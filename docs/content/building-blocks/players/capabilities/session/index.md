@@ -94,7 +94,7 @@ String reason = session.kicked();
 assertEquals(DisconnectCause.SERVER, session.state().disconnectCause());
 ```
 
-Import `me.whereareiam.anvil.api.type.DisconnectCause`. A server's reason always wins over the closed
+Import `me.whereareiam.anvil.api.player.type.DisconnectCause`. A server's reason always wins over the closed
 connection that follows it, so a kick reads as `SERVER` with its text even when the connection closes
 first. A connection that closes without a reason is reported about 300 milliseconds later, once no
 reason has followed. The cause is null while the player is connected.

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client;
 
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;

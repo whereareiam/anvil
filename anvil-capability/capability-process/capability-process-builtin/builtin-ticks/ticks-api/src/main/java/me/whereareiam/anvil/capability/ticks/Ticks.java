@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.ticks;
 
-import me.whereareiam.anvil.api.model.Condition;
 import me.whereareiam.anvil.api.process.ProcessCapability;
+import me.whereareiam.anvil.api.wait.model.Condition;
 import me.whereareiam.anvil.capability.ticks.type.TickPace;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

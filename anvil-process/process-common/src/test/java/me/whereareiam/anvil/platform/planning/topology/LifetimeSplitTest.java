@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.platform.planning.topology;
 
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftProcess;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
-import me.whereareiam.anvil.api.type.ProcessLifetime;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.ProcessLifetime;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;

@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.environment.execution.local;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.NetworkPolicy;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.model.java.JavaSource;
-import me.whereareiam.anvil.api.model.java.local.LocalJavaHome;
-import me.whereareiam.anvil.api.type.ProcessPriority;
-import me.whereareiam.anvil.api.type.network.NetworkExposure;
-import me.whereareiam.anvil.api.type.network.NetworkServerAccess;
+import me.whereareiam.anvil.api.java.local.model.LocalJavaHome;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.java.model.JavaSource;
+import me.whereareiam.anvil.api.network.model.NetworkPolicy;
+import me.whereareiam.anvil.api.network.type.NetworkExposure;
+import me.whereareiam.anvil.api.network.type.NetworkServerAccess;
+import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.PortReservations;

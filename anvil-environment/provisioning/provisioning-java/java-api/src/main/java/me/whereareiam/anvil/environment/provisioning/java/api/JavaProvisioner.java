@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.environment.provisioning.java.api;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSource;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.provisioning.java.api.model.JavaInstallation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

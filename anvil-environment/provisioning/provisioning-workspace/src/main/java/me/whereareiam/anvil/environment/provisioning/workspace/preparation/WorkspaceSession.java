@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.preparation;
 
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceCleanup;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
-import me.whereareiam.anvil.api.type.CleanupPhase;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceCleanup;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.type.CleanupPhase;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorkspace;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRequest;

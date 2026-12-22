@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.engine.scenario;
 
-import me.whereareiam.anvil.api.scenario.ScenarioObserver;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

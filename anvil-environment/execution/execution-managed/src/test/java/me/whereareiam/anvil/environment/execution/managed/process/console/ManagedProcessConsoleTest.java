@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.environment.execution.managed.process.console;
 
 import me.whereareiam.anvil.api.exception.ProcessException;
-import me.whereareiam.anvil.api.model.process.console.ConsoleLine;
-import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
+import me.whereareiam.anvil.api.process.console.model.ConsoleLine;
+import me.whereareiam.anvil.api.process.console.model.ConsoleOutput;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;

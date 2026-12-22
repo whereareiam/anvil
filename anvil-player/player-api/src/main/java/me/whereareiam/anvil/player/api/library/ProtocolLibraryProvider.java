@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.api.library;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.model.ProtocolRelease;
 import org.jetbrains.annotations.NotNull;

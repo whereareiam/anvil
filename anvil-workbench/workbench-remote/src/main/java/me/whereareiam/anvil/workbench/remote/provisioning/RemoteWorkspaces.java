@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.workbench.remote.provisioning;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
 import me.whereareiam.anvil.api.process.ProcessFiles;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorkspace;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceLayout;

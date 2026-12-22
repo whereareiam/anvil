@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.library;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;

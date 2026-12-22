@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.execution.managed.slot;
 
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.managed.ExecutionFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

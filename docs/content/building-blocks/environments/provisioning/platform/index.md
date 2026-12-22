@@ -15,7 +15,7 @@ content checksum in automated scenarios so another machine resolves the same int
 | Local JAR | `Distribution.local(path)` | Existing executable file on the Anvil host; for NeoForge, its installer JAR |
 | Named artifact | `Distribution.artifact(name)` | Artifact registered in Gradle or `EngineOptions` |
 
-Import `me.whereareiam.anvil.api.model.process.Distribution` in the scenario definition.
+Import `me.whereareiam.anvil.api.process.model.Distribution` in the scenario definition.
 The platform pages provide actual pinned remote selections for [servers](../../platforms/servers/index.md) and
 [proxies](../../platforms/proxies/index.md).
 
@@ -38,9 +38,9 @@ dependency, or Maven coordinate through the same artifact API; Gradle resolves i
 Use this fragment inside the scenario definition:
 
 ```java
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.Platforms;
 
 MinecraftServer server = MinecraftServer.builder()
 		.name("server")

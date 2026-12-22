@@ -26,7 +26,7 @@ state it held for. This fragment belongs in a live test after Alice has joined. 
 `ScenarioContext anvil`, `SimulatedPlayer alice` and these imports:
 
 ```java
-import me.whereareiam.anvil.api.model.Condition;
+import me.whereareiam.anvil.api.wait.model.Condition;
 import me.whereareiam.anvil.capability.dispatch.Dispatch;
 import me.whereareiam.anvil.capability.messages.MessageWatch;
 import me.whereareiam.anvil.capability.messages.Messages;

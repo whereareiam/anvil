@@ -35,9 +35,9 @@ The following fragment defines a workspace plan for the target process. It assum
 registration above and belongs in your scenario definition:
 
 ```java
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 
 import java.nio.file.Path;
 

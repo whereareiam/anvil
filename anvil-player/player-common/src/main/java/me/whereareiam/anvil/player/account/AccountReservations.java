@@ -2,8 +2,8 @@ package me.whereareiam.anvil.player.account;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.api.player.account.AccountPool.AccountLease;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

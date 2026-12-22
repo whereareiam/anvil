@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.testkit.tests.server.release;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
-import me.whereareiam.anvil.api.type.ProcessLifetime;
+import me.whereareiam.anvil.api.process.type.ProcessLifetime;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.integration.junit.AnvilScenarioFactory;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.jetbrains.annotations.NotNull;

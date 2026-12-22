@@ -31,7 +31,7 @@ A different cache root does not preserve plugin data automatically. Declare
 ## Set readiness and shutdown deadlines
 
 Set `processTimeouts` on an `AnvilScenario` to override either engine deadline. Import
-`me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts` and `java.time.Duration`:
+`me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts` and `java.time.Duration`:
 
 ```java
 .processTimeouts(ProcessTimeouts.builder()

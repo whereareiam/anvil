@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.capability.player;
 
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.player.PlayerConnection;
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.model.PlayerConnection;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import me.whereareiam.anvil.capability.CapabilityRuntime;
 import me.whereareiam.anvil.capability.api.CapabilityProvider;
 import me.whereareiam.anvil.capability.api.model.CapabilityDescriptor;

@@ -2,9 +2,9 @@ package me.whereareiam.anvil.environment.provisioning.java;
 
 import me.whereareiam.anvil.api.exception.JavaVersionMismatchException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.model.java.JavaArchive;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSource;
+import me.whereareiam.anvil.api.java.model.JavaArchive;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.cache.api.CacheEntry;
 import me.whereareiam.anvil.environment.cache.api.exception.CacheException;
 import me.whereareiam.anvil.environment.cache.filesystem.FileCache;

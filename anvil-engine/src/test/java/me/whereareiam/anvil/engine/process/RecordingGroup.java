@@ -4,10 +4,10 @@ import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
 import me.whereareiam.anvil.api.process.type.RunningServer;
-import me.whereareiam.anvil.api.type.ProcessState;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;

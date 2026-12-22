@@ -39,9 +39,9 @@ In `PaperScenario.define()` from the [first test](../../../../getting-started/fi
 these imports:
 
 ```java
-import me.whereareiam.anvil.api.model.workspace.AssetSource;
-import me.whereareiam.anvil.api.model.workspace.WorkspaceAsset;
-import me.whereareiam.anvil.api.model.workspace.WorkspacePlan;
+import me.whereareiam.anvil.api.workspace.model.AssetSource;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import java.nio.file.Path;
 ```
 

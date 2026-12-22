@@ -33,7 +33,7 @@ This helper expects a running NeoForge 1.21.1 process named `server` whose mods 
 ```java
 package com.example.test;
 
-import me.whereareiam.anvil.api.model.player.PlayerClient;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;

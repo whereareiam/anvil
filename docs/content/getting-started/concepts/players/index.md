@@ -41,7 +41,7 @@ Change the package declaration if your project uses a different package.
 ```java
 package com.example.test;
 
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;

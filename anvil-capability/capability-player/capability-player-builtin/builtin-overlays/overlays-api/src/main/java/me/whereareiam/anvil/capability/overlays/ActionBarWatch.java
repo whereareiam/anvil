@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.overlays;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;

@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.testkit.tests.server.behavior;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.player.PlayerConnection;
-import me.whereareiam.anvil.api.model.player.PlayerLogin;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
+import me.whereareiam.anvil.api.player.model.PlayerConnection;
+import me.whereareiam.anvil.api.player.model.PlayerLogin;
 import me.whereareiam.anvil.api.process.RunningProcess;
-import me.whereareiam.anvil.api.type.Platforms;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
+import me.whereareiam.anvil.api.process.type.Platforms;
+import me.whereareiam.anvil.api.process.type.ProcessState;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;

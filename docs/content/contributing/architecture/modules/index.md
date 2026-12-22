@@ -369,15 +369,14 @@ which storage implementation the resolver uses.
 
 ## Keep packages navigable
 
-Use feature-oriented packages. Keep contracts at the feature root, reusable public values under
-`model`, and enums or closed value types under `type`. Physical directories match package names.
-Small implementation-local carriers can be inner records; public models use separate top-level files.
-A package needs at least two files unless it is one of the fixed role packages `model`, `type`,
-`exception`, and `packet`. A capability with segments keeps its release port in `packet`, even when the
-port is the package's only file, so the port has the same place in every family. A segment's version
-package, such as `v1_18_2`, and a library side's wiring package, such as `teleport.mcprotocol`, hold one
-class by design and are exempt as well. Avoid catch-all
-`util` or `common` packages; common code lives in the feature packages.
+Group packages by what they are about first, then by role. A subject's contracts stand in its own package, its
+reusable public values in `model` below it, enums and closed value types in `type`, and options in `config`:
+`api.process`, `api.process.model` and `api.process.type`, never `api.model.process`. Physical directories match
+package names. Small implementation-local carriers can be inner records; public models use separate top-level files.
+A package holds two to seven files, and a larger one is split below by subject. The fixed role packages `config`,
+`exception`, `model`, `type`, `channel` and `mixin` may hold a single file: a capability with a worker side keeps the
+contract both sides share in `channel`, so it has the same place in every family. Avoid catch-all `util` or `common`
+packages; common code lives in the feature packages.
 
 Within workspace provisioning, `directory` owns confined file access and layout, `preparation` owns
 plan validation and prepared sessions, and `snapshot` owns snapshot identity and storage. The root

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.world.block;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.world.channel.BlockReading;
 import me.whereareiam.anvil.capability.world.channel.WatchedChanges;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;

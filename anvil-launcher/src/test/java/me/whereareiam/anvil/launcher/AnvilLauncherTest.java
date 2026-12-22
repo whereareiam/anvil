@@ -2,8 +2,8 @@ package me.whereareiam.anvil.launcher;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

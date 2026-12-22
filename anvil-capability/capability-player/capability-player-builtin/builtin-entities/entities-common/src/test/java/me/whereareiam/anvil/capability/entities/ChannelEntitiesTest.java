@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.entities;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.entities.channel.EntitiesChannel;
 import me.whereareiam.anvil.capability.entities.model.EntityChange;
 import me.whereareiam.anvil.capability.entities.model.KnownEntities;

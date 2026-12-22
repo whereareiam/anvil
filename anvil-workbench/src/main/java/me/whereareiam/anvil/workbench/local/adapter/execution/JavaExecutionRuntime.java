@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.workbench.local.adapter.execution;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.java.JavaSource;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
 import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;

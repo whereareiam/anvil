@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.type.WorkerControlOperation;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageWriter;

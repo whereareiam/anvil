@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.runner.scenario;
 
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.ScenarioCategory;
-import me.whereareiam.anvil.api.model.java.JavaRequirement;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.model.java.JavaSource;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.java.model.JavaSource;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
+import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.runner.RunnerSession;
 import me.whereareiam.anvil.tooling.api.ToolingJson;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;

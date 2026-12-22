@@ -24,12 +24,12 @@ the Anvil Gradle plugin, the complete path is `src/anvil/java/com/example/test/P
 ```java
 package com.example.test;
 
-import me.whereareiam.anvil.api.model.ScenarioCategory;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
@@ -79,7 +79,7 @@ Server products and versions identify variants of that purpose; they rarely expl
 
 Put this information in the definition's `PresentationMetadata`. The IDE and runner read it from the
 discovered scenario. This fragment derives a labeled variant of `PreparedEnvironment`; import
-`me.whereareiam.anvil.api.model.PresentationMetadata` alongside `AnvilScenario`:
+`me.whereareiam.anvil.api.presentation.model.PresentationMetadata` alongside `AnvilScenario`:
 
 ```java
 AnvilScenario labeled = new PreparedEnvironment().define().toBuilder()
@@ -148,7 +148,7 @@ permission to test against. Declare each one as a `RemoteEndpoint` with its addr
 types it into the multiplayer screen, and the Minecraft version it speaks:
 
 ```java
-import me.whereareiam.anvil.api.model.scenario.RemoteEndpoint;
+import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 
 AnvilScenario scenario = AnvilScenario.builder()
 		.name("public-network")

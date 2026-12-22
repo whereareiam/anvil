@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.capability.session;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.session.model.SessionState;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;

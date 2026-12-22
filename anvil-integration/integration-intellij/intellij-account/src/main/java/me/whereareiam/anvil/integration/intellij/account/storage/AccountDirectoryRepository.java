@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.intellij.account.storage;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import me.whereareiam.anvil.integration.intellij.account.AccountSource;
 import me.whereareiam.anvil.integration.intellij.account.AvailableAccount;

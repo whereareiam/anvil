@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.platform.planning.java;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.java.JavaSelection;
-import me.whereareiam.anvil.api.type.SupportLevel;
+import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.version.type.SupportLevel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

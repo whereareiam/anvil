@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.runner.session;
 
 import lombok.Getter;
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.runner.scenario.DisplayNameResolver;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;

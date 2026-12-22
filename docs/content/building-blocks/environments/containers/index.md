@@ -13,7 +13,7 @@ where to reach it, and stops it with them. Any image works; Anvil knows nothing 
 In a scenario definition, import:
 
 ```java
-import me.whereareiam.anvil.api.model.process.ContainerProcess;
+import me.whereareiam.anvil.api.process.model.ContainerProcess;
 ```
 
 Add the container to the scenario builder:

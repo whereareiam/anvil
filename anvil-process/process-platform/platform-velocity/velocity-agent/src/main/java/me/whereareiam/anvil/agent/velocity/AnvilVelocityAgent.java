@@ -16,7 +16,7 @@ import me.whereareiam.anvil.agent.api.type.AgentRole;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServer;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServerProvider;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.type.Platforms;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 

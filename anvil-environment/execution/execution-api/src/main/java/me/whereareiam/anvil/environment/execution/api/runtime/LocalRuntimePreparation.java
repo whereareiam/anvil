@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.execution.api.runtime;
 
-import me.whereareiam.anvil.api.model.java.JavaSource;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

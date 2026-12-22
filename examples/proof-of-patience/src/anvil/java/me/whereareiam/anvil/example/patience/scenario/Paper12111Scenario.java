@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.example.patience.scenario;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.jetbrains.annotations.NotNull;
 
 /**

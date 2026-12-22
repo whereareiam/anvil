@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.yggdrasil;
 
-import me.whereareiam.anvil.api.model.player.SessionIdentity;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

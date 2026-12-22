@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.platform.api;
 
-import me.whereareiam.anvil.api.model.java.JavaSource;
+import me.whereareiam.anvil.api.java.model.JavaSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.OptionalInt;

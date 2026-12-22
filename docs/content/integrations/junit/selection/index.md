@@ -17,7 +17,7 @@ Gradle plugin, that means `src/anvil/java/com/example/test/ServerReadyTest.java`
 package com.example.test;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.api.type.ProcessState;
+import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.integration.junit.AnvilTest;
 import org.junit.jupiter.api.Test;
 
@@ -81,7 +81,7 @@ scenario construction:
 ```java
 package com.example.test;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.integration.junit.AnvilScenarioFactory;
 import org.jetbrains.annotations.NotNull;
 

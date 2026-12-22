@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.capability.players;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
-import me.whereareiam.anvil.api.model.player.PlayerState;
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerState;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
 import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;
 import me.whereareiam.anvil.capability.api.platform.type.PlatformEventType;

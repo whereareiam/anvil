@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.intellij;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.model.ScenarioCategory;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;

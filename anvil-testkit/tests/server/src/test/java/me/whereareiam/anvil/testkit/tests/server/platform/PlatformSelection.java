@@ -2,7 +2,7 @@ package me.whereareiam.anvil.testkit.tests.server.platform;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;

@@ -2,9 +2,9 @@ package me.whereareiam.anvil.capability.players;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
 import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;

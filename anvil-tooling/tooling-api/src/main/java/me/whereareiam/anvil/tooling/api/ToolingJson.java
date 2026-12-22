@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.type.LogicalType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.model.ScenarioCategory;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1;
 
-import me.whereareiam.anvil.api.model.player.PlayerClient;
-import me.whereareiam.anvil.api.type.ClientLoader;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
+import me.whereareiam.anvil.api.player.type.ClientLoader;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientCredentials;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;

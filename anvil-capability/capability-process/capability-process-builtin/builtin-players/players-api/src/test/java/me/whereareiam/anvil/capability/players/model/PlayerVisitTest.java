@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.players.model;
 
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

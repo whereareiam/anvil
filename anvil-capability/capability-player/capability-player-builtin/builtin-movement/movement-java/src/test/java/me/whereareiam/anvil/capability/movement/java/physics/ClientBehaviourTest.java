@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.movement.java.physics;
 
-import me.whereareiam.anvil.api.model.MinecraftVersion;
+import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.physics.type.EntityBehaviour;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;

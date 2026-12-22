@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.worlds.model;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;

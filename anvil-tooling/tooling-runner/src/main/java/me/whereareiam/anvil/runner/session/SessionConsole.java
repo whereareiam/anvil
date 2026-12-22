@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.runner.session;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.console.model.ConsoleOutput;
 import me.whereareiam.anvil.runner.scenario.DisplayNameResolver;
 import me.whereareiam.anvil.tooling.api.model.LogEvent;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;

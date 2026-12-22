@@ -7,13 +7,13 @@ An Anvil scenario definition owns one complete environment. Put each definition 
 used by the Anvil Gradle plugin, usually `src/anvil/java`:
 
 ```java
-import me.whereareiam.anvil.api.model.PresentationMetadata;
-import me.whereareiam.anvil.api.model.ScenarioCategory;
-import me.whereareiam.anvil.api.model.process.Distribution;
-import me.whereareiam.anvil.api.model.process.MinecraftServer;
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
+import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
+import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
-import me.whereareiam.anvil.api.type.Platforms;
+import me.whereareiam.anvil.api.process.type.Platforms;
 
 public final class LocalPaperScenario implements AnvilScenarioDefinition {
 	@Override

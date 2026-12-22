@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.capability.network;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
-import me.whereareiam.anvil.api.type.network.ChannelFlow;
-import me.whereareiam.anvil.api.type.network.ChannelPhase;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
+import me.whereareiam.anvil.api.network.type.ChannelFlow;
+import me.whereareiam.anvil.api.network.type.ChannelPhase;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
 import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import me.whereareiam.anvil.capability.network.agent.NetworkOperations;

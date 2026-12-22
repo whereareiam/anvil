@@ -22,7 +22,7 @@ public interface PreparedWorkspace extends AutoCloseable {
 	/**
 	 * Brings the workspace up to date before a generation of its process. Preparation set it up for the first
 	 * generation, so that one applies nothing; each later generation, such as after a restart, installs the assets
-	 * again: an {@link me.whereareiam.anvil.api.type.AssetInstallMode#ALWAYS ALWAYS} asset from its current source,
+	 * again: an {@link me.whereareiam.anvil.api.workspace.type.AssetInstallMode#ALWAYS ALWAYS} asset from its current source,
 	 * for example a rebuilt plugin JAR, and a missing {@code SEED_ONCE} asset seeded again. Caches and cleanups apply
 	 * only at preparation and finalization.
 	 *

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.session;
 
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import me.whereareiam.anvil.capability.session.model.SessionState;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
 import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;

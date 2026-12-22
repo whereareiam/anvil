@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.overlays;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.overlays.channel.OverlaysChannel;
 import me.whereareiam.anvil.capability.overlays.model.BossBar;
 import me.whereareiam.anvil.capability.overlays.model.BossBarEvent;

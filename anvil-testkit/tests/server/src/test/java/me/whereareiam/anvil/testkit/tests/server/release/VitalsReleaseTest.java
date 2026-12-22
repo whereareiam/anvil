@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.testkit.tests.server.release;
 
-import me.whereareiam.anvil.api.model.player.Expectation;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.vitals.DeathWatch;
 import me.whereareiam.anvil.capability.vitals.Vitals;
 import me.whereareiam.anvil.capability.vitals.model.Death;

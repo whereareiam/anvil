@@ -24,7 +24,7 @@ disconnection, reconnects, and kick observations.
 
 Attach presentation details through `PlayerOptions` when a participant's role is more useful in
 tooling than its connection name. With no player named `ReturningPlayer` registered yet, import
-`me.whereareiam.anvil.api.model.PresentationMetadata` and
+`me.whereareiam.anvil.api.presentation.model.PresentationMetadata` and
 `me.whereareiam.anvil.api.player.config.PlayerOptions`, then create:
 
 ```java
@@ -45,7 +45,7 @@ Omitting metadata keeps the ordinary `create(name)` workflow unchanged.
 ## Override the connection target
 
 `PlayerOptions` groups how a player logs in in its `PlayerLogin` and where it connects in its
-`PlayerConnection`; both live in `me.whereareiam.anvil.api.model.player`. For a scenario declaring a process named `proxy`,
+`PlayerConnection`; both live in `me.whereareiam.anvil.api.player.model`. For a scenario declaring a process named `proxy`,
 import `PlayerOptions` and `PlayerConnection` and use:
 
 ```java

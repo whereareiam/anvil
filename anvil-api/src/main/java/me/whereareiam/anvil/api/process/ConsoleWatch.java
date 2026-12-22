@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.api.process;
 
-import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
+import me.whereareiam.anvil.api.process.console.model.ConsoleOutput;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;

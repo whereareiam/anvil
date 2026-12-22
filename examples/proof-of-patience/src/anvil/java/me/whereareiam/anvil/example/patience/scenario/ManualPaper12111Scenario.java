@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.example.patience.scenario;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import org.jetbrains.annotations.NotNull;
 
 /** Runs the proof-of-patience journey against Paper 1.21.11 as a manual scenario. */

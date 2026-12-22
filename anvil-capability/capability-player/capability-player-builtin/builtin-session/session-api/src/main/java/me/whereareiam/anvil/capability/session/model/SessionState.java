@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.session.model;
 
 import lombok.Builder;
 import lombok.Value;
-import me.whereareiam.anvil.api.type.DisconnectCause;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import org.jetbrains.annotations.Nullable;
 
 /**

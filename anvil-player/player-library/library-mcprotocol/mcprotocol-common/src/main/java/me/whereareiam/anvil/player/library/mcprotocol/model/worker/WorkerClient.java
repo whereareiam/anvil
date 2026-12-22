@@ -4,9 +4,9 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
-import me.whereareiam.anvil.api.model.player.PayloadChannel;
-import me.whereareiam.anvil.api.model.player.PlayerClient;
-import me.whereareiam.anvil.api.type.ClientLoader;
+import me.whereareiam.anvil.api.network.model.PayloadChannel;
+import me.whereareiam.anvil.api.player.model.PlayerClient;
+import me.whereareiam.anvil.api.player.type.ClientLoader;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

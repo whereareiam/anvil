@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.api.process.type;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.model.process.ContainerProcess;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;

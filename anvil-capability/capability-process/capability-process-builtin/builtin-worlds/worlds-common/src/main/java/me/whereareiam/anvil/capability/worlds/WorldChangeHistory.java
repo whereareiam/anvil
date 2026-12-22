@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.worlds;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
 import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import me.whereareiam.anvil.capability.worlds.agent.WorldsOperations;

@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.authentication;
 
 import com.google.gson.JsonParser;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.player.api.library.ProtocolAuthentication;
 import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.model.AuthenticationSession;
