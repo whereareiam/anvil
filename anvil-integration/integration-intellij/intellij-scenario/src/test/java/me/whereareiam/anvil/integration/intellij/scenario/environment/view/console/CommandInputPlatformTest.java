@@ -381,6 +381,11 @@ public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 		assertTrue(SwingTestSupport.text(dialog.createCenterPanel()).contains("Done"));
 		dialog.close(0);
 
+		ActionInvocationDialog reopened = new ActionInvocationDialog(run, action);
+		assertEquals(List.of("inspect"),
+				SwingTestSupport.find(reopened.createCenterPanel(), TextFieldWithHistory.class).getHistory());
+		reopened.close(0);
+
 		ActionDescriptor sensitive =
 				action.toBuilder()
 						.definition(

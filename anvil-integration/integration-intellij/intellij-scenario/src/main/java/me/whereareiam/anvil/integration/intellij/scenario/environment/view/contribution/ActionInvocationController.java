@@ -7,16 +7,11 @@ import com.intellij.openapi.ui.ValidationInfo;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import javax.swing.JComponent;
 
-import me.whereareiam.anvil.integration.intellij.scenario.console.CommandHistory;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
 import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -24,42 +19,30 @@ import org.jetbrains.annotations.Nullable;
  */
 final class ActionInvocationController {
 	private final EnvironmentSession session;
-	private final Consumer<Boolean> availability;
-	private final Consumer<String> errors;
-	private final BooleanSupplier disposed;
 	private final ActionDescriptor action;
 	private final ActionInvocationForm form;
+	private final ActionInvocationDialog dialog;
+	private final ActionHistory history;
 	private boolean submitting;
 
 	ActionInvocationController(
 			EnvironmentSession session,
 			ActionDescriptor action,
 			ActionInvocationForm form,
-			Consumer<Boolean> availability,
-			Consumer<String> errors,
-			BooleanSupplier disposed
+			ActionInvocationDialog dialog,
+			ActionHistory history
 	) {
 		this.session = session;
 		this.action = action;
 		this.form = form;
-		this.availability = availability;
-		this.errors = errors;
-		this.disposed = disposed;
+		this.dialog = dialog;
+		this.history = history;
 
 		updateAvailability();
 	}
 
 	JComponent component() {
 		return form.getComponent();
-	}
-
-	private CommandHistory.Scope key(ActionInput input) {
-		return CommandHistory.Scope.builder()
-				.source(session.getSource().getId())
-				.definition(session.getScenario().definition())
-				.target(action.target().type() + ":" + action.target().name())
-				.operation(action.definition().id() + ":" + input.name())
-				.build();
 	}
 
 	@Nullable ValidationInfo validate() {
@@ -71,13 +54,13 @@ final class ActionInvocationController {
 
 		ValidationInfo validation = validate();
 		if (validation != null) {
-			errors.accept(validation.message);
+			dialog.showError(validation.message);
 			return;
 		}
 
 		Map<String, String> arguments = form.arguments();
 		submitting = true;
-		errors.accept(null);
+		dialog.showError(null);
 		updateAvailability();
 		session.getCommands().invoke(action, arguments).whenComplete((result, failure) ->
 				ApplicationManager.getApplication().invokeLater(
@@ -85,32 +68,18 @@ final class ActionInvocationController {
 	}
 
 	private void complete(Map<String, String> arguments, @Nullable ActionResult result, @Nullable Throwable failure) {
-		if (disposed.getAsBoolean() || session.getIdeProject().isDisposed()) return;
+		if (dialog.isDisposed() || session.getIdeProject().isDisposed()) return;
 
 		submitting = false;
 		updateAvailability();
 		if (failure != null) {
-			errors.accept(failure.getMessage());
+			dialog.showError(failure.getMessage());
 			return;
 		}
 
 		Objects.requireNonNull(result, "A successful invocation must return an action result");
 		form.showResult(result);
-		if (result.successful()) remember(arguments);
-
-	}
-
-	private void remember(Map<String, String> arguments) {
-		for (ActionInput input : action.definition().inputs()) {
-			if (input.sensitive() || input.type() == ActionInputType.BOOLEAN
-					|| input.type() == ActionInputType.CHOICE
-					|| !arguments.containsKey(input.name())) {
-				continue;
-			}
-
-			session.getIdeProject().getService(CommandHistory.class)
-					.submitted(key(input), arguments.get(input.name()));
-		}
+		if (result.successful()) history.remember(arguments);
 	}
 
 	private boolean canInvoke() {
@@ -127,7 +96,7 @@ final class ActionInvocationController {
 	}
 
 	private void updateAvailability() {
-		availability.accept(!submitting && canInvoke());
+		dialog.setInvocable(!submitting && canInvoke());
 	}
 
 	void close() {
