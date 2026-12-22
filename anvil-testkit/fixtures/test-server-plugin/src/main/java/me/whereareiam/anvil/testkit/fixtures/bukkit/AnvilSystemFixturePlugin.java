@@ -65,6 +65,9 @@ public final class AnvilSystemFixturePlugin extends JavaPlugin implements Listen
 		var health = getCommand("anvil-health");
 		if (health != null)
 			health.setExecutor((sender, ignored, label, arguments) -> health(arguments));
+		var hold = getCommand("anvil-hold");
+		if (hold != null)
+			hold.setExecutor((sender, ignored, label, arguments) -> hold(arguments));
 		var auth = getCommand("auth");
 		if (auth != null)
 			auth.setExecutor((sender, ignored, label, arguments) -> authenticate(player(sender)));
@@ -204,6 +207,24 @@ public final class AnvilSystemFixturePlugin extends JavaPlugin implements Listen
 			cookies.request(player, arguments[2]);
 		else
 			return false;
+		return true;
+	}
+
+	/**
+	 * Holds the server thread for the milliseconds the console names, as a plugin doing slow work on it does, and
+	 * prints {@code anvil:held} once it lets go.
+	 */
+	private boolean hold(String[] arguments) {
+		if (arguments.length != 1)
+			return false;
+
+		try {
+			Thread.sleep(Long.parseLong(arguments[0]));
+		} catch (InterruptedException interrupted) {
+			Thread.currentThread().interrupt();
+			return false;
+		}
+		getLogger().info("anvil:held");
 		return true;
 	}
 

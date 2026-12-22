@@ -3,6 +3,8 @@ package external.fixture.capability;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
+
 /**
  * Calls the owning process's native fixture operation without a simulated player.
  */
@@ -28,4 +30,13 @@ public interface ProcessEcho extends ProcessCapability {
 	 * @return prefix used by this process generation
 	 */
 	@NotNull String prefix();
+
+	/**
+	 * Hands the process's server thread work that holds it, without waiting for it, on a platform whose native server
+	 * is an {@link java.util.concurrent.Executor}, as NeoForge's is. The process prints {@code anvil:held} once the
+	 * thread is free again.
+	 *
+	 * @param duration how long the server thread is held
+	 */
+	void hold(@NotNull Duration duration);
 }

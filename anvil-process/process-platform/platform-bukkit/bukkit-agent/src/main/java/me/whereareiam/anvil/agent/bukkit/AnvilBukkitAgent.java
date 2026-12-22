@@ -74,16 +74,15 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 				.build();
 	}
 
+	/**
+	 * Hands the command to the server thread through the scheduler and returns without waiting for it to run. The
+	 * server thread runs it after the work scheduled before it, so a server thread that is busy for longer than a
+	 * caller would wait still takes the command. A command Bukkit does not know is reported in the server's log.
+	 */
 	@Override
 	public boolean executeCommand(@NotNull String command) {
-		try {
-			return call(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-		} catch (InterruptedException exception) {
-			Thread.currentThread().interrupt();
-			throw new IllegalStateException("Interrupted while executing Bukkit command", exception);
-		} catch (ExecutionException | TimeoutException exception) {
-			throw new IllegalStateException("Could not execute Bukkit command", exception);
-		}
+		Bukkit.getScheduler().runTask(this, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
+		return true;
 	}
 
 	@Override
