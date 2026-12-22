@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.model.source;
 
 import lombok.Builder;
+import lombok.Singular;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,12 +15,13 @@ import java.util.Map;
 @Value
 @Builder
 public class ScenarioPreparation {
+	@Singular("argument")
 	@NotNull List<String> command;
 	@NotNull Path workingDirectory;
 	@NotNull Path manifestPath;
 	/**
 	 * Variables added to the inherited environment, such as the build tool's Java home.
 	 */
-	@Builder.Default
-	@NotNull Map<String, String> environment = Map.of();
+	@Singular("variable")
+	@NotNull Map<String, String> environment;
 }
