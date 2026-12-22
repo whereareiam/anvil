@@ -25,7 +25,9 @@ public interface PlatformAgent {
 	@NotNull AgentInfo info();
 
 	/**
-	 * Executes a command as the platform console.
+	 * Executes a command as the platform console. A platform that runs commands on its own thread accepts the
+	 * command once that thread has it to run and returns without waiting for it, so a thread busy for longer than a
+	 * caller waits still takes it, and commands run in the order they were given.
 	 *
 	 * @param command command without a leading slash
 	 * @return whether the platform accepted the command

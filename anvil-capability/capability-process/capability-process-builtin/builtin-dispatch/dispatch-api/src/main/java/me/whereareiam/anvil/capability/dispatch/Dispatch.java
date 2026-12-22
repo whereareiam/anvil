@@ -9,6 +9,10 @@ import org.jetbrains.annotations.NotNull;
  * process's own input and log are {@link me.whereareiam.anvil.api.process.RunningProcess#console()}, which types into
  * the process and reads what it prints.
  *
+ * <p>A server accepts a command once its server thread has it to run, and runs it there after the work it was given
+ * before, so {@code execute} returns before the command ran, also while that thread is busy. A command a server does not
+ * know is reported in its log. A proxy runs the command at once and does not accept one it does not know.</p>
+ *
  * <pre>{@code
  * Dispatch dispatch = context.processes().server("lobby").capability(Dispatch.class);
  * assertTrue(dispatch.execute("reload"));

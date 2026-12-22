@@ -54,6 +54,12 @@ finished, so the helper also waits for the line the server printed, through a co
 the command. Assert on a typed observation instead when the command changes state a player or another
 capability can see.
 
+A server accepts a command once its server thread has it to run: `execute` returns at once, even while that
+thread is busy with a long tick, and the server runs the command after the work it was given before. So commands
+dispatched one after another run in that order. A command a server does not know is reported in its log, as
+`Unknown command` on Paper and Spigot. A proxy runs the command before `execute` returns and does not accept a
+command it does not know.
+
 ## Choose how to send a command
 
 | You need | Use |
@@ -66,7 +72,8 @@ capability can see.
 permissions. `sendCommand` writes the line to the process's standard input and reports nothing about it; the
 process's console only shows what the process printed. `Dispatch` goes through the platform's dispatcher and
 reports the platform's answer. Type into the console when only the printed response matters, dispatch when the
-test must fail on a rejected command, and combine both, as above, when it needs the response as well.
+test must fail on a command the platform does not take, and combine both, as above, when it needs the response as
+well.
 
 `Messages.command(...)` sends the command from the player's client. The server checks that player's
 permissions, the player receives the response, and the test learns the outcome only from what the player sees.

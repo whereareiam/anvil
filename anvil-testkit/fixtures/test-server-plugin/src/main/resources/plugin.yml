@@ -16,6 +16,9 @@ commands:
   anvil-health:
     description: Sets a player's health, from the console
     usage: /anvil-health <player> <health>
+  anvil-hold:
+    description: Holds the server thread for some milliseconds, from the console
+    usage: /anvil-hold <milliseconds>
   anvil-entity:
     description: Shows text above a player as an armor stand or a text display, drops a glowing item, or removes an entity, from the console
     usage: /anvil-entity <player> <bubble <text>|display <text>|drop|remove <id>>

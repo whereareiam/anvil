@@ -5,6 +5,7 @@ import me.whereareiam.anvil.agent.server.api.operation.AgentOperationProvider;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationRegistry;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -25,5 +26,23 @@ public final class FixtureAgentOperations implements AgentOperationProvider {
 			return null;
 		});
 		registry.register(FixtureOperations.GET_PREFIX, (agent, request) -> prefix.get());
+		registry.register(FixtureOperations.HOLD, (agent, millis) -> {
+			agent.requireService(Executor.class).execute(() -> hold(millis));
+			return null;
+		});
+	}
+
+	/**
+	 * Holds the server thread, which a platform whose native server is an {@link Executor} runs this on, as a mod
+	 * doing slow work on it does, and prints {@code anvil:held} once it lets go.
+	 */
+	private static void hold(long millis) {
+		try {
+			Thread.sleep(millis);
+		} catch (InterruptedException interrupted) {
+			Thread.currentThread().interrupt();
+			return;
+		}
+		System.out.println("anvil:held");
 	}
 }

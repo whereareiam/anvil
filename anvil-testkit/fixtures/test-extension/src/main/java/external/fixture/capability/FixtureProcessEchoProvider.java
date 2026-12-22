@@ -5,6 +5,8 @@ import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityP
 import me.whereareiam.anvil.capability.api.model.CapabilityDescriptor;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
+
 /**
  * Contributes process-owned behavior through the agent-backed provider contract.
  */
@@ -36,6 +38,11 @@ public final class FixtureProcessEchoProvider implements AgentProcessCapabilityP
 			@Override
 			public @NotNull String prefix() {
 				return channel.request(FixtureChannels.GET_PREFIX, null);
+			}
+
+			@Override
+			public void hold(@NotNull Duration duration) {
+				channel.request(FixtureChannels.HOLD, duration.toMillis());
 			}
 		};
 	}

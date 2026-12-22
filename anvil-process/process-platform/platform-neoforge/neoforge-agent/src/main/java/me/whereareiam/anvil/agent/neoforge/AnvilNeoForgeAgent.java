@@ -76,20 +76,16 @@ public final class AnvilNeoForgeAgent implements PlatformAgent {
 				.build();
 	}
 
+	/**
+	 * Hands the command to the server thread and returns without waiting for it to run. The server thread runs it after
+	 * the work handed to it before, so a server thread that is busy for longer than a caller would wait still takes
+	 * the command, and the command's effects are seen once it ran.
+	 */
 	@Override
 	public boolean executeCommand(@NotNull String command) {
-		try {
-			call(() -> {
-				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
-				return null;
-			});
-			return true;
-		} catch (InterruptedException exception) {
-			Thread.currentThread().interrupt();
-			throw new IllegalStateException("Interrupted while executing NeoForge command", exception);
-		} catch (ExecutionException | TimeoutException exception) {
-			throw new IllegalStateException("Could not execute NeoForge command", exception);
-		}
+		MinecraftServer running = server;
+		running.execute(() -> running.getCommands().performPrefixedCommand(running.createCommandSourceStack(), command));
+		return true;
 	}
 
 	@Override

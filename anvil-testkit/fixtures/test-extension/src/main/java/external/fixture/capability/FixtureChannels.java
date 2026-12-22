@@ -9,6 +9,7 @@ final class FixtureChannels {
 	static final ChannelOperation<String, String> ECHO = channel(FixtureOperations.ECHO);
 	static final ChannelOperation<String, Void> SET_PREFIX = channel(FixtureOperations.SET_PREFIX);
 	static final ChannelOperation<Void, String> GET_PREFIX = channel(FixtureOperations.GET_PREFIX);
+	static final ChannelOperation<Long, Void> HOLD = channel(FixtureOperations.HOLD);
 
 	private static <Q, R> @NotNull ChannelOperation<Q, R> channel(@NotNull AgentOperation<Q, R> operation) {
 		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType());
