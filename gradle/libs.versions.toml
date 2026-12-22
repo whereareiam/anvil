@@ -8,7 +8,7 @@ asm = "9.11.1"
 kotlin = "2.4.21"
 shadow = "9.6.1"
 freefair = "9.8.3"
-toolkit = "0.5.0-dev.21+20a783f"
+toolkit = "0.5.0-dev.22+0352d80"
 
 # compile time processing
 lombok = "1.18.42"
@@ -70,6 +70,7 @@ toolkit-publish-maven = { group = "me.whereareiam.toolkit", name = "publish-mave
 toolkit-project-discovery = { group = "me.whereareiam.toolkit", name = "project-discovery", version.ref = "toolkit" }
 toolkit-architecture = { group = "me.whereareiam.toolkit", name = "architecture", version.ref = "toolkit" }
 toolkit-linkage = { group = "me.whereareiam.toolkit", name = "linkage", version.ref = "toolkit" }
+toolkit-testkit = { group = "me.whereareiam.toolkit", name = "testkit", version.ref = "toolkit" }
 
 # compile time processing
 lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }
@@ -121,6 +122,7 @@ freefair-lombok = { id = "io.freefair.lombok", version.ref = "freefair" }
 toolkit-architecture = { id = "me.whereareiam.toolkit.architecture", version.ref = "toolkit" }
 toolkit-project-discovery = { id = "me.whereareiam.toolkit.project-discovery", version.ref = "toolkit" }
 toolkit-publish-maven = { id = "me.whereareiam.toolkit.publish.maven", version.ref = "toolkit" }
+toolkit-testkit = { id = "me.whereareiam.toolkit.testkit", version.ref = "toolkit" }
 toolkit-versioning = { id = "me.whereareiam.toolkit.versioning", version.ref = "toolkit" }
 toolkit-shipshape = { id = "me.whereareiam.toolkit.shipshape", version.ref = "toolkit" }
 intellij-platform = { id = "org.jetbrains.intellij.platform", version.ref = "intellij-platform" }

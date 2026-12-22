@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
 	`kotlin-dsl`
 	`jvm-test-suite`
+	alias(libs.plugins.toolkit.testkit)
 }
 
 val javaVersion = libs.versions.java.asProvider().get().toInt()
@@ -39,6 +40,7 @@ dependencies {
 	implementation(libs.toolkit.architecture)
 	implementation(libs.toolkit.linkage)
 	implementation(libs.toolkit.publish.maven)
+	implementation(libs.toolkit.testkit)
 }
 
 testing {
