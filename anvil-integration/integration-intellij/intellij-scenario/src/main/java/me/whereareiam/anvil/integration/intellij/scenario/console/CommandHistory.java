@@ -167,7 +167,7 @@ public final class CommandHistory implements PersistentStateComponent<CommandHis
 	@Getter
 	@Setter
 	public static final class Stored {
-		private List<StoredCommand> commands = new ArrayList<>();
+		private @NotNull List<StoredCommand> commands = new ArrayList<>();
 	}
 
 	/**
@@ -176,11 +176,11 @@ public final class CommandHistory implements PersistentStateComponent<CommandHis
 	@Getter
 	@Setter
 	public static final class StoredCommand {
-		private String source = "";
-		private String definition = "";
-		private String target = "";
-		private String operation = "";
-		private String text = "";
+		private @Nullable String source = "";
+		private @Nullable String definition = "";
+		private @Nullable String target = "";
+		private @Nullable String operation = "";
+		private @Nullable String text = "";
 
 		private boolean isValid() {
 			return !isBlank(source) && !isBlank(definition) && !isBlank(target) && !isBlank(operation) && !isBlank(text);

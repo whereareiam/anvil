@@ -170,7 +170,7 @@ final class ConsoleBuffer {
 
 	@RequiredArgsConstructor
 	private static final class DecoderState {
-		private final Channel channel;
+		private final @NotNull Channel channel;
 		private AnsiEscapeDecoder decoder = new AnsiEscapeDecoder();
 		private long sequence;
 		private int retainedEntries;

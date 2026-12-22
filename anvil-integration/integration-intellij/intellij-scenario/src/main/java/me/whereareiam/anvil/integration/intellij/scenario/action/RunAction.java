@@ -59,7 +59,7 @@ public final class RunAction extends DumbAwareAction {
 			EnvironmentSession session = EnvironmentLifecycle.getInstance(selection.getProject())
 					.run(selection.getSource(), selection.getScenario(), selection.getProcess());
 			ToolWindowController.reveal(selection.getProject(), session);
-		} catch (RuntimeException failure) {
+		} catch (IllegalStateException failure) {
 			ScenarioNotifications.error(selection.getProject(), "Could not run " + selection.getScenario().displayName(),
 					String.valueOf(failure.getMessage()));
 		}
