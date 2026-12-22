@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.action;
 
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
@@ -67,7 +68,7 @@ public final class RunAction extends DumbAwareAction {
 
 	private static @Nullable String refusal(@NotNull Selection selection) {
 		var discovery = SourceDiscovery.getInstance(selection.getProject()).snapshot();
-		if (discovery.getState() == SourceDiscovery.State.SYNCING) return "Wait until the project sync has finished";
+		if (discovery.getState() == DiscoveryState.SYNCING) return "Wait until the project sync has finished";
 		if (ScenarioCatalog.getInstance(selection.getProject()).snapshot().getState() == ScenarioCatalog.State.LOADING
 				&& selection.getSession() == null)
 			return "Wait until the scenarios have loaded";

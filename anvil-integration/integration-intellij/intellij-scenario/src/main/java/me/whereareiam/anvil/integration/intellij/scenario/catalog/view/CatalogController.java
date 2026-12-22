@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view;
 
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.build.BuildContentManager;
 import com.intellij.ide.trustedProjects.TrustedProjects;
@@ -103,7 +104,7 @@ final class CatalogController implements Disposable {
 		List<ScenarioDescriptor> available = loaded == null ? List.of() : loaded.getScenarios();
 		boolean loading = loaded != null && loaded.getState() == ScenarioCatalog.State.LOADING;
 		view.renderSources(state.getListing().getSources(), state.getSelectedSource(),
-				TrustedProjects.isProjectTrusted(project) && state.getState() != SourceDiscovery.State.SYNCING
+				TrustedProjects.isProjectTrusted(project) && state.getState() != DiscoveryState.SYNCING
 						&& !loading && !environments.hasActiveSession());
 		view.applyCatalog(available);
 		observe(environments.getActiveSession());
@@ -117,7 +118,7 @@ final class CatalogController implements Disposable {
 			view.showMessage("Project is in Safe Mode", "Trust this project to load its Anvil scenarios.", null, null);
 			return;
 		}
-		if (state.getState() == SourceDiscovery.State.SYNCING) {
+		if (state.getState() == DiscoveryState.SYNCING) {
 			view.showMessage("Syncing project", "Scenarios load after the project import finishes.", null, null);
 			return;
 		}
@@ -131,7 +132,7 @@ final class CatalogController implements Disposable {
 			view.showMessage("Anvil needs your attention", state.getFailure(), "Load Scenarios", discovery::refresh);
 			return;
 		}
-		if (state.getState() == SourceDiscovery.State.DETECTING && empty) {
+		if (state.getState() == DiscoveryState.DETECTING && empty) {
 			view.showMessage("Finding Anvil projects", "Reading the imported project.", null, null);
 			return;
 		}

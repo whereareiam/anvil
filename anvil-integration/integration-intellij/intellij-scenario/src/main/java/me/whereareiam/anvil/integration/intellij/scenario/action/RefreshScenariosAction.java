@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.action;
 
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import com.intellij.icons.AllIcons;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
@@ -49,7 +50,7 @@ public final class RefreshScenariosAction extends DumbAwareAction {
 	private static @Nullable String refusal(@NotNull Project project) {
 		if (!TrustedProjects.isProjectTrusted(project)) return "Trust the project to load its scenarios";
 		if (EnvironmentLifecycle.getInstance(project).hasActiveSession()) return "Stop the running environment first";
-		if (SourceDiscovery.getInstance(project).snapshot().getState() != SourceDiscovery.State.IDLE)
+		if (SourceDiscovery.getInstance(project).snapshot().getState() != DiscoveryState.IDLE)
 			return "Wait until the project has been inspected";
 		if (ScenarioCatalog.getInstance(project).snapshot().getState() == ScenarioCatalog.State.LOADING)
 			return "The scenarios are loading";
