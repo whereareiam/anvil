@@ -98,7 +98,7 @@ final class CatalogLoading {
 
 		try {
 			catalog().load(selected);
-		} catch (RuntimeException failure) {
+		} catch (IllegalStateException failure) {
 			progress.update(snapshot -> snapshot.toBuilder().failure(failure.getMessage()).build());
 		}
 

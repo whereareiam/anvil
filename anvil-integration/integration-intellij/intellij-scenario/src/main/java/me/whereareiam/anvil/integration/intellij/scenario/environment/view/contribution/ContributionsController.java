@@ -41,7 +41,7 @@ final class ContributionsController {
 		});
 	}
 
-	public void update(@Nullable ActionTarget target, ActionTarget... additional) {
+	public void update(@Nullable ActionTarget target, @NotNull ActionTarget... additional) {
 		Set<ActionTarget> targets = new HashSet<>(Arrays.asList(additional));
 		if (target != null) targets.add(target);
 

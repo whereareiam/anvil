@@ -27,6 +27,8 @@ public interface BuildIntegrations {
 
 	/**
 	 * Syncs linked projects, sharing an existing in-progress operation.
+	 *
+	 * @return the sync's end; a sync that cannot start is reported here as well, never thrown
 	 */
 	@NotNull CompletableFuture<Void> sync();
 

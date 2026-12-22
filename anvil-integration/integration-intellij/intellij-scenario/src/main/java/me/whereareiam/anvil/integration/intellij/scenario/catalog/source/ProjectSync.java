@@ -63,14 +63,8 @@ final class ProjectSync {
 				.build());
 		progress.changed();
 
-		try {
-			CompletableFuture<Void> operation = running == null ? project.getService(BuildIntegrations.class).sync() : running;
-			operation.whenComplete((ignored, failure) -> progress.onEventThread(() -> completed(failure)));
-		} catch (RuntimeException failure) {
-			progress.update(snapshot -> snapshot.toBuilder().state(DiscoveryState.IDLE).build());
-			failed(failure);
-			progress.changed();
-		}
+		CompletableFuture<Void> operation = running == null ? project.getService(BuildIntegrations.class).sync() : running;
+		operation.whenComplete((ignored, failure) -> progress.onEventThread(() -> completed(failure)));
 	}
 
 	/**

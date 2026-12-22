@@ -72,6 +72,28 @@ shipshape {
 		"PreparedLaunch.started runs the launcher's attachments under an unchecked contract; the generations turn any failure into a ProcessException with the process's name and last output")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.provisioning.workspace.preparation.CleanupFailures",
 		"The workspace session's cleanup owner: a workspace whose preparation failed is finished, or its lock and fresh directory leak")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.account.signin.AccountSignIn",
+		"The sign-in's end: its future completes with whatever the preparation, the processes or the output's reader threw, or the dialog waits forever")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.account.storage.StagedAccountDirectory",
+		"Undoes a half-made staging whatever stopped it, or copied credentials stay behind in the temporary directory")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.account.view.BackgroundWork",
+		"The accounts window's background thread: whatever a step threw is shown and ends the work, or the window stays busy")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.gradle.sync.SyncOperation",
+		"The IDE's importer is foreign code; whatever it threw ends the sync's future, or its listeners stay registered and discovery waits forever")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.scenario.tooling.LaunchListeners",
+		"Listener dispatch: one failing listener must not keep the launch's events from the others, and its failure ends the launch")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost",
+		"Listener dispatch: a launch starts whatever a listener threw, or every later launch waits for one that never ends")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch",
+		"The launch's thread: whatever a step or its cleanup threw becomes the launch's failure, or its outcome never completes and the next launch waits forever")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.scenario.tooling.process.CleanupFailures",
+		"The tooling processes' cleanup owner: every step runs whatever an earlier one threw, or runner and build processes stay alive")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingClient",
+		"Reads the runner's messages: whatever a line or its receiver threw closes the connection, or open requests never complete")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingRequests",
+		"Request owner on the tooling wire: every exchange completes with whatever writing or decoding threw, or the caller waits forever")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations",
+		"A build integration's sync is foreign extension code; its failure joins the others' results, or one integration keeps the rest from syncing")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.CleanupFailures",
 		"The JUnit invocation's cleanup owner: the scenario is finished and the factory's objects closed whatever failed, or a failed test leaks processes")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.ScenarioSelection",
@@ -86,10 +108,10 @@ shipshape {
 		"MinecraftAuth's decoding of a stored account throws bare RuntimeException among others, whose messages can quote refresh tokens; the catch replaces them with a message free of the document")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.child.McProtocolWorker",
 		"Request handler on the worker wire: every request is answered with its failure, or the host waits for its timeout and loses the cause")
-	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.host.event.PlayerEventDispatcher",
-		"Listener dispatch: one failing capability event listener is closed and recorded without keeping the event from the others")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.host.ProtocolWorkerProcess",
 		"The worker's output reader thread turns whatever reading a line throws into the worker's failure, or the thread dies silently and pending requests wait for their timeout")
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.library.mcprotocol.worker.host.event.PlayerEventDispatcher",
+		"Listener dispatch: one failing capability event listener is closed and recorded without keeping the event from the others")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.worker.CleanupFailures",
 		"The worker kit's cleanup owner: bindings, listeners and connection state are undone whatever an extension threw, or a failed binding leaves listeners on the player")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.runner.command.InteractiveSession",
