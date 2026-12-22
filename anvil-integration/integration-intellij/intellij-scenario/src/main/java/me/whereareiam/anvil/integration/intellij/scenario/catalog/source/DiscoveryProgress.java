@@ -4,6 +4,8 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.project.Project;
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
@@ -23,6 +25,7 @@ final class DiscoveryProgress {
 	private final @NotNull ChangeListeners listeners = new ChangeListeners();
 
 	// Written only on the IDE event thread; background readers observe complete snapshots.
+	@Getter(AccessLevel.PACKAGE)
 	private volatile @NotNull SourceSnapshot snapshot = SourceSnapshot.builder()
 			.listing(SourceListing.builder()
 					.status(SourceListingStatus.UNSUPPORTED)
@@ -31,15 +34,8 @@ final class DiscoveryProgress {
 			.state(DiscoveryState.IDLE)
 			.build();
 
+	@Getter(AccessLevel.PACKAGE)
 	private volatile boolean closed;
-
-	@NotNull SourceSnapshot snapshot() {
-		return snapshot;
-	}
-
-	boolean isClosed() {
-		return closed;
-	}
 
 	/**
 	 * Replaces the snapshot; listeners hear of it with the next {@link #changed()}.

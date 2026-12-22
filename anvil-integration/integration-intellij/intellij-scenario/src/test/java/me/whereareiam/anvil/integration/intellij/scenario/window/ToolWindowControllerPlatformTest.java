@@ -188,7 +188,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testDisabledFailureRevealDoesNotApplyRetroactively() {
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().revealConsoleOnFailure(false).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().revealConsoleOnFailure(false).build());
 		EnvironmentSession run = fixtureRun();
 		Content tab = coordinator.addSession(run);
 		contents.setSelectedContent(contents.getContent(0), false);
@@ -198,7 +198,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(0, ((EnvironmentTab) tab.getComponent()).tabs().getSelectedIndex());
 		assertEquals("Scenarios", contents.getSelectedContent().getDisplayName());
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().revealConsoleOnFailure(true).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().revealConsoleOnFailure(true).build());
 		EnvironmentSessionFixture.update(run, run.getState().getSnapshot());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(0, ((EnvironmentTab) tab.getComponent()).tabs().getSelectedIndex());
@@ -206,7 +206,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testAFailureOutOfViewIsReportedWithALinkToItsConsole() {
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().revealConsoleOnFailure(false).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().revealConsoleOnFailure(false).build());
 		var notifications = new CopyOnWriteArrayList<Notification>();
 		getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(Notifications.TOPIC,
 				new Notifications() {
@@ -265,7 +265,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testRetentionWaitsForCleanupAndReactsToSettingsChanges() {
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(0).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().completedTabs(0).build());
 		EnvironmentSession first = fixtureRun();
 		Content firstTab = coordinator.addSession(first);
 		complete(first, SessionState.STOPPED, 0);
@@ -279,7 +279,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 				cleaning.getState().getSnapshot().toBuilder().state(SessionState.STOPPED).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertEquals(4, contents.getContentCount());
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(1).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().completedTabs(1).build());
 		assertTrue(removed(firstTab));
 		assertFalse(removed(secondTab));
 		assertFalse(removed(cleaningTab));
@@ -305,7 +305,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testNonzeroExitAndFailureDiagnosticAreNeverPrunedAsSuccess() {
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(1).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().completedTabs(1).build());
 		EnvironmentSession nonzero = fixtureRun();
 		Content nonzeroTab = coordinator.addSession(nonzero);
 		complete(nonzero, SessionState.STOPPED, 1);
@@ -326,7 +326,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testPreviouslyFailedRunRemainsEvenIfLaterSnapshotClearsTheDiagnostic() {
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(1).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().completedTabs(1).build());
 		EnvironmentSession failed = fixtureRun();
 		Content failedTab = coordinator.addSession(failed);
 
@@ -349,7 +349,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	private static void keepCompletedTabs(int count) {
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(count).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().completedTabs(count).build());
 	}
 
 	private EnvironmentSession fixtureRun() {

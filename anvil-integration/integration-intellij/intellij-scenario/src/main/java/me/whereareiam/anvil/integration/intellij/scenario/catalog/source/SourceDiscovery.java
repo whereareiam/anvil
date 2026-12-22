@@ -106,7 +106,7 @@ public final class SourceDiscovery implements Disposable {
 	 * Returns the latest selection and operation state; safe to read from any thread.
 	 */
 	public @NotNull SourceSnapshot snapshot() {
-		return progress.snapshot();
+		return progress.getSnapshot();
 	}
 
 	/**
@@ -123,7 +123,7 @@ public final class SourceDiscovery implements Disposable {
 
 	private void projectChanged(@NotNull ProjectChange change) {
 		if (change == ProjectChange.IMPORTED) {
-			if (progress.snapshot().getState() != DiscoveryState.SYNCING)
+			if (progress.getSnapshot().getState() != DiscoveryState.SYNCING)
 				progress.update(snapshot -> snapshot.toBuilder().syncFailure(null).build());
 
 			loading.importSucceeded();
@@ -144,7 +144,7 @@ public final class SourceDiscovery implements Disposable {
 			return;
 		}
 
-		CompletableFuture<Void> running = progress.snapshot().getListing().getActiveSync();
+		CompletableFuture<Void> running = progress.getSnapshot().getListing().getActiveSync();
 		if (running == null) loading.request();
 		detection.outdate();
 		sync.start(running);

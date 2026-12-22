@@ -27,7 +27,7 @@ class PoolEditorDialog(
 		init()
 	}
 
-	override fun createCenterPanel(): JComponent = controller.form().component
+	override fun createCenterPanel(): JComponent = controller.form.component
 	override fun doValidate(): ValidationInfo? = controller.validate()
 	override fun doOKAction() {
 		val problem = doValidate()

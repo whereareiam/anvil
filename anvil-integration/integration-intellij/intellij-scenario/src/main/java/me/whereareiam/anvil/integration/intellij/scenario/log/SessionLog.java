@@ -2,6 +2,8 @@ package me.whereareiam.anvil.integration.intellij.scenario.log;
 
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.util.Disposer;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,6 +20,7 @@ import java.util.UUID;
  * oldest entries are discarded first, and a replay starts with a notice that names how many were lost.
  * Live listeners still receive every entry.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class SessionLog {
 	/**
 	 * Default history budget, in characters of retained output.
@@ -35,10 +38,6 @@ public final class SessionLog {
 
 	public SessionLog() {
 		this(DEFAULT_RETAINED_CHARACTERS);
-	}
-
-	SessionLog(int retainedCharacters) {
-		this.retainedCharacters = retainedCharacters;
 	}
 
 	/**

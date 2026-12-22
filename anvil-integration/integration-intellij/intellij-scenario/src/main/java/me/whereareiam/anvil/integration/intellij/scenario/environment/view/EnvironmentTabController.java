@@ -48,7 +48,7 @@ final class EnvironmentTabController implements Disposable {
 	}
 
 	private void selectInitialSection() {
-		ScenarioSettings.Section configured = ScenarioSettings.getInstance().values().getOpeningSection();
+		ScenarioSettings.Section configured = ScenarioSettings.getInstance().getValues().getOpeningSection();
 		ScenarioSettings.Section initial = configured == ScenarioSettings.Section.LAST_USED
 				? viewState.getLastSection()
 				: configured;

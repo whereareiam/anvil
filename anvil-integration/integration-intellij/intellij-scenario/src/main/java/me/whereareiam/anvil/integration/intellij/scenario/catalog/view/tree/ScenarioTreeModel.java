@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
@@ -16,16 +18,10 @@ import javax.swing.tree.TreePath;
  * Projects scenario descriptors into typed tree nodes and restores stable selections.
  */
 public final class ScenarioTreeModel {
+	@Getter(AccessLevel.PACKAGE)
 	private final @NotNull DefaultMutableTreeNode root = new DefaultMutableTreeNode("Scenarios");
+	@Getter(AccessLevel.PACKAGE)
 	private final @NotNull DefaultTreeModel model = new DefaultTreeModel(root);
-
-	@NotNull DefaultTreeModel model() {
-		return model;
-	}
-
-	@NotNull DefaultMutableTreeNode root() {
-		return root;
-	}
 
 	void rebuild(@NotNull List<ScenarioDescriptor> scenarios, @NotNull String search) {
 		root.removeAllChildren();
@@ -78,7 +74,7 @@ public final class ScenarioTreeModel {
 		if (value instanceof ScenarioNode scenarioNode) return (ScenarioDescriptor) scenarioNode.getUserObject();
 
 		if (value instanceof ScenarioDescriptor scenario) return scenario;
-		if (value instanceof ProcessNode process) return process.scenario();
+		if (value instanceof ProcessNode process) return process.getScenario();
 
 		return null;
 	}
@@ -126,6 +122,7 @@ public final class ScenarioTreeModel {
 	}
 
 	public static final class ProcessNode extends DefaultMutableTreeNode {
+		@Getter(AccessLevel.PACKAGE)
 		private final @NotNull ScenarioDescriptor scenario;
 
 		public ProcessNode(
@@ -134,10 +131,6 @@ public final class ScenarioTreeModel {
 		) {
 			super(process);
 			this.scenario = scenario;
-		}
-
-		@NotNull ScenarioDescriptor scenario() {
-			return scenario;
 		}
 	}
 }

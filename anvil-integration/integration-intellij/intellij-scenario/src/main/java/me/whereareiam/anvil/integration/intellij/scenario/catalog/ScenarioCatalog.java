@@ -4,6 +4,7 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.Value;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
@@ -30,6 +31,11 @@ import java.util.concurrent.CancellationException;
 public final class ScenarioCatalog implements Disposable {
 	private final @NotNull Project project;
 	private final @NotNull ToolingHost host;
+
+	/**
+	 * Returns preparation and catalog-launch output, retained independently of any view.
+	 */
+	@Getter
 	private final @NotNull SessionLog log = new SessionLog();
 	private final @NotNull ChangeListeners listeners = new ChangeListeners();
 	private volatile @NotNull Snapshot catalog = Snapshot.builder().state(State.NOT_LOADED).build();
@@ -66,13 +72,6 @@ public final class ScenarioCatalog implements Disposable {
 	}
 
 	/**
-	 * Returns preparation and catalog-launch output, retained independently of any view.
-	 */
-	public @NotNull SessionLog getLog() {
-		return log;
-	}
-
-	/**
 	 * Cancels preparation or loading while no environment uses the launch.
 	 */
 	public void cancel() {
@@ -94,10 +93,10 @@ public final class ScenarioCatalog implements Disposable {
 		if (disposed) return;
 
 		// An environment launch for the loaded source keeps the scenarios shown while it prepares.
-		boolean retain = purpose == ToolingHost.Purpose.ENVIRONMENT && catalog.isReadyFor(current.source());
+		boolean retain = purpose == ToolingHost.Purpose.ENVIRONMENT && catalog.isReadyFor(current.getSource());
 		launch = current;
 		log.clear();
-		catalog = retain ? catalog.toBuilder().source(current.source()).build() : loadState(current, State.LOADING);
+		catalog = retain ? catalog.toBuilder().source(current.getSource()).build() : loadState(current, State.LOADING);
 		changed();
 		current.subscribe(new LaunchListener() {
 			@Override
@@ -158,7 +157,7 @@ public final class ScenarioCatalog implements Disposable {
 	}
 
 	private static @NotNull Snapshot loadState(@NotNull ToolingLaunch launch, @NotNull State state) {
-		return Snapshot.builder().source(launch.source()).state(state).build();
+		return Snapshot.builder().source(launch.getSource()).state(state).build();
 	}
 
 	/**

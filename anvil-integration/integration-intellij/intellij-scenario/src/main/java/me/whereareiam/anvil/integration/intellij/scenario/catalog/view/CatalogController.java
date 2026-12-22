@@ -70,7 +70,7 @@ final class CatalogController implements Disposable {
 	}
 
 	private void settingsChanged() {
-		if (!disposed) view.setAutoExpand(ScenarioSettings.getInstance().values().isExpandScenarios());
+		if (!disposed) view.setAutoExpand(ScenarioSettings.getInstance().getValues().isExpandScenarios());
 	}
 
 	/**

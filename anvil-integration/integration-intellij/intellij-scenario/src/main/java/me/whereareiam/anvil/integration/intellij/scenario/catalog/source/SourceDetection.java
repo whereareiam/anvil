@@ -35,7 +35,7 @@ final class SourceDetection {
 	 * @return whether an inspection started
 	 */
 	boolean start() {
-		if (progress.isClosed() || progress.snapshot().getState() == DiscoveryState.SYNCING) return false;
+		if (progress.isClosed() || progress.getSnapshot().getState() == DiscoveryState.SYNCING) return false;
 
 		long request = ++latest;
 		progress.update(snapshot -> snapshot.toBuilder().state(DiscoveryState.DETECTING).build());
@@ -87,7 +87,7 @@ final class SourceDetection {
 	 * Keeps the selected source, or else the one the catalog shows, while the project still has it.
 	 */
 	private @Nullable ScenarioSource select(@NotNull SourceListing listing) {
-		ScenarioSource previous = progress.snapshot().getSelectedSource();
+		ScenarioSource previous = progress.getSnapshot().getSelectedSource();
 		if (previous == null) previous = ScenarioCatalog.getInstance(project).snapshot().getSource();
 
 		String preferred = previous == null ? null : previous.getId();

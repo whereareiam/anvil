@@ -2,6 +2,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
+import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
@@ -29,6 +30,7 @@ import java.util.concurrent.Executor;
  * are suppressed by it. A stop request is not a failure: it ends in {@link ToolingOutcome.Stopped}.
  */
 public final class ToolingLaunch {
+	@Getter
 	private final @NotNull ScenarioSource source;
 	private final @NotNull Executor executor;
 	private final @NotNull LaunchProgress progress = new LaunchProgress();
@@ -60,15 +62,11 @@ public final class ToolingLaunch {
 		client.ready().whenComplete(this::connected);
 	}
 
-	public @NotNull ScenarioSource source() {
-		return source;
-	}
-
 	/**
 	 * Returns the current lifecycle state.
 	 */
 	public @NotNull LaunchState state() {
-		return progress.state();
+		return progress.getState();
 	}
 
 	/**
@@ -162,7 +160,7 @@ public final class ToolingLaunch {
 		} catch (RuntimeException | Error stoppingFailure) {
 			report(stoppingFailure);
 		} finally {
-			closeClient("Tooling launch stopped", progress.failure());
+			closeClient("Tooling launch stopped", progress.getFailure());
 		}
 	}
 
@@ -231,7 +229,7 @@ public final class ToolingLaunch {
 		if (!progress.claimCompletion()) return;
 		if (schedulingFailure != null) fail(unwrap(schedulingFailure));
 
-		Throwable recorded = progress.failure();
+		Throwable recorded = progress.getFailure();
 		closeClient("Tooling runner closed", recorded);
 
 		progress.advance(LaunchState.FINISHED);
@@ -242,9 +240,9 @@ public final class ToolingLaunch {
 
 	private @NotNull ToolingOutcome result(@Nullable Throwable recorded) {
 		if (recorded != null) return new ToolingOutcome.Failed(recorded);
-		if (isStopping()) return new ToolingOutcome.Stopped(run.isStarted(), run.exitCode());
+		if (isStopping()) return new ToolingOutcome.Stopped(run.isStarted(), run.getExitCode());
 
-		return new ToolingOutcome.Finished(run.exitCode());
+		return new ToolingOutcome.Finished(run.getExitCode());
 	}
 
 	/**

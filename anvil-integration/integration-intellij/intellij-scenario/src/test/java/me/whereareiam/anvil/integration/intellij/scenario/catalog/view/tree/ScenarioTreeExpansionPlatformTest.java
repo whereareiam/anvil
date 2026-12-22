@@ -150,14 +150,14 @@ public class ScenarioTreeExpansionPlatformTest extends ScenarioPlatformTestCase 
 		OverviewPanel panel = new OverviewPanel(getProject(), run);
 		panel.update();
 		JTree tree = SwingTestSupport.find(panel, JTree.class);
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().expandScenarios(true).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().expandScenarios(true).build());
 		assertTrue(tree.isExpanded(0));
 		tree.collapseRow(0);
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().expandScenarios(false).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().expandScenarios(false).build());
 		assertFalse(
 				"Changing catalog settings must keep the environment's manual collapse",
 				tree.isExpanded(0));
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().expandScenarios(true).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().expandScenarios(true).build());
 		assertFalse(tree.isExpanded(0));
 		EnvironmentSessionFixture.update(run, snapshot(SessionState.RUNNING));
 		panel.update();
@@ -171,7 +171,7 @@ public class ScenarioTreeExpansionPlatformTest extends ScenarioPlatformTestCase 
 		OverviewPanel another = new OverviewPanel(getProject(), other);
 		another.update();
 		assertTrue(SwingTestSupport.find(another, JTree.class).isExpanded(0));
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().expandScenarios(false).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().expandScenarios(false).build());
 		assertFalse(tree.isExpanded(0));
 		assertTrue(SwingTestSupport.find(another, JTree.class).isExpanded(0));
 	}
@@ -185,7 +185,8 @@ public class ScenarioTreeExpansionPlatformTest extends ScenarioPlatformTestCase 
 						.displayName(complete.displayName())
 						.build();
 		for (boolean automatic : List.of(false, true)) {
-			ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().expandScenarios(automatic).build());
+			ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder()
+					.expandScenarios(automatic).build());
 			var run =
 					EnvironmentSessionFixture.create(
 							getProject(), ScenarioFixtures.source(), pending, getTestRootDisposable());

@@ -61,7 +61,7 @@ public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 		assertEquals(List.of("third", "second"), history.history(key));
 		history.submitted(key, "second");
 		assertEquals(List.of("second", "third"), history.history(key));
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		assertEquals(3, history.getState().getCommands().size());
 		UISettings.getInstance().setConsoleCommandHistoryLimit(0);
 		assertTrue(history.history(key).isEmpty());
@@ -71,7 +71,7 @@ public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 	public void testProjectOptInRoundTripsNativeWorkspaceStateWithoutAliasingBeans() {
 		CommandHistory history = history();
 		history.submitted(key(), "  say exact submitted text  ");
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		var state = history.getState();
 		var xml = XmlSerializer.serialize(state);
 		state.getCommands().getFirst().setText("mutated state copy");
@@ -86,14 +86,14 @@ public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 
 	public void testSwitchingToSessionRemovesPersistentHistoryButKeepsCurrentCommands() {
 		CommandHistory history = history();
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		history.submitted(key(), "list");
 		assertEquals(1, history.getState().getCommands().size());
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.SESSION).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.SESSION).build());
 		UIUtil.dispatchAllInvocationEvents();
 		assertTrue(history.getState().getCommands().isEmpty());
 		assertEquals(List.of("list"), history.history(key()));
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		assertEquals(1, history.getState().getCommands().size());
 	}
 
@@ -102,7 +102,7 @@ public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 		CommandHistory history = history();
 		history.loadState(state);
 		state.getCommands().getFirst().setText("later mutation");
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		assertEquals(List.of("list"), history.history(key()));
 	}
 
@@ -112,7 +112,7 @@ public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 		assertTrue(history.history(key()).isEmpty());
 		assertTrue(history.getState().getCommands().isEmpty());
 		history.submitted(key(), "current session command");
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		assertEquals(List.of("current session command"), history.history(key()));
 	}
 
@@ -123,7 +123,7 @@ public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 		var state = stored("list");
 		state.getCommands().getFirst().setTarget(null);
 		history.loadState(state);
-		settings.update(settings.values().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
+		settings.update(settings.getValues().toBuilder().commandHistory(ScenarioSettings.History.PROJECT).build());
 		assertTrue(history.history(key()).isEmpty());
 	}
 

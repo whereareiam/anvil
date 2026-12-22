@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,20 +17,16 @@ import java.util.function.BooleanSupplier;
  * While automatic refresh is disabled, detections accept the current revision instead, so enabling it later
  * does not replay earlier imports. All methods run on the IDE event thread.
  */
+@RequiredArgsConstructor
 final class ImportRefreshPolicy {
+	/**
+	 * Reports the current automatic-refresh preference; it is read whenever the policy decides.
+	 */
 	private final @NotNull BooleanSupplier enabled;
+
 	private final @NotNull Map<String, Long> revisions = new HashMap<>();
 	private @Nullable ScenarioSource pending;
 	private boolean inspectNextDetection;
-
-	/**
-	 * Creates a policy that reads the automatic-refresh preference whenever it decides.
-	 *
-	 * @param enabled reports the current automatic-refresh preference
-	 */
-	ImportRefreshPolicy(@NotNull BooleanSupplier enabled) {
-		this.enabled = enabled;
-	}
 
 	/**
 	 * Records a successful import; the next detection compares the selected source's revision.

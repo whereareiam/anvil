@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingClient;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
@@ -18,22 +20,17 @@ final class LaunchProgress {
 	private final @NotNull CompletableFuture<List<ScenarioDescriptor>> scenarios = new CompletableFuture<>();
 	private final @NotNull CompletableFuture<ToolingOutcome> outcome = new CompletableFuture<>();
 
+	@Getter(AccessLevel.PACKAGE)
 	private volatile @NotNull LaunchState state = LaunchState.NEW;
-	private volatile @Nullable Throwable failure;
-	private boolean discoveryAsked;
-	private boolean discoveryClaimed;
-	private boolean completing;
-
-	@NotNull LaunchState state() {
-		return state;
-	}
 
 	/**
 	 * Returns the first failure, or null while none was recorded.
 	 */
-	@Nullable Throwable failure() {
-		return failure;
-	}
+	@Getter(AccessLevel.PACKAGE)
+	private volatile @Nullable Throwable failure;
+	private boolean discoveryAsked;
+	private boolean discoveryClaimed;
+	private boolean completing;
 
 	@NotNull CompletableFuture<ToolingClient> ready() {
 		return ready.copy();

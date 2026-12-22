@@ -30,7 +30,7 @@ public class ScenarioSettingsPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testDefaultsAndXmlRoundTripDoNotAliasMutableState() {
-		var defaults = settings.values();
+		var defaults = settings.getValues();
 		assertFalse(defaults.isExpandScenarios());
 		assertEquals(ScenarioSettings.Section.LAST_USED, defaults.getOpeningSection());
 		assertTrue(defaults.isRevealConsoleOnFailure());
@@ -54,8 +54,8 @@ public class ScenarioSettingsPlatformTest extends ScenarioPlatformTestCase {
 		settings.loadState(restored);
 		restored.setExpandScenarios(false);
 		settings.getState().setExpandScenarios(false);
-		assertTrue(settings.values().isExpandScenarios());
-		assertEquals(ScenarioSettings.Section.CONSOLE, settings.values().getOpeningSection());
+		assertTrue(settings.getValues().isExpandScenarios());
+		assertEquals(ScenarioSettings.Section.CONSOLE, settings.getValues().getOpeningSection());
 		assertSame(settings, ScenarioSettings.getInstance());
 	}
 
@@ -65,17 +65,17 @@ public class ScenarioSettingsPlatformTest extends ScenarioPlatformTestCase {
 		Disposer.register(getTestRootDisposable(), owner);
 		settings.subscribe(() -> {
 			assertTrue(ApplicationManager.getApplication().isDispatchThread());
-			changes.add(settings.values().isExpandScenarios());
+			changes.add(settings.getValues().isExpandScenarios());
 		}, owner);
 
-		settings.update(settings.values());
-		settings.update(settings.values().toBuilder().expandScenarios(true).build());
-		settings.update(settings.values().toBuilder().expandScenarios(true).build());
+		settings.update(settings.getValues());
+		settings.update(settings.getValues().toBuilder().expandScenarios(true).build());
+		settings.update(settings.getValues().toBuilder().expandScenarios(true).build());
 		settings.loadState(new ScenarioSettings.Options());
 		assertEquals(List.of(true, false), changes);
 
 		Disposer.dispose(owner);
-		settings.update(settings.values().toBuilder().expandScenarios(true).build());
+		settings.update(settings.getValues().toBuilder().expandScenarios(true).build());
 		assertEquals(List.of(true, false), changes);
 	}
 
@@ -83,7 +83,7 @@ public class ScenarioSettingsPlatformTest extends ScenarioPlatformTestCase {
 		List<Boolean> changes = new ArrayList<>();
 		settings.subscribe(() -> {
 			assertTrue(ApplicationManager.getApplication().isDispatchThread());
-			changes.add(settings.values().isExpandScenarios());
+			changes.add(settings.getValues().isExpandScenarios());
 		}, getTestRootDisposable());
 		var restored = new ScenarioSettings.Options();
 		restored.setExpandScenarios(true);
@@ -98,18 +98,18 @@ public class ScenarioSettingsPlatformTest extends ScenarioPlatformTestCase {
 		Element partial = new Element("state").addContent(
 				new Element("option").setAttribute("name", "expandScenarios").setAttribute("value", "true"));
 		settings.loadState(XmlSerializer.deserialize(partial, ScenarioSettings.Options.class));
-		assertTrue(settings.values().isExpandScenarios());
-		assertEquals(ScenarioSettings.Section.LAST_USED, settings.values().getOpeningSection());
-		assertTrue(settings.values().isRevealConsoleOnFailure());
-		assertEquals(5, settings.values().getCompletedTabs());
+		assertTrue(settings.getValues().isExpandScenarios());
+		assertEquals(ScenarioSettings.Section.LAST_USED, settings.getValues().getOpeningSection());
+		assertTrue(settings.getValues().isRevealConsoleOnFailure());
+		assertEquals(5, settings.getValues().getCompletedTabs());
 
 		var invalid = settings.getState();
 		invalid.setOpeningSection(null);
 		invalid.setCommandHistory(null);
 		invalid.setCompletedTabs(-1);
 		settings.loadState(invalid);
-		assertEquals(ScenarioSettings.Section.LAST_USED, settings.values().getOpeningSection());
-		assertEquals(ScenarioSettings.History.SESSION, settings.values().getCommandHistory());
-		assertEquals(5, settings.values().getCompletedTabs());
+		assertEquals(ScenarioSettings.Section.LAST_USED, settings.getValues().getOpeningSection());
+		assertEquals(ScenarioSettings.History.SESSION, settings.getValues().getCommandHistory());
+		assertEquals(5, settings.getValues().getCompletedTabs());
 	}
 }
