@@ -97,3 +97,5 @@ NeoForge runs on the LTS release its Minecraft version prefers; see
   such a scenario because the server and the proxy share no forwarding mode.
 - `.setting(...)` updates `server.properties`. Anvil manages the listener, authentication, and EULA
   settings.
+- Minecraft 26.3 enables the whitelist of a new server. Anvil keeps it off, as on earlier versions,
+  unless `.setting("white-list", "true")` or the server's own `server.properties` turns it on.

@@ -12,6 +12,8 @@ toolkitPublish {
 dependencies {
 	api(projects.anvilProcess.processApi)
 
+	implementation(projects.anvilProcess.processPlatform.platformCommon)
+
 	platformAgent(projects.anvilProcess.processPlatform.platformNeoforge.neoforgeAgent)
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)

@@ -12,6 +12,7 @@ toolkitPublish {
 dependencies {
 	api(projects.anvilProcess.processApi)
 
+	implementation(projects.anvilProcess.processPlatform.platformCommon)
 	implementation(libs.jackson.yaml)
 
 	platformAgent(projects.anvilProcess.processPlatform.platformBukkit.bukkitAgent)

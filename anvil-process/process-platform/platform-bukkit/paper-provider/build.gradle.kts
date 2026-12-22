@@ -12,6 +12,7 @@ toolkitPublish {
 dependencies {
 	api(projects.anvilProcess.processApi)
 
+	implementation(projects.anvilProcess.processPlatform.platformCommon)
 	implementation(libs.jackson.databind)
 	implementation(libs.jackson.yaml)
 
