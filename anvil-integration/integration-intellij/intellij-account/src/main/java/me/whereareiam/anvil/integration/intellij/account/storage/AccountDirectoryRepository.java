@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
  */
 public final class AccountDirectoryRepository {
 	private static final ObjectMapper JSON = new ObjectMapper();
-	private static final Pattern ACCOUNT_ID = Pattern.compile("[A-Za-z0-9_.-]+");
+	// Not "." or "..", which name directories.
+	private static final Pattern ACCOUNT_ID = Pattern.compile("(?!\\.{1,2}$)[A-Za-z0-9_.-]+");
 	private static final Set<PosixFilePermission> PRIVATE_PERMISSIONS = Set.of(
 			PosixFilePermission.OWNER_READ,
 			PosixFilePermission.OWNER_WRITE
@@ -155,7 +156,7 @@ public final class AccountDirectoryRepository {
 	}
 
 	public boolean isSafeAccountId(@NotNull String id) {
-		return !id.equals(".") && !id.equals("..") && ACCOUNT_ID.matcher(id).matches();
+		return ACCOUNT_ID.matcher(id).matches();
 	}
 
 	private static boolean isAccountFile(@NotNull Path path) {

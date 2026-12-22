@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,6 +16,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AccountDirectoryRepositoryTest {
 	@TempDir Path directory;
+
+	@Test
+	void accountIdsNeverNameADirectory() {
+		var repository = new AccountDirectoryRepository();
+
+		for (String safe : List.of("alice", "a.b", "...", ".hidden", "a_b-c.1")) assertTrue(repository.isSafeAccountId(safe), safe);
+		for (String unsafe : List.of("", ".", "..", "a/b", "../alice", "a b")) assertFalse(repository.isSafeAccountId(unsafe), unsafe);
+	}
 
 	@Test void preservesSourcesAndExportsTheSelectedFile() throws Exception {
 		Path project = Files.createDirectory(directory.resolve("project"));

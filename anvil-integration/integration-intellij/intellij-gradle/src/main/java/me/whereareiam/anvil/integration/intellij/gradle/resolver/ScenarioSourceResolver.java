@@ -135,10 +135,8 @@ public final class ScenarioSourceResolver {
 		ImportedModule model = node.getData();
 		String identity = nativeIdentity(node);
 		String displayName = root.getData().getExternalName();
-		if (!identity.equals(":")) {
-			displayName += " / " + identity.substring(1)
-					.replace(":", " / ");
-		}
+		String belowRoot = identity.substring(1);
+		if (!belowRoot.isEmpty()) displayName += " / " + belowRoot.replace(":", " / ");
 
 		Path buildRoot = Path.of(model.getBuildRootDirectory()).toAbsolutePath().normalize();
 		ScenarioSource source = ScenarioSource.builder()
