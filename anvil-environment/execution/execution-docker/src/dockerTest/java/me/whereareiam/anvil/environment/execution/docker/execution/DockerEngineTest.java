@@ -17,6 +17,8 @@ import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
 import me.whereareiam.anvil.environment.execution.docker.DockerEngine;
 import me.whereareiam.anvil.environment.execution.docker.DockerNetwork;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
+import me.whereareiam.anvil.environment.execution.docker.model.Container;
+import me.whereareiam.anvil.environment.execution.docker.model.ImageContainerConfiguration;
 import me.whereareiam.anvil.environment.execution.managed.process.PortSelection;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import org.junit.jupiter.api.AfterEach;
@@ -42,6 +44,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.UnaryOperator;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -123,6 +126,48 @@ class DockerEngineTest {
 			process.input().flush();
 			assertTrue(process.await(Duration.ofSeconds(30)));
 		});
+	}
+
+	@Test
+	void aJavaProcessRunsUntilItsConsoleTakesTheStopCommand() throws Exception {
+		run(plainServices(), process -> {
+			var output = new BufferedReader(new InputStreamReader(process.output(), StandardCharsets.UTF_8));
+			assertEquals("READY", output.readLine());
+			assertFalse(process.await(Duration.ofSeconds(2)), "the process ended without its stop command");
+
+			process.input().write("stop\n".getBytes(StandardCharsets.UTF_8));
+			process.input().flush();
+
+			assertTrue(process.await(Duration.ofSeconds(30)), "the process did not take its stop command");
+		});
+	}
+
+	/**
+	 * A container can end between Anvil's look at it and its request, so Docker's refusal means the work is done.
+	 */
+	@Test
+	void anEndedContainerNeedsNoStopping() {
+		try (var docker = new DockerEngine();
+		     DockerNetwork network = docker.createNetwork("anvil-test-" + UUID.randomUUID(), true)) {
+			Container container = docker.containers().createImage(ImageContainerConfiguration.builder()
+					.name("anvil-process-" + UUID.randomUUID())
+					.network(network.id())
+					.alias("ended")
+					.image(IMAGE)
+					.command(List.of("true"))
+					.build());
+			try {
+				container.start();
+				container.awaitExit();
+
+				assertDoesNotThrow(() -> container.stop(true));
+				assertDoesNotThrow(() -> container.stop(false));
+				assertDoesNotThrow(container::pause);
+				assertDoesNotThrow(container::unpause);
+			} finally {
+				container.remove();
+			}
+		}
 	}
 
 	@Test
