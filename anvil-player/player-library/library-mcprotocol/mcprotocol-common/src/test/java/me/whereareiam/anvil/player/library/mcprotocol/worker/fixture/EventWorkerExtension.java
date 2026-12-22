@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.fixture;
 
 import me.whereareiam.anvil.capability.messages.model.MessageText;
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;

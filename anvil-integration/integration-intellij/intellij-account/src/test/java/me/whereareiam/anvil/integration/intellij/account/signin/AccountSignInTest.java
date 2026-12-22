@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.integration.intellij.account.signin;
 
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.source.ManifestToolingCommands;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

@@ -3,9 +3,9 @@ package me.whereareiam.anvil.player.api.worker;
 import me.whereareiam.anvil.api.player.model.PlayerClient;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.Subscription;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
-import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.model.ViewRotation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

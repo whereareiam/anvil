@@ -3,7 +3,7 @@ package me.whereareiam.anvil.integration.intellij.account.view.signin
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignIn
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource
 import java.util.function.Consumer
 import java.util.function.Function
 import javax.swing.Action

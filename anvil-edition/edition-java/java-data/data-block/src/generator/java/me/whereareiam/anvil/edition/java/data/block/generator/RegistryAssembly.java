@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.edition.java.data.block.generator;
 
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionBox;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.generator.facts.BlockFact;
 import me.whereareiam.anvil.edition.java.data.block.generator.facts.BlockFacts;
 import me.whereareiam.anvil.edition.java.data.block.generator.source.MinecraftDataBlock;
@@ -10,8 +12,6 @@ import me.whereareiam.anvil.edition.java.data.block.generator.source.ShapeIndice
 import me.whereareiam.anvil.edition.java.data.block.model.BlockProperty;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockType;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;

@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.edition.java.data.block;
 
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockType;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
-import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement;
-import me.whereareiam.anvil.edition.java.data.block.model.movement.StuckSpeed;
+import me.whereareiam.anvil.edition.java.data.block.movement.model.BlockMovement;
+import me.whereareiam.anvil.edition.java.data.block.movement.model.StuckSpeed;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;

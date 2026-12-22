@@ -6,7 +6,7 @@ import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overv
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

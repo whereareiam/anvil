@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.world.channel;
 
 import lombok.Value;
-import me.whereareiam.anvil.capability.world.model.level.ChunkPosition;
+import me.whereareiam.anvil.capability.world.level.model.ChunkPosition;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

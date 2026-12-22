@@ -4,7 +4,7 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

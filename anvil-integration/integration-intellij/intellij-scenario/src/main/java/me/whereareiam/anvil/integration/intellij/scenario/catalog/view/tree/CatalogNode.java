@@ -4,8 +4,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

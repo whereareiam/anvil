@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.platform.planning.java;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.api.java.model.JavaSelection;
 import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.api.version.type.SupportPolicy;

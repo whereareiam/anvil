@@ -4,8 +4,8 @@ import me.whereareiam.anvil.player.api.library.ProtocolAuthentication;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
-import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 

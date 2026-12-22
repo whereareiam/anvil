@@ -2,13 +2,13 @@ package me.whereareiam.anvil.edition.java.data.block.generator;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionBox;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.generator.facts.BlockFacts;
 import me.whereareiam.anvil.edition.java.data.block.generator.source.MinecraftDataBlock;
 import me.whereareiam.anvil.edition.java.data.block.generator.source.MinecraftDataShapes;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockType;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import me.whereareiam.anvil.edition.java.data.block.type.MovementBehaviour;

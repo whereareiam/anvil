@@ -2,9 +2,9 @@ package me.whereareiam.anvil.tooling.extension.api.action.scoped.player;
 
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionAvailability;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.model.ActionAvailability;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
 import me.whereareiam.anvil.tooling.extension.api.model.ToolingArguments;
 import org.jetbrains.annotations.NotNull;
 

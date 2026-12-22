@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.dialogs.type;
 
-import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;

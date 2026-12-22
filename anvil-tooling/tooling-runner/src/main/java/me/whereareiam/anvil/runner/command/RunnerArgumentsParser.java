@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.runner.command;
 
-import me.whereareiam.anvil.runner.model.command.RunnerArguments;
-import me.whereareiam.anvil.runner.type.RunnerOption;
+import me.whereareiam.anvil.runner.command.model.RunnerArguments;
+import me.whereareiam.anvil.runner.command.type.RunnerOption;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumMap;

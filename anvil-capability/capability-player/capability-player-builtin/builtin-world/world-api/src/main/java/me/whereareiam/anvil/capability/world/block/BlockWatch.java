@@ -2,10 +2,10 @@ package me.whereareiam.anvil.capability.world.block;
 
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.wait.model.Expectation;
-import me.whereareiam.anvil.capability.world.model.block.Block;
-import me.whereareiam.anvil.capability.world.model.block.BlockArea;
-import me.whereareiam.anvil.capability.world.model.block.BlockChange;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
+import me.whereareiam.anvil.capability.world.block.model.Block;
+import me.whereareiam.anvil.capability.world.block.model.BlockArea;
+import me.whereareiam.anvil.capability.world.block.model.BlockChange;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;

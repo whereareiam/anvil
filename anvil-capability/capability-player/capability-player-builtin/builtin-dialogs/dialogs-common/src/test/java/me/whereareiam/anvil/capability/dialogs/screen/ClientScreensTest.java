@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.capability.dialogs.screen;
 
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
-import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
+import me.whereareiam.anvil.capability.dialogs.click.model.CommandConfirmation;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.ConfirmScreen;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.DialogScreen;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.WaitingScreen;

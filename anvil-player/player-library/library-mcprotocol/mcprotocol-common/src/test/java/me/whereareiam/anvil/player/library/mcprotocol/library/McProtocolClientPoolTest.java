@@ -2,9 +2,9 @@ package me.whereareiam.anvil.player.library.mcprotocol.library;
 
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
+import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
-import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

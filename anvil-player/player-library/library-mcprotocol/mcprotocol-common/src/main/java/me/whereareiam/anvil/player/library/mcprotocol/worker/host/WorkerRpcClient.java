@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerRequest;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerResponse;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerRequest;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerResponse;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

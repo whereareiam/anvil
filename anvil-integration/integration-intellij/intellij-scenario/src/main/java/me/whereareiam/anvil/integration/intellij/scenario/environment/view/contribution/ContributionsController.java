@@ -2,10 +2,10 @@ package me.whereareiam.anvil.integration.intellij.scenario.environment.view.cont
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDescriptor;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

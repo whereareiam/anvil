@@ -53,7 +53,7 @@ public class RoundTripRequest {
 ```java
 package com.example.roundtrip;
 
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 
 /**
  * Shared descriptors used by the host provider and native worker extension.
@@ -162,7 +162,7 @@ protocol.send(new ServerboundChatCommand("spawn"));
 ```
 
 Chat messages, container titles and the names and lore of item stacks arrive as `Text` from `player-api`'s
-`model.text`: the text component the server sent, with `spans()` for what the player sees and `plain()` for the text
+`text.model`: the text component the server sent, with `spans()` for what the player sees and `plain()` for the text
 alone; other text arrives flattened to plain strings. NBT, such as the dialog of a show-dialog packet or the entries of a
 registry the server sends during configuration (`configuration.ClientboundRegistryData`), arrives as the
 protocol's tags in `nbt.model`: `NbtCompound` keeps its entries in order, finds a typed tag by key, such as

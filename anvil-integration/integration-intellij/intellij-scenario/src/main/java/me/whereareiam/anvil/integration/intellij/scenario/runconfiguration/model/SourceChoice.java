@@ -3,7 +3,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.runconfiguration.mode
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

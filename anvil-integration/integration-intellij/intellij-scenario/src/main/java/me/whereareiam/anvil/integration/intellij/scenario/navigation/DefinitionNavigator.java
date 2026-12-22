@@ -25,7 +25,7 @@ import com.intellij.ui.SimpleListCellRenderer;
 import com.intellij.util.concurrency.AppExecutorUtil;
 import com.intellij.util.concurrency.annotations.RequiresEdt;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

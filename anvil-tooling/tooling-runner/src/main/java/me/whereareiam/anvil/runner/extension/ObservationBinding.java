@@ -2,10 +2,10 @@ package me.whereareiam.anvil.runner.extension;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationValue;
-import me.whereareiam.anvil.tooling.api.type.ObservationTone;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDefinition;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDescriptor;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationValue;
+import me.whereareiam.anvil.tooling.api.observation.type.ObservationTone;
 import me.whereareiam.anvil.tooling.extension.api.observation.ToolingObservation;
 import org.jetbrains.annotations.NotNull;
 

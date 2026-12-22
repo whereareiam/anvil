@@ -25,7 +25,7 @@ import me.whereareiam.anvil.edition.java.protocol.inventory.player.ClientboundSe
 import me.whereareiam.anvil.edition.java.protocol.inventory.player.ServerboundSetCarriedItem;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.TextTranslator;
 import org.junit.jupiter.api.Test;

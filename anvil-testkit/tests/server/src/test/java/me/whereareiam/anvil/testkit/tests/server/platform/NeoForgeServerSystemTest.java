@@ -28,10 +28,10 @@ import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelCh
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.SpanStyle;
-import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.model.text.TextColor;
-import me.whereareiam.anvil.player.api.model.text.TextSpan;
+import me.whereareiam.anvil.player.api.text.model.SpanStyle;
+import me.whereareiam.anvil.player.api.text.model.Text;
+import me.whereareiam.anvil.player.api.text.model.TextColor;
+import me.whereareiam.anvil.player.api.text.model.TextSpan;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;

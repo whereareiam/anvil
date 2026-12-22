@@ -4,7 +4,7 @@ import me.whereareiam.anvil.integration.intellij.scenario.environment.Environmen
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.console.model.ProcessChoice;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

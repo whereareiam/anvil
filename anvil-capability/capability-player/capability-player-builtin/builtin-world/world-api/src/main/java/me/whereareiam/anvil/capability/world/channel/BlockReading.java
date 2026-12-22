@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.capability.world.channel;
 
 import lombok.Value;
-import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
+import me.whereareiam.anvil.capability.world.block.model.BlockIdentity;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * One block as the player's worker read it from the world its client knows, which the host turns into a
- * {@link me.whereareiam.anvil.capability.world.model.block.Block Block}.
+ * {@link me.whereareiam.anvil.capability.world.block.model.Block Block}.
  */
 @Value
 public class BlockReading {

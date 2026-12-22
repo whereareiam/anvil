@@ -42,8 +42,8 @@ release speaks exactly one wire protocol and lists every Minecraft version that 
 
 ```java
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
-import me.whereareiam.anvil.player.api.type.ProtocolFeature;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.type.ProtocolFeature;
 
 ProtocolRelease release = ProtocolRelease.builder()
 		.libraryVersion("2.4.0")

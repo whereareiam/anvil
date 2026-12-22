@@ -2,13 +2,13 @@ package me.whereareiam.anvil.launcher.adapter.process;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandRequest;
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandResponse;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsRequest;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandResponse;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;

@@ -1,8 +1,8 @@
 package external.tooling.observation;
 
 import me.whereareiam.anvil.api.scenario.ScenarioAccess;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationValue;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDefinition;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationValue;
 import me.whereareiam.anvil.tooling.extension.api.observation.scoped.ScenarioObservation;
 import org.jetbrains.annotations.NotNull;
 

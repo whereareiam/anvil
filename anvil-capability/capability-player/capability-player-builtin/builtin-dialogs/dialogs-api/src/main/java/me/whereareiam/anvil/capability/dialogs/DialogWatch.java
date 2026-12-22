@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.dialogs;
 
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.wait.model.Expectation;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;

@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.directory;
 
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import me.whereareiam.anvil.api.workspace.type.WorkspaceMode;

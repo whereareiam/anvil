@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.api.library;
 
-import me.whereareiam.anvil.player.api.model.WorkerLaunch;
+import me.whereareiam.anvil.player.api.library.model.WorkerLaunch;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

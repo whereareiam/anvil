@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.world.channel;
 
 import lombok.Value;
-import me.whereareiam.anvil.capability.world.model.block.BlockArea;
+import me.whereareiam.anvil.capability.world.block.model.BlockArea;
 import org.jetbrains.annotations.NotNull;
 
 /**

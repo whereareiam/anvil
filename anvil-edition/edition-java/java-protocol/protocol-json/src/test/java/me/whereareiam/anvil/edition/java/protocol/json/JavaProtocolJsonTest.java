@@ -28,7 +28,7 @@ import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPositio
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.LevelChunkSection;
 import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

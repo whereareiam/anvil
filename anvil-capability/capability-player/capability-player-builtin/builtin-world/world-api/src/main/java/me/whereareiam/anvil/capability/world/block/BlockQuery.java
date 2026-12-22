@@ -2,8 +2,8 @@ package me.whereareiam.anvil.capability.world.block;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.capability.world.block.model.Block;
 import me.whereareiam.anvil.capability.world.exception.UnknownBlockNameException;
-import me.whereareiam.anvil.capability.world.model.block.Block;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 

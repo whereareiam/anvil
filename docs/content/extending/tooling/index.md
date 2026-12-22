@@ -40,10 +40,10 @@ package com.example.tooling;
 
 import com.example.counter.Counter;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
-import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.model.ActionInput;
+import me.whereareiam.anvil.tooling.api.action.type.ActionInputType;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
 import me.whereareiam.anvil.tooling.extension.api.action.scoped.player.PlayerCapabilityAction;
 import me.whereareiam.anvil.tooling.extension.api.model.ToolingArguments;
 import java.util.List;
@@ -80,8 +80,8 @@ package com.example.tooling;
 
 import com.example.counter.Counter;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationValue;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDefinition;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationValue;
 import me.whereareiam.anvil.tooling.extension.api.observation.scoped.player.PlayerCapabilityObservation;
 import org.jetbrains.annotations.NotNull;
 

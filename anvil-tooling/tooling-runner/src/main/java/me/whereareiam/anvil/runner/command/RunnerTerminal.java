@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.runner.command;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.runner.type.RunnerCommandType;
+import me.whereareiam.anvil.runner.command.type.RunnerCommandType;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

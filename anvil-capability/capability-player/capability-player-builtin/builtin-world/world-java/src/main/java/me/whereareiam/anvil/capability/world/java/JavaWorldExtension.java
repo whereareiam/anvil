@@ -3,15 +3,15 @@ package me.whereareiam.anvil.capability.world.java;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;
-import me.whereareiam.anvil.capability.world.model.environment.Clock;
-import me.whereareiam.anvil.capability.world.model.environment.SpawnPoint;
-import me.whereareiam.anvil.capability.world.model.environment.Weather;
-import me.whereareiam.anvil.capability.world.model.environment.WorldBorder;
-import me.whereareiam.anvil.capability.world.model.environment.WorldState;
-import me.whereareiam.anvil.capability.world.model.environment.WorldTime;
-import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
-import me.whereareiam.anvil.capability.world.model.level.Level;
-import me.whereareiam.anvil.capability.world.model.level.ServerLevels;
+import me.whereareiam.anvil.capability.world.environment.model.Clock;
+import me.whereareiam.anvil.capability.world.environment.model.SpawnPoint;
+import me.whereareiam.anvil.capability.world.environment.model.Weather;
+import me.whereareiam.anvil.capability.world.environment.model.WorldBorder;
+import me.whereareiam.anvil.capability.world.environment.model.WorldState;
+import me.whereareiam.anvil.capability.world.environment.model.WorldTime;
+import me.whereareiam.anvil.capability.world.level.model.DimensionChange;
+import me.whereareiam.anvil.capability.world.level.model.Level;
+import me.whereareiam.anvil.capability.world.level.model.ServerLevels;
 import me.whereareiam.anvil.capability.world.type.Environment;
 import me.whereareiam.anvil.capability.world.type.LevelGeneration;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
@@ -153,7 +153,7 @@ public final class JavaWorldExtension implements WorkerExtension {
 		private void entered(Key dimension, DimensionType type, boolean debug, boolean flat) {
 			if (!observed) return;
 
-			var levelType = new me.whereareiam.anvil.capability.world.model.level.DimensionType(type.key(),
+			var levelType = new me.whereareiam.anvil.capability.world.level.model.DimensionType(type.key(),
 					environment(type), type.minY(), type.height());
 			Level level = new Level(dimension, levelType, generation(debug, flat));
 			player.emit(WorldChannel.DIMENSION, new DimensionChange(current == null ? null : current.dimension(),

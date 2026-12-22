@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.edition.java.physics.world.shape;
 
 import lombok.Getter;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionBox;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionShape;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.geometry.type.Axis;

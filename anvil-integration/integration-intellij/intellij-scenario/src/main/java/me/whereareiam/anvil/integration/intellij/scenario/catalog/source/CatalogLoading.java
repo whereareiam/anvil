@@ -3,12 +3,12 @@ package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.project.Project;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.model.SourceSnapshot;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;

@@ -1,7 +1,5 @@
 package me.whereareiam.anvil.capability.dialogs.model;
 
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.RegistryDialog;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
 import me.whereareiam.anvil.capability.dialogs.type.DialogType;
 import me.whereareiam.anvil.player.api.model.Key;

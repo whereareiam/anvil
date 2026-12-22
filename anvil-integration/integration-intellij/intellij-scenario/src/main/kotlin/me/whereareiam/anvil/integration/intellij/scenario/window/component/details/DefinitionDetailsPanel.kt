@@ -5,11 +5,11 @@ import com.intellij.util.ui.JBUI
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowPanel
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
-import me.whereareiam.anvil.tooling.api.type.ProcessRole
-import me.whereareiam.anvil.tooling.api.type.ProcessState
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole
+import me.whereareiam.anvil.tooling.api.process.type.ProcessState
 import me.whereareiam.anvil.tooling.api.type.SessionState
 import java.awt.Rectangle
 import java.util.Locale

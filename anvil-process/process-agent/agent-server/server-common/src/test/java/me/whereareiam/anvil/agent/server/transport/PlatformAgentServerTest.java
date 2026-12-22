@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.agent.server.transport;
 
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandRequest;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsRequest;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.exception.AgentException;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
+import me.whereareiam.anvil.agent.api.model.AgentPingResponse;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
-import me.whereareiam.anvil.agent.api.model.transport.AgentPingResponse;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
 import me.whereareiam.anvil.agent.api.type.AgentRole;
 import me.whereareiam.anvil.agent.client.api.AgentClient;

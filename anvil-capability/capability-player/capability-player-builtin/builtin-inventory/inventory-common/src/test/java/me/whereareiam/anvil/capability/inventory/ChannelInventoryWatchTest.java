@@ -10,7 +10,7 @@ import me.whereareiam.anvil.capability.inventory.type.InventoryClick;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

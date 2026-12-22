@@ -10,7 +10,7 @@ import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundBlockUp
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.capability.dialogs.type;
 
-import me.whereareiam.anvil.capability.dialogs.model.input.ChoiceValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.NumberValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.TextValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.ToggleValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.ChoiceValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.NumberValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.TextValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.ToggleValue;
 import org.jetbrains.annotations.NotNull;
 
 /**

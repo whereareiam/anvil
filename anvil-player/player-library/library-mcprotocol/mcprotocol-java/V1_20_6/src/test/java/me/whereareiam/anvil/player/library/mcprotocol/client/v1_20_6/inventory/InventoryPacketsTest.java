@@ -12,7 +12,7 @@ import me.whereareiam.anvil.edition.java.protocol.inventory.player.ClientboundSe
 import me.whereareiam.anvil.edition.java.protocol.inventory.player.ServerboundSetCarriedItem;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.TextTranslator;
 import net.kyori.adventure.text.Component;

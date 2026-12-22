@@ -6,14 +6,14 @@ import com.intellij.openapi.project.Project;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Value;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLog;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.LaunchListener;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

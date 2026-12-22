@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.inventory;
 
 import me.whereareiam.anvil.capability.inventory.model.InventorySnapshot;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.jetbrains.annotations.NotNull;
 
 /**

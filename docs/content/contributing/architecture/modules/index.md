@@ -188,8 +188,8 @@ The mechanism APIs add only the access their providers need. `capability-player-
 factories and their context under `capability.protocol.api.player`; the context hands a provider the player's
 `ProtocolChannel` from `player-api`. The player family owns that channel and the worker contracts: `player-api`
 holds `WorkerExtension`, `PlayerBindingContext`, `OperationRegistry` and `WorkerBinding` under
-`player.api.worker`, `OperationDescriptor<Q, R>` and `EventDescriptor<E>` under `player.api.model.channel`,
-and `PlayerConnectionEvent` and `ViewRotation` under `player.api.model.player`. A descriptor pairs an ID with
+`player.api.worker`, `OperationDescriptor<Q, R>` and `EventDescriptor<E>` under `player.api.channel.model`,
+and `PlayerConnectionEvent` and `ViewRotation` under `player.api.model`. A descriptor pairs an ID with
 the classes of its payloads; publishers and subscribers share it, and each emitted event is a separate payload
 value. `capability-process-api` groups native request factories under `capability.agent.api.process`. Both
 mechanism APIs depend on `capability-api`, without exposing the other mechanism or an agent transport API.
@@ -373,7 +373,8 @@ Group packages by what they are about first, then by role. A subject's contracts
 reusable public values in `model` below it, enums and closed value types in `type`, and options in `config`:
 `api.process`, `api.process.model` and `api.process.type`, never `api.model.process`. Physical directories match
 package names. Small implementation-local carriers can be inner records; public models use separate top-level files.
-A package holds two to seven files, and a larger one is split below by subject. The fixed role packages `config`,
+A package holds two to seven files, and a larger one is split below by subject. A sealed type and the types it
+permits count as one, because Java keeps such a family in one package. The fixed role packages `config`,
 `exception`, `model`, `type`, `channel` and `mixin` may hold a single file: a capability with a worker side keeps the
 contract both sides share in `channel`, so it has the same place in every family. The MCProtocolLib client segments
 share one set of subject packages for the same reason, so a class stands in the same one in every release. Avoid catch-all `util` or `common`

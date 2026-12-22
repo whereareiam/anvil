@@ -12,9 +12,9 @@ import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.runner.RunnerSession;
 import me.whereareiam.anvil.tooling.api.ToolingJson;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessRole;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;

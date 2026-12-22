@@ -5,10 +5,10 @@ import me.whereareiam.anvil.integration.intellij.scenario.environment.model.Envi
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution.ContributionsPanel;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.model.OverviewItem;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.details.DefinitionDetailsPanel;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
+import me.whereareiam.anvil.tooling.api.action.type.ActionTargetType;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -5,7 +5,7 @@ import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.session.model.SessionState;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
-import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
+import me.whereareiam.anvil.player.api.model.PlayerConnectionEvent;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.edition.java.data.block.generator.facts;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
-import me.whereareiam.anvil.edition.java.data.block.model.movement.StuckSpeed;
+import me.whereareiam.anvil.edition.java.data.block.movement.model.StuckSpeed;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;
 import me.whereareiam.anvil.edition.java.data.block.type.MovementBehaviour;

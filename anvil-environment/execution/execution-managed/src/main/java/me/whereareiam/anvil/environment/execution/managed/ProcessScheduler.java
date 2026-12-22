@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

@@ -1,34 +1,34 @@
 package me.whereareiam.anvil.player.library.mcprotocol.adventure;
 
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.BlockNbt;
-import me.whereareiam.anvil.player.api.model.text.EntityNbt;
-import me.whereareiam.anvil.player.api.model.text.NbtSource;
-import me.whereareiam.anvil.player.api.model.text.ShadowColor;
-import me.whereareiam.anvil.player.api.model.text.StorageNbt;
-import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.model.text.TextColor;
-import me.whereareiam.anvil.player.api.model.text.TextStyle;
-import me.whereareiam.anvil.player.api.model.text.click.ChangePageClick;
-import me.whereareiam.anvil.player.api.model.text.click.CopyToClipboardClick;
-import me.whereareiam.anvil.player.api.model.text.click.CustomClick;
-import me.whereareiam.anvil.player.api.model.text.click.OpenFileClick;
-import me.whereareiam.anvil.player.api.model.text.click.OpenUrlClick;
-import me.whereareiam.anvil.player.api.model.text.click.RunCommandClick;
-import me.whereareiam.anvil.player.api.model.text.click.ShowDialogClick;
-import me.whereareiam.anvil.player.api.model.text.click.SuggestCommandClick;
-import me.whereareiam.anvil.player.api.model.text.click.TextClick;
-import me.whereareiam.anvil.player.api.model.text.content.KeybindContent;
-import me.whereareiam.anvil.player.api.model.text.content.LiteralContent;
-import me.whereareiam.anvil.player.api.model.text.content.NbtContent;
-import me.whereareiam.anvil.player.api.model.text.content.ScoreContent;
-import me.whereareiam.anvil.player.api.model.text.content.SelectorContent;
-import me.whereareiam.anvil.player.api.model.text.content.TextContent;
-import me.whereareiam.anvil.player.api.model.text.content.TranslatedContent;
-import me.whereareiam.anvil.player.api.model.text.hover.ShowEntityHover;
-import me.whereareiam.anvil.player.api.model.text.hover.ShowItemHover;
-import me.whereareiam.anvil.player.api.model.text.hover.ShowTextHover;
-import me.whereareiam.anvil.player.api.model.text.hover.TextHover;
+import me.whereareiam.anvil.player.api.text.click.model.ChangePageClick;
+import me.whereareiam.anvil.player.api.text.click.model.CopyToClipboardClick;
+import me.whereareiam.anvil.player.api.text.click.model.CustomClick;
+import me.whereareiam.anvil.player.api.text.click.model.OpenFileClick;
+import me.whereareiam.anvil.player.api.text.click.model.OpenUrlClick;
+import me.whereareiam.anvil.player.api.text.click.model.RunCommandClick;
+import me.whereareiam.anvil.player.api.text.click.model.ShowDialogClick;
+import me.whereareiam.anvil.player.api.text.click.model.SuggestCommandClick;
+import me.whereareiam.anvil.player.api.text.click.model.TextClick;
+import me.whereareiam.anvil.player.api.text.content.model.KeybindContent;
+import me.whereareiam.anvil.player.api.text.content.model.LiteralContent;
+import me.whereareiam.anvil.player.api.text.content.model.NbtContent;
+import me.whereareiam.anvil.player.api.text.content.model.ScoreContent;
+import me.whereareiam.anvil.player.api.text.content.model.SelectorContent;
+import me.whereareiam.anvil.player.api.text.content.model.TextContent;
+import me.whereareiam.anvil.player.api.text.content.model.TranslatedContent;
+import me.whereareiam.anvil.player.api.text.content.nbt.model.BlockNbt;
+import me.whereareiam.anvil.player.api.text.content.nbt.model.EntityNbt;
+import me.whereareiam.anvil.player.api.text.content.nbt.model.NbtSource;
+import me.whereareiam.anvil.player.api.text.content.nbt.model.StorageNbt;
+import me.whereareiam.anvil.player.api.text.hover.model.ShowEntityHover;
+import me.whereareiam.anvil.player.api.text.hover.model.ShowItemHover;
+import me.whereareiam.anvil.player.api.text.hover.model.ShowTextHover;
+import me.whereareiam.anvil.player.api.text.hover.model.TextHover;
+import me.whereareiam.anvil.player.api.text.model.ShadowColor;
+import me.whereareiam.anvil.player.api.text.model.Text;
+import me.whereareiam.anvil.player.api.text.model.TextColor;
+import me.whereareiam.anvil.player.api.text.model.TextStyle;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.type.ClickActionName;
 import net.kyori.adventure.text.BlockNBTComponent;
 import net.kyori.adventure.text.Component;
@@ -221,13 +221,13 @@ public abstract class ComponentTranslator {
 		return sent.build();
 	}
 
-	private static me.whereareiam.anvil.player.api.type.TextDecoration decoration(TextDecoration decoration) {
+	private static me.whereareiam.anvil.player.api.text.type.TextDecoration decoration(TextDecoration decoration) {
 		return switch (decoration) {
-			case OBFUSCATED -> me.whereareiam.anvil.player.api.type.TextDecoration.OBFUSCATED;
-			case BOLD -> me.whereareiam.anvil.player.api.type.TextDecoration.BOLD;
-			case STRIKETHROUGH -> me.whereareiam.anvil.player.api.type.TextDecoration.STRIKETHROUGH;
-			case UNDERLINED -> me.whereareiam.anvil.player.api.type.TextDecoration.UNDERLINED;
-			case ITALIC -> me.whereareiam.anvil.player.api.type.TextDecoration.ITALIC;
+			case OBFUSCATED -> me.whereareiam.anvil.player.api.text.type.TextDecoration.OBFUSCATED;
+			case BOLD -> me.whereareiam.anvil.player.api.text.type.TextDecoration.BOLD;
+			case STRIKETHROUGH -> me.whereareiam.anvil.player.api.text.type.TextDecoration.STRIKETHROUGH;
+			case UNDERLINED -> me.whereareiam.anvil.player.api.text.type.TextDecoration.UNDERLINED;
+			case ITALIC -> me.whereareiam.anvil.player.api.text.type.TextDecoration.ITALIC;
 		};
 	}
 

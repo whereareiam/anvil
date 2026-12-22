@@ -2,8 +2,8 @@ package me.whereareiam.anvil.integration.intellij.scenario.window.component.stat
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
-import me.whereareiam.anvil.tooling.api.type.ProcessState
+import me.whereareiam.anvil.tooling.api.process.type.ProcessState
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor
 import me.whereareiam.anvil.tooling.api.type.SessionState
 
 /**

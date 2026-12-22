@@ -1,7 +1,6 @@
 package me.whereareiam.anvil.player.manager;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
@@ -10,8 +9,9 @@ import me.whereareiam.anvil.api.player.model.SessionIdentity;
 import me.whereareiam.anvil.api.player.type.AuthenticationMode;
 import me.whereareiam.anvil.api.player.type.ClientLoader;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
-import me.whereareiam.anvil.player.api.type.ProtocolFeature;
+import me.whereareiam.anvil.player.api.library.type.ProtocolFeature;
 import me.whereareiam.anvil.player.library.ProtocolLibrarySelector.Selection;
 import org.jetbrains.annotations.NotNull;
 

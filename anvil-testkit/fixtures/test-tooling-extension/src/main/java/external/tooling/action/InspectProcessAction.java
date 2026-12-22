@@ -1,8 +1,8 @@
 package external.tooling.action;
 
 import me.whereareiam.anvil.api.process.RunningProcess;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
 import me.whereareiam.anvil.tooling.extension.api.action.scoped.process.ProcessAction;
 import me.whereareiam.anvil.tooling.extension.api.model.ToolingArguments;
 import org.jetbrains.annotations.NotNull;

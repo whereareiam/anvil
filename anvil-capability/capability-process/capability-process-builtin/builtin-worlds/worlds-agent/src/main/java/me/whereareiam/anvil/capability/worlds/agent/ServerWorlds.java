@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.capability.worlds.agent;
 
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentLocation;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentPlacement;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorld;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentLocation;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentPlacement;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

@@ -2,8 +2,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.catalog;
 
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.version.type.SupportLevel;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
-import me.whereareiam.anvil.player.api.type.ProtocolFeature;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.type.ProtocolFeature;
 import me.whereareiam.anvil.player.library.mcprotocol.model.ReleaseDefinition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

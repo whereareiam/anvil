@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.workbench.remote;
 
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Stderr;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Stdio;
-import me.whereareiam.anvil.workbench.protocol.model.launch.AwaitLaunched;
-import me.whereareiam.anvil.workbench.protocol.model.launch.DestroyLaunched;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Stderr;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Stdio;
+import me.whereareiam.anvil.workbench.protocol.launch.model.AwaitLaunched;
+import me.whereareiam.anvil.workbench.protocol.launch.model.DestroyLaunched;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

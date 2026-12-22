@@ -5,8 +5,8 @@ import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.ui.ValidationInfo;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;

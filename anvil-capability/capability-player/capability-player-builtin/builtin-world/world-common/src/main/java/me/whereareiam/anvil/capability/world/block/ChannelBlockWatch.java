@@ -4,12 +4,12 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.wait.model.Expectation;
 import me.whereareiam.anvil.capability.api.HistoryCursor;
+import me.whereareiam.anvil.capability.world.block.model.Block;
+import me.whereareiam.anvil.capability.world.block.model.BlockArea;
+import me.whereareiam.anvil.capability.world.block.model.BlockChange;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import me.whereareiam.anvil.capability.world.channel.BlockReading;
 import me.whereareiam.anvil.capability.world.channel.WatchedChanges;
-import me.whereareiam.anvil.capability.world.model.block.Block;
-import me.whereareiam.anvil.capability.world.model.block.BlockArea;
-import me.whereareiam.anvil.capability.world.model.block.BlockChange;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
 import org.jetbrains.annotations.NotNull;
 

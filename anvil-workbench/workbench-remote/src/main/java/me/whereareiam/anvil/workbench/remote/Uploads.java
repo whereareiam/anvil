@@ -3,12 +3,12 @@ package me.whereareiam.anvil.workbench.remote;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Accepted;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Paired;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Refused;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Upload;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Uploaded;
-import me.whereareiam.anvil.workbench.protocol.model.store.FindStored;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Accepted;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Paired;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Refused;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Upload;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Uploaded;
+import me.whereareiam.anvil.workbench.protocol.store.model.FindStored;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

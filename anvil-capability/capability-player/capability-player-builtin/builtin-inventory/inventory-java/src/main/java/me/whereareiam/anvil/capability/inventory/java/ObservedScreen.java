@@ -7,7 +7,7 @@ import me.whereareiam.anvil.edition.java.protocol.inventory.container.Serverboun
 import me.whereareiam.anvil.edition.java.protocol.inventory.container.type.ClickType;
 import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

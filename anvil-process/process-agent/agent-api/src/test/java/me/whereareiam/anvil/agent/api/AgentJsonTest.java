@@ -3,11 +3,11 @@ package me.whereareiam.anvil.agent.api;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandRequest;
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandResponse;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandResponse;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
 import org.junit.jupiter.api.Test;
 

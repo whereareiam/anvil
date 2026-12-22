@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.intellij.gradle.model;
 
 import lombok.Builder;
 import lombok.Value;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

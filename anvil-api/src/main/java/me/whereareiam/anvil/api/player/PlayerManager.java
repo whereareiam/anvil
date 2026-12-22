@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.api.player;
 
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.account.AccountPool;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.player.model.PlayerLogin;
 import me.whereareiam.anvil.api.player.type.AuthenticationMode;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;

@@ -2,12 +2,12 @@ package me.whereareiam.anvil.agent.client.transport.connection;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsRequest;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.exception.AgentException;
 import me.whereareiam.anvil.agent.api.model.AgentOperations;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import org.junit.jupiter.api.Test;

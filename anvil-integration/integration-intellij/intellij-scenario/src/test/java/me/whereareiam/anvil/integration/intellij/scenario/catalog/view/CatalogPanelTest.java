@@ -13,7 +13,6 @@ import com.intellij.util.ui.UIUtil;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree.CatalogNode;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree.ScenarioTree;
@@ -23,11 +22,12 @@ import me.whereareiam.anvil.integration.intellij.scenario.runconfiguration.Anvil
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ControlledProject;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.details.DefinitionDetailsPanel;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusBadge;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import me.whereareiam.anvil.tooling.api.ToolingJson;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessState;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessState;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 
 import java.awt.BorderLayout;

@@ -8,7 +8,7 @@ import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettingsPage;
 import me.whereareiam.anvil.integration.intellij.account.view.pool.PoolActions;
 import me.whereareiam.anvil.integration.intellij.account.view.pool.PoolsPanel;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

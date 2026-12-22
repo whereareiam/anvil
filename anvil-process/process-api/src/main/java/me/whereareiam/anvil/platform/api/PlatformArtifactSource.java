@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.platform.api;
 
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
+import me.whereareiam.anvil.platform.api.distribution.model.PlatformInstallerCommand;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

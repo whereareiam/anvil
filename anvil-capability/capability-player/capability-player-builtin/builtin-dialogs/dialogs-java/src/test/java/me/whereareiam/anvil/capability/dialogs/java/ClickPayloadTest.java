@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
-import me.whereareiam.anvil.capability.dialogs.model.click.DialogValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.click.model.DialogValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtByte;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtFloat;

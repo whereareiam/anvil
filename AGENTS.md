@@ -75,7 +75,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-edition/edition-java/java-data/data-registry` | Registry keys of every supported protocol (`JavaRegistryData`, `ProtocolRegistries`, `Registry`) by `VanillaRegistry` and numeric ID, for the registries packets number: entity types, mob effects, menus, command argument types, items and sound events, such as `minecraft:emerald` for the ID an inventory packet carries. The data comes from the vanilla server's own data reports: `registry-data.toml` pins each protocol's server JAR by Mojang's SHA-1 and the Java it runs on, `pinRegistryData` (the `module-registry-data` convention) downloads only those server JARs, runs their `--reports` on toolchains and writes the data through the package-private `RegistryDataCodec` its generator shares, and `checkRegistryDataReleases`, part of `check`, requires a pinned row and a data file for the protocol of every protocol library release; the ordinary build never downloads or runs a server, and nothing of Mojang's but the generated numbers is committed. Segments name every numbered registry entry through it, never from a library constant's name |
 | `anvil-edition/edition-java/java-physics/physics-geometry` | The vanilla client's geometry, which Java Edition physics computes with: `Vector`, `Box`, `Axis`, `Coordinates` and its `Trigonometry` tables, bit for bit; no Anvil dependency |
 | `anvil-edition/edition-java/java-physics/physics-entity` | Java Edition physics kit: vanilla's `Entity` and `LivingEntity` movement over the world a player's client knows, bit for bit as the client of each version computes it (`EntityBehaviour` ranges, `EntityRules`) over `physics-geometry`: the blocks' collisions and fluids (`world`: `BlockReader`, `Collisions`, `Fluids`), the entity (`entity`: `EntityBody`, its `BlockContact` and its `placement.EntityPlacement` with `EntityDimensions`, `EntityMove`, `FluidState`, `BlockEffects`) and the living entity (`living`: `LivingBody`, `LivingSimulation`, `Travel`, `Jumping`, `Climbing`, attributes and effects). It knows nothing of players: the bodies' non-final methods and `LivingSimulation`'s `serverAiStep`, `travel` and `aiStep` are vanilla's override points, which a worker extension implements for its kind of entity as Movement's player layer does for `Player` and `LocalPlayer`; its test fixtures hold `TestWorld`, a test player's world built block by block |
-| `anvil-player/player-api`                                         | Protocol library providers and releases, player creation/composition, the typed player channel and worker extension contracts, the styled text a player sees (`model.text`), pinned runtime resolution, and optional authentication                       |
+| `anvil-player/player-api`                                         | Protocol library providers and releases, player creation/composition, the typed player channel and worker extension contracts, the styled text a player sees (`text.model`), pinned runtime resolution, and optional authentication                       |
 | `anvil-player/player-common`                                         | Player registration, version selection, authentication compatibility, composition, observations, and resolving a remote's address as the vanilla client does |
 | `anvil-player/player-worker`                                         | Worker runtime kit every library embeds to run worker extensions: `WorkerExtensions`, `PlayerBindings`, `ConnectionBindings`, `NativeSessionBindings`, `WorkerProtocols` and `WorkerOperation`, and in its test fixtures the `TestWorkerPlayer` and `TestOperations` that extension tests bind to |
 | `anvil-player/player-library/library-mcprotocol`                                  | Wiring bundle publishing the MCProtocolLib library: shaded `mcprotocol-common`, the client port and the client segments; owns `mcprotocol-releases.toml` and `pinLibraryReleases`  |
@@ -184,7 +184,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   `world.chunk`), one class per game packet in the game's shape; `protocol.packet` holds only what every packet shares.
   The protocol owns the data types packets need, in `model` and `type` below the area they are about
   (`world.chunk.model`, `player.type`), and carries text flattened to plain strings, except chat, container titles and the
-  names and lore of item stacks, which it carries as `player-api`'s `Text` (`player.api.model.text`): the component
+  names and lore of item stacks, which it carries as `player-api`'s `Text` (`player.api.text.model`): the component
   tree the server sent, whose `spans()` resolve what the player sees, translated by the segment's `TextTranslator`.
   Item stacks are translated by each segment's one item translator, which its adapter hands to every translation that
   reads stacks: the NBT `display` of the releases before 1.20.5 (`ItemTranslator` of `V1_16_5` and `V1_18_2`), the
@@ -292,8 +292,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   Every context implements `bindConnection`; a player of a library without native sessions keeps the
   `sessions(SessionPort)` default, which refuses with `ProtocolUnavailableException` as `protocol` and `adapter` do,
   and nothing invents a session value for it. `PlayerConnectionEvent`
-  and `ViewRotation` live under `player.api.model.player`, `OperationDescriptor<Q, R>` and `EventDescriptor<E>`
-  under `player.api.model.channel`. View rotation holds yaw/pitch; a descriptor pairs an ID with its payload
+  and `ViewRotation` live under `player.api.model`, `OperationDescriptor<Q, R>` and `EventDescriptor<E>`
+  under `player.api.channel.model`. View rotation holds yaw/pitch; a descriptor pairs an ID with its payload
   classes.
   Event payloads such as `PlayerConnectionEvent` remain separate values. Worker bindings own per-player
   state and listeners. Protocol bindings use `bindConnection` for state of one connection; only segmented code uses
@@ -381,7 +381,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   services (cache, runtimes, image locks, ports) are `ExecutionServices`, which a workbench binds to each
   `ExecutionProvider` and hands out as a `BoundExecutionProvider`, so a context crosses the wire and services never
   do.
-- Every request of the workbench protocol is a `WorkbenchRequest<R>` model under `protocol.model.<subject>` naming
+- Every request of the workbench protocol is a `WorkbenchRequest<R>` model under `protocol.<subject>.model` naming
   its answer type; each subject is a sealed interface listed in `WireMapper`, and the server dispatches each with an
   exhaustive switch (`EngineOperations`, `ProvisioningOperations`, `ExecutionOperations`), never on strings.
   Every answer is a protocol value implementing `WorkbenchAnswer`, which `WorkbenchRequest<R extends WorkbenchAnswer>`
@@ -475,7 +475,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - Physical paths must match package declarations. Keep API models as separate top-level files.
   Use private inner types for implementation-local state; records are allowed only as small inner records.
 - Add subpackages for coherent responsibilities shared by several files, not merely to classify
-  one implementation; a package holds two to seven files. The fixed role packages `config`, `model`, `type`,
+  one implementation; a package holds two to seven files, a sealed type and the types it permits counted as one
+  because Java keeps them in one package. The fixed role packages `config`, `model`, `type`,
   `exception`, `channel` and `mixin` are exempt: every capability with a worker side keeps its host-to-worker contract in
   `.channel`, even when it is the package's only file. An edition side's wiring package
   (`<feature>.java`) holds one class by design and is exempt too. Avoid catch-all `util` or `common` packages.
@@ -690,7 +691,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   changes the reference, weekly and on demand. CI pulls it with its `GITHUB_TOKEN`, never anonymously from Docker
   Hub or ECR, whose limits shared runners exhaust, and a test pulls it only when the engine lacks it.
 - `anvil-testkit/tests/runtime/src/test`: cross-module discovery/composition without live Minecraft.
-- `anvil-testkit/tests/server/src/test`: real servers in three suites, one package and task each, all requiring
+- `anvil-testkit/tests/server/src/test`: real servers in three suites, one package with subjects below it and one task each, all requiring
   `-Panvil.testMode=full`. `release` runs one test class per capability, annotated `@Release`, against the direct
   Paper server of the release `releaseTest-<minecraft>` names; the server is kept for the task's JVM, each test
   joins its own player through `FixtureServer`, and capabilities a release predates are gated with

@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
-import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
-import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
-import me.whereareiam.anvil.capability.dialogs.model.action.ShowRegistryDialogAction;
-import me.whereareiam.anvil.capability.dialogs.model.action.UnknownAction;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
+import me.whereareiam.anvil.capability.dialogs.action.model.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.ShowRegistryDialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.UnknownAction;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
+import me.whereareiam.anvil.capability.dialogs.model.DialogButton;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
 import me.whereareiam.anvil.capability.dialogs.type.DialogType;

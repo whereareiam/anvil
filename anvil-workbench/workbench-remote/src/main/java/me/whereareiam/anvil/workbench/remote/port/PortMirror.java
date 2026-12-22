@@ -2,7 +2,7 @@ package me.whereareiam.anvil.workbench.remote.port;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Tunnel;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Tunnel;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 

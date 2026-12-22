@@ -6,7 +6,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextField
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource
 import javax.swing.JList
 
 /**

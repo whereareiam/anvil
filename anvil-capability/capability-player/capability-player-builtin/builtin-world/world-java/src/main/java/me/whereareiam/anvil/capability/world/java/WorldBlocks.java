@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.capability.world.java;
 
+import me.whereareiam.anvil.capability.world.block.model.BlockArea;
+import me.whereareiam.anvil.capability.world.block.model.BlockIdentity;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import me.whereareiam.anvil.capability.world.channel.AreaWatch;
 import me.whereareiam.anvil.capability.world.channel.BlockLookup;
 import me.whereareiam.anvil.capability.world.channel.BlockReading;
 import me.whereareiam.anvil.capability.world.channel.LoadedChunks;
 import me.whereareiam.anvil.capability.world.channel.WatchedChanges;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;
-import me.whereareiam.anvil.capability.world.model.block.BlockArea;
-import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
-import me.whereareiam.anvil.capability.world.model.level.ChunkPosition;
+import me.whereareiam.anvil.capability.world.level.model.ChunkPosition;
 import me.whereareiam.anvil.edition.java.data.block.BlockRegistry;
 import me.whereareiam.anvil.edition.java.data.block.JavaBlockData;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;

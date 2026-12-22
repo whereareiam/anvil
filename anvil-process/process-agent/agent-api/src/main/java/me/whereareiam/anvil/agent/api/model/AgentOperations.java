@@ -2,12 +2,10 @@ package me.whereareiam.anvil.agent.api.model;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.agent.api.model.AgentOperation;
-import me.whereareiam.anvil.agent.api.model.transport.AgentPingResponse;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandRequest;
-import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandResponse;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandRequest;
+import me.whereareiam.anvil.agent.api.command.model.AgentCommandResponse;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsRequest;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import org.jetbrains.annotations.NotNull;
 
 /**

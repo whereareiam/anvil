@@ -2,8 +2,8 @@ package me.whereareiam.anvil.workbench.server.engine;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
-import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
+import me.whereareiam.anvil.workbench.protocol.message.model.ReverseConnection;
+import me.whereareiam.anvil.workbench.protocol.message.model.ServerMessage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

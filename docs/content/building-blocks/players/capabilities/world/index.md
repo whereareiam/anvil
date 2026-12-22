@@ -184,9 +184,9 @@ the player leaves the level. This fragment uses these imports:
 import me.whereareiam.anvil.capability.world.block.BlockQuery;
 import me.whereareiam.anvil.capability.world.block.BlockView;
 import me.whereareiam.anvil.capability.world.block.BlockWatch;
-import me.whereareiam.anvil.capability.world.model.block.Block;
-import me.whereareiam.anvil.capability.world.model.block.BlockArea;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
+import me.whereareiam.anvil.capability.world.block.model.Block;
+import me.whereareiam.anvil.capability.world.block.model.BlockArea;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import me.whereareiam.anvil.player.api.model.Key;
 import java.time.Duration;
 ```

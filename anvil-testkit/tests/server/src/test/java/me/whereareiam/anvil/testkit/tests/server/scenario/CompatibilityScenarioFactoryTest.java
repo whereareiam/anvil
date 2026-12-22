@@ -13,8 +13,8 @@ import me.whereareiam.anvil.platform.api.model.ProcessPlan;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
 import me.whereareiam.anvil.platform.planning.version.PlatformVersionsReader;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
-import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

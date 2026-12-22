@@ -6,13 +6,13 @@ import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLog;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
 import me.whereareiam.anvil.tooling.api.EnvironmentOperations;
 import me.whereareiam.anvil.tooling.api.ProcessOperations;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionRequest;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionRequest;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessControlRequest;
-import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandRequest;
+import me.whereareiam.anvil.tooling.api.process.console.model.ConsoleCommandRequest;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessControlRequest;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

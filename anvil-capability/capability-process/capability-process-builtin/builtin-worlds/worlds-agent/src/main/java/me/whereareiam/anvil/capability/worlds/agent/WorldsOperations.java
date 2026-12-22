@@ -3,15 +3,15 @@ package me.whereareiam.anvil.capability.worlds.agent;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentPlacements;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentTransfer;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChanges;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentLogRequest;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldChanges;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldEvents;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvents;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldList;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldOutcome;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentPlacements;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentTransfer;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * Constants both ends of a workbench connection agree on. Every connection is a TLS socket whose first line is a
- * {@link me.whereareiam.anvil.workbench.protocol.model.connection.ConnectionHeader header} naming what it is for; a
+ * {@link me.whereareiam.anvil.workbench.protocol.connection.model.ConnectionHeader header} naming what it is for; a
  * control connection then carries requests and answers, one per line, and every other connection raw bytes.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

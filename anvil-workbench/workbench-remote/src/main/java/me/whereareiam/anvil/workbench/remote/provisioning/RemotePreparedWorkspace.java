@@ -3,8 +3,8 @@ package me.whereareiam.anvil.workbench.remote.provisioning;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorkspace;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.FinishWorkspace;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.RefreshWorkspace;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.FinishWorkspace;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.RefreshWorkspace;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 

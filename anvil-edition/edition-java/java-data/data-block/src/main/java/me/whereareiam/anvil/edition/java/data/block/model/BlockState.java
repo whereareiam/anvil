@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.edition.java.data.block.model;
 
 import lombok.Value;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import org.jetbrains.annotations.NotNull;

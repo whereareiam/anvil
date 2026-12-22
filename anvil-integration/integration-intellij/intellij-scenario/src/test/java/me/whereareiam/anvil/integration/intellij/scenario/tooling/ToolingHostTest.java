@@ -3,9 +3,9 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.junit.jupiter.api.Assertions;
 
 import java.nio.file.Files;

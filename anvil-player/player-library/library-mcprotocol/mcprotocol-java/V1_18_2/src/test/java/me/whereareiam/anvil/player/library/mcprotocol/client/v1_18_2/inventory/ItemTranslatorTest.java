@@ -5,8 +5,8 @@ import com.github.steveice10.opennbt.tag.builtin.ListTag;
 import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
 import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
-import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.model.text.TextColor;
+import me.whereareiam.anvil.player.api.text.model.Text;
+import me.whereareiam.anvil.player.api.text.model.TextColor;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.TextTranslator;
 import org.junit.jupiter.api.Test;
 

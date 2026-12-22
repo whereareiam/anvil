@@ -8,7 +8,7 @@ import com.intellij.openapi.externalSystem.model.project.ModuleData;
 import com.intellij.openapi.externalSystem.model.project.ProjectData;
 import me.whereareiam.anvil.integration.intellij.gradle.ModuleDataRegistration;
 import me.whereareiam.anvil.integration.intellij.gradle.model.ImportedModule;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import me.whereareiam.anvil.integration.intellij.source.type.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.plugins.gradle.util.GradleConstants;

@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.runner.command;
 
-import me.whereareiam.anvil.runner.model.command.RunnerCommand;
-import me.whereareiam.anvil.runner.type.RunnerCommandType;
+import me.whereareiam.anvil.runner.command.model.RunnerCommand;
+import me.whereareiam.anvil.runner.command.type.RunnerCommandType;
 import org.jetbrains.annotations.NotNull;
 
 /**

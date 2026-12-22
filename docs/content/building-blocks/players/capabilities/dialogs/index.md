@@ -15,8 +15,8 @@ her a login dialog. It uses `SimulatedPlayer alice` and these imports:
 
 ```java
 import me.whereareiam.anvil.capability.dialogs.Dialogs;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
 import java.time.Duration;
 import java.util.Map;
 ```
@@ -50,7 +50,7 @@ Anvil does what the Minecraft client does for the button's action:
 | `suggest_command`, `open_url`, `copy_to_clipboard`, `change_page` | `SuggestCommandAction`, `OpenUrlAction`, `CopyToClipboardAction`, `ChangePageAction` | Sends nothing |
 | an action Anvil does not know | `UnknownAction`, with the action's type | Sends nothing |
 
-`DialogAction` is a sealed interface in `me.whereareiam.anvil.capability.dialogs.model.action`, so a switch
+`DialogAction` is a sealed interface in `me.whereareiam.anvil.capability.dialogs.action.model`, so a switch
 over a button's `action()` names every kind; a button without an action has none.
 
 A template puts in the text of a text input, the ID of the selected option, the number of a slider,
@@ -92,7 +92,7 @@ assertEquals(CommandCheck.PERMISSIONS_REQUIRED, question.reason());
 dialogs.confirm();
 ```
 
-Import `me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation` and
+Import `me.whereareiam.anvil.capability.dialogs.click.model.CommandConfirmation` and
 `me.whereareiam.anvil.capability.commands.type.CommandCheck`.
 
 The check needs the player's `Commands` capability, which the default capability unit includes. Dialogs

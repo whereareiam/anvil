@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.player;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.player.account.AccountReservations;
 import me.whereareiam.anvil.player.account.ProtocolAccountManager;
@@ -12,7 +12,7 @@ import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
 import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
-import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
+import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.connection.DnsLookup;
 import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
 import me.whereareiam.anvil.player.library.ProtocolLibraries;

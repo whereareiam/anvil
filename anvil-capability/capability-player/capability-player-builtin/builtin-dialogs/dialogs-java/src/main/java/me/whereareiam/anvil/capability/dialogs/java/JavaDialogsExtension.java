@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
 import me.whereareiam.anvil.capability.dialogs.channel.DialogsChannel;
+import me.whereareiam.anvil.capability.dialogs.click.model.DialogClick;
 import me.whereareiam.anvil.capability.dialogs.java.nbt.DialogReader;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
-import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.RegistryDialog;
+import me.whereareiam.anvil.capability.dialogs.model.RegistryDialog;
 import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChatCommand;

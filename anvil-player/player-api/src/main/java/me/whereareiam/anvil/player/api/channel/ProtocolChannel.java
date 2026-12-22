@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.api.channel;
 
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

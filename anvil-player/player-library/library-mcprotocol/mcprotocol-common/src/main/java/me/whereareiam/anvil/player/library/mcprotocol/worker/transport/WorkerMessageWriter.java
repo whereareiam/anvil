@@ -2,10 +2,10 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.transport;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerEvent;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerMessage;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerReady;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerResponse;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerEvent;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerMessage;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerReady;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerResponse;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.PrintStream;

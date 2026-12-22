@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.agent.server.operation;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsRequest;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsRequest;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationHandler;
 import org.jetbrains.annotations.NotNull;

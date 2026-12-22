@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment;
 
 import com.intellij.util.concurrency.annotations.RequiresEdt;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;

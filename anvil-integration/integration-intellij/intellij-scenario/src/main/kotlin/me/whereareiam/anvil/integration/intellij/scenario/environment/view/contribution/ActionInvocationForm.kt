@@ -8,10 +8,10 @@ import com.intellij.ui.dsl.builder.Row
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.table.JBTable
 import com.intellij.util.ui.JBUI
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult
-import me.whereareiam.anvil.tooling.api.type.action.ActionInputType
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor
+import me.whereareiam.anvil.tooling.api.action.model.ActionInput
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult
+import me.whereareiam.anvil.tooling.api.action.type.ActionInputType
 import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JPasswordField

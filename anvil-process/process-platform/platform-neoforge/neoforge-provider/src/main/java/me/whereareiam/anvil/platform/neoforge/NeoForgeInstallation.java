@@ -3,8 +3,8 @@ package me.whereareiam.anvil.platform.neoforge;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.distribution.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

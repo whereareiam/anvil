@@ -2,7 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.host.event;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.model.player.PlayerConnectionEvent;
+import me.whereareiam.anvil.player.api.model.PlayerConnectionEvent;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.host.event.PlayerEventSubscriptions.Registration;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import org.jetbrains.annotations.NotNull;

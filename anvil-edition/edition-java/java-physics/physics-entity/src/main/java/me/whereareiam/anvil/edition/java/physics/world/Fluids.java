@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.edition.java.physics.world;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;

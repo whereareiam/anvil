@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.intellij.account.view
 
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource
 import javax.swing.Action
 import javax.swing.JComponent
 
