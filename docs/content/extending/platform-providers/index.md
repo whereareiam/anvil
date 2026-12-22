@@ -23,6 +23,9 @@ Implement `me.whereareiam.anvil.platform.api.PlatformProvider` and register its 
 | `readinessPattern()` | Log expression that marks the process ready for players |
 | `versionData()` | Location of the provider's `<platform>-versions.toml` resource |
 
+A provider for a Minecraft server writes `server.properties` and `eula.txt` with `ServerSettings` from
+`me.whereareiam.anvil:platform-common`, as Anvil's own providers do, and adds only the files its platform reads.
+
 Override `jvmArguments`, `programArguments`, `stopCommand`, and `defaultCaches` where the defaults do not fit your
 platform. Add `forwardingModes` and `platformAgent` when your platform supports those features.
 

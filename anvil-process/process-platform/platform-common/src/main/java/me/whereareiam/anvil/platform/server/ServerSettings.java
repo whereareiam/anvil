@@ -1,10 +1,9 @@
-package me.whereareiam.anvil.platform.neoforge;
+package me.whereareiam.anvil.platform.server;
 
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
-import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -12,15 +11,21 @@ import java.io.StringWriter;
 import java.util.Properties;
 
 /**
- * Applies NeoForge listener settings to the existing server properties and writes the EULA answer.
+ * Writes the settings every Minecraft server reads, whatever its platform: {@code server.properties} and the EULA
+ * answer. A platform provider adds only the files its own platform reads.
  */
-final class NeoForgeConfiguration {
+public final class ServerSettings {
 	private static final String SERVER_PROPERTIES = "server.properties";
 
-	void write(MinecraftServer server, PlatformContext context) throws IOException {
-		if (context.forwarding().mode() != ForwardingMode.NONE)
-			throw new PlatformException("NeoForge does not support identity forwarding");
-
+	/**
+	 * Applies the server's declared settings and Anvil's runtime values to the existing {@code server.properties},
+	 * keeping every other entry, and writes {@code eula.txt}.
+	 *
+	 * @param server declared server
+	 * @param context prepared process context
+	 * @throws IOException if a file cannot be read or written
+	 */
+	public void write(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
 		writeProperties(server, context.files(), context);
 		context.files().write("eula.txt", "eula=" + context.eulaAccepted() + "\n");
 	}
@@ -30,6 +35,9 @@ final class NeoForgeConfiguration {
 		if (files.exists(SERVER_PROPERTIES))
 			properties.load(new StringReader(files.read(SERVER_PROPERTIES)));
 
+		// Minecraft 26.3 enables the whitelist of a new server; a server keeps it off, as earlier versions did, unless
+		// its settings or its own earlier state say otherwise.
+		properties.putIfAbsent("white-list", "false");
 		server.settings().forEach(properties::setProperty);
 
 		properties.setProperty("server-ip", context.bindAddress());

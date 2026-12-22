@@ -1,8 +1,15 @@
 import me.whereareiam.anvil.buildlogic.matrix.WriteVerifiedVersionData
 import me.whereareiam.anvil.buildlogic.platform.AgentJavaCheck
+import me.whereareiam.toolkit.architecture.model.ArchitectureExtension
 
 plugins {
 	id("module-java")
+}
+
+// The platform group only organizes: its providers stay in the process family, whose process-api they implement and
+// whose platform-common writes what every server platform reads.
+extensions.configure<ArchitectureExtension> {
+	family = ":anvil-process"
 }
 
 // The agent this provider installs into its platform's processes. Only its runtime JAR is checked; the provider
