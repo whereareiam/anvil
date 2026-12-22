@@ -30,3 +30,12 @@ internal fun VersionCatalog.featureVersion(alias: String): Int = findVersion(ali
  */
 internal fun VersionCatalog.library(alias: String): Provider<MinimalExternalModuleDependency> = findLibrary(alias)
 	.orElseThrow { GradleException("The $catalogName catalog has no '$alias' library") }
+
+/**
+ * The NeoForge release the catalog pins for a Minecraft version, such as `neoforge-1-21-11` for `1.21.11`. A build file
+ * cannot name it itself, because Kotlin has no accessor for a name whose parts start with digits.
+ */
+fun Project.neoForgeRelease(minecraft: String): String {
+	val alias = "neoforge-" + minecraft.replace('.', '-')
+	return catalog.findVersion(alias).orElseThrow { GradleException("The $catalogName catalog has no '$alias' version") }.requiredVersion
+}

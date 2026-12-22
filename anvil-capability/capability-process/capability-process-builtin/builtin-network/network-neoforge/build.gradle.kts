@@ -8,6 +8,6 @@ plugins {
 description = "NeoForge side of the built-in network capability: one part for each change of Minecraft's names"
 
 dependencies {
-	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinNetwork.networkNeoforge.network1211)
-	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinNetwork.networkNeoforge.network12111)
+	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinNetwork.networkNeoforge.networkNeoforge1211)
+	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinNetwork.networkNeoforge.networkNeoforge12111)
 }

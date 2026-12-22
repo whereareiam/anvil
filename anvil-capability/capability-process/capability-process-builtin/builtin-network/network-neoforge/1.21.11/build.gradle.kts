@@ -1,3 +1,5 @@
+import me.whereareiam.anvil.buildlogic.module.neoForgeRelease
+
 plugins {
 	id("net.neoforged.moddev")
 	id("module-java")
@@ -11,7 +13,7 @@ toolkitPublish {
 }
 
 neoForge {
-	version = libs.versions.neoforge12111.get()
+	version = neoForgeRelease("1.21.11")
 
 	// The tests load the operations, whose channel tables name Minecraft's network classes.
 	addModdingDependenciesTo(sourceSets.test.get())

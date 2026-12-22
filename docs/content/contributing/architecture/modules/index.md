@@ -172,7 +172,7 @@ share, and the handlers every side answers them with, compiled for the oldest Ja
 `<feature>-<platform>`, such as `worlds-bukkit` for Paper and Spigot, answers those operations over one agent
 platform's API. The provider declares the channel's JAR and each side's through `agentExtensions()`, and the family
 root brings them to the runtime class path, where Anvil finds them. NeoForge renames Minecraft's names between the
-releases Anvil supports, so `worlds-neoforge` only wires one `release-<minecraft>` part per change, each compiled
+releases Anvil supports, so `worlds-neoforge` only wires one part per change, a folder such as `1.21.11`, each compiled
 against the first release it serves; every part goes into every NeoForge server, and only the part whose range
 holds the server's Minecraft version installs.
 

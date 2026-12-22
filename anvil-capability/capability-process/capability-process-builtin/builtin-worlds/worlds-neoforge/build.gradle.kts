@@ -8,6 +8,6 @@ plugins {
 description = "NeoForge side of the built-in worlds capability: one part for each change of Minecraft's names"
 
 dependencies {
-	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinWorlds.worldsNeoforge.release1211)
-	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinWorlds.worldsNeoforge.release12111)
+	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinWorlds.worldsNeoforge.worldsNeoforge1211)
+	runtimeOnly(projects.anvilCapability.capabilityProcess.capabilityProcessBuiltin.builtinWorlds.worldsNeoforge.worldsNeoforge12111)
 }

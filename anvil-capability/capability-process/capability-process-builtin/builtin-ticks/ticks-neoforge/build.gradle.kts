@@ -1,3 +1,5 @@
+import me.whereareiam.anvil.buildlogic.module.neoForgeRelease
+
 plugins {
 	id("net.neoforged.moddev")
 	id("module-java")
@@ -9,7 +11,7 @@ plugins {
 description = "NeoForge side of the built-in ticks capability: its agent extension over Minecraft's tick rate manager"
 
 neoForge {
-	version = libs.versions.neoforge.get()
+	version = neoForgeRelease("1.21.1")
 }
 
 dependencies {
