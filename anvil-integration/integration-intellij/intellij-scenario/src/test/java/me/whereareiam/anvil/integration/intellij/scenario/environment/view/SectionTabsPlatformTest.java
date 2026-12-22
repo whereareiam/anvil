@@ -76,8 +76,8 @@ public class SectionTabsPlatformTest extends ScenarioPlatformTestCase {
 	public void testFocusAndHoverNeverFillSelectedSections() throws Exception {
 		for (String themeId :
 				List.of("ExperimentalDark", "ExperimentalLight", "Islands Dark", "Islands Light")) {
-			if (UiThemeProviderListManager.Companion.getInstance().findThemeById(themeId) == null)
-				continue;
+			if (UiThemeProviderListManager.Companion.getInstance().findThemeById(themeId) == null) continue;
+
 			SwingTestSupport.useTheme(getTestRootDisposable(), themeId, themeId.endsWith("Dark"));
 			SectionTabs tabs = tabs();
 			KeyboardFocusManager original = KeyboardFocusManager.getCurrentKeyboardFocusManager();

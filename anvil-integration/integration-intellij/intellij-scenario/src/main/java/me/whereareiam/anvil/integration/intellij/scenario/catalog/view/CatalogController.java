@@ -37,6 +37,7 @@ final class CatalogController implements Disposable {
 	CatalogController(@NotNull Project project, @NotNull CatalogPanel view) {
 		this.project = project;
 		this.view = view;
+
 		discovery = SourceDiscovery.getInstance(project);
 		catalog = ScenarioCatalog.getInstance(project);
 		environments = EnvironmentLifecycle.getInstance(project);
@@ -88,6 +89,7 @@ final class CatalogController implements Disposable {
 		ScenarioCatalog.Snapshot loaded = selectedCatalog();
 		List<ScenarioDescriptor> available = loaded == null ? List.of() : loaded.getScenarios();
 		boolean loading = loaded != null && loaded.getState() == ScenarioCatalog.State.LOADING;
+
 		view.renderSources(state.getListing().getSources(), state.getSelectedSource(),
 				TrustedProjects.isProjectTrusted(project) && state.getState() != DiscoveryState.SYNCING
 						&& !loading && !environments.hasActiveSession());

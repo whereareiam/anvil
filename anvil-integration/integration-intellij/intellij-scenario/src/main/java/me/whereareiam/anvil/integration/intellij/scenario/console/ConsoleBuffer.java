@@ -59,6 +59,7 @@ final class ConsoleBuffer {
 			prune(removed.state);
 			truncated = true;
 		}
+
 		return new Appended(entry.chunks, entry.level);
 	}
 

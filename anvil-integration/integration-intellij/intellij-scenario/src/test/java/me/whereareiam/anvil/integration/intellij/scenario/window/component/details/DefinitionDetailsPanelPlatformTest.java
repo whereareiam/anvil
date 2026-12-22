@@ -478,9 +478,8 @@ public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase
 	private static void assertFactsUseAlignedRows(JPanel section) {
 		int valueColumn = -1;
 		for (Component child : section.getComponents()) {
-			if (!(child instanceof JPanel fact)
-					|| fact.getComponentCount() != 2
-					|| fact instanceof TitledSeparator) continue;
+			if (!(child instanceof JPanel fact) || fact.getComponentCount() != 2 || fact instanceof TitledSeparator) continue;
+
 			Component label = fact.getComponent(0);
 			Component value = fact.getComponent(1);
 			assertEquals("Labels and values should share a row", label.getY(), value.getY());

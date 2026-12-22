@@ -78,7 +78,8 @@ class ManifestToolingCommandsTest {
 	@Test
 	void passesStagedAccountsToTheRunner() throws Exception {
 		Path manifest = directory.resolve("tooling.json");
-		Files.writeString(manifest, "{\"schemaVersion\":1,\"toolingJavaExecutable\":\"java\",\"classpath\":[\"runtime.jar\"],\"definitions\":[]}");
+		Files.writeString(manifest, "{\"schemaVersion\":1,\"toolingJavaExecutable\":\"java\","
+				+ "\"classpath\":[\"runtime.jar\"],\"definitions\":[]}");
 		Path accounts = directory.resolve("staged");
 
 		List<String> command = commands.runner(manifest, accounts);

@@ -51,8 +51,7 @@ public final class RefreshScenariosAction extends DumbAwareAction {
 		if (EnvironmentLifecycle.getInstance(project).hasActiveSession()) return "Stop the running environment first";
 		if (SourceDiscovery.getInstance(project).snapshot().getState() != DiscoveryState.IDLE)
 			return "Wait until the project has been inspected";
-		if (ScenarioCatalog.getInstance(project).snapshot().getState() == ScenarioCatalog.State.LOADING)
-			return "The scenarios are loading";
+		if (ScenarioCatalog.getInstance(project).snapshot().getState() == ScenarioCatalog.State.LOADING) return "The scenarios are loading";
 
 		return null;
 	}

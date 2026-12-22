@@ -171,6 +171,7 @@ public final class GradleBuildIntegration implements BuildIntegration {
 		if (basePath == null) return false;
 
 		Path directory = Path.of(basePath);
+
 		return GradleConstants.KNOWN_GRADLE_FILES.stream()
 				.anyMatch(name -> Files.isRegularFile(directory.resolve(name)));
 	}

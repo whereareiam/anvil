@@ -132,6 +132,7 @@ public final class AccountSettingsPage implements SearchableConfigurable {
 		if (!path.startsWith(root)) return path.toString();
 
 		String relative = root.relativize(path).toString();
+
 		return relative.isEmpty() ? "." : relative;
 	}
 }

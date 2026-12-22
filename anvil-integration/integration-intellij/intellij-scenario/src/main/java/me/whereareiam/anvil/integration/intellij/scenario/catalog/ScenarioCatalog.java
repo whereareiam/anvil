@@ -105,6 +105,7 @@ public final class ScenarioCatalog implements Disposable {
 				append(current, entry);
 			}
 		}, this);
+
 		current.discover().whenComplete((definitions, failure) -> complete(current, definitions, failure));
 	}
 

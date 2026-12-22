@@ -147,8 +147,7 @@ public final class SwingTestSupport {
 
 	public static AbstractButton button(Container root, String label) {
 		for (Component component : root.getComponents()) {
-			if (component instanceof AbstractButton button && label.equals(button.getText()))
-				return button;
+			if (component instanceof AbstractButton button && label.equals(button.getText())) return button;
 			if (component instanceof Container child) {
 				AbstractButton result = button(child, label);
 				if (result != null) return result;

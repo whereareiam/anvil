@@ -27,8 +27,8 @@ class ToolingClientTest {
 	@Test
 	void concurrentRequestsAreCorrelatedIndependentlyOfReplyOrder() throws Exception {
 		try (var fixture = new Fixture()) {
-			var first = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
-			var second = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("two").text("second").build());
+			var first = fixture.client.request(ProcessOperations.CONSOLE, command("one", "first"));
+			var second = fixture.client.request(ProcessOperations.CONSOLE, command("two", "second"));
 			assertTrue(first.getSubmitted().join());
 			assertTrue(second.getSubmitted().join());
 			assertFalse(first.getResult().isDone());
@@ -45,8 +45,8 @@ class ToolingClientTest {
 	@Test
 	void malformedPayloadCompletesItsRequestAndAllOtherPendingRequests() throws Exception {
 		try (var fixture = new Fixture()) {
-			var first = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
-			var second = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("two").text("second").build());
+			var first = fixture.client.request(ProcessOperations.CONSOLE, command("one", "first"));
+			var second = fixture.client.request(ProcessOperations.CONSOLE, command("two", "second"));
 			fixture.reply(0, "{\"accepted\":\"yes\"}");
 
 			assertThrows(CompletionException.class, first.getResult()::join);
@@ -59,14 +59,14 @@ class ToolingClientTest {
 	void shutdownCompletesRequestsWaitingForTheWriterAndRejectsLaterRequests() throws Exception {
 		List<Runnable> writes = new ArrayList<>();
 		try (var fixture = new Fixture(writes::add)) {
-			var pending = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
+			var pending = fixture.client.request(ProcessOperations.CONSOLE, command("one", "first"));
 			fixture.client.close(new CancellationException("closed"));
 
 			assertFalse(pending.getSubmitted().join());
 			assertThrows(CancellationException.class, pending.getResult()::join);
 			writes.forEach(Runnable::run);
 			assertTrue(fixture.process.getRequests().isEmpty());
-			assertFalse(fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("late").build()).getSubmitted().join());
+			assertFalse(fixture.client.request(ProcessOperations.CONSOLE, command("one", "late")).getSubmitted().join());
 		}
 	}
 
@@ -74,7 +74,7 @@ class ToolingClientTest {
 	void shutdownDoesNotWaitForABlockedWriter() throws Exception {
 		try (var fixture = new Fixture(task -> CompletableFuture.runAsync(task))) {
 			fixture.process.holdCommandFlush();
-			var pending = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
+			var pending = fixture.client.request(ProcessOperations.CONSOLE, command("one", "first"));
 			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
 			while (!fixture.process.isCommandFlushWaiting() && System.nanoTime() < deadline) Thread.sleep(5);
 			assertTrue(fixture.process.isCommandFlushWaiting());
@@ -91,7 +91,7 @@ class ToolingClientTest {
 	void failedWriteCompletesBothResultsAndLateResponseCannotReviveThem() throws Exception {
 		try (var fixture = new Fixture()) {
 			fixture.process.setFailCommandFlush(true);
-			var pending = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
+			var pending = fixture.client.request(ProcessOperations.CONSOLE, command("one", "first"));
 			assertFalse(pending.getSubmitted().join());
 			assertThrows(CompletionException.class, pending.getResult()::join);
 			fixture.reply(0, "{\"accepted\":true}");
@@ -107,12 +107,16 @@ class ToolingClientTest {
 				.responseType(new TypeReference<List<String>>() {})
 				.build();
 		try (var fixture = new Fixture()) {
-			var exchange = fixture.client.request(operation, ConsoleCommandRequest.builder().target("one").text("list").build());
+			var exchange = fixture.client.request(operation, command("one", "list"));
 			assertTrue(exchange.getSubmitted().join());
 			assertEquals("fixture.lines", fixture.process.getRequests().getFirst().path("operation").asText());
 			fixture.reply(0, "[\"first\",\"second\"]");
 			assertEquals(List.of("first", "second"), exchange.getResult().join());
 		}
+	}
+
+	private static ConsoleCommandRequest command(String target, String text) {
+		return ConsoleCommandRequest.builder().target(target).text(text).build();
 	}
 
 	private static final class Fixture implements AutoCloseable {

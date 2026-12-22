@@ -57,8 +57,7 @@ public final class ScenarioPreparationResolver {
 
 	private static @NotNull Path wrapper(@NotNull Path executionRoot, boolean windows) throws IOException {
 		Path wrapper = executionRoot.resolve(windows ? "gradlew.bat" : "gradlew");
-		if (!Files.isRegularFile(wrapper))
-			throw new IOException("The selected project's Gradle wrapper is missing: " + wrapper);
+		if (!Files.isRegularFile(wrapper)) throw new IOException("The selected project's Gradle wrapper is missing: " + wrapper);
 		if (!windows && !Files.isExecutable(wrapper))
 			throw new IOException("The selected project's Gradle wrapper is not executable: " + wrapper);
 

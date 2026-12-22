@@ -70,8 +70,8 @@ public class SidebarRowsPlatformTest extends ScenarioPlatformTestCase {
 		try {
 			for (String theme :
 					List.of("ExperimentalDark", "ExperimentalLight", "Islands Dark", "Islands Light")) {
-				if (UiThemeProviderListManager.Companion.getInstance().findThemeById(theme) == null)
-					continue;
+				if (UiThemeProviderListManager.Companion.getInstance().findThemeById(theme) == null) continue;
+
 				SwingTestSupport.useTheme(getTestRootDisposable(), theme, theme.endsWith("Dark"));
 				for (boolean compact : List.of(false, true)) {
 					UISettings.getInstance().setCompactTreeIndents(compact);

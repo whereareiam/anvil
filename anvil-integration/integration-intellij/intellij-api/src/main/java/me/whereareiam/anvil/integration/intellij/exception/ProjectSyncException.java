@@ -41,6 +41,7 @@ public final class ProjectSyncException extends RuntimeException {
 
 		StringWriter details = new StringWriter();
 		current.printStackTrace(new PrintWriter(details));
+
 		return new ProjectSyncException(current.getMessage(), details.toString(), current);
 	}
 

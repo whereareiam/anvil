@@ -67,7 +67,8 @@ public class EnvironmentLifecyclePlatformTest extends ScenarioPlatformTestCase {
 		runtime.emit("{\"type\":\"ready\",\"protocolVersion\":7}");
 		JsonNode scenarios = runtime.nextRequest();
 		assertEquals("scenarios", scenarios.path("operation").asText());
-		runtime.emit(success(scenarios, "[{\"definition\":\"example.Definition\",\"name\":\"registration\",\"displayName\":\"Registration\"}]"));
+		runtime.emit(success(scenarios,
+				"[{\"definition\":\"example.Definition\",\"name\":\"registration\",\"displayName\":\"Registration\"}]"));
 		await(() -> catalog.snapshot().getState() == ScenarioCatalog.State.READY);
 
 		EnvironmentSession environment = environments.run(source, scenario(), null);
@@ -91,8 +92,8 @@ public class EnvironmentLifecyclePlatformTest extends ScenarioPlatformTestCase {
 			assertEquals(1, session.getSessions().size());
 		}
 		firstRuntime.emit(
-				"{\"type\":\"log\",\"sessionId\":\"fixture\",\"process\":\"lobby\",\"executionId\":\"00000000-0000-0000-0000-000000000001\",\"sequence\":1,\"text\":\"First"
-						+ " run log\"}");
+				"{\"type\":\"log\",\"sessionId\":\"fixture\",\"process\":\"lobby\","
+						+ "\"executionId\":\"00000000-0000-0000-0000-000000000001\",\"sequence\":1,\"text\":\"First run log\"}");
 		firstRuntime.emit(
 				"{\"type\":\"snapshot\",\"snapshot\":{\"state\":\"RUNNING\",\"displayName\":\"Registration\"}}");
 		await(() -> first.getState().getSnapshot().state() == SessionState.RUNNING);
@@ -205,7 +206,8 @@ public class EnvironmentLifecyclePlatformTest extends ScenarioPlatformTestCase {
 								Files.writeString(
 										manifest,
 										"""
-										{"schemaVersion":1,"toolingJavaExecutable":"test-java","classpath":["test-runtime"],"definitions":["example.Definition"],"properties":{}}
+										{"schemaVersion":1,"toolingJavaExecutable":"test-java","classpath":["test-runtime"],
+										"definitions":["example.Definition"],"properties":{}}
 										""");
 								return ScenarioPreparation.builder()
 										.command(List.of("fixture-prepare"))

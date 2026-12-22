@@ -103,8 +103,7 @@ final class AccountActions {
 				.map(Map.Entry::getKey)
 				.toList());
 		if (!pools.isEmpty()) message += "\nPool memberships are retained in: " + pools;
-		if (Messages.showYesNoDialog(project, message, "Remove Project Account", Messages.getWarningIcon()) != Messages.YES)
-			return;
+		if (Messages.showYesNoDialog(project, message, "Remove Project Account", Messages.getWarningIcon()) != Messages.YES) return;
 
 		work.run("Removing account…", () -> {
 			library.removeAccount(account);

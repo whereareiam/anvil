@@ -20,9 +20,11 @@ public final class RestartProcessAction extends DumbAwareAction {
 	public void update(@NotNull AnActionEvent event) {
 		var presentation = event.getPresentation();
 		presentation.setIcon(AllIcons.Actions.Restart);
+
 		Selection selection = Selection.of(event);
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
 		boolean process = selection != null && selection.getProcess() != null;
+
 		presentation.setText(process ? "Restart " + selection.role() : "Restart Process");
 		presentation.setEnabled(running != null && process && running.getState().isReady(selection.getProcess()));
 		presentation.setDescription(presentation.isEnabled() ? "Stop and start " + selection.getProcess() + " with its workspace"

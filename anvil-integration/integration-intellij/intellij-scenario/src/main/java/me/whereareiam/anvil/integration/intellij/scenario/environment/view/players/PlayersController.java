@@ -106,8 +106,7 @@ final class PlayersController {
 			@NotNull EnvironmentState state
 	) {
 		if (!state.isActive()) return PlayerStatus.COMPLETED;
-		if (state.getSnapshot().players().stream().noneMatch(present -> present.name().equals(player.name())))
-			return PlayerStatus.LEFT;
+		if (state.getSnapshot().players().stream().noneMatch(present -> present.name().equals(player.name()))) return PlayerStatus.LEFT;
 
 		return PlayerStatus.PRESENT;
 	}
