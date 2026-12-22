@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.integration.intellij.gradle.resolver;
 
+import me.whereareiam.anvil.integration.intellij.gradle.model.PreparationSettings;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -30,11 +30,11 @@ public final class ScenarioPreparationResolver {
 			@NotNull Path executionRoot,
 			@NotNull String taskPath,
 			boolean windows,
-			@NotNull Settings settings
+			@NotNull PreparationSettings settings
 	) throws IOException {
-		Path gradle = settings.gradleHome() == null
+		Path gradle = settings.getGradleHome() == null
 				? wrapper(executionRoot, windows)
-				: installation(settings.gradleHome(), windows);
+				: installation(settings.getGradleHome(), windows);
 		Path manifest = Files.createTempFile("anvil-tooling-", ".json");
 
 		List<String> command = new ArrayList<>();
@@ -45,13 +45,13 @@ public final class ScenarioPreparationResolver {
 		command.add("--output-file");
 		command.add(manifest.toString());
 		command.add("--console=plain");
-		if (settings.offline()) command.add("--offline");
+		if (settings.isOffline()) command.add("--offline");
 
 		return ScenarioPreparation.builder()
 				.command(List.copyOf(command))
 				.workingDirectory(executionRoot)
 				.manifestPath(manifest)
-				.environment(settings.javaHome() == null ? Map.of() : Map.of("JAVA_HOME", settings.javaHome().toString()))
+				.environment(settings.getJavaHome() == null ? Map.of() : Map.of("JAVA_HOME", settings.getJavaHome().toString()))
 				.build();
 	}
 
@@ -70,19 +70,5 @@ public final class ScenarioPreparationResolver {
 			throw new IOException("The Gradle installation selected in the IDE settings has no launcher: " + gradle);
 
 		return gradle;
-	}
-
-	/**
-	 * The IDE's Gradle settings that apply to preparation.
-	 *
-	 * @param javaHome Gradle JVM selected in the IDE, or null to inherit the environment
-	 * @param gradleHome local Gradle installation selected instead of the wrapper, or null for the wrapper
-	 * @param offline whether the IDE runs Gradle in offline mode
-	 */
-	public record Settings(@Nullable Path javaHome, @Nullable Path gradleHome, boolean offline) {
-		/**
-		 * Wrapper execution with the inherited Java and network access.
-		 */
-		public static final Settings DEFAULT = new Settings(null, null, false);
 	}
 }

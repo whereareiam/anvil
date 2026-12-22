@@ -12,14 +12,13 @@ import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.runconfiguration.model.SourceChoice;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessRole;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 /**
  * Saves, validates, and launches Anvil run configurations of one project.
@@ -104,7 +103,11 @@ public final class RunConfigurationService {
 			selected = null;
 		}
 
-		return new SourceChoice(listing.getSources(), selected, hint(listing, selected, savedId));
+		return SourceChoice.builder()
+				.available(listing.getSources())
+				.selected(selected)
+				.hint(hint(listing, selected, savedId))
+				.build();
 	}
 
 	private @NotNull ScenarioSource resolveSource(@NotNull AnvilRunConfiguration configuration) {
@@ -160,9 +163,4 @@ public final class RunConfigurationService {
 
 		return "Choose the source containing this scenario.";
 	}
-
-	/**
-	 * Sources an editor can offer.
-	 */
-	record SourceChoice(@NotNull List<ScenarioSource> available, @Nullable ScenarioSource selected, @NotNull String hint) {}
 }

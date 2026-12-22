@@ -7,6 +7,7 @@ import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImp
 import com.intellij.openapi.progress.EmptyProgressIndicator;
 import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.openapi.project.Project;
+import me.whereareiam.anvil.integration.intellij.gradle.model.PreparationSettings;
 import me.whereareiam.anvil.integration.intellij.gradle.resolver.ScenarioPreparationResolver;
 import me.whereareiam.anvil.integration.intellij.gradle.resolver.ScenarioSourceResolver;
 import me.whereareiam.anvil.integration.intellij.gradle.sync.GradleSync;
@@ -100,13 +101,13 @@ public final class GradleBuildIntegration implements BuildIntegration {
 	/**
 	 * Reads the Gradle JVM, distribution, and offline mode the IDE uses for the linked build at the root.
 	 */
-	@NotNull ScenarioPreparationResolver.Settings settings(@NotNull Project project, @NotNull Path root) {
+	@NotNull PreparationSettings settings(@NotNull Project project, @NotNull Path root) {
 		GradleSettings gradle = GradleSettings.getInstance(project);
 		GradleProjectSettings linked = gradle.getLinkedProjectsSettings().stream()
 				.filter(candidate -> Path.of(candidate.getExternalProjectPath()).equals(root))
 				.findFirst()
 				.orElse(null);
-		if (linked == null) return ScenarioPreparationResolver.Settings.DEFAULT;
+		if (linked == null) return PreparationSettings.builder().build();
 
 		GradleInstallationManager installations = GradleInstallationManager.getInstance();
 		String linkedPath = linked.getExternalProjectPath();
@@ -119,11 +120,11 @@ public final class GradleBuildIntegration implements BuildIntegration {
 				? installations.getGradleHomePath(project, linkedPath)
 				: null;
 
-		return new ScenarioPreparationResolver.Settings(
-				javaHome == null ? null : Path.of(javaHome),
-				gradleHome,
-				gradle.isOfflineWork()
-		);
+		return PreparationSettings.builder()
+				.javaHome(javaHome == null ? null : Path.of(javaHome))
+				.gradleHome(gradleHome)
+				.offline(gradle.isOfflineWork())
+				.build();
 	}
 
 	private @Nullable CompletableFuture<Void> observeImports(@NotNull Project project) {

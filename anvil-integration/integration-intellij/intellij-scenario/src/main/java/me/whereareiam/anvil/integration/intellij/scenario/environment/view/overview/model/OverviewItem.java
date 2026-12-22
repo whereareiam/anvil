@@ -1,11 +1,9 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.model;
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
+import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation.ScenarioProcess;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * What a row of the overview's tree stands for.
@@ -21,17 +19,10 @@ public sealed interface OverviewItem {
 	) implements OverviewItem {}
 
 	/**
-	 * One process, declared by the scenario, reported by its runner, or both.
+	 * One process of the scenario.
 	 *
-	 * @param definition what the scenario declares, or null for a process only the runner knows
-	 * @param live what the runner last reported, or null before the process is created
+	 * @param process what the scenario declares and its runner reports of the process
 	 * @param session state of the environment the process belongs to
 	 */
-	record Process(
-			@NotNull String name,
-			@NotNull String displayName,
-			@Nullable ProcessDefinition definition,
-			@Nullable ProcessSnapshot live,
-			@NotNull SessionState session
-	) implements OverviewItem {}
+	record Process(@NotNull ScenarioProcess process, @NotNull SessionState session) implements OverviewItem {}
 }

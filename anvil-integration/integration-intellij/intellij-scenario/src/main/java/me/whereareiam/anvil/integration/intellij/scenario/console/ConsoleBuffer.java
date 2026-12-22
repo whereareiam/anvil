@@ -4,6 +4,8 @@ import com.intellij.execution.process.AnsiEscapeDecoder;
 import com.intellij.execution.process.ProcessOutputTypes;
 import com.intellij.openapi.util.Key;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.intellij.scenario.console.model.ConsoleChunk;
+import me.whereareiam.anvil.integration.intellij.scenario.console.model.ConsoleOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,7 +43,7 @@ final class ConsoleBuffer {
 	 * @return the styled chunks to print and the entry's level
 	 */
 	@NotNull
-	synchronized Appended append(
+	synchronized ConsoleOutput append(
 			@Nullable String process,
 			@Nullable UUID executionId,
 			long sequence,
@@ -60,7 +62,7 @@ final class ConsoleBuffer {
 			truncated = true;
 		}
 
-		return new Appended(entry.chunks, entry.level);
+		return ConsoleOutput.builder().chunks(entry.chunks).level(entry.level).build();
 	}
 
 	private Entry decodeEntry(
@@ -76,15 +78,15 @@ final class ConsoleBuffer {
 		Key<?> stream = error ? ProcessOutputTypes.STDERR : ProcessOutputTypes.STDOUT;
 		String retained = text.substring(0, Math.min(text.length(), MAX_ENTRY_CHARACTERS));
 		String prefix = process == null ? "" : "[" + process + "] ";
-		List<Chunk> chunks = new ArrayList<>();
+		List<ConsoleChunk> chunks = new ArrayList<>();
 		state.decode(retained, stream, (value, attributes) -> {
-			if (!value.isEmpty()) addChunk(chunks, prefix, stream, new Chunk(value, attributes));
+			if (!value.isEmpty()) addChunk(chunks, prefix, stream, new ConsoleChunk(value, attributes));
 		});
 
 		int retainedCharacters = prefix.length() + retained.length();
 		if (retained.length() < text.length()) {
 			state.discard(text.substring(retained.length()), stream);
-			addChunk(chunks, prefix, stream, new Chunk(ENTRY_TRUNCATED, ProcessOutputTypes.SYSTEM));
+			addChunk(chunks, prefix, stream, new ConsoleChunk(ENTRY_TRUNCATED, ProcessOutputTypes.SYSTEM));
 			retainedCharacters += ENTRY_TRUNCATED.length();
 		}
 
@@ -94,12 +96,12 @@ final class ConsoleBuffer {
 	}
 
 	private static void addChunk(
-			@NotNull List<Chunk> chunks,
+			@NotNull List<ConsoleChunk> chunks,
 			@NotNull String prefix,
 			@NotNull Key<?> stream,
-			@NotNull Chunk chunk
+			@NotNull ConsoleChunk chunk
 	) {
-		if (chunks.isEmpty() && !prefix.isEmpty()) chunks.add(new Chunk(prefix, stream));
+		if (chunks.isEmpty() && !prefix.isEmpty()) chunks.add(new ConsoleChunk(prefix, stream));
 
 		chunks.add(chunk);
 	}
@@ -107,9 +109,9 @@ final class ConsoleBuffer {
 	/**
 	 * Replays retained entries of one process, or of all processes when it is null, at or above a level.
 	 */
-	synchronized void replay(@Nullable String process, @NotNull ConsoleLevel minimum, @NotNull Consumer<Chunk> output) {
+	synchronized void replay(@Nullable String process, @NotNull ConsoleLevel minimum, @NotNull Consumer<ConsoleChunk> output) {
 		if (truncated) {
-			output.accept(new Chunk(
+			output.accept(new ConsoleChunk(
 					"Earlier output is no longer retained.\n", ProcessOutputTypes.SYSTEM)
 			);
 		}
@@ -156,16 +158,10 @@ final class ConsoleBuffer {
 			decoders.remove(state.channel);
 	}
 
-	record Chunk(@NotNull String text, @NotNull Key<?> attributes) {
-	}
-
 	private record Channel(@Nullable String process, @Nullable UUID executionId) {
 	}
 
-	record Appended(@NotNull List<Chunk> chunks, @NotNull ConsoleLevel level) {
-	}
-
-	private record Entry(DecoderState state, List<Chunk> chunks, int characters, ConsoleLevel level) {
+	private record Entry(DecoderState state, List<ConsoleChunk> chunks, int characters, ConsoleLevel level) {
 	}
 
 	@RequiredArgsConstructor

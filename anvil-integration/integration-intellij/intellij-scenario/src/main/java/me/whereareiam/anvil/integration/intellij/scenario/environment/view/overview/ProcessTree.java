@@ -92,27 +92,21 @@ final class ProcessTree {
 
 	private static @NotNull Map<String, OverviewItem.Process> processes(@NotNull EnvironmentState state) {
 		Map<String, OverviewItem.Process> processes = new LinkedHashMap<>();
-		for (var process : ScenarioPresentation.processes(state.getScenario(), state.getSnapshot())) {
-			processes.put(process.getName(), new OverviewItem.Process(
-					process.getName(),
-					process.getDisplayName(),
-					process.getDefinition(),
-					process.getLive(),
-					state.getSnapshot().state()));
-		}
+		for (var process : ScenarioPresentation.processes(state.getScenario(), state.getSnapshot()))
+			processes.put(process.getName(), new OverviewItem.Process(process, state.getSnapshot().state()));
 
 		return processes;
 	}
 
 	private void restoreSelection(@Nullable OverviewItem.Process previous) {
-		DefaultMutableTreeNode row = previous == null ? null : row(previous.name());
+		DefaultMutableTreeNode row = previous == null ? null : row(previous.process().getName());
 		tree.setSelectionPath(new TreePath((row == null ? root : row).getPath()));
 	}
 
 	private @Nullable DefaultMutableTreeNode row(@NotNull String process) {
 		for (int index = 0; index < root.getChildCount(); index++) {
 			DefaultMutableTreeNode node = (DefaultMutableTreeNode) root.getChildAt(index);
-			if (node.getUserObject() instanceof OverviewItem.Process item && item.name().equals(process)) return node;
+			if (node.getUserObject() instanceof OverviewItem.Process item && item.process().getName().equals(process)) return node;
 		}
 
 		return null;

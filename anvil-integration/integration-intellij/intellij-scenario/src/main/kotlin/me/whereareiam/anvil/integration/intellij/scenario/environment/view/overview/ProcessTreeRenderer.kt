@@ -32,12 +32,12 @@ class ProcessTreeRenderer : ColoredTreeCellRenderer() {
 	}
 
 	private fun renderProcess(item: OverviewItem.Process) {
-		val reported = item.live()?.state()
+		val reported = item.process().live?.state()
 		val label = StatusPresentation.processLabel(reported, item.session())
-		append(item.displayName())
+		append(item.process().displayName)
 		icon = StatusIcon.overlay(StatusPresentation.processTone(reported, item.session()), label,
-			item.definition()?.let { ScenarioPresentation.processIcon(it) } ?: AllIcons.RunConfigurations.Application
+			item.process().definition?.let { ScenarioPresentation.processIcon(it) } ?: AllIcons.RunConfigurations.Application
 		)
-		toolTipText = "${item.displayName()} · ${StatusPresentation.processDescription(reported, item.session())}"
+		toolTipText = "${item.process().displayName} · ${StatusPresentation.processDescription(reported, item.session())}"
 	}
 }

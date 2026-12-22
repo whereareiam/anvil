@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingMessage;
 import me.whereareiam.anvil.tooling.api.ToolingJson;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.LogEvent;
@@ -26,7 +27,7 @@ final class ToolingMessageCodec {
 			.addMixIn(LogEvent.LogEventBuilder.class, EventPayload.class)
 			.build();
 
-	@NotNull Message read(@NotNull String line) throws IOException {
+	@NotNull ToolingMessage read(@NotNull String line) throws IOException {
 		JsonNode message = json.readTree(line);
 		if (message == null || !message.isObject()) throw new IOException("Tooling message must be an object.");
 
@@ -34,16 +35,16 @@ final class ToolingMessageCodec {
 
 		return switch (header.type()) {
 			case READY -> {
-				Ready ready = json.treeToValue(message, Ready.class);
+				var ready = json.treeToValue(message, ToolingMessage.Ready.class);
 				if (ready.protocolVersion() != ToolingSession.PROTOCOL_VERSION)
 					throw new IOException("Unsupported Anvil tooling protocol. Update the project and IDE plugin together.");
 				yield ready;
 			}
-			case SNAPSHOT -> json.treeToValue(message, Snapshot.class);
-			case RESPONSE -> json.treeToValue(message, Response.class);
-			case ERROR -> json.treeToValue(message, Failure.class);
-			case QUEUED -> json.treeToValue(message, Queued.class);
-			case LOG -> new Output(json.treeToValue(message, LogEvent.class));
+			case SNAPSHOT -> json.treeToValue(message, ToolingMessage.Snapshot.class);
+			case RESPONSE -> json.treeToValue(message, ToolingMessage.Response.class);
+			case ERROR -> json.treeToValue(message, ToolingMessage.Failure.class);
+			case QUEUED -> json.treeToValue(message, ToolingMessage.Queued.class);
+			case LOG -> new ToolingMessage.Output(json.treeToValue(message, LogEvent.class));
 		};
 	}
 
@@ -64,10 +65,6 @@ final class ToolingMessageCodec {
 		return json.readerFor(responseType).readValue(payload);
 	}
 
-	private static void requireText(@Nullable String value, String field) {
-		if (value == null || value.isBlank()) throw new IllegalArgumentException("Missing tooling field: " + field);
-	}
-
 	private enum Kind {
 		@JsonProperty("ready") READY,
 		@JsonProperty("snapshot") SNAPSHOT,
@@ -86,51 +83,6 @@ final class ToolingMessageCodec {
 
 	@JsonIgnoreProperties("type")
 	private abstract static class EventPayload {}
-
-	@JsonIgnoreProperties("type")
-	sealed interface Message {}
-
-	record Ready(@JsonProperty(required = true) Integer protocolVersion) implements Message {
-		Ready {
-			Objects.requireNonNull(protocolVersion, "Missing protocolVersion");
-		}
-	}
-
-	record Snapshot(@JsonProperty(value = "snapshot", required = true) SessionSnapshot value) implements Message {
-		Snapshot {
-			Objects.requireNonNull(value, "Missing session snapshot");
-		}
-	}
-
-	record Output(@NotNull LogEvent value) implements Message {}
-
-	record Failure(@JsonProperty(value = "error", required = true) String message) implements Message {
-		Failure {
-			requireText(message, "error");
-		}
-	}
-
-	record Queued(@JsonProperty(required = true) String requestId) implements Message {
-		Queued {
-			requireText(requestId, "requestId");
-		}
-	}
-
-	record Response(
-			@JsonProperty(required = true) String id,
-			@JsonProperty(required = true) Boolean success,
-			@Nullable JsonNode result,
-			@Nullable String error
-	) implements Message {
-		Response {
-			requireText(id, "id");
-			Objects.requireNonNull(success, "Missing response success flag");
-			if (!success) requireText(error, "error");
-			if (success && (result == null || result.isNull()))
-				throw new IllegalArgumentException("Successful tooling response requires a result");
-			if (success && error != null) throw new IllegalArgumentException("Successful tooling response cannot contain an error");
-		}
-	}
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	private record Outgoing<Q>(

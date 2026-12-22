@@ -2,6 +2,7 @@ package me.whereareiam.anvil.integration.intellij.gradle;
 
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.gradle.model.PreparationSettings;
 import me.whereareiam.anvil.integration.intellij.gradle.resolver.ScenarioPreparationResolver;
 import org.jetbrains.plugins.gradle.settings.DistributionType;
 import org.jetbrains.plugins.gradle.settings.GradleProjectSettings;
@@ -29,9 +30,9 @@ public class GradleBuildIntegrationPlatformTest extends BasePlatformTestCase {
 		try {
 			var settings = new GradleBuildIntegration().settings(getProject(), root);
 
-			assertEquals(home, settings.gradleHome());
-			assertTrue(settings.offline());
-			assertEquals(ScenarioPreparationResolver.Settings.DEFAULT,
+			assertEquals(home, settings.getGradleHome());
+			assertTrue(settings.isOffline());
+			assertEquals(PreparationSettings.builder().build(),
 					new GradleBuildIntegration().settings(getProject(), root.resolve("unlinked")));
 		} finally {
 			gradle.setOfflineWork(false);

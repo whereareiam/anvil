@@ -29,7 +29,7 @@ final class SelectionDetails {
 	 * Shows one process, or the scenario when none is selected.
 	 */
 	void show(@NotNull EnvironmentState state, @Nullable OverviewItem.Process selected) {
-		String process = selected == null ? null : selected.name();
+		String process = selected == null ? null : selected.process().getName();
 		if (!Objects.equals(process, shownProcess)
 				|| !state.getScenario().equals(shownScenario)
 				|| !state.getSnapshot().equals(shownSnapshot)) {
@@ -48,12 +48,11 @@ final class SelectionDetails {
 			return;
 		}
 
-		if (selected.definition() != null) {
-			details.showProcess(state.getScenario(), selected.definition(), selected.live(), state.getSnapshot().state());
-			return;
-		}
-
-		if (selected.live() != null) details.showRuntimeProcess(selected.live(), state.getSnapshot().state());
+		var session = state.getSnapshot().state();
+		var definition = selected.process().getDefinition();
+		var live = selected.process().getLive();
+		if (definition != null) details.showProcess(state.getScenario(), definition, live, session);
+		if (definition == null && live != null) details.showRuntimeProcess(live, session);
 	}
 
 	private void showContributions(@NotNull ScenarioDescriptor scenario, @Nullable String process) {
