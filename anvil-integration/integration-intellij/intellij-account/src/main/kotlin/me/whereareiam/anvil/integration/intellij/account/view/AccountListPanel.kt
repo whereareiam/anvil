@@ -13,20 +13,21 @@ import com.intellij.util.ui.JBUI
 import me.whereareiam.anvil.integration.intellij.account.AccountSource
 import me.whereareiam.anvil.integration.intellij.account.AvailableAccount
 import java.awt.BorderLayout
+import java.util.function.Consumer
 import javax.swing.Icon
 import javax.swing.JPanel
 import javax.swing.ListSelectionModel
 import javax.swing.table.AbstractTableModel
 
 /**
- * Accounts available to the project, with the native list toolbar; [AccountsController] performs the requests.
+ * Accounts available to the project, with the native list toolbar; [AccountActions] performs the requests.
  */
 class AccountListPanel(
 	private val canSignIn: Boolean,
 	signIn: Runnable,
 	importAccount: Runnable,
-	exportAccount: Runnable,
-	removeAccount: Runnable,
+	exportAccount: Consumer<AvailableAccount>,
+	removeAccount: Consumer<AvailableAccount>,
 	refresh: Runnable
 ) : JPanel(BorderLayout()) {
 	private val model = AccountsModel()
@@ -60,12 +61,12 @@ class AccountListPanel(
 			}
 			.setAddActionName("Add Account")
 			.setAddActionUpdater { !busy }
-			.setRemoveAction { removeAccount.run() }
+			.setRemoveAction { selected()?.let(removeAccount::accept) }
 			.setRemoveActionName("Remove Project Account")
 			.setRemoveActionUpdater { !busy && selected()?.source == AccountSource.PROJECT }
 			.disableUpDownActions()
 			.addExtraAction(button("Export Account File…", AllIcons.ToolbarDecorator.Export, { !busy && selected() != null }) {
-				exportAccount.run()
+				selected()?.let(exportAccount::accept)
 			})
 			.addExtraAction(button("Refresh", AllIcons.Actions.Refresh, { !busy }) { refresh.run() })
 			.createPanel()
@@ -84,7 +85,7 @@ class AccountListPanel(
 		table.setRowSelectionInterval(row, row)
 	}
 
-	fun selected(): AvailableAccount? = table.selectedRow.takeIf { it >= 0 }
+	private fun selected(): AvailableAccount? = table.selectedRow.takeIf { it >= 0 }
 		?.let { model.accounts[table.convertRowIndexToModel(it)] }
 
 	fun setBusy(busy: Boolean) {

@@ -127,6 +127,8 @@ and give the same reasons.
 The account module follows the same split: `AccountLibrary` reads the project and global directories,
 `storage` owns the account and pool files and staged copies, `AccountSignIn` runs one browser sign-in,
 `settings` holds `AccountSettings` and the **Accounts** settings page, and `view` holds the account window.
+There `AccountsController` loads and shows the accounts and pools, `AccountActions` and `pool.PoolActions` change
+them, and `BackgroundWork` runs their slow steps while the window's lists are disabled.
 
 Panels and dialogs are written in Kotlin, with Kotlin UI DSL for forms; controllers, services, and
 platform adapters are Java in the matching packages. Kotlin targets the API level of the baseline IDE's

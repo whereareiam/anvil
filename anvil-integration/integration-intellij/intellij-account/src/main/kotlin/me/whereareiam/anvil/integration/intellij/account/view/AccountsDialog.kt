@@ -7,7 +7,7 @@ import javax.swing.Action
 import javax.swing.JComponent
 
 /**
- * Account window; account and pool operations live in [AccountsController].
+ * Account window; [AccountsController] fills it.
  */
 class AccountsDialog(project: Project, source: ScenarioSource?) : DialogWrapper(project, false) {
 	private val controller: AccountsController
