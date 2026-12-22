@@ -936,8 +936,8 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
 
 - `build-logic/settings` (included as `build-logic-settings`, whose `check` the root `check` runs) owns the lean
   settings/composite convention classpath. Keep it independent of the producer and of project plugins such as
-  architecture, publication, and the IntelliJ plugin. It also owns `CheckRegistryDeclarations`, which the root build
-  runs. Its `build-libraries` plugin owns the library registry, the library repositories that `settings.gradle.kts` declares as data (`libraryRepositories { url(...) }`, searched in
+  architecture, publication, and the IntelliJ plugin. Its `build-libraries` plugin owns the library registry, the
+  library repositories that `settings.gradle.kts` declares as data (`libraryRepositories { url(...) }`, searched in
   order by `pinLibraryReleases`), and checks that each library family root applies `module-library`, each library's
   common project (`LibraryRegistry.commonProjectPath`) applies `module-library-common` and each folder holding
   segments applies `module-adapter`. Its `build-platforms` plugin checks that each project shipping
@@ -951,8 +951,7 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   build script and documentation page declares the registry in an `exclusiveContent` block for that group, together
   with `mavenLocal()` where the build uses it. A filter on the registry alone is not enough, because the Plugin Portal
   and Maven Central are then still asked first, and when one of them limits or fails a request, Gradle reports a
-  plugin as not found without asking the registry. The root build's `checkRegistryDeclarations`, part of `check`,
-  fails a script or page that declares the registry any other way.
+  plugin as not found without asking the registry.
 - Segments check their linkage against the locked `[[release.artifact]]` closures that workers download, not the
   release module's dependency graph; worker tests run on the same closures through the `test-library-closures`
   convention. Linkage belongs to Toolkit's linkage library (`me.whereareiam.toolkit:linkage`, catalog
