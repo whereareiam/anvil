@@ -11,12 +11,21 @@ import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.SourceD
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Prepares the selected source again and reloads its scenarios.
  */
 public final class RefreshScenariosAction extends DumbAwareAction {
+	private static final List<Refusal> REFUSALS = List.of(
+			new Refusal(project -> !TrustedProjects.isProjectTrusted(project), "Trust the project to load its scenarios"),
+			new Refusal(project -> EnvironmentLifecycle.getInstance(project).hasActiveSession(), "Stop the running environment first"),
+			new Refusal(project -> SourceDiscovery.getInstance(project).snapshot().getState() != DiscoveryState.IDLE,
+					"Wait until the project has been inspected"),
+			new Refusal(project -> ScenarioCatalog.getInstance(project).snapshot().getState() == ScenarioCatalog.State.LOADING,
+					"The scenarios are loading"));
+
 	@Override
 	public @NotNull ActionUpdateThread getActionUpdateThread() {
 		return ActionUpdateThread.BGT;
@@ -35,7 +44,7 @@ public final class RefreshScenariosAction extends DumbAwareAction {
 		var catalog = ScenarioCatalog.getInstance(project).snapshot();
 		var source = SourceDiscovery.getInstance(project).snapshot().getSelectedSource();
 		presentation.setText(source != null && catalog.isReadyFor(source) ? "Reload Scenarios" : "Load Scenarios");
-		String refusal = refusal(project);
+		String refusal = Refusal.first(REFUSALS, project);
 		presentation.setEnabled(refusal == null);
 		presentation.setDescription(refusal == null ? "Compile the project and read its scenario definitions" : refusal);
 	}
@@ -43,16 +52,6 @@ public final class RefreshScenariosAction extends DumbAwareAction {
 	@Override
 	public void actionPerformed(@NotNull AnActionEvent event) {
 		Project project = event.getProject();
-		if (project != null && refusal(project) == null) SourceDiscovery.getInstance(project).refresh();
-	}
-
-	private static @Nullable String refusal(@NotNull Project project) {
-		if (!TrustedProjects.isProjectTrusted(project)) return "Trust the project to load its scenarios";
-		if (EnvironmentLifecycle.getInstance(project).hasActiveSession()) return "Stop the running environment first";
-		if (SourceDiscovery.getInstance(project).snapshot().getState() != DiscoveryState.IDLE)
-			return "Wait until the project has been inspected";
-		if (ScenarioCatalog.getInstance(project).snapshot().getState() == ScenarioCatalog.State.LOADING) return "The scenarios are loading";
-
-		return null;
+		if (project != null && Refusal.first(REFUSALS, project) == null) SourceDiscovery.getInstance(project).refresh();
 	}
 }

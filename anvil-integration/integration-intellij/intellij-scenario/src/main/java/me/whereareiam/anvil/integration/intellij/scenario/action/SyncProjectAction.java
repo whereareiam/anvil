@@ -10,12 +10,20 @@ import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.SourceD
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Re-imports the linked build so new or renamed scenario sources are discovered.
  */
 public final class SyncProjectAction extends DumbAwareAction {
+	private static final List<Refusal> REFUSALS = List.of(
+			new Refusal(project -> !TrustedProjects.isProjectTrusted(project), "Trust the project to sync it"),
+			new Refusal(project -> !SourceDiscovery.getInstance(project).snapshot().isCanSync(), "No linked build to sync"),
+			new Refusal(project -> SourceDiscovery.getInstance(project).snapshot().getState() != DiscoveryState.IDLE,
+					"The project is being inspected"),
+			new Refusal(project -> EnvironmentLifecycle.getInstance(project).hasActiveSession(), "Stop the running environment first"));
+
 	@Override
 	public @NotNull ActionUpdateThread getActionUpdateThread() {
 		return ActionUpdateThread.BGT;
@@ -26,7 +34,7 @@ public final class SyncProjectAction extends DumbAwareAction {
 		var presentation = event.getPresentation();
 		presentation.setIcon(AllIcons.Actions.SyncPanels);
 		Project project = event.getProject();
-		String refusal = project == null ? "No project" : refusal(project);
+		String refusal = project == null ? "No project" : Refusal.first(REFUSALS, project);
 		presentation.setEnabled(refusal == null);
 		presentation.setDescription(refusal == null ? "Import the build again and discover its scenario sources" : refusal);
 	}
@@ -34,16 +42,6 @@ public final class SyncProjectAction extends DumbAwareAction {
 	@Override
 	public void actionPerformed(@NotNull AnActionEvent event) {
 		Project project = event.getProject();
-		if (project != null && refusal(project) == null) SourceDiscovery.getInstance(project).sync();
-	}
-
-	private static @Nullable String refusal(@NotNull Project project) {
-		if (!TrustedProjects.isProjectTrusted(project)) return "Trust the project to sync it";
-		var discovery = SourceDiscovery.getInstance(project).snapshot();
-		if (!discovery.isCanSync()) return "No linked build to sync";
-		if (discovery.getState() != DiscoveryState.IDLE) return "The project is being inspected";
-		if (EnvironmentLifecycle.getInstance(project).hasActiveSession()) return "Stop the running environment first";
-
-		return null;
+		if (project != null && Refusal.first(REFUSALS, project) == null) SourceDiscovery.getInstance(project).sync();
 	}
 }
