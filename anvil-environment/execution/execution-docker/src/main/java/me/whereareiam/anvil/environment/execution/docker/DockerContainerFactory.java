@@ -2,6 +2,7 @@ package me.whereareiam.anvil.environment.execution.docker;
 
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.async.ResultCallback;
+import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.model.Bind;
 import com.github.dockerjava.api.model.ExposedPort;
 import com.github.dockerjava.api.model.Frame;
@@ -51,11 +52,10 @@ public final class DockerContainerFactory {
 		Ports bindings = new Ports();
 		List<ExposedPort> exposed = exposedPorts(published(configuration.ports()), bindings);
 
-		String id = client.createContainerCmd(configuration.image())
+		String id = containerWithConsole(configuration.image(), exposed)
 				.withName(configuration.name())
 				.withHostConfig(javaHostConfig(configuration, bindings))
 				.withAliases(configuration.alias())
-				.withExposedPorts(exposed.toArray(ExposedPort[]::new))
 				.withWorkingDir("/workspace")
 				.withEntrypoint("java")
 				.withEnv(environment(configuration.environment()))
@@ -64,6 +64,16 @@ public final class DockerContainerFactory {
 				.getId();
 
 		return new Container(client, id);
+	}
+
+	/**
+	 * Begins a container whose standard input stays open. Docker gives any other container an empty one, so its
+	 * process could take no console command, its stop command included.
+	 */
+	private CreateContainerCmd containerWithConsole(String image, List<ExposedPort> exposed) {
+		return client.createContainerCmd(image)
+				.withStdinOpen(true)
+				.withExposedPorts(exposed);
 	}
 
 	/**
@@ -125,13 +135,11 @@ public final class DockerContainerFactory {
 		Ports bindings = new Ports();
 		List<ExposedPort> exposed = exposedPorts(configuration.ports(), bindings);
 
-		var create = client.createContainerCmd(configuration.image())
+		var create = containerWithConsole(configuration.image(), exposed)
 				.withName(configuration.name())
 				.withLabels(Map.of("me.whereareiam.anvil", "true"))
 				.withHostConfig(hostConfig(configuration.network(), bindings, configuration.cpuShares()))
 				.withAliases(configuration.alias())
-				.withExposedPorts(exposed.toArray(ExposedPort[]::new))
-				.withStdinOpen(true)
 				.withEnv(environment(configuration.environment()));
 		if (!configuration.command().isEmpty()) create.withCmd(configuration.command());
 

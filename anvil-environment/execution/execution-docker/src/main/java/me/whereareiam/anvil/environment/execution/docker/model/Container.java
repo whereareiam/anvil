@@ -2,6 +2,7 @@ package me.whereareiam.anvil.environment.execution.docker.model;
 
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.async.ResultCallback;
+import com.github.dockerjava.api.exception.DockerException;
 import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.WaitResponse;
 import lombok.Getter;
@@ -30,19 +31,15 @@ public final class Container {
 	private final @NotNull String id;
 
 	/**
-	 * Stops the container, escalating to SIGKILL when requested.
+	 * Stops the container, escalating to SIGKILL when requested. One that has ended is left as it is.
 	 */
 	public void stop(boolean force) {
 		if (force) {
-			client.killContainerCmd(id)
-					.withSignal("KILL")
-					.exec();
+			unlessEnded(() -> client.killContainerCmd(id).withSignal("KILL").exec());
 			return;
 		}
 
-		client.stopContainerCmd(id)
-				.withTimeout(15)
-				.exec();
+		unlessEnded(() -> client.stopContainerCmd(id).withTimeout(15).exec());
 	}
 
 	/**
@@ -53,17 +50,30 @@ public final class Container {
 	}
 
 	/**
-	 * Pauses this container: its processes keep their state and sockets but run nothing.
+	 * Pauses this container: its processes keep their state and sockets but run nothing. One that has ended is left
+	 * as it is.
 	 */
 	public void pause() {
-		client.pauseContainerCmd(id).exec();
+		unlessEnded(() -> client.pauseContainerCmd(id).exec());
 	}
 
 	/**
-	 * Resumes this paused container.
+	 * Resumes this paused container. One that has ended is left as it is.
 	 */
 	public void unpause() {
-		client.unpauseContainerCmd(id).exec();
+		unlessEnded(() -> client.unpauseContainerCmd(id).exec());
+	}
+
+	/**
+	 * Makes a request that only a running container takes. A container can end at any moment, also between a look at
+	 * it and the request, so whether Docker's refusal matters is decided by the container's state after it.
+	 */
+	private void unlessEnded(Runnable request) {
+		try {
+			request.run();
+		} catch (DockerException refusal) {
+			if (Boolean.TRUE.equals(client.inspectContainerCmd(id).exec().getState().getRunning())) throw refusal;
+		}
 	}
 
 	/**
