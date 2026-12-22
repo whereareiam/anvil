@@ -471,7 +471,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   Keep runtime class-name strings and service-descriptor names fully qualified.
 - Group packages by subject first, then by role: a subject's contracts at its root, its public reusable values in
   `model` below it, its public enums/closed value types in `type` and its options in `config`, such as `api.process`,
-  `api.process.model` and `api.process.type`, never `api.model.process`.
+  `api.process.model` and `api.process.type`, never `api.model.process`, which `verifyPackages` refuses.
 - Physical paths must match package declarations. Keep API models as separate top-level files.
   Use private inner types for implementation-local state; records are allowed only as small inner records.
 - Add subpackages for coherent responsibilities shared by several files, not merely to classify
@@ -973,10 +973,8 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   `check<SourceSet>ClassRelease`; the `module-java-legacy` convention applies it to the main classes, and no other
   compilation gets the check. The platform provider convention checks the agent JAR against its version data.
 - The root build applies Toolkit's shipshape, whose `verify<Category>` tasks are part of `check` and hold the sources
-  and build files to the standard's general rules. A category Anvil still breaks is deferred in the root build's
-  `shipshape` block with what is still wrong (`defer(TypeRules.CATEGORY, "...")`): its task warns instead of failing,
-  and once nothing breaks it the deferral fails until it is removed. Fix a category's breaches and remove its `defer`;
-  never defer a category again or exempt a place to hide a breach. A boundary that must catch everything is exempted in
+  and build files to the standard's general rules. Every category is binding: never defer one or exempt a place to hide
+  a breach, fix the breach. A boundary that must catch everything is exempted in
   the root build file, those of the IntelliJ modules in `integration-intellij`'s own `shipshape` block, because builds that
   leave the modules out must leave out their exemptions too.
 - `settings.gradle.kts` declares the included builds and, through `projectDiscovery { exclude(...) }`, the projects a
