@@ -28,7 +28,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     // Includes every directory with a build script, except separate builds such as the examples and the fixtures
     // build, and the directories projectDiscovery excludes below.
-    id("me.whereareiam.toolkit.project-discovery") version "0.5.0-dev.26+833e29a"
+    id("me.whereareiam.toolkit.project-discovery") version "0.5.0-dev.29+91d0ed6"
     // Adds the repositories from which the NeoForge agent's build resolves Minecraft and NeoForge.
     id("net.neoforged.moddev.repositories") version "2.0.148"
     // Owns the protocol library repositories below and checks the conventions of library projects.
