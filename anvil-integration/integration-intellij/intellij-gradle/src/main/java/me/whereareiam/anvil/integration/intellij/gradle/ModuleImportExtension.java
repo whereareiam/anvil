@@ -9,6 +9,10 @@ import org.gradle.tooling.model.idea.IdeaModule;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.plugins.gradle.service.project.AbstractProjectResolverExtension;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 /**
  * Adds module identity and Anvil preparation routes during ordinary Gradle sync.
  */
@@ -23,14 +27,12 @@ public final class ModuleImportExtension extends AbstractProjectResolverExtensio
 	}
 
 	private static @NotNull ImportedModule describe(@NotNull GradleProject project) {
-		GradleTask preparation = project.getTasks().stream()
-				.filter(task -> "anvilTooling".equals(task.getName()))
-				.findFirst()
-				.orElse(null);
+		Map<String, GradleTask> tasks = project.getTasks().stream()
+				.collect(Collectors.toMap(GradleTask::getName, Function.identity(), (first, second) -> first));
+		GradleTask preparation = tasks.get("anvilTooling");
 
 		// Anvil 0.0.1 ran scenarios through anvilScenario and had no preparation task for the IDE.
-		boolean legacyScenarioTask = project.getTasks().stream()
-				.anyMatch(task -> "anvilScenario".equals(task.getName()));
+		boolean legacyScenarioTask = tasks.containsKey("anvilScenario");
 		String buildRoot = project.getProjectIdentifier().getBuildIdentifier().getRootDir().getAbsolutePath();
 
 		return ImportedModule.builder()
