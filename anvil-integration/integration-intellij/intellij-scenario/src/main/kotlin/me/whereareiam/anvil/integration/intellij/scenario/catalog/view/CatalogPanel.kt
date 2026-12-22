@@ -54,8 +54,8 @@ import javax.swing.event.DocumentEvent
 class CatalogPanel(project: Project) : ToolWindowPanel(BorderLayout()), UiDataProvider, Disposable {
 	@JvmField val tree = ScenarioTree()
 	@JvmField val details = DefinitionDetailsPanel(
-		{ controller.openDefinition(it) },
-		{ controller.openWorkspace(it) }
+		{ controller.details.openDefinition(it) },
+		{ controller.details.openWorkspace(it) }
 	)
 	private val sourceSelector = JComboBox<ScenarioSource>().apply {
 		renderer = object : SimpleListCellRenderer<ScenarioSource>() {
@@ -120,7 +120,7 @@ class CatalogPanel(project: Project) : ToolWindowPanel(BorderLayout()), UiDataPr
 		search.addDocumentListener(object : DocumentAdapter() {
 			override fun textChanged(event: DocumentEvent) = rebuildTree()
 		})
-		tree.addTreeSelectionListener { controller.selectionChanged() }
+		tree.addTreeSelectionListener { controller.details.selectionChanged() }
 		tree.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), RUN)
 		tree.actionMap.put(RUN, object : AbstractAction() {
 			override fun actionPerformed(event: ActionEvent?) {
@@ -165,7 +165,7 @@ class CatalogPanel(project: Project) : ToolWindowPanel(BorderLayout()), UiDataPr
 
 	private fun rebuildTree() {
 		tree.showScenarios(catalog, search.text)
-		controller.selectionChanged()
+		controller.details.selectionChanged()
 	}
 
 	fun updateActions() = toolbar.updateActionsAsync()
@@ -187,7 +187,7 @@ class CatalogPanel(project: Project) : ToolWindowPanel(BorderLayout()), UiDataPr
 	 * Opens a scenario definition's source through the controller, for the IDE's Jump to Source and double-click.
 	 */
 	private inner class DefinitionLink(private val definition: String) : Navigatable {
-		override fun navigate(requestFocus: Boolean) = controller.openDefinition(definition)
+		override fun navigate(requestFocus: Boolean) = controller.details.openDefinition(definition)
 		override fun canNavigate() = true
 		override fun canNavigateToSource() = true
 	}

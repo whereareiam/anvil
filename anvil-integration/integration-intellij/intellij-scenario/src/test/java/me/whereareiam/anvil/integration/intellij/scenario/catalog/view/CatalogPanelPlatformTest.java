@@ -168,19 +168,19 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var source = project.source("main");
 		var scenario = ScenarioFixtures.scenario();
 		var run = EnvironmentSessionFixture.create(getProject(), source, scenario, getTestRootDisposable());
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		assertTrue(scenarioTooltip(tree).contains("Starting"));
 
 		var otherSource = source.toBuilder().id(source.getId() + ":other").displayName("Other source").build();
 		var other = EnvironmentSessionFixture.create(getProject(), otherSource, scenario, getTestRootDisposable());
-		panel.controller.observe(other);
+		panel.controller.getDetails().follow(other);
 		assertFalse(scenarioTooltip(tree).contains("Starting"));
 
 		EnvironmentSessionFixture.update(run, runningSnapshot());
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		assertTrue(scenarioTooltip(tree).contains("Partially running"));
 		EnvironmentSessionFixture.finish(run, 0);
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		assertFalse(scenarioTooltip(tree).contains("Partially running"));
 	}
 
@@ -193,7 +193,7 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 				.process(catalog.processes().getLast())
 				.build();
 		var run = EnvironmentSessionFixture.create(getProject(), project.source("main"), current, getTestRootDisposable());
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		tree.expandRow(0);
 		tree.setSelectionRow(1);
 		EnvironmentSessionFixture.update(run, runningSnapshot());
@@ -218,7 +218,7 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var tree = SwingTestSupport.find(panel, ScenarioTree.class);
 		var run = EnvironmentSessionFixture.create(getProject(), project.source("main"), ScenarioFixtures.scenario(),
 				getTestRootDisposable());
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		tree.expandRow(0);
 		tree.setSelectionRow(1);
 		EnvironmentSessionFixture.update(run, runningSnapshot());
@@ -254,18 +254,18 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var other = EnvironmentSessionFixture.create(getProject(), source.toBuilder().id("fixture:other").build(), scenario,
 				getTestRootDisposable());
 		EnvironmentSessionFixture.update(other, runningSnapshot());
-		panel.controller.observe(other);
+		panel.controller.getDetails().follow(other);
 		assertEquals("Not started", SwingTestSupport.find(details, StatusBadge.class).getText());
 
 		var foreign = EnvironmentSessionFixture.create(getProject(), source,
 				scenario.toBuilder().definition("other.AuthenticationScenarios").build(), getTestRootDisposable());
 		EnvironmentSessionFixture.update(foreign, runningSnapshot());
-		panel.controller.observe(foreign);
+		panel.controller.getDetails().follow(foreign);
 		assertEquals("Not started", SwingTestSupport.find(details, StatusBadge.class).getText());
 
 		var own = EnvironmentSessionFixture.create(getProject(), source, scenario, getTestRootDisposable());
 		EnvironmentSessionFixture.update(own, runningSnapshot());
-		panel.controller.observe(own);
+		panel.controller.getDetails().follow(own);
 		assertEquals("Running", SwingTestSupport.find(details, StatusBadge.class).getText());
 	}
 
@@ -279,7 +279,7 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var live = runningSnapshot();
 		EnvironmentSessionFixture.update(run, live.toBuilder()
 				.processes(List.of(live.processes().getFirst().toBuilder().workDirectory(missing).build())).build());
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		tree.expandRow(0);
 		tree.setSelectionRow(1);
 		var details = SwingTestSupport.find(panel, DefinitionDetailsPanel.class);
@@ -293,7 +293,7 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var panel = panel();
 		var run = EnvironmentSessionFixture.create(getProject(), project.source("main"), ScenarioFixtures.scenario(),
 				getTestRootDisposable());
-		panel.controller.observe(run);
+		panel.controller.getDetails().follow(run);
 		var tree = SwingTestSupport.find(panel, ScenarioTree.class);
 		String tooltip = scenarioTooltip(tree);
 
@@ -311,10 +311,10 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var scenario = ScenarioFixtures.scenario();
 		var first = EnvironmentSessionFixture.create(getProject(), source, scenario, getTestRootDisposable());
 		var second = EnvironmentSessionFixture.create(getProject(), source, scenario, getTestRootDisposable());
-		panel.controller.observe(first);
+		panel.controller.getDetails().follow(first);
 		EnvironmentSessionFixture.finish(first, 0);
 		EnvironmentSessionFixture.update(second, runningSnapshot());
-		panel.controller.observe(second);
+		panel.controller.getDetails().follow(second);
 		UIUtil.dispatchAllInvocationEvents();
 
 		assertTrue(scenarioTooltip(SwingTestSupport.find(panel, ScenarioTree.class)).contains("Partially running"));
