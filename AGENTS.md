@@ -775,7 +775,8 @@ failures.
   task: the bootstrap build leaves out the server suite, which applies the plugin at the build's own version.
   Only `reusable-intellij.yml` and the Marketplace publication resolve the IntelliJ modules; every other CI
   build passes `-Panvil.intellij=false`, because the IntelliJ Platform Gradle Plugin's IDE indexing fails now and
-  then on a fresh machine. A development build does not wait for the IntelliJ run; a release does.
+  then on a fresh machine. That workflow also runs the root `:check`, the only CI run of the standard's checks that has
+  the IntelliJ modules in the build. A development build does not wait for the IntelliJ run; a release does.
 
 ## Pull requests and releases
 
