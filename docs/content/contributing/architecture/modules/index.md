@@ -371,8 +371,9 @@ which storage implementation the resolver uses.
 
 Group packages by what they are about first, then by role. A subject's contracts stand in its own package, its
 reusable public values in `model` below it, enums and closed value types in `type`, and options in `config`:
-`api.process`, `api.process.model` and `api.process.type`, never `api.model.process`. Physical directories match
-package names. Small implementation-local carriers can be inner records; public models use separate top-level files.
+`api.process`, `api.process.model` and `api.process.type`, never `api.model.process`. `./gradlew verifyPackages`,
+part of `check`, refuses a subject below a role folder. Physical directories match package names. Small
+implementation-local carriers can be inner records; public models use separate top-level files.
 A package holds two to seven files, and a larger one is split below by subject. A sealed type and the types it
 permits count as one, because Java keeps such a family in one package. The fixed role packages `config`,
 `exception`, `model`, `type`, `channel` and `mixin` may hold a single file: a capability with a worker side keeps the
