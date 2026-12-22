@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  * Every answer comes from the same snapshot, so a caller that asks several questions asks them of one state.
  */
 @Value
-@Builder
+@Builder(toBuilder = true)
 public class EnvironmentState {
 	/**
 	 * The scenario the environment runs.
