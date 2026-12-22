@@ -57,12 +57,14 @@ jobs:
           cache-shard: intellij
           cache: ${{ inputs.cache }}
 
+      # The root project's check holds the sources of every module in the build to the code standard. Only this build
+      # has the IntelliJ modules, so only here does it reach them.
       - name: Build and test
         env:
           ANVIL_VERSION: ${{ steps.identity.outputs.version }}
           PLUGIN_TASKS: ${{ inputs.packaging && format('{0}:buildPlugin {0}:verifyPlugin', env.INTELLIJ) || '' }}
         run: >-
-          ./gradlew --no-daemon -p anvil-integration/integration-intellij build $PLUGIN_TASKS
+          ./gradlew --no-daemon -p anvil-integration/integration-intellij build :check $PLUGIN_TASKS
           -Panvil.bootstrap -PanvilVersion="$ANVIL_VERSION"
 
       - name: Upload IntelliJ plugin
