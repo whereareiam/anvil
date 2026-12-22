@@ -10,16 +10,16 @@ plugins {
 segment {
 	extends(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolJava.v1165)
 	replaces(
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.BorderPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.CommandPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.EffectPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.EntityDataTable",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.EntityPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.HealthPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.InventoryPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.ReleaseAnswers",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.OverlayPackets",
-		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.WorldPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.world.BorderPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.chat.CommandPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.entity.EffectPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.entity.EntityDataTable",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.entity.EntityPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.player.HealthPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.inventory.InventoryPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.session.ReleaseAnswers",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.chat.OverlayPackets",
+		"me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.world.WorldPackets",
 	)
 }
 

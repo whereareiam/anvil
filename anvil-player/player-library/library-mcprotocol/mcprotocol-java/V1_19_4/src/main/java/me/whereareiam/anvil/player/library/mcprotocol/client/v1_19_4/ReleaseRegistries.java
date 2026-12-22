@@ -10,8 +10,8 @@ import org.jetbrains.annotations.NotNull;
  * ({@link ContainerType#from}) and an effect's ID less one, since the game numbers effects from one
  * ({@code MinecraftCodecHelper.readEffect}).
  */
-final class ReleaseRegistries extends RegistryTranslator {
-	ReleaseRegistries(int protocol) {
+public final class ReleaseRegistries extends RegistryTranslator {
+	public ReleaseRegistries(int protocol) {
 		super(protocol);
 	}
 

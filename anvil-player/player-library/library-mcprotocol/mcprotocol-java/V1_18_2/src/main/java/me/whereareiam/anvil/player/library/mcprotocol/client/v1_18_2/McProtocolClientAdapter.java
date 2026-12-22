@@ -6,6 +6,23 @@ import com.github.steveice10.packetlib.packet.Packet;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.chat.ChatPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.chat.CommandPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.chat.OverlayPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.connection.ConnectionPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.connection.PayloadPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.entity.EntityPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.entity.EntityStatePackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.inventory.InventoryPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.inventory.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.player.HealthPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.player.InteractionPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.player.PlayerPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.world.BorderPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.world.ChunkPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.world.SoundPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2.world.WorldPackets;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Objects;
@@ -32,7 +49,7 @@ public final class McProtocolClientAdapter extends JavaClient {
 	 * @param event the closed connection
 	 * @return the reason, or an empty text when the connection closed without one
 	 */
-	static String reason(DisconnectedEvent event) {
+	public static @NotNull String reason(@NotNull DisconnectedEvent event) {
 		return Objects.requireNonNullElse(event.getReason(), "");
 	}
 
@@ -42,7 +59,7 @@ public final class McProtocolClientAdapter extends JavaClient {
 	 * @param demand the packets the session wants decoded
 	 * @return the release's translations
 	 */
-	static PacketTable<Packet> packets(PacketDemand demand) {
+	public static @NotNull PacketTable<Packet> packets(@NotNull PacketDemand demand) {
 		ConnectionLevel level = new ConnectionLevel();
 		return new PacketTable<>(List.of(
 				new BorderPackets(),

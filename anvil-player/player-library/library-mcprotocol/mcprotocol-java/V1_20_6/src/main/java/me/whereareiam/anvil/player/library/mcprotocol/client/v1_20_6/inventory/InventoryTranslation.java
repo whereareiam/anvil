@@ -1,0 +1,161 @@
+package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.inventory;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ClientboundContainerClose;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ClientboundContainerSetContent;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ClientboundContainerSetSlot;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ClientboundOpenScreen;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ServerboundContainerClick;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.type.ClickType;
+import me.whereareiam.anvil.edition.java.protocol.inventory.player.ClientboundSetHeldSlot;
+import me.whereareiam.anvil.edition.java.protocol.inventory.player.ClientboundSetPlayerInventory;
+import me.whereareiam.anvil.edition.java.protocol.inventory.player.ServerboundSetCarriedItem;
+import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
+import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
+import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
+import org.geysermc.mcprotocollib.network.packet.Packet;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.ClickItemAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerActionType;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.CreativeGrabAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.DropItemAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.FillStackAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.MoveToHotbarAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.ShiftClickItemAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.SpreadItemAction;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundContainerClosePacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundOpenScreenPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSetCarriedItemPacket;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
+
+/**
+ * Containers and the held item of the MCProtocolLib releases from 1.20.5 on, which open and fill containers alike. Each
+ * release's {@code InventoryPackets} reads the slot packets, which address the player's own inventory differently
+ * between releases, and the hotbar slot the server selects, whose packet Minecraft 1.21.2 renamed, and builds the click
+ * packet, whose stacks change between releases; the click's action, which the library looks up by click type and
+ * button, does not.
+ *
+ * <p>Menu types are named by the registry data of the release's protocol ({@link RegistryTranslator}).</p>
+ */
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+public abstract class InventoryTranslation implements PacketTranslation<Packet> {
+	/**
+	 * Translates the release's text components.
+	 */
+	protected final @NotNull ComponentTranslator text;
+	/**
+	 * Translates the release's item stacks.
+	 */
+	protected final @NotNull ItemTranslator items;
+	/**
+	 * Names the release's registry entries.
+	 */
+	protected final @NotNull RegistryTranslator registries;
+
+	@Override
+	public final @NotNull Set<Class<? extends JavaPacket>> packets() {
+		return Set.of(
+				ClientboundOpenScreen.class,
+				ClientboundContainerClose.class,
+				ClientboundContainerSetContent.class,
+				ClientboundContainerSetSlot.class,
+				ClientboundSetPlayerInventory.class,
+				ClientboundSetHeldSlot.class,
+				ServerboundSetCarriedItem.class,
+				ServerboundContainerClick.class
+		);
+	}
+
+	@Override
+	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
+		return switch (packet) {
+			case ClientboundOpenScreenPacket open -> new ClientboundOpenScreen(open.getContainerId(),
+					registries.menu(open.getType()),
+					text.translate(open.getTitle()));
+			case ClientboundContainerClosePacket close -> new ClientboundContainerClose(close.getContainerId());
+			case ClientboundContainerSetContentPacket content ->
+					new ClientboundContainerSetContent(content.getContainerId(), content.getStateId(),
+							items.items(content.getItems()), items.item(content.getCarriedItem()));
+			default -> {
+				ClientboundPacket held = decodeHeldSlot(packet);
+				yield held != null ? held : decodeSlot(packet);
+			}
+		};
+	}
+
+	@Override
+	public final @Nullable Packet encode(@NotNull ServerboundPacket packet) {
+		return switch (packet) {
+			case ServerboundSetCarriedItem carried -> new ServerboundSetCarriedItemPacket(carried.slot());
+			case ServerboundContainerClick click -> click(click, type(click), action(click));
+			default -> null;
+		};
+	}
+
+	/**
+	 * Reads a packet that changes one slot: of a container, of the cursor or of the player's own inventory.
+	 *
+	 * @param packet a packet the release received
+	 * @return the protocol's packet, or {@code null} when the packet changes no slot
+	 */
+	protected abstract @Nullable ClientboundPacket decodeSlot(@NotNull Packet packet);
+
+	/**
+	 * Reads the packet with which the server selects the hotbar slot the player holds.
+	 *
+	 * @param packet a packet the release received
+	 * @return the protocol's packet, or {@code null} when the packet selects no slot
+	 */
+	protected abstract @Nullable ClientboundPacket decodeHeldSlot(@NotNull Packet packet);
+
+	/**
+	 * Builds the release's click packet, which predicts no changed slots and no carried stack.
+	 *
+	 * @param click the click to send
+	 * @param type the library's type of the click
+	 * @param action the library's action of the click
+	 * @return the release's click packet
+	 */
+	protected abstract @NotNull Packet click(
+			@NotNull ServerboundContainerClick click,
+			@NotNull ContainerActionType type,
+			@NotNull ContainerAction action
+	);
+
+	private static ContainerActionType type(ServerboundContainerClick click) {
+		return switch (click.clickType()) {
+			case PICKUP -> ContainerActionType.CLICK_ITEM;
+			case QUICK_MOVE -> ContainerActionType.SHIFT_CLICK_ITEM;
+			case SWAP -> ContainerActionType.MOVE_TO_HOTBAR_SLOT;
+			case CLONE -> ContainerActionType.CREATIVE_GRAB_MAX_STACK;
+			case THROW -> ContainerActionType.DROP_ITEM;
+			case QUICK_CRAFT -> ContainerActionType.SPREAD_ITEM;
+			case PICKUP_ALL -> ContainerActionType.FILL_STACK;
+		};
+	}
+
+	private static ContainerAction action(ServerboundContainerClick click) {
+		int button = click.button();
+		boolean primaryOrSecondary = button == ClickType.PRIMARY_BUTTON || button == ClickType.SECONDARY_BUTTON;
+		ContainerAction action = switch (click.clickType()) {
+			case PICKUP -> primaryOrSecondary ? ClickItemAction.from(button) : null;
+			case QUICK_MOVE -> primaryOrSecondary ? ShiftClickItemAction.from(button) : null;
+			case SWAP -> MoveToHotbarAction.from(button);
+			case CLONE -> CreativeGrabAction.GRAB;
+			case THROW -> primaryOrSecondary ? DropItemAction.from(button) : null;
+			case QUICK_CRAFT -> SpreadItemAction.from(button);
+			case PICKUP_ALL -> FillStackAction.FILL;
+		};
+		if (action == null) throw new IllegalArgumentException("Invalid button " + button + " for a " + click.clickType() + " click");
+
+		return action;
+	}
+}

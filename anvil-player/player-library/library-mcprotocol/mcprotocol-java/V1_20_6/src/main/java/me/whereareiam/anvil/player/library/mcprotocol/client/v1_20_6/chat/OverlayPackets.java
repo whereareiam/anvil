@@ -1,0 +1,124 @@
+package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.chat;
+
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundBossEvent;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundClearTitles;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetActionBarText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetSubtitleText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetTitleText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetTitlesAnimation;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventAdd;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventOperation;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventRemove;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventUpdateName;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventUpdateProgress;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventUpdateProperties;
+import me.whereareiam.anvil.edition.java.protocol.overlay.model.BossEventUpdateStyle;
+import me.whereareiam.anvil.edition.java.protocol.overlay.type.BossEventColor;
+import me.whereareiam.anvil.edition.java.protocol.overlay.type.BossEventOverlay;
+import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
+import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
+import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
+import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
+import org.geysermc.mcprotocollib.network.packet.Packet;
+import org.geysermc.mcprotocollib.protocol.data.game.BossBarColor;
+import org.geysermc.mcprotocollib.protocol.data.game.BossBarDivision;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundBossEventPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.title.ClientboundClearTitlesPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.title.ClientboundSetActionBarTextPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.title.ClientboundSetSubtitleTextPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.title.ClientboundSetTitleTextPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.title.ClientboundSetTitlesAnimationPacket;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
+
+/**
+ * Titles, action bars and boss bars of the MCProtocolLib releases from 1.20.5 on, which keep their packets. Titles,
+ * subtitles, title times and action bars have packets of their own, and boss bars share one packet whose action says
+ * which part it changes.
+ */
+@RequiredArgsConstructor
+public final class OverlayPackets implements PacketTranslation<Packet> {
+	private final @NotNull ComponentTranslator text;
+
+	@Override
+	public @NotNull Set<Class<? extends JavaPacket>> packets() {
+		return Set.of(
+				ClientboundSetTitleText.class,
+				ClientboundSetSubtitleText.class,
+				ClientboundSetTitlesAnimation.class,
+				ClientboundClearTitles.class,
+				ClientboundSetActionBarText.class,
+				ClientboundBossEvent.class
+		);
+	}
+
+	@Override
+	public @Nullable ClientboundPacket decode(@NotNull Packet packet) {
+		return switch (packet) {
+			case ClientboundSetTitleTextPacket title -> new ClientboundSetTitleText(text.translate(title.getText()).plain());
+			case ClientboundSetSubtitleTextPacket subtitle ->
+					new ClientboundSetSubtitleText(text.translate(subtitle.getText()).plain());
+			case ClientboundSetTitlesAnimationPacket times ->
+					new ClientboundSetTitlesAnimation(times.getFadeIn(), times.getStay(), times.getFadeOut());
+			case ClientboundClearTitlesPacket clear -> new ClientboundClearTitles(clear.isResetTimes());
+			case ClientboundSetActionBarTextPacket actionBar ->
+					new ClientboundSetActionBarText(text.translate(actionBar.getText()).plain());
+			case ClientboundBossEventPacket bossEvent -> new ClientboundBossEvent(bossEvent.getUuid(), operation(bossEvent));
+			default -> null;
+		};
+	}
+
+	@Override
+	public @Nullable Packet encode(@NotNull ServerboundPacket packet) {
+		return null;
+	}
+
+	private BossEventOperation operation(ClientboundBossEventPacket packet) {
+		return switch (packet.getAction()) {
+			case ADD -> BossEventAdd.builder()
+					.name(text.translate(packet.getTitle()).plain())
+					.progress(packet.getHealth())
+					.color(color(packet.getColor()))
+					.overlay(overlay(packet.getDivision()))
+					.darkenScreen(packet.isDarkenSky())
+					.playMusic(packet.isPlayEndMusic())
+					.createWorldFog(packet.isShowFog())
+					.build();
+			case REMOVE -> new BossEventRemove();
+			case UPDATE_HEALTH -> new BossEventUpdateProgress(packet.getHealth());
+			case UPDATE_TITLE -> new BossEventUpdateName(text.translate(packet.getTitle()).plain());
+			case UPDATE_STYLE -> new BossEventUpdateStyle(color(packet.getColor()), overlay(packet.getDivision()));
+			case UPDATE_FLAGS ->
+					new BossEventUpdateProperties(packet.isDarkenSky(), packet.isPlayEndMusic(), packet.isShowFog());
+		};
+	}
+
+	/**
+	 * Maps the library's colors, which name blue and green by their shades, to the game's.
+	 */
+	private static BossEventColor color(BossBarColor color) {
+		return switch (color) {
+			case PINK -> BossEventColor.PINK;
+			case CYAN -> BossEventColor.BLUE;
+			case RED -> BossEventColor.RED;
+			case LIME -> BossEventColor.GREEN;
+			case YELLOW -> BossEventColor.YELLOW;
+			case PURPLE -> BossEventColor.PURPLE;
+			case WHITE -> BossEventColor.WHITE;
+		};
+	}
+
+	private static BossEventOverlay overlay(BossBarDivision division) {
+		return switch (division) {
+			case NONE -> BossEventOverlay.PROGRESS;
+			case NOTCHES_6 -> BossEventOverlay.NOTCHED_6;
+			case NOTCHES_10 -> BossEventOverlay.NOTCHED_10;
+			case NOTCHES_12 -> BossEventOverlay.NOTCHED_12;
+			case NOTCHES_20 -> BossEventOverlay.NOTCHED_20;
+		};
+	}
+}

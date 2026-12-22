@@ -75,8 +75,14 @@ class SegmentConventionsFunctionalTest {
 
 		project.write("demo-mcprotocol/V1_20_6/src/main/java/demo/mcprotocol/Shared.java", "package demo.mcprotocol;\n\npublic final class Shared {\n}\n")
 		val misplaced = project.fail(":demo-mcprotocol:V1_20_6:compileJava")
-		assertTrue(misplaced.output.contains("Segment classes must live in a package ending in .v1_20_6: demo.mcprotocol.Shared"), misplaced.output)
+		assertTrue(misplaced.output.contains("Segment classes must live in a package ending in .v1_20_6 or below it: demo.mcprotocol.Shared"), misplaced.output)
 		project.file("demo-mcprotocol/V1_20_6/src/main/java/demo/mcprotocol/Shared.java").delete()
+
+		// A segment may group its classes by subject below its versioned package.
+		val subject = "demo-mcprotocol/V1_20_6/src/main/java/demo/mcprotocol/v1_20_6/world/DemoWorld.java"
+		project.write(subject, "package demo.mcprotocol.v1_20_6.world;\n\npublic final class DemoWorld {\n}\n")
+		project.run(":demo-mcprotocol:V1_20_6:compileJava")
+		project.file(subject).delete()
 
 		// Wiring in the side folder takes adapters from the worker, never from a service lookup of its own.
 		val wiring = "demo-mcprotocol/src/main/java/demo/mcprotocol/DemoWiring.java"
