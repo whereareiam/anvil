@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.gradle.resolver;
 
+import me.whereareiam.anvil.integration.intellij.gradle.model.PreparationSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,7 +25,7 @@ class ScenarioPreparationResolverTest {
 	void preservesWindowsArgumentBoundariesAndManifestOwnership() throws IOException {
 		Path root = Files.createDirectory(directory.resolve("build with spaces"));
 		Path wrapper = Files.createFile(root.resolve("gradlew.bat"));
-		var preparation = resolver.resolve(root, ":plugin:anvilTooling", true, ScenarioPreparationResolver.Settings.DEFAULT);
+		var preparation = resolver.resolve(root, ":plugin:anvilTooling", true, PreparationSettings.builder().build());
 		try {
 			assertTrue(Files.isRegularFile(preparation.getManifestPath()));
 			assertEquals(root, preparation.getWorkingDirectory());
@@ -38,7 +39,7 @@ class ScenarioPreparationResolverTest {
 	@Test
 	void rejectsMissingWrapper() {
 		var failure = assertThrows(IOException.class,
-				() -> resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT));
+				() -> resolver.resolve(directory, ":anvilTooling", false, PreparationSettings.builder().build()));
 		assertTrue(failure.getMessage().contains("wrapper is missing"));
 	}
 
@@ -48,11 +49,11 @@ class ScenarioPreparationResolverTest {
 		Path wrapper = Files.createFile(directory.resolve("gradlew"));
 		Files.setPosixFilePermissions(wrapper, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
 		var failure = assertThrows(IOException.class,
-				() -> resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT));
+				() -> resolver.resolve(directory, ":anvilTooling", false, PreparationSettings.builder().build()));
 		assertTrue(failure.getMessage().contains("not executable"));
 		Files.setPosixFilePermissions(wrapper, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
 
-		var preparation = resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT);
+		var preparation = resolver.resolve(directory, ":anvilTooling", false, PreparationSettings.builder().build());
 		try {
 			assertEquals(wrapper.toString(), preparation.getCommand().getFirst());
 			assertEquals(":anvilTooling", preparation.getCommand().get(1));
@@ -66,7 +67,7 @@ class ScenarioPreparationResolverTest {
 		Path home = Files.createDirectories(directory.resolve("gradle-home/bin"));
 		Path gradle = Files.createFile(home.resolve("gradle"));
 		Path jdk = directory.resolve("jdk");
-		var settings = new ScenarioPreparationResolver.Settings(jdk, home.getParent(), true);
+		var settings = PreparationSettings.builder().javaHome(jdk).gradleHome(home.getParent()).offline(true).build();
 
 		var preparation = resolver.resolve(directory, ":anvilTooling", false, settings);
 		try {
@@ -80,7 +81,7 @@ class ScenarioPreparationResolverTest {
 
 	@Test
 	void rejectsASelectedInstallationWithoutALauncher() {
-		var settings = new ScenarioPreparationResolver.Settings(null, directory.resolve("missing"), false);
+		var settings = PreparationSettings.builder().gradleHome(directory.resolve("missing")).build();
 
 		var failure = assertThrows(IOException.class, () -> resolver.resolve(directory, ":anvilTooling", false, settings));
 		assertTrue(failure.getMessage().contains("has no launcher"));

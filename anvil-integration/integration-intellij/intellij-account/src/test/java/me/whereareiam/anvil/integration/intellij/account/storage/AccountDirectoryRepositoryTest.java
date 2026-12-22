@@ -33,10 +33,10 @@ class AccountDirectoryRepositoryTest {
 		var repository = new AccountDirectoryRepository();
 		var projectListing = repository.readAccounts(project, AccountSource.PROJECT);
 		var globalListing = repository.readAccounts(global, AccountSource.GLOBAL);
-		assertEquals(1, projectListing.accounts().size());
-		assertEquals(1, globalListing.accounts().size());
-		assertTrue(projectListing.problems().isEmpty());
-		var selected = globalListing.accounts().getFirst();
+		assertEquals(1, projectListing.getAccounts().size());
+		assertEquals(1, globalListing.getAccounts().size());
+		assertTrue(projectListing.getProblems().isEmpty());
+		var selected = globalListing.getAccounts().getFirst();
 		Path exported = directory.resolve("export.json");
 		repository.exportAccount(selected, exported);
 		assertEquals(Files.readString(global.resolve("shared.json")), Files.readString(exported));
@@ -52,11 +52,11 @@ class AccountDirectoryRepositoryTest {
 		assertTrue(Files.isRegularFile(project.resolve("player.json")));
 		Files.writeString(project.resolve("broken.json"), "{\"credentials\":\"fixture-secret\",oops");
 		var listing = repository.readAccounts(project, AccountSource.PROJECT);
-		assertEquals(1, listing.accounts().size());
-		assertEquals(AccountSource.PROJECT, listing.accounts().getFirst().getSource());
-		assertFalse(String.join("", listing.problems()).contains("fixture-secret"));
-		assertFalse(listing.problems().isEmpty());
-		assertEquals(1, repository.readAccounts(project, AccountSource.PROJECT).accounts().size());
+		assertEquals(1, listing.getAccounts().size());
+		assertEquals(AccountSource.PROJECT, listing.getAccounts().getFirst().getSource());
+		assertFalse(String.join("", listing.getProblems()).contains("fixture-secret"));
+		assertFalse(listing.getProblems().isEmpty());
+		assertEquals(1, repository.readAccounts(project, AccountSource.PROJECT).getAccounts().size());
 	}
 
 	private String account(String id, String user) {

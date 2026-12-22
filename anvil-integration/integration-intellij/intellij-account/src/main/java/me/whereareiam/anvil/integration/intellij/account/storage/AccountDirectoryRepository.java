@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import me.whereareiam.anvil.integration.intellij.account.AccountSource;
 import me.whereareiam.anvil.integration.intellij.account.AvailableAccount;
+import me.whereareiam.anvil.integration.intellij.account.storage.model.AccountListing;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -37,13 +38,13 @@ public final class AccountDirectoryRepository {
 			PosixFilePermission.OWNER_WRITE
 	);
 
-	public @NotNull Listing readAccounts(@NotNull Path directory, @NotNull AccountSource source) {
+	public @NotNull AccountListing readAccounts(@NotNull Path directory, @NotNull AccountSource source) {
 		List<AvailableAccount> accounts = new ArrayList<>();
 		List<String> problems = new ArrayList<>();
 		readDirectory(directory, source, accounts, problems);
 		accounts.sort(Comparator.comparing(account -> account.getAccount().accountId()));
 
-		return new Listing(List.copyOf(accounts), List.copyOf(problems));
+		return AccountListing.builder().accounts(accounts).problems(problems).build();
 	}
 
 	private void readDirectory(
@@ -193,6 +194,4 @@ public final class AccountDirectoryRepository {
 			Files.deleteIfExists(temporary);
 		}
 	}
-
-	public record Listing(@NotNull List<AvailableAccount> accounts, @NotNull List<String> problems) {}
 }

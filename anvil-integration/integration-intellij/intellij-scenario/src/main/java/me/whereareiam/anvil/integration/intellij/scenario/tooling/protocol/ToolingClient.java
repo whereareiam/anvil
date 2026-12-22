@@ -3,6 +3,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingExchange;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingMessage;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
 import org.jetbrains.annotations.NotNull;
@@ -50,16 +51,16 @@ public final class ToolingClient {
 	public void receive(@NotNull String line) {
 		try {
 			switch (codec.read(line)) {
-				case ToolingMessageCodec.Ready ignored -> requests.open();
-				case ToolingMessageCodec.Snapshot event -> snapshots.accept(event.value());
-				case ToolingMessageCodec.Output event -> {
+				case ToolingMessage.Ready ignored -> requests.open();
+				case ToolingMessage.Snapshot event -> snapshots.accept(event.value());
+				case ToolingMessage.Output event -> {
 					var entry = event.value();
 					output.accept(new SessionLogEntry(entry.process(), entry.executionId(),
 							entry.sequence(), entry.text() + "\n", false));
 				}
-				case ToolingMessageCodec.Failure event -> throw new IOException(event.message());
-				case ToolingMessageCodec.Response event -> requests.complete(event);
-				case ToolingMessageCodec.Queued ignored -> {}
+				case ToolingMessage.Failure event -> throw new IOException(event.message());
+				case ToolingMessage.Response event -> requests.complete(event);
+				case ToolingMessage.Queued ignored -> {}
 			}
 		} catch (Exception failure) {
 			close(failure);

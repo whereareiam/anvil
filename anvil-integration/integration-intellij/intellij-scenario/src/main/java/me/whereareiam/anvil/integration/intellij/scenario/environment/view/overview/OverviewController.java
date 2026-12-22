@@ -47,7 +47,7 @@ final class OverviewController {
 	@Nullable String selectedProcessName() {
 		OverviewItem.Process selected = processes.selected();
 
-		return selected == null ? null : selected.name();
+		return selected == null ? null : selected.process().getName();
 	}
 
 	void openDefinition(@NotNull String definition) {

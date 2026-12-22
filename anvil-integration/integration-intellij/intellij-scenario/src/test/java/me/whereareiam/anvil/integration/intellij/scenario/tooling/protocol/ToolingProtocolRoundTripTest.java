@@ -3,6 +3,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingMessage;
 import me.whereareiam.anvil.runner.protocol.ToolingProtocol;
 import me.whereareiam.anvil.tooling.api.EnvironmentOperations;
 import me.whereareiam.anvil.tooling.api.ProcessOperations;
@@ -107,9 +108,9 @@ class ToolingProtocolRoundTripTest {
 			case "drainLogs" -> delivered.compareAndSet(false, true) ? List.of(log) : List.of();
 			default -> null;
 		})) {
-			ToolingMessageCodec.Message event;
-			do event = peer.next(); while (!(event instanceof ToolingMessageCodec.Output));
-			assertEquals(log, ((ToolingMessageCodec.Output) event).value());
+			ToolingMessage event;
+			do event = peer.next(); while (!(event instanceof ToolingMessage.Output));
+			assertEquals(log, ((ToolingMessage.Output) event).value());
 		}
 	}
 
@@ -173,7 +174,7 @@ class ToolingProtocolRoundTripTest {
 				}
 			});
 			server.start();
-			assertInstanceOf(ToolingMessageCodec.Ready.class, next());
+			assertInstanceOf(ToolingMessage.Ready.class, next());
 		}
 
 		private void send(String line) throws Exception {
@@ -195,14 +196,14 @@ class ToolingProtocolRoundTripTest {
 			return codec.decode(response.result(), request.responseType());
 		}
 
-		private ToolingMessageCodec.Response response(String id) throws Exception {
+		private ToolingMessage.Response response(String id) throws Exception {
 			while (true) {
 				var message = next();
-				if (message instanceof ToolingMessageCodec.Response response && id.equals(response.id())) return response;
+				if (message instanceof ToolingMessage.Response response && id.equals(response.id())) return response;
 			}
 		}
 
-		private ToolingMessageCodec.Message next() throws Exception {
+		private ToolingMessage next() throws Exception {
 			String line = lines.poll(5, TimeUnit.SECONDS);
 			assertNotNull(line, "Runner did not produce a frame");
 			return codec.read(line);

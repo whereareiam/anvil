@@ -16,6 +16,7 @@ import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
 import me.whereareiam.anvil.integration.intellij.account.storage.AccountDirectoryRepository;
 import me.whereareiam.anvil.integration.intellij.account.storage.AccountPoolRepository;
+import me.whereareiam.anvil.integration.intellij.account.storage.model.AccountListing;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -203,9 +204,9 @@ public final class AccountLibrary implements PersistentStateComponent<AccountLib
 			@NotNull List<AvailableAccount> available,
 			@NotNull List<String> problems
 	) {
-		AccountDirectoryRepository.Listing listing = accounts.readAccounts(directory, source);
-		available.addAll(listing.accounts());
-		problems.addAll(listing.problems());
+		AccountListing listing = accounts.readAccounts(directory, source);
+		available.addAll(listing.getAccounts());
+		problems.addAll(listing.getProblems());
 	}
 
 	private static void addDuplicateProblems(@NotNull List<AvailableAccount> available, @NotNull List<String> problems) {

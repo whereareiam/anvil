@@ -13,7 +13,7 @@ class RunConfigurationEditor(private val project: Project) : SettingsEditor<Anvi
 
 	override fun resetEditorFrom(configuration: AnvilRunConfiguration) {
 		val choice = RunConfigurationService.getInstance(project).sourceChoice(configuration.sourceId)
-		form.showSources(choice.available(), choice.selected(), choice.hint())
+		form.showSources(choice.available, choice.selected, choice.hint)
 		form.reset(configuration.definition, configuration.processId)
 	}
 

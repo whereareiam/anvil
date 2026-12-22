@@ -19,6 +19,7 @@ import com.intellij.util.concurrency.annotations.RequiresEdt;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.intellij.scenario.console.model.ConsoleChunk;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLog;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogListener;
@@ -170,9 +171,9 @@ public final class ConsolePresentation implements SessionLogListener, Disposable
 				entry.getSequence(),
 				entry.getText(),
 				entry.isError());
-		boolean shown = visible(entry.getProcess()) && appended.level().shownAt(levelFilter);
-		for (var chunk : appended.chunks()) {
-			handler.notifyTextAvailable(chunk.text(), chunk.attributes());
+		boolean shown = visible(entry.getProcess()) && appended.getLevel().shownAt(levelFilter);
+		for (var chunk : appended.getChunks()) {
+			handler.notifyTextAvailable(chunk.getText(), chunk.getAttributes());
 			if (shown) print(chunk);
 		}
 	}
@@ -195,8 +196,8 @@ public final class ConsolePresentation implements SessionLogListener, Disposable
 		return processFilter == null || process == null || processFilter.equals(process);
 	}
 
-	private void print(ConsoleBuffer.Chunk chunk) {
-		console.print(chunk.text(), ConsoleViewContentType.getConsoleViewType(chunk.attributes()));
+	private void print(ConsoleChunk chunk) {
+		console.print(chunk.getText(), ConsoleViewContentType.getConsoleViewType(chunk.getAttributes()));
 	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)

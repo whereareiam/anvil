@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingMessage;
 import me.whereareiam.anvil.tooling.api.ScenarioOperations;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
@@ -46,7 +47,7 @@ class ToolingMessageCodecTest {
 		assertEquals("{\"id\":\"request-1\",\"operation\":\"start\",\"definition\":\"example.Definition\","
 						+ "\"scenario\":\"registration\",\"target\":\"lobby\"}",
 				codec.write("request-1", ScenarioOperations.START, request));
-		assertEquals(new ToolingMessageCodec.Snapshot(SessionSnapshot.builder()
+		assertEquals(new ToolingMessage.Snapshot(SessionSnapshot.builder()
 						.sessionId("session").state(SessionState.RUNNING).setupComplete(true).build()),
 				codec.read("{\"type\":\"snapshot\",\"snapshot\":{\"sessionId\":\"session\",\"state\":\"RUNNING\","
 						+ "\"setupComplete\":true,\"processes\":[]}}"));
@@ -62,7 +63,7 @@ class ToolingMessageCodecTest {
 
 	@Test
 	void handshakeRequiresAnExplicitSupportedIntegerVersion() throws Exception {
-		assertInstanceOf(ToolingMessageCodec.Ready.class,
+		assertInstanceOf(ToolingMessage.Ready.class,
 				codec.read("{\"type\":\"ready\",\"protocolVersion\":" + ToolingSession.PROTOCOL_VERSION + "}"));
 		for (String value : List.of("null", "\"7\"", "7.0", "6", "true", "0", "99999999999999999"))
 			assertThrows(IOException.class, () -> codec.read("{\"type\":\"ready\",\"protocolVersion\":" + value + "}"));

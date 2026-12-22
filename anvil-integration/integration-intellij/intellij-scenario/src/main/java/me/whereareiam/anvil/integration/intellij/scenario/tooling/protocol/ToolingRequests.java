@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingExchange;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.model.ToolingMessage;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -108,7 +109,7 @@ final class ToolingRequests {
 	 *
 	 * @throws IOException if the answer does not have the shape its operation declares
 	 */
-	void complete(ToolingMessageCodec.Response response) throws IOException {
+	void complete(ToolingMessage.Response response) throws IOException {
 		Pending<?> request;
 		synchronized (this) {
 			request = pending.remove(response.id());
@@ -142,7 +143,7 @@ final class ToolingRequests {
 		private final @NotNull CompletableFuture<Boolean> submitted = new CompletableFuture<>();
 		private final @NotNull CompletableFuture<T> result = new CompletableFuture<>();
 
-		private void complete(ToolingMessageCodec.Response response) throws IOException {
+		private void complete(ToolingMessage.Response response) throws IOException {
 			if (response.error() != null) {
 				result.completeExceptionally(new IllegalStateException(response.error()));
 				return;
