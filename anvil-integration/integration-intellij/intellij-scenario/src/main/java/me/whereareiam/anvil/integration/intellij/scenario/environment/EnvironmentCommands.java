@@ -108,7 +108,7 @@ public final class EnvironmentCommands {
 
 		var request = ConsoleCommandRequest.builder().target(process).text(text).build();
 		var exchange = launch.ready().join().request(ProcessOperations.CONSOLE, request);
-		exchange.result().whenComplete((accepted, failure) -> {
+		exchange.getResult().whenComplete((accepted, failure) -> {
 			if (failure != null) {
 				failed(failure);
 				return;
@@ -117,7 +117,7 @@ public final class EnvironmentCommands {
 			if (accepted.accepted()) log.diagnostic("Command accepted by Anvil.", false);
 		});
 
-		return exchange.submitted();
+		return exchange.getSubmitted();
 	}
 
 	/**
@@ -143,7 +143,7 @@ public final class EnvironmentCommands {
 				.arguments(arguments)
 				.build();
 
-		return launch.ready().join().request(EnvironmentOperations.INVOKE, request).result();
+		return launch.ready().join().request(EnvironmentOperations.INVOKE, request).getResult();
 	}
 
 	private static @NotNull ProcessControlRequest control(@NotNull String process) {
@@ -157,11 +157,11 @@ public final class EnvironmentCommands {
 		if (!usable()) return CompletableFuture.completedFuture(false);
 
 		var exchange = launch.ready().join().request(operation, request);
-		exchange.result().whenComplete((state, failure) -> {
+		exchange.getResult().whenComplete((state, failure) -> {
 			if (failure != null) failed(failure);
 		});
 
-		return exchange.submitted();
+		return exchange.getSubmitted();
 	}
 
 	/**

@@ -102,7 +102,7 @@ final class EnvironmentExecution {
 					.scenario(selected.name())
 					.target(process)
 					.build();
-			connected.request(ScenarioOperations.START, request).result().whenComplete((state, startFailure) -> {
+			connected.request(ScenarioOperations.START, request).getResult().whenComplete((state, startFailure) -> {
 				if (startFailure != null) failUnlessStopping(startFailure);
 			});
 		});

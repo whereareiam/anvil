@@ -25,16 +25,16 @@ class ToolingClientTest {
 		try (var fixture = new Fixture()) {
 			var first = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
 			var second = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("two").text("second").build());
-			assertTrue(first.submitted().join());
-			assertTrue(second.submitted().join());
-			assertFalse(first.result().isDone());
+			assertTrue(first.getSubmitted().join());
+			assertTrue(second.getSubmitted().join());
+			assertFalse(first.getResult().isDone());
 			assertNotEquals(fixture.process.getRequests().get(0).path("id"), fixture.process.getRequests().get(1).path("id"));
 
 			fixture.reply(1, "{\"accepted\":false}");
-			assertFalse(second.result().join().accepted());
-			assertFalse(first.result().isDone());
+			assertFalse(second.getResult().join().accepted());
+			assertFalse(first.getResult().isDone());
 			fixture.reply(0, "{\"accepted\":true}");
-			assertTrue(first.result().join().accepted());
+			assertTrue(first.getResult().join().accepted());
 		}
 	}
 
@@ -45,8 +45,8 @@ class ToolingClientTest {
 			var second = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("two").text("second").build());
 			fixture.reply(0, "{\"accepted\":\"yes\"}");
 
-			assertThrows(CompletionException.class, first.result()::join);
-			assertThrows(CompletionException.class, second.result()::join);
+			assertThrows(CompletionException.class, first.getResult()::join);
+			assertThrows(CompletionException.class, second.getResult()::join);
 			assertEquals(1, fixture.failures.size());
 		}
 	}
@@ -58,11 +58,11 @@ class ToolingClientTest {
 			var pending = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
 			fixture.client.close(new CancellationException("closed"));
 
-			assertFalse(pending.submitted().join());
-			assertThrows(CancellationException.class, pending.result()::join);
+			assertFalse(pending.getSubmitted().join());
+			assertThrows(CancellationException.class, pending.getResult()::join);
 			writes.forEach(Runnable::run);
 			assertTrue(fixture.process.getRequests().isEmpty());
-			assertFalse(fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("late").build()).submitted().join());
+			assertFalse(fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("late").build()).getSubmitted().join());
 		}
 	}
 
@@ -77,8 +77,8 @@ class ToolingClientTest {
 
 			CompletableFuture.runAsync(() -> fixture.client.close(new CancellationException("closed")))
 					.get(5, TimeUnit.SECONDS);
-			assertFalse(pending.submitted().join());
-			assertThrows(CancellationException.class, pending.result()::join);
+			assertFalse(pending.getSubmitted().join());
+			assertThrows(CancellationException.class, pending.getResult()::join);
 			fixture.process.releaseCommandFlush();
 		}
 	}
@@ -88,10 +88,10 @@ class ToolingClientTest {
 		try (var fixture = new Fixture()) {
 			fixture.process.setFailCommandFlush(true);
 			var pending = fixture.client.request(ProcessOperations.CONSOLE, ConsoleCommandRequest.builder().target("one").text("first").build());
-			assertFalse(pending.submitted().join());
-			assertThrows(CompletionException.class, pending.result()::join);
+			assertFalse(pending.getSubmitted().join());
+			assertThrows(CompletionException.class, pending.getResult()::join);
 			fixture.reply(0, "{\"accepted\":true}");
-			assertTrue(pending.result().isCompletedExceptionally());
+			assertTrue(pending.getResult().isCompletedExceptionally());
 		}
 	}
 
@@ -104,10 +104,10 @@ class ToolingClientTest {
 				.build();
 		try (var fixture = new Fixture()) {
 			var exchange = fixture.client.request(operation, ConsoleCommandRequest.builder().target("one").text("list").build());
-			assertTrue(exchange.submitted().join());
+			assertTrue(exchange.getSubmitted().join());
 			assertEquals("fixture.lines", fixture.process.getRequests().getFirst().path("operation").asText());
 			fixture.reply(0, "[\"first\",\"second\"]");
-			assertEquals(List.of("first", "second"), exchange.result().join());
+			assertEquals(List.of("first", "second"), exchange.getResult().join());
 		}
 	}
 
