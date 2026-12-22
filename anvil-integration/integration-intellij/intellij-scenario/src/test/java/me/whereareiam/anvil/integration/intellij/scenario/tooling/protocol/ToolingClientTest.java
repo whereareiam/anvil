@@ -17,6 +17,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -75,9 +76,7 @@ class ToolingClientTest {
 		try (var fixture = new Fixture(task -> CompletableFuture.runAsync(task))) {
 			fixture.process.holdCommandFlush();
 			var pending = fixture.client.request(ProcessOperations.CONSOLE, command("one", "first"));
-			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-			while (!fixture.process.isCommandFlushWaiting() && System.nanoTime() < deadline) Thread.sleep(5);
-			assertTrue(fixture.process.isCommandFlushWaiting());
+			await().until(fixture.process::isCommandFlushWaiting);
 
 			CompletableFuture.runAsync(() -> fixture.client.close(new CancellationException("closed")))
 					.get(5, TimeUnit.SECONDS);

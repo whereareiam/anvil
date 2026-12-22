@@ -184,7 +184,7 @@ the ZIP workflow.
 Validate UI changes against the current IDE as well as the compilation baseline:
 
 ```shell
-./gradlew :anvil-integration:integration-intellij:intellij-scenario:testCurrentIde --tests '*SectionTabsPlatformTest' -Panvil.intellijVerificationPath=/absolute/path/to/idea
+./gradlew :anvil-integration:integration-intellij:intellij-scenario:testCurrentIde --tests '*SectionTabsTest' -Panvil.intellijVerificationPath=/absolute/path/to/idea
 ```
 
 This separate test task keeps baseline compilation intact while using the selected IDE's runtime,

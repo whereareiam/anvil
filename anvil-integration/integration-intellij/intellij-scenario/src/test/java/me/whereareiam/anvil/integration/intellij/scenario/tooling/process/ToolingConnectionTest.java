@@ -20,6 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,9 +74,7 @@ class ToolingConnectionTest {
 				throw new CompletionException(failure);
 			}
 		});
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-		while (!child.isCommandFlushWaiting() && System.nanoTime() < deadline) Thread.sleep(5);
-		assertTrue(child.isCommandFlushWaiting());
+		await().until(child::isCommandFlushWaiting);
 
 		connection.stop();
 

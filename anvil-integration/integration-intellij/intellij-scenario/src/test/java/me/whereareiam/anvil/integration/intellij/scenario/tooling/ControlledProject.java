@@ -6,7 +6,6 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.testFramework.ExtensionTestUtil;
-import com.intellij.testFramework.PlatformTestUtil;
 import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
@@ -27,9 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -107,18 +104,6 @@ public final class ControlledProject implements BuildIntegration {
 		return runners.getLast().getRequests().stream()
 				.filter(request -> request.path("operation").asText().equals("start"))
 				.toList();
-	}
-
-	/**
-	 * Dispatches IDE events until the condition holds, failing after five seconds.
-	 */
-	public static void await(@NotNull BooleanSupplier condition) throws InterruptedException {
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-		while (!condition.getAsBoolean() && System.nanoTime() < deadline) {
-			PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
-			Thread.sleep(5);
-		}
-		if (!condition.getAsBoolean()) throw new AssertionError("The awaited condition was not reached");
 	}
 
 	private @NotNull Process start(@NotNull ProcessBuilder builder) {

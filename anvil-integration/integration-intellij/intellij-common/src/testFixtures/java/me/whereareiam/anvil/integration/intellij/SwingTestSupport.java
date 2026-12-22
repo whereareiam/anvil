@@ -14,10 +14,11 @@ import com.intellij.openapi.actionSystem.Separator;
 import com.intellij.openapi.editor.colors.EditorColorsManager;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.IconLoader;
+import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.ui.JBColor;
-import com.intellij.util.ui.UIUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.awaitility.Awaitility;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -25,9 +26,9 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
@@ -125,13 +126,19 @@ public final class SwingTestSupport {
 
 	private record ActionState(AnAction action, AnActionEvent event) {}
 
-	public static void await(BooleanSupplier condition) throws Exception {
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-		while (!condition.getAsBoolean() && System.nanoTime() < deadline) {
-			UIUtil.dispatchAllInvocationEvents();
-			Thread.sleep(5);
-		}
-		assertTrue(condition.getAsBoolean(), "Timed out waiting for the Anvil view");
+	/**
+	 * Dispatches the IDE's events until the condition holds, failing after five seconds.
+	 */
+	public static void await(BooleanSupplier condition) {
+		Awaitility.await()
+				.pollInSameThread()
+				.pollDelay(Duration.ZERO)
+				.pollInterval(Duration.ofMillis(5))
+				.atMost(Duration.ofSeconds(5))
+				.until(() -> {
+					PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+					return condition.getAsBoolean();
+				});
 	}
 
 	public static <T extends Component> T find(Container root, Class<T> type) {
