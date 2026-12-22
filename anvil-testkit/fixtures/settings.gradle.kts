@@ -3,12 +3,14 @@ import java.util.Properties
 pluginManagement {
     includeBuild("../../build-logic")
 
-    // The Gradle Plugin Portal serves every plugin; the registry serves only Anvil's and the toolkit's.
+    // Anvil's and the toolkit's plugins come only from the registry; the Gradle Plugin Portal, which passes every plugin
+    // it lacks on to Maven Central, serves the others.
     repositories {
-        gradlePluginPortal()
-        maven("https://registry.whereareiam.me/maven/packages") {
-            content { includeGroupAndSubgroups("me.whereareiam") }
+        exclusiveContent {
+            forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+            filter { includeGroupAndSubgroups("me.whereareiam") }
         }
+        gradlePluginPortal()
     }
 }
 
@@ -32,16 +34,14 @@ val anvilVersion = providers.gradleProperty("anvilVersion").orElse(repositoryVer
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 
-    // Maven Central is the one repository asked for every group; every other repository serves only its own groups,
-    // so an outage of one fails only the modules it serves.
+    // Anvil and the toolkit come only from the local repository and the registry. Maven Central is the one repository
+    // asked for every other group; the rest serve only their own groups, so an outage of one fails only those modules.
     repositories {
-        mavenLocal {
-            content { includeGroupAndSubgroups("me.whereareiam") }
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
         }
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages") {
-            content { includeGroupAndSubgroups("me.whereareiam") }
-        }
         // The Paper API and the Mojang libraries it depends on, such as brigadier, which Maven Central lacks.
         maven("https://repo.papermc.io/repository/maven-public/") {
             content {

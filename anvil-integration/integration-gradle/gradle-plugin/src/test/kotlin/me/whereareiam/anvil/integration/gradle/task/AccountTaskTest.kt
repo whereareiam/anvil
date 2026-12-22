@@ -38,9 +38,11 @@ class AccountTaskTest {
         write("build.gradle.kts", """
             plugins { id("me.whereareiam.anvil") }
             repositories {
-                maven { url = uri("$repository") }
+                exclusiveContent {
+                    forRepositories(maven { url = uri("$repository") }, maven("https://registry.whereareiam.me/maven/packages"))
+                    filter { includeGroupAndSubgroups("me.whereareiam") }
+                }
                 mavenCentral()
-                maven("https://registry.whereareiam.me/maven/packages")
                 maven("https://repo.opencollab.dev/main/")
                 maven("https://repo.opencollab.dev/maven-snapshots/")
             }

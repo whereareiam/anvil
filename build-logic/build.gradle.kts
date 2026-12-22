@@ -23,10 +23,12 @@ kotlin {
 }
 
 repositories {
-	mavenLocal()
+	exclusiveContent {
+		forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+		filter { includeGroupAndSubgroups("me.whereareiam") }
+	}
 	gradlePluginPortal()
 	mavenCentral()
-	maven("https://registry.whereareiam.me/maven/packages")
 }
 
 dependencies {

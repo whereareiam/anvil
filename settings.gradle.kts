@@ -6,15 +6,14 @@ pluginManagement {
     }
     includeBuild("build-logic")
 
-    // The Gradle Plugin Portal serves every plugin; the others serve only Anvil's and the toolkit's.
+    // Anvil's and the toolkit's plugins come only from the local repository and the registry; the Gradle Plugin Portal,
+    // which passes every plugin it lacks on to Maven Central, serves the others.
     repositories {
-        mavenLocal {
-            content { includeGroupAndSubgroups("me.whereareiam") }
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
         }
         gradlePluginPortal()
-        maven("https://registry.whereareiam.me/maven/packages") {
-            content { includeGroupAndSubgroups("me.whereareiam") }
-        }
     }
 
     plugins {
@@ -72,9 +71,9 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
     // Gradle asks every repository whose content admits a module for it, in order, and fails the resolution when one
-    // of them fails. So Maven Central is the one repository asked for every group, ahead of the repositories that
-    // mirror some of its groups, and every other repository serves only its own groups: an outage of one fails only
-    // the modules it serves.
+    // of them fails. So Maven Central is the one repository asked for every group but Anvil's and the toolkit's, ahead
+    // of the repositories that mirror some of its groups, and every other repository serves only its own groups: an
+    // outage of one fails only the modules it serves.
     repositories {
         // net.neoforged.moddev.repositories adds this one without a filter, although it mirrors Maven Central, and
         // filters the two Mojang repositories it adds itself.
@@ -85,10 +84,11 @@ dependencyResolutionManagement {
                 includeGroup("net.minecraftforge")
             }
         }
-        // Anvil and toolkit builds published from a local checkout, such as the Anvil plugin a bootstrap build
-        // publishes.
-        mavenLocal {
-            content { includeGroupAndSubgroups("me.whereareiam") }
+        // Anvil and the toolkit come only from here: builds published from a local checkout, such as the Anvil plugin a
+        // bootstrap build publishes, and the registry's.
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
         }
         mavenCentral()
         // The IntelliJ Platform plugin's repositories: the IDEs from the installers, the platform's own modules, such
@@ -110,9 +110,6 @@ dependencyResolutionManagement {
                     includeGroup("com.google.protobuf")
                 }
             }
-        }
-        maven("https://registry.whereareiam.me/maven/packages") {
-            content { includeGroupAndSubgroups("me.whereareiam") }
         }
         maven("https://repo.papermc.io/repository/maven-public/") {
             content {

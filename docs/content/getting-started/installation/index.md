@@ -14,8 +14,11 @@ Add these blocks to `settings.gradle.kts`. Keep any repositories your applicatio
 ```kotlin
 pluginManagement {
 	repositories {
+		exclusiveContent {
+			forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+			filter { includeGroupAndSubgroups("me.whereareiam") }
+		}
 		gradlePluginPortal()
-		maven("https://registry.whereareiam.me/maven/packages")
 		maven("https://repo.opencollab.dev/main/")
 		maven("https://repo.opencollab.dev/maven-snapshots/")
 	}
@@ -23,17 +26,25 @@ pluginManagement {
 
 dependencyResolutionManagement {
 	repositories {
+		exclusiveContent {
+			forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+			filter { includeGroupAndSubgroups("me.whereareiam") }
+		}
 		mavenCentral()
-		maven("https://registry.whereareiam.me/maven/packages")
 		maven("https://repo.opencollab.dev/main/")
 		maven("https://repo.opencollab.dev/maven-snapshots/")
 	}
 }
 ```
 
+`exclusiveContent` makes the registry the only repository asked for Anvil. Without it, Gradle asks the
+repositories listed before the registry first, and when one of them fails, for example because Maven Central
+limits a CI runner's requests, it reports the Anvil plugin as not found without asking the registry.
+
 These examples use Anvil version `0.0.1`. Use one available Anvil version consistently across the
-framework, platform units, and capability units. For a locally published checkout, add `mavenLocal()`
-to both repository lists and use that checkout's publication version. See
+framework, platform units, and capability units. For a locally published checkout, replace
+`forRepository { maven(...) }` in both blocks with `forRepositories(mavenLocal(), maven(...))` and use
+that checkout's publication version. See
 [building and publication](../../contributing/publishing/index.md).
 
 ## Configure the build

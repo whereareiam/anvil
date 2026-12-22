@@ -1,15 +1,14 @@
 rootProject.name = "build-logic"
 
 pluginManagement {
-    // The Gradle Plugin Portal serves every plugin; the others serve only the toolkit's.
+    // The toolkit's plugins come only from the local repository and the registry; the Gradle Plugin Portal, which passes
+    // every plugin it lacks on to Maven Central, serves the others.
     repositories {
-        mavenLocal {
-            content { includeGroupAndSubgroups("me.whereareiam") }
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
         }
         gradlePluginPortal()
-        maven("https://registry.whereareiam.me/maven/packages") {
-            content { includeGroupAndSubgroups("me.whereareiam") }
-        }
     }
 }
 
