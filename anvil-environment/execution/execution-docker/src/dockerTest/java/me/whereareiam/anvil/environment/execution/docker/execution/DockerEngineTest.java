@@ -146,7 +146,7 @@ class DockerEngineTest {
 	 * A container can end between Anvil's look at it and its request, so Docker's refusal means the work is done.
 	 */
 	@Test
-	void anEndedContainerNeedsNoStopping() {
+	void anEndedContainerNeedsNoStopping() throws Exception {
 		try (var docker = new DockerEngine();
 		     DockerNetwork network = docker.createNetwork("anvil-test-" + UUID.randomUUID(), true)) {
 			Container container = docker.containers().createImage(ImageContainerConfiguration.builder()
@@ -158,7 +158,7 @@ class DockerEngineTest {
 					.build());
 			try {
 				container.start();
-				container.awaitExit();
+				container.awaitExit(Duration.ofSeconds(30));
 
 				assertDoesNotThrow(() -> container.stop(true));
 				assertDoesNotThrow(() -> container.stop(false));
