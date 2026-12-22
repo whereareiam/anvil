@@ -16,6 +16,9 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
+/**
+ * Runs one browser sign-in behind its dialog and shows the link, the output and how it ended.
+ */
 final class SignInController {
 	private static final Pattern OPEN_LINK = Pattern.compile("^Open (https?://\\S+)$");
 	private final @NotNull Project project;

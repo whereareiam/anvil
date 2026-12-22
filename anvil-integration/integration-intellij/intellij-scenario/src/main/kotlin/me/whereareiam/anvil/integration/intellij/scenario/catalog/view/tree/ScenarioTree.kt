@@ -26,7 +26,7 @@ class ScenarioTree : Tree() {
 	private val renderer = ScenarioTreeRenderer()
 
 	init {
-		model = content.model()
+		model = content.model
 		isRootVisible = false
 		// JTree declares protected fields with these names; assigning them would bypass the UI update.
 		setShowsRootHandles(true)
@@ -44,7 +44,7 @@ class ScenarioTree : Tree() {
 
 	fun setAutoExpand(expanded: Boolean) {
 		if (!expansion.setAutomatic(expanded)) return
-		expansion.restore(this, content.root(), ScenarioTreeModel::identity)
+		expansion.restore(this, content.root, ScenarioTreeModel::identity)
 	}
 
 	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, status: EnvironmentStatus?) {
@@ -57,7 +57,7 @@ class ScenarioTree : Tree() {
 		expansion.retain(scenarios.mapTo(HashSet(), ScenarioPresentation::identity))
 		content.rebuild(scenarios, search)
 		selectionPath = content.pathFor(selected) ?: firstScenarioPath()
-		expansion.restore(this, content.root(), ScenarioTreeModel::identity)
+		expansion.restore(this, content.root, ScenarioTreeModel::identity)
 	}
 
 	fun selectedScenario(): ScenarioDescriptor? = ScenarioTreeModel.scenario(selectedNode())
@@ -76,7 +76,7 @@ class ScenarioTree : Tree() {
 	private fun selectionId(): String? = selectedNode()?.let(ScenarioTreeModel::identity)
 
 	private fun firstScenarioPath(): TreePath? {
-		val root = content.root()
+		val root = content.root
 		if (root.childCount == 0) return null
 
 		return TreePath((root.getChildAt(0) as DefaultMutableTreeNode).path)

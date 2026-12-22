@@ -55,13 +55,13 @@ public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 
 			checkbox.setSelected(true);
 			assertTrue(page.isModified());
-			assertFalse(settings.values().isExpandScenarios());
+			assertFalse(settings.getValues().isExpandScenarios());
 			page.reset();
 			assertFalse(checkbox.isSelected());
 
 			checkbox.setSelected(true);
 			page.apply();
-			assertTrue(settings.values().isExpandScenarios());
+			assertTrue(settings.getValues().isExpandScenarios());
 			assertFalse(page.isModified());
 
 			page.disposeUIResources();
@@ -78,7 +78,7 @@ public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 	public void testAllControlsApplyTogetherAndInvalidRetentionAppliesNothing() throws Exception {
 		var page = new ScenarioSettingsPage();
 		List<ScenarioSettings.Values> changes = new ArrayList<>();
-		settings.subscribe(() -> changes.add(settings.values()), getTestRootDisposable());
+		settings.subscribe(() -> changes.add(settings.getValues()), getTestRootDisposable());
 		try {
 			JComponent form = page.createComponent();
 			page.reset();
@@ -90,12 +90,12 @@ public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 			retained.setText("-1");
 			assertThrows(ConfigurationException.class, page::apply);
 			assertTrue(changes.isEmpty());
-			assertEquals(ScenarioSettings.Values.builder().build(), settings.values());
+			assertEquals(ScenarioSettings.Values.builder().build(), settings.getValues());
 
 			retained.setValue(0);
 			page.apply();
 			assertEquals(1, changes.size());
-			var applied = settings.values();
+			var applied = settings.getValues();
 			assertEquals(ScenarioSettings.Section.PLAYERS, applied.getOpeningSection());
 			assertFalse(applied.isRevealConsoleOnFailure());
 			assertEquals(0, applied.getCompletedTabs());
@@ -130,7 +130,7 @@ public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 
 	public void testCancellingKeepsStoredSettingsAndNotifiesNobody() {
 		List<Boolean> changes = new ArrayList<>();
-		settings.subscribe(() -> changes.add(settings.values().isExpandScenarios()), getTestRootDisposable());
+		settings.subscribe(() -> changes.add(settings.getValues().isExpandScenarios()), getTestRootDisposable());
 		var page = new ScenarioSettingsPage();
 		try {
 			page.createComponent();
@@ -141,7 +141,7 @@ public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 			page.disposeUIResources();
 		}
 
-		assertFalse(settings.values().isExpandScenarios());
+		assertFalse(settings.getValues().isExpandScenarios());
 		assertTrue(changes.isEmpty());
 	}
 

@@ -8,6 +8,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Explains why a project sync failed, from the build's own messages where it reported any.
+ */
 final class SyncFailureBuilder {
 	private static final int MAX_PROBLEMS = 32;
 	private static final int MAX_DETAIL_LENGTH = 16_384;

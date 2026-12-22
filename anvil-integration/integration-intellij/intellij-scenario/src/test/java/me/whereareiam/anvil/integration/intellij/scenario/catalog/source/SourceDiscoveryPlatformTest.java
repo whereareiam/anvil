@@ -152,7 +152,7 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	public void testDisabledPreferenceKeepsInitialDiscoveryAndExplicitRefresh() throws Exception {
-		settings.update(settings.values().toBuilder().refreshAfterSync(false).build());
+		settings.update(settings.getValues().toBuilder().refreshAfterSync(false).build());
 		SourceDiscovery discovery = discovery();
 		awaitLoaded(1);
 		provider.imported(2, 1);
@@ -163,7 +163,7 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		assertEquals(2, getProject().getService(ScenarioCatalog.class).snapshot().getSource().getImportRevision());
 		provider.imported(3, 1);
 		applyLatestImport();
-		settings.update(settings.values().toBuilder().refreshAfterSync(true).build());
+		settings.update(settings.getValues().toBuilder().refreshAfterSync(true).build());
 		assertEquals(2, exports.size());
 		provider.imported(4, 1);
 		awaitLoaded(3);
@@ -176,12 +176,12 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession run = startRun();
 		provider.imported(2, 1);
 		applyLatestImport();
-		settings.update(settings.values().toBuilder().refreshAfterSync(false).build());
+		settings.update(settings.getValues().toBuilder().refreshAfterSync(false).build());
 		run.stop();
 		await(() -> !session.hasActiveSession());
 		applyLatestImport();
 		assertEquals(1, exports.size());
-		settings.update(settings.values().toBuilder().refreshAfterSync(true).build());
+		settings.update(settings.getValues().toBuilder().refreshAfterSync(true).build());
 		assertEquals(1, exports.size());
 	}
 

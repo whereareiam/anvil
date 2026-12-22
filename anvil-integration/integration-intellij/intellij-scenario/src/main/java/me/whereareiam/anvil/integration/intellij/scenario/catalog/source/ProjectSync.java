@@ -30,7 +30,7 @@ final class ProjectSync {
 	 * Reports whether the project can be synced now.
 	 */
 	boolean isPossible() {
-		SourceSnapshot snapshot = progress.snapshot();
+		SourceSnapshot snapshot = progress.getSnapshot();
 
 		return !progress.isClosed()
 				&& TrustedProjects.isProjectTrusted(project)
@@ -44,7 +44,7 @@ final class ProjectSync {
 	 * never imported and no sync was tried yet.
 	 */
 	boolean isDue() {
-		SourceSnapshot snapshot = progress.snapshot();
+		SourceSnapshot snapshot = progress.getSnapshot();
 		if (snapshot.getSyncFailure() != null || !isPossible()) return false;
 
 		return snapshot.getListing().getActiveSync() != null
@@ -77,14 +77,14 @@ final class ProjectSync {
 	 * Waits for the import the latest detection found running, unless a sync of its own reports the outcome.
 	 */
 	void observeImport() {
-		CompletableFuture<Void> operation = progress.snapshot().getListing().getActiveSync();
+		CompletableFuture<Void> operation = progress.getSnapshot().getListing().getActiveSync();
 		if (observed == operation) return;
 
 		observed = operation;
 		if (operation == null) return;
 
 		operation.whenComplete((ignored, failure) -> progress.onEventThread(() -> {
-			if (observed == operation && progress.snapshot().getState() != DiscoveryState.SYNCING) report(failure);
+			if (observed == operation && progress.getSnapshot().getState() != DiscoveryState.SYNCING) report(failure);
 		}));
 	}
 

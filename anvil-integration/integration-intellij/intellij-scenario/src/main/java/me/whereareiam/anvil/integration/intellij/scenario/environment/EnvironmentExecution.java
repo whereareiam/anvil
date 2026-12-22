@@ -109,7 +109,7 @@ final class EnvironmentExecution {
 	}
 
 	@NotNull ScenarioSource source() {
-		return launch.source();
+		return launch.getSource();
 	}
 
 	boolean isActive() {

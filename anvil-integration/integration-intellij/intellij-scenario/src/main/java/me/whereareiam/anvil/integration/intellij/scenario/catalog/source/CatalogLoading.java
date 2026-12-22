@@ -26,7 +26,7 @@ final class CatalogLoading {
 	private final @NotNull DiscoveryProgress progress;
 	private final @NotNull Set<String> attempted = new HashSet<>();
 	private final @NotNull ImportRefreshPolicy importRefresh = new ImportRefreshPolicy(
-			() -> ScenarioSettings.getInstance().values().isRefreshAfterSync());
+			() -> ScenarioSettings.getInstance().getValues().isRefreshAfterSync());
 	private boolean requested;
 
 	/**
@@ -58,7 +58,7 @@ final class CatalogLoading {
 	}
 
 	void preferencesChanged() {
-		importRefresh.preferencesChanged(progress.snapshot().getSelectedSource());
+		importRefresh.preferencesChanged(progress.getSnapshot().getSelectedSource());
 		loadWhenReady();
 	}
 
@@ -70,14 +70,14 @@ final class CatalogLoading {
 		if (loaded.getSource() != null && loaded.getState() == ScenarioCatalog.State.READY)
 			importRefresh.catalogLoaded(loaded.getSource());
 
-		importRefresh.detected(progress.snapshot().getSelectedSource());
+		importRefresh.detected(progress.getSnapshot().getSelectedSource());
 	}
 
 	/**
 	 * Loads the selected source unless that was tried before or its scenarios are already shown.
 	 */
 	void loadUnseen() {
-		ScenarioSource selected = progress.snapshot().getSelectedSource();
+		ScenarioSource selected = progress.getSnapshot().getSelectedSource();
 		if (selected != null && !attempted.contains(selected.getId()) && !catalog().snapshot().isReadyFor(selected)) request();
 
 		loadWhenReady();
@@ -87,7 +87,7 @@ final class CatalogLoading {
 	 * Loads what was requested or is due after an import, once the project is free for it.
 	 */
 	void loadWhenReady() {
-		ScenarioSource selected = progress.snapshot().getSelectedSource();
+		ScenarioSource selected = progress.getSnapshot().getSelectedSource();
 		if (selected == null || !ready()) return;
 		if (!requested && !importRefresh.refreshDue(selected)) return;
 
@@ -106,7 +106,7 @@ final class CatalogLoading {
 	}
 
 	private boolean ready() {
-		SourceSnapshot snapshot = progress.snapshot();
+		SourceSnapshot snapshot = progress.getSnapshot();
 
 		return !progress.isClosed()
 				&& snapshot.getState() == DiscoveryState.IDLE

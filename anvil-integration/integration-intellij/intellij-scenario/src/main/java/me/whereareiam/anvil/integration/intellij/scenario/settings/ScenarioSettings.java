@@ -31,6 +31,11 @@ public final class ScenarioSettings implements PersistentStateComponent<Scenario
 	private static final int DEFAULT_COMPLETED_TABS = 5;
 
 	private final ChangeListeners listeners = new ChangeListeners();
+
+	/**
+	 * Returns the current settings.
+	 */
+	@Getter
 	private volatile @NotNull Values values = Values.builder().build();
 
 	/**
@@ -38,13 +43,6 @@ public final class ScenarioSettings implements PersistentStateComponent<Scenario
 	 */
 	public static @NotNull ScenarioSettings getInstance() {
 		return ApplicationManager.getApplication().getService(ScenarioSettings.class);
-	}
-
-	/**
-	 * Returns the current settings.
-	 */
-	public @NotNull Values values() {
-		return values;
 	}
 
 	/**

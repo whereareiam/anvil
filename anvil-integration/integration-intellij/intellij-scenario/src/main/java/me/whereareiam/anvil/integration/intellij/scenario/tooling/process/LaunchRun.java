@@ -2,6 +2,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling.process;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.account.AccountStaging;
 import me.whereareiam.anvil.integration.intellij.account.StagedAccounts;
@@ -34,6 +35,11 @@ public final class LaunchRun implements AutoCloseable {
 	private volatile @Nullable Manifest manifest;
 	private volatile @Nullable StagedAccounts accounts;
 	private volatile @Nullable Process runner;
+
+	/**
+	 * Returns the runner's exit code, or zero while it has not exited.
+	 */
+	@Getter
 	private volatile int exitCode;
 
 	/**
@@ -99,13 +105,6 @@ public final class LaunchRun implements AutoCloseable {
 	 */
 	public boolean isStarted() {
 		return runner != null;
-	}
-
-	/**
-	 * Returns the runner's exit code, or zero while it has not exited.
-	 */
-	public int exitCode() {
-		return exitCode;
 	}
 
 	@Override

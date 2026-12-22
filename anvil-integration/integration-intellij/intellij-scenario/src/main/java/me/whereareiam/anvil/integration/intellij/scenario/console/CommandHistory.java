@@ -109,7 +109,7 @@ public final class CommandHistory implements PersistentStateComponent<CommandHis
 	}
 
 	private boolean persisted() {
-		return ScenarioSettings.getInstance().values().getCommandHistory() == ScenarioSettings.History.PROJECT;
+		return ScenarioSettings.getInstance().getValues().getCommandHistory() == ScenarioSettings.History.PROJECT;
 	}
 
 	private void loadPending() {

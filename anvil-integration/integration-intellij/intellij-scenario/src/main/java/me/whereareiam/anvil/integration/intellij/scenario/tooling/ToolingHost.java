@@ -4,6 +4,7 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
@@ -21,6 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * has released its processes and files.
  */
 @Service(Service.Level.PROJECT)
+@RequiredArgsConstructor
 public final class ToolingHost implements Disposable {
 	private final @NotNull Project project;
 	private final @NotNull ToolingConnection.Starter starter;
@@ -31,11 +33,6 @@ public final class ToolingHost implements Disposable {
 
 	public ToolingHost(@NotNull Project project) {
 		this(project, ProcessBuilder::start);
-	}
-
-	public ToolingHost(@NotNull Project project, @NotNull ToolingConnection.Starter starter) {
-		this.project = project;
-		this.starter = starter;
 	}
 
 	/**
@@ -90,7 +87,7 @@ public final class ToolingHost implements Disposable {
 	}
 
 	private static boolean reusable(@NotNull ToolingLaunch launch, @NotNull ScenarioSource source) {
-		return !launch.isFinished() && !launch.isStopping() && launch.source().getId().equals(source.getId());
+		return !launch.isFinished() && !launch.isStopping() && launch.getSource().getId().equals(source.getId());
 	}
 
 	private ToolingLaunch replace(ScenarioSource source, Purpose purpose) {

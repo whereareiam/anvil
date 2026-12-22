@@ -3,6 +3,7 @@ package me.whereareiam.anvil.integration.intellij.account.settings;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +19,7 @@ import javax.swing.JComponent;
  * The form owns layout and editable text; this page resolves paths, validates them, and stores them in
  * {@link AccountSettings} and the project's {@link AccountLibrary}. Changing a directory never moves files.
  */
+@RequiredArgsConstructor
 public final class AccountSettingsPage implements SearchableConfigurable {
 	/**
 	 * Settings page identifier, for opening the page from other screens.
@@ -26,10 +28,6 @@ public final class AccountSettingsPage implements SearchableConfigurable {
 
 	private final @NotNull Project project;
 	private @Nullable AccountSettingsForm form;
-
-	public AccountSettingsPage(@NotNull Project project) {
-		this.project = project;
-	}
 
 	@Override
 	public @NotNull String getId() {

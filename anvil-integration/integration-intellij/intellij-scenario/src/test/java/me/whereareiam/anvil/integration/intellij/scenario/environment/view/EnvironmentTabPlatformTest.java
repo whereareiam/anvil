@@ -87,14 +87,14 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		assertEquals("Players", remembered.tabs().getTitleAt(remembered.tabs().getSelectedIndex()));
 		for (ScenarioSettings.Section section :
 				List.of(ScenarioSettings.Section.ENVIRONMENT, ScenarioSettings.Section.CONSOLE, ScenarioSettings.Section.PLAYERS)) {
-			ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().openingSection(section).build());
+			ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder().openingSection(section).build());
 			EnvironmentTab explicit = panel(createRun());
 			assertEquals(
 					section.toString(), explicit.tabs().getTitleAt(explicit.tabs().getSelectedIndex()));
 		}
 		assertEquals(
 				ScenarioSettings.Section.PLAYERS, getProject().getService(SectionMemory.class).getLastSection());
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder()
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().getValues().toBuilder()
 				.openingSection(ScenarioSettings.Section.LAST_USED)
 				.build());
 		EnvironmentTab restored = panel(createRun());

@@ -49,7 +49,7 @@ public final class ScenarioSettingsPage implements SearchableConfigurable {
 
 	@Override
 	public void reset() {
-		if (form != null) form.reset(ScenarioSettings.getInstance().values());
+		if (form != null) form.reset(ScenarioSettings.getInstance().getValues());
 	}
 
 	@Override

@@ -174,7 +174,7 @@ public final class ToolWindowController implements Disposable {
 
 	private void failed(@NotNull SessionTab entry) {
 		boolean inView = window.isVisible() && contents.getSelectedContent() == entry.content;
-		if (ScenarioSettings.getInstance().values().isRevealConsoleOnFailure()) {
+		if (ScenarioSettings.getInstance().getValues().isRevealConsoleOnFailure()) {
 			entry.panel.revealConsole();
 			contents.setSelectedContent(entry.content, false);
 			if (!window.isVisible()) window.show(null);
@@ -193,7 +193,7 @@ public final class ToolWindowController implements Disposable {
 	private void pruneCompletedTabs() {
 		if (disposed || contents.isDisposed()) return;
 
-		int limit = ScenarioSettings.getInstance().values().getCompletedTabs();
+		int limit = ScenarioSettings.getInstance().getValues().getCompletedTabs();
 		if (limit == 0) return;
 
 		List<SessionTab> successful = tabs.values().stream().filter(ToolWindowController::completedSuccessfully).toList();
