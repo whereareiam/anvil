@@ -1,13 +1,17 @@
 package me.whereareiam.anvil.integration.intellij.account.storage;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import me.whereareiam.anvil.integration.intellij.account.AccountSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AccountDirectoryRepositoryTest {
 	@TempDir Path directory;
@@ -27,7 +31,7 @@ class AccountDirectoryRepositoryTest {
 		Path exported = directory.resolve("export.json");
 		repository.exportAccount(selected, exported);
 		assertEquals(Files.readString(global.resolve("shared.json")), Files.readString(exported));
-		assertThrows(java.io.IOException.class, () -> repository.removeAccount(selected));
+		assertThrows(IOException.class, () -> repository.removeAccount(selected));
 		assertTrue(Files.exists(global.resolve("shared.json")));
 	}
 

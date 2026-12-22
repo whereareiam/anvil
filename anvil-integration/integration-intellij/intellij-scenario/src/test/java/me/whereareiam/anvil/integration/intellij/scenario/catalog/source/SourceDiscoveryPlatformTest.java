@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 
-import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
@@ -9,22 +8,13 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Consumer;
-
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
@@ -35,6 +25,18 @@ import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 	private ScenarioSettings settings;
@@ -281,9 +283,9 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		for (Runnable command : commands) {
 			var result = CompletableFuture.runAsync(command);
 			try {
-				result.get(5, java.util.concurrent.TimeUnit.SECONDS);
+				result.get(5, TimeUnit.SECONDS);
 				fail("Discovery commands must reject background callers");
-			} catch (java.util.concurrent.ExecutionException failure) {
+			} catch (ExecutionException failure) {
 				assertInstanceOf(failure.getCause(), IllegalStateException.class);
 				assertEquals("Scenario discovery commands must run on the IDE event thread.", failure.getCause().getMessage());
 			}
@@ -297,7 +299,7 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		awaitLoaded(1);
 		var expected = discovery.snapshot();
 		var observed = CompletableFuture.supplyAsync(discovery::snapshot)
-				.get(5, java.util.concurrent.TimeUnit.SECONDS);
+				.get(5, TimeUnit.SECONDS);
 
 		assertSame(expected, observed);
 		assertEquals(DiscoveryState.IDLE, observed.getState());
@@ -360,8 +362,8 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		assertEquals(2, getProject().getService(ScenarioCatalog.class).snapshot().getSource().getImportRevision());
 	}
 
-	private void await(java.util.function.BooleanSupplier condition) throws Exception {
-		long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+	private void await(BooleanSupplier condition) throws Exception {
+		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
 		while (!condition.getAsBoolean() && System.nanoTime() < deadline) {
 			com.intellij.testFramework.PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
 			Thread.sleep(5);

@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.integration.intellij.account;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.io.IOException;
 import java.nio.file.Path;
-
-import org.jetbrains.annotations.NotNull;
 
 /**
  * A temporary copy of a project's accounts, created by {@link AccountStaging#stage()}.

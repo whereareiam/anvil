@@ -4,6 +4,8 @@ import com.intellij.ide.ui.laf.UiThemeProviderListManager;
 import com.intellij.openapi.application.ApplicationInfo;
 import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.util.ui.JBUI;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -18,9 +20,6 @@ import java.util.List;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 
 public class SectionTabsPlatformTest extends ScenarioPlatformTestCase {
 	@Override

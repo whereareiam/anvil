@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.integration.intellij.source;
 
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 /**
  * Resolves persisted project selections without depending on IntelliJ or a build integration.

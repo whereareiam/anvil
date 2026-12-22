@@ -10,16 +10,6 @@ import com.intellij.testFramework.fixtures.TempDirTestFixture;
 import com.intellij.testFramework.fixtures.impl.TempDirTestFixtureImpl;
 import com.intellij.ui.components.labels.LinkLabel;
 import com.intellij.util.ui.UIUtil;
-
-import java.awt.Component;
-import java.awt.Container;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.JComponent;
-import javax.swing.JTextArea;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.TreePath;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
@@ -38,6 +28,16 @@ import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessState;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import javax.swing.JComponent;
+import javax.swing.JTextArea;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
 
 public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 	private ControlledProject project;
@@ -158,8 +158,8 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		var process = (AnvilRunConfiguration) manager.getSelectedConfiguration().getConfiguration();
 		assertNotSame(whole, process);
 		assertEquals("paper", process.getProcessId());
-		assertNull("Saving never replaces the catalog with a message", ((java.awt.BorderLayout) panel.getLayout())
-				.getLayoutComponent(java.awt.BorderLayout.SOUTH));
+		assertNull("Saving never replaces the catalog with a message", ((BorderLayout) panel.getLayout())
+				.getLayoutComponent(BorderLayout.SOUTH));
 	}
 
 	public void testExecutionOverlayIsScopedToTheSelectedSourceAndClearsAfterCompletion() throws Exception {

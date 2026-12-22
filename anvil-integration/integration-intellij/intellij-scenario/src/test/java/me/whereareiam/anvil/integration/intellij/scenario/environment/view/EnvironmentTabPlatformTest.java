@@ -10,23 +10,12 @@ import com.intellij.openapi.actionSystem.ActionUiKind;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.IdeActions;
 import com.intellij.openapi.actionSystem.ex.ActionUtil;
+import com.intellij.openapi.components.State;
+import com.intellij.openapi.components.StoragePathMacros;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
-
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Insets;
-import java.awt.Rectangle;
-import java.util.List;
-import javax.swing.JComponent;
-import javax.swing.JList;
-import javax.swing.JTextArea;
-import javax.swing.JTree;
-import javax.swing.SwingUtilities;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
@@ -40,9 +29,10 @@ import me.whereareiam.anvil.integration.intellij.scenario.window.component.detai
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusBadge;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.binding.*;
-import me.whereareiam.anvil.tooling.api.model.action.definition.*;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.*;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionAvailability;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
+import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationValue;
@@ -50,6 +40,19 @@ import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.type.ProcessState;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Insets;
+import java.awt.Rectangle;
+import java.util.List;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JList;
+import javax.swing.JTextArea;
+import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 
 public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 	private ScenarioSettings.Options savedSettings;
@@ -122,9 +125,9 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		restored.loadState(state.getState());
 		assertEquals(ScenarioSettings.Section.CONSOLE, restored.getLastSection());
 		assertEquals(
-				com.intellij.openapi.components.StoragePathMacros.WORKSPACE_FILE,
+				StoragePathMacros.WORKSPACE_FILE,
 				SectionMemory.class
-						.getAnnotation(com.intellij.openapi.components.State.class)
+						.getAnnotation(State.class)
 						.storages()[0]
 						.value());
 	}
@@ -145,7 +148,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 				((ActionDescriptor)
 								SwingTestSupport.find(
 												SwingTestSupport.find(panel, PlayersPanel.class),
-												javax.swing.JComboBox.class)
+												JComboBox.class)
 										.getSelectedItem())
 						.definition()
 						.displayName());
@@ -155,7 +158,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSession run = createRun();
 		EnvironmentTab panel = panel(run);
 		var details = SwingTestSupport.find(panel, DefinitionDetailsPanel.class);
-		var text = SwingTestSupport.find(details, javax.swing.JTextArea.class);
+		var text = SwingTestSupport.find(details, JTextArea.class);
 		text.select(0, Math.min(4, text.getText().length()));
 		String selected = text.getSelectedText();
 
@@ -174,7 +177,7 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 												.build()))
 						.build());
 		UIUtil.dispatchAllInvocationEvents();
-		assertSame(text, SwingTestSupport.find(details, javax.swing.JTextArea.class));
+		assertSame(text, SwingTestSupport.find(details, JTextArea.class));
 		assertEquals(selected, text.getSelectedText());
 	}
 

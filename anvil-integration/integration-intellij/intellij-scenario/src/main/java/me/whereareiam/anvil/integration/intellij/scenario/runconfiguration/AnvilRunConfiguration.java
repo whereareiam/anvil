@@ -11,7 +11,6 @@ import com.intellij.execution.configurations.RuntimeConfigurationError;
 import com.intellij.execution.runners.ExecutionEnvironment;
 import com.intellij.openapi.options.SettingsEditor;
 import com.intellij.openapi.project.Project;
-
 import lombok.Getter;
 import lombok.Setter;
 import me.whereareiam.anvil.integration.intellij.scenario.console.ConsolePresentation;

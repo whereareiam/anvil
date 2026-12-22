@@ -1,7 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario;
 
 import com.intellij.openapi.actionSystem.DataKey;
-
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;

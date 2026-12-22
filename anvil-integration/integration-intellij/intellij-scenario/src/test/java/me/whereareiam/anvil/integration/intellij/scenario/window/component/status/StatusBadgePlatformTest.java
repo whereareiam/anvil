@@ -1,17 +1,16 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.status;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.util.ui.JBUI;
-
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.type.ProcessState;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
+
+import java.util.List;
 
 public class StatusBadgePlatformTest extends ScenarioPlatformTestCase {
 	public void testBadgeRetainsAccessibleStatusAndCountsAlongsideColor() {

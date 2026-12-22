@@ -6,6 +6,8 @@ import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
+import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignIn;
+import org.jetbrains.annotations.NotNull;
 
 import java.awt.datatransfer.StringSelection;
 import java.net.URI;
@@ -13,9 +15,6 @@ import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
-
-import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignIn;
-import org.jetbrains.annotations.NotNull;
 
 final class SignInController {
 	private static final Pattern OPEN_LINK = Pattern.compile("^Open (https?://\\S+)$");

@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingClient;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * How far one launch has come: its state, which only advances, its first failure, and the results others wait for.

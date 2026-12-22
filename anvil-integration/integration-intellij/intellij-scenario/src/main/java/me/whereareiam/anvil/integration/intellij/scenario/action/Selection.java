@@ -2,7 +2,6 @@ package me.whereareiam.anvil.integration.intellij.scenario.action;
 
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.Project;
-
 import lombok.Value;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys;

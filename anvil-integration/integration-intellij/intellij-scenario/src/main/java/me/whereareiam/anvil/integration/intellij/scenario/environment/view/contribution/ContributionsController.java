@@ -1,20 +1,19 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
-
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import javax.swing.DefaultComboBoxModel;
-
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
 import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import javax.swing.DefaultComboBoxModel;
 
 /**
  * Filters contributed actions and observations for the selected runtime targets.

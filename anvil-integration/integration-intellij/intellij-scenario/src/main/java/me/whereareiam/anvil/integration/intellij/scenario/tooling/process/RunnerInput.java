@@ -1,5 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling.process;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -8,8 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
-
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Writes commands to a runner, and ends its input so it can stop gracefully.

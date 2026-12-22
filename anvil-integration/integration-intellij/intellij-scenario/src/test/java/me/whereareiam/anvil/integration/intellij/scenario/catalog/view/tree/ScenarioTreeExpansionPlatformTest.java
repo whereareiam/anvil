@@ -1,19 +1,13 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.ui.OnePixelSplitter;
-
-import java.util.List;
-import javax.swing.JTree;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.TreePath;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.OverviewPanel;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
@@ -21,6 +15,11 @@ import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessState;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
+
+import java.util.List;
+import javax.swing.JTree;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
 
 public class ScenarioTreeExpansionPlatformTest extends ScenarioPlatformTestCase {
 	@Override

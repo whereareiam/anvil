@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
-import java.awt.Component;
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
+
+import java.awt.Component;
+import java.util.List;
 
 public class ScenarioTreePlatformTest extends ScenarioPlatformTestCase {
 	public void testRowsAreLaidOutWithScenarioRenderer() throws Exception {

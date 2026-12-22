@@ -6,19 +6,18 @@ import com.intellij.openapi.project.Project;
 import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import java.io.IOException;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
-
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class ProjectBuildIntegrationsPlatformTest extends BasePlatformTestCase {
 	@Override

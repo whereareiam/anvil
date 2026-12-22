@@ -6,7 +6,6 @@ import com.intellij.execution.configurations.ConfigurationFactory;
 import com.intellij.openapi.util.Ref;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiElement;
-
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.editor.ScenarioDefinitions;

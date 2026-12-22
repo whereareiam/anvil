@@ -8,11 +8,10 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.util.ui.UIUtil;
 import com.intellij.util.xmlb.XmlSerializer;
-
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
+
+import java.util.List;
 
 public class CommandHistoryPlatformTest extends ScenarioPlatformTestCase {
 	private ScenarioSettings settings;

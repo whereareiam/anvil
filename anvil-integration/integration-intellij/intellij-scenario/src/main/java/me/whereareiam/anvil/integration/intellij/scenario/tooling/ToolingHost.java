@@ -4,15 +4,14 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
-
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Arbitrates reuse and replacement of the single tooling launch available to a project.

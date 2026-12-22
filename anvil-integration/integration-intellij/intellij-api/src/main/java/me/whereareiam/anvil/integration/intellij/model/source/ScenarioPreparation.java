@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.model.source;
 
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-
 import lombok.Builder;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Executable instructions that prepare a scenario source's caller-owned tooling manifest.

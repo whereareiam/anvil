@@ -1,21 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.ui.ColoredTreeCellRenderer;
 import com.intellij.ui.icons.IconWithToolTip;
-
-import java.awt.Component;
-import java.awt.image.BufferedImage;
-import java.util.Arrays;
-import java.util.List;
-import javax.swing.Icon;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.TreePath;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusIcon;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation;
@@ -25,6 +16,14 @@ import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessRole;
 import me.whereareiam.anvil.tooling.api.type.ProcessState;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
+
+import java.awt.Component;
+import java.awt.image.BufferedImage;
+import java.util.Arrays;
+import java.util.List;
+import javax.swing.Icon;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
 
 public class ScenarioTreeExecutionPlatformTest extends ScenarioPlatformTestCase {
 	@Override

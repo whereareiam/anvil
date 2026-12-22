@@ -1,14 +1,13 @@
 package me.whereareiam.anvil.integration.intellij.gradle.sync;
 
 import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImportListener;
-
-import java.util.function.Consumer;
-
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.plugins.gradle.settings.GradleSettings;
+
+import java.util.function.Consumer;
 
 /**
  * Publishes native import outcomes only for builds linked to the owning IDE project.

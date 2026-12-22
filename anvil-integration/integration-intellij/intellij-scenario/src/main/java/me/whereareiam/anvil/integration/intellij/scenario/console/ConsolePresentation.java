@@ -16,9 +16,6 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.util.concurrency.annotations.RequiresEdt;
-
-import java.io.OutputStream;
-
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +24,8 @@ import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogListener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.io.OutputStream;
 
 /**
  * Renders one session log in one native console for one view.

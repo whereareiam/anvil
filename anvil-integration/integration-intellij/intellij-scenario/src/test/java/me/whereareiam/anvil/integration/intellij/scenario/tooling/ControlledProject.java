@@ -7,19 +7,6 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.PlatformTestUtil;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.Function;
-
 import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
@@ -32,6 +19,19 @@ import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * A scenario source whose preparation and tooling runner run in-process, for tests that start real launches.
@@ -63,7 +63,7 @@ public final class ControlledProject implements BuildIntegration {
 	) throws IOException {
 		Path directory = Files.createTempDirectory("anvil-controlled-project-");
 		Disposer.register(owner, () -> FileUtil.delete(directory.toFile()));
-		List<ScenarioSource> sources = java.util.Arrays.stream(names).map(name -> ScenarioSource.builder()
+		List<ScenarioSource> sources = Arrays.stream(names).map(name -> ScenarioSource.builder()
 				.id("fixture:" + name)
 				.displayName(name)
 				.integrationId("fixture")

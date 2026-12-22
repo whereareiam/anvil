@@ -8,11 +8,6 @@ import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.intellij.openapi.components.StoragePathMacros;
 import com.intellij.openapi.project.Project;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,6 +16,10 @@ import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Accepted console commands and action inputs, shared by the environments of one IntelliJ project.

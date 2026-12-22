@@ -1,5 +1,10 @@
 package me.whereareiam.anvil.integration.intellij.account.storage;
 
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -17,11 +22,6 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-
-import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Reads and atomically updates pool declarations in one account directory.

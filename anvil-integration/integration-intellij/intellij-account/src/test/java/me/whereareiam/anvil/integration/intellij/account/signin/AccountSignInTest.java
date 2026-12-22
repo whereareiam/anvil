@@ -1,5 +1,11 @@
 package me.whereareiam.anvil.integration.intellij.account.signin;
 
+import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.source.ManifestToolingCommands;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,13 +19,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.source.ManifestToolingCommands;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AccountSignInTest {
 	@TempDir Path directory;

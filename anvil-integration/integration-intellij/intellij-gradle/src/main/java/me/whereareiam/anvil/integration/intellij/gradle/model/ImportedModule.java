@@ -1,13 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.gradle.model;
 
 import com.intellij.serialization.PropertyMapping;
-
-import java.io.Serial;
-import java.io.Serializable;
-
 import lombok.Builder;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.Serial;
+import java.io.Serializable;
 
 /**
  * Serializable snapshot of a module's native Gradle identity and Anvil preparation route.

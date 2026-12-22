@@ -24,6 +24,9 @@ import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.ui.SimpleListCellRenderer;
 import com.intellij.util.concurrency.AppExecutorUtil;
 import com.intellij.util.concurrency.annotations.RequiresEdt;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -31,10 +34,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
-
-import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Locates scenario-definition declarations through the project index and opens their source.

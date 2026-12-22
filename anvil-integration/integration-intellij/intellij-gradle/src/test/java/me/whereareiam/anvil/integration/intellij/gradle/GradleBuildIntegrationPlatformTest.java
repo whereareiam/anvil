@@ -2,14 +2,13 @@ package me.whereareiam.anvil.integration.intellij.gradle;
 
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import me.whereareiam.anvil.integration.intellij.gradle.resolver.ScenarioPreparationResolver;
 import org.jetbrains.plugins.gradle.settings.DistributionType;
 import org.jetbrains.plugins.gradle.settings.GradleProjectSettings;
 import org.jetbrains.plugins.gradle.settings.GradleSettings;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class GradleBuildIntegrationPlatformTest extends BasePlatformTestCase {
 	public void testPreparationUsesTheLinkedBuildsLocalDistributionAndOfflineMode() throws Exception {

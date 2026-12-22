@@ -7,9 +7,6 @@ import com.intellij.openapi.components.PersistentStateComponent;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
-
-import java.util.Objects;
-
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -19,6 +16,8 @@ import lombok.Value;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 /**
  * Personal IDE behaviour of the scenario feature, persisted per user and independent of scenario runtime options.

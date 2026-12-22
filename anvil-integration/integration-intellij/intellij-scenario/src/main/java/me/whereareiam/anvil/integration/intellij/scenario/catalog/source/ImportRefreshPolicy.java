@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.BooleanSupplier;
-
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /**
  * Decides when a successful project import reloads the selected source's scenarios.

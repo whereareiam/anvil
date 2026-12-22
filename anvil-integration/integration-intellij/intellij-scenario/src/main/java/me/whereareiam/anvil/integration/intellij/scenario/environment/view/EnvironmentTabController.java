@@ -1,15 +1,14 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
-
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 /**
  * Owns an environment tab's session subscription, its remembered section, and disposal of the session.

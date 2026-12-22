@@ -3,6 +3,11 @@ package me.whereareiam.anvil.integration.intellij.scenario.window.component.stat
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.icons.IconWithToolTip;
 import com.intellij.util.ui.JBUI;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
+import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
+import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowPanel;
+import me.whereareiam.anvil.tooling.api.type.ProcessRole;
 
 import java.awt.GridLayout;
 import java.awt.image.BufferedImage;
@@ -11,12 +16,6 @@ import javax.swing.Icon;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
-import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowPanel;
-import me.whereareiam.anvil.tooling.api.type.ProcessRole;
 
 public class StatusIconPlatformTest extends ScenarioPlatformTestCase {
 	@Override

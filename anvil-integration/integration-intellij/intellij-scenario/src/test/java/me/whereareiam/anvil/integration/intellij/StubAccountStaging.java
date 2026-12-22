@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.integration.intellij;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import me.whereareiam.anvil.integration.intellij.account.AccountStaging;
 import me.whereareiam.anvil.integration.intellij.account.StagedAccounts;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Stages an empty account directory, standing in for the account feature in scenario tests.

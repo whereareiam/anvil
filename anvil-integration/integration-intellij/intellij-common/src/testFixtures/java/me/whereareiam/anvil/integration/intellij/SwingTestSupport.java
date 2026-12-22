@@ -16,6 +16,8 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.IconLoader;
 import com.intellij.ui.JBColor;
 import com.intellij.util.ui.UIUtil;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -34,9 +36,6 @@ import javax.swing.JLabel;
 import javax.swing.JRootPane;
 import javax.swing.UIManager;
 import javax.swing.text.JTextComponent;
-
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

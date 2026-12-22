@@ -1,10 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.io.IOException;
-import java.util.List;
-
 import me.whereareiam.anvil.tooling.api.ScenarioOperations;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
@@ -12,7 +8,14 @@ import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioLaunchRequest;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ToolingMessageCodecTest {
 	private final ToolingMessageCodec codec = new ToolingMessageCodec();

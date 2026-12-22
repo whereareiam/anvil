@@ -12,18 +12,6 @@ import com.intellij.testFramework.fixtures.TempDirTestFixture;
 import com.intellij.testFramework.fixtures.impl.TempDirTestFixtureImpl;
 import com.intellij.ui.TextFieldWithHistory;
 import com.intellij.util.ui.UIUtil;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
-import javax.swing.JComboBox;
-import javax.swing.JPasswordField;
-
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
@@ -46,9 +34,12 @@ import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus
 import me.whereareiam.anvil.tooling.api.ToolingJson;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.binding.*;
-import me.whereareiam.anvil.tooling.api.model.action.definition.*;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.*;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionAvailability;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
+import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
+import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessState;
@@ -56,6 +47,17 @@ import me.whereareiam.anvil.tooling.api.type.SessionState;
 import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
 import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import javax.swing.JComboBox;
+import javax.swing.JPasswordField;
 
 public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 	private final List<ControlledToolingProcess> processes = new CopyOnWriteArrayList<>();

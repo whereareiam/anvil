@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.integration.intellij.account;
 
-import java.io.IOException;
-
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
 
 /**
  * Supplies the accounts a scenario run may use as a private directory that the run owns.

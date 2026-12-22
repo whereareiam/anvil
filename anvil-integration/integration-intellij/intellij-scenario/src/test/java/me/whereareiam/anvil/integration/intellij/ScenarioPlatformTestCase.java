@@ -2,16 +2,11 @@ package me.whereareiam.anvil.integration.intellij;
 
 import com.intellij.execution.impl.RunManagerImpl;
 import com.intellij.ide.impl.HeadlessDataManager;
+import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import java.util.Map;
-import java.util.WeakHashMap;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.SourceDiscovery;
 import me.whereareiam.anvil.integration.intellij.scenario.console.CommandHistory;
@@ -21,11 +16,16 @@ import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogListener;
 import me.whereareiam.anvil.integration.intellij.scenario.runconfiguration.RunConfigurationService;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
-import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Gives each test fresh scenario services over the module's real descriptor, which the test plugin loads.
@@ -82,7 +82,7 @@ public abstract class ScenarioPlatformTestCase extends BasePlatformTestCase {
 		private final CompletableFuture<Integer> completed = new CompletableFuture<>();
 		private int clearCount;
 
-		private RecordingLog(SessionLog log, com.intellij.openapi.Disposable owner) {
+		private RecordingLog(SessionLog log, Disposable owner) {
 			log.subscribe(this, owner);
 			clearCount = 0;
 		}

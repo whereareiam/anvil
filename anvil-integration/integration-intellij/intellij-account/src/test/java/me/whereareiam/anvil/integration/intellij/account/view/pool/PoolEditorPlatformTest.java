@@ -1,18 +1,18 @@
 package me.whereareiam.anvil.integration.intellij.account.view.pool;
 
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.ui.components.JBTextField;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-
 import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import me.whereareiam.anvil.integration.intellij.account.AccountSource;
 import me.whereareiam.anvil.integration.intellij.account.AvailableAccount;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 public class PoolEditorPlatformTest extends AccountPlatformTestCase {
 	public void testMembershipSelectionAndRenameAreCommittedOnlyOnSave() throws Exception {
@@ -47,7 +47,7 @@ public class PoolEditorPlatformTest extends AccountPlatformTestCase {
 			assertFalse(library.catalog().getPools().containsKey("Unsaved"));
 		} finally {
 			library.loadState(previous);
-			com.intellij.openapi.util.io.FileUtil.delete(directory.toFile());
+			FileUtil.delete(directory.toFile());
 		}
 	}
 }

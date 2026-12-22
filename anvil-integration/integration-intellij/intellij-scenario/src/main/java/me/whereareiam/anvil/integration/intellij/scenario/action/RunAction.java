@@ -1,14 +1,13 @@
 package me.whereareiam.anvil.integration.intellij.scenario.action;
 
-import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.DumbAwareAction;
-
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioNotifications;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.SourceDiscovery;
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.window.ToolWindowController;

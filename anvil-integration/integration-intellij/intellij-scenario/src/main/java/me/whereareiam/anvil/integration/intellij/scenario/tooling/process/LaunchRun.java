@@ -2,13 +2,6 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling.process;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.function.Consumer;
-
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.account.AccountStaging;
 import me.whereareiam.anvil.integration.intellij.account.StagedAccounts;
@@ -19,6 +12,12 @@ import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.source.ToolingCommands;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Prepares a source and runs its tooling runtime, owning the manifest and the staged accounts they need.

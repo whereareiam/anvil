@@ -2,7 +2,6 @@ package me.whereareiam.anvil.integration.intellij.gradle.sync;
 
 import com.intellij.build.events.MessageEvent;
 import com.intellij.build.events.impl.MessageEventImpl;
-
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

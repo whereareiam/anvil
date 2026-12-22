@@ -4,6 +4,8 @@ import com.intellij.execution.RunManager;
 import com.intellij.execution.process.ProcessAdapter;
 import com.intellij.execution.process.ProcessEvent;
 import com.intellij.execution.process.ProcessHandler;
+import com.intellij.notification.Notification;
+import com.intellij.notification.Notifications;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.TestDialog;
@@ -15,15 +17,6 @@ import com.intellij.ui.content.Content;
 import com.intellij.ui.content.ContentFactory;
 import com.intellij.ui.content.ContentManager;
 import com.intellij.util.ui.UIUtil;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
@@ -43,6 +36,15 @@ import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 	private EnvironmentLifecycle sessions;
@@ -205,11 +207,11 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 
 	public void testAFailureOutOfViewIsReportedWithALinkToItsConsole() {
 		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().revealConsoleOnFailure(false).build());
-		var notifications = new java.util.concurrent.CopyOnWriteArrayList<com.intellij.notification.Notification>();
-		getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(com.intellij.notification.Notifications.TOPIC,
-				new com.intellij.notification.Notifications() {
+		var notifications = new CopyOnWriteArrayList<Notification>();
+		getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(Notifications.TOPIC,
+				new Notifications() {
 					@Override
-					public void notify(com.intellij.notification.Notification notification) {
+					public void notify(Notification notification) {
 						notifications.add(notification);
 					}
 				});

@@ -2,6 +2,8 @@ package me.whereareiam.anvil.integration.intellij;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -17,9 +19,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
-
-import lombok.Getter;
-import lombok.Setter;
 
 /**
  * Local protocol fixture exercising the real IDE launch writer without running a JVM or Minecraft.

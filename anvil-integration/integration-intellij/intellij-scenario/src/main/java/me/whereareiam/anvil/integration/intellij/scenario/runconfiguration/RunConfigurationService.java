@@ -6,9 +6,6 @@ import com.intellij.execution.RunnerAndConfigurationSettings;
 import com.intellij.execution.configurations.RuntimeConfigurationError;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
-
-import java.util.List;
-
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
@@ -21,6 +18,8 @@ import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.ProcessRole;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Saves, validates, and launches Anvil run configurations of one project.

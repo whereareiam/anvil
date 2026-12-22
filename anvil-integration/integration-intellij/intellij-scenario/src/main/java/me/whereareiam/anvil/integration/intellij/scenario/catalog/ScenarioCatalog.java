@@ -3,10 +3,6 @@ package me.whereareiam.anvil.integration.intellij.scenario.catalog;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
-
-import java.util.List;
-import java.util.concurrent.CancellationException;
-
 import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
@@ -19,6 +15,9 @@ import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingLaunch;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.concurrent.CancellationException;
 
 /**
  * Loads and retains the scenarios of the selected source, independently of the environment that may later reuse

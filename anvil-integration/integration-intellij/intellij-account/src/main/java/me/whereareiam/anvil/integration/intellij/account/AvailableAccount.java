@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.integration.intellij.account;
 
-import java.nio.file.Path;
-
 import lombok.Value;
 import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
 import org.jetbrains.annotations.NotNull;
+
+import java.nio.file.Path;
 
 /**
  * Account metadata and its source file without credential contents.

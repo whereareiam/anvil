@@ -6,6 +6,19 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
+import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
+import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
+import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
+import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.type.SessionState;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -27,20 +40,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
-import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
-import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
-import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
-import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
-import org.jetbrains.annotations.NotNull;
 
 public class EnvironmentExecutionPlatformTest extends ScenarioPlatformTestCase {
 	private JsonNode lastStartRequest;
