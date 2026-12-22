@@ -183,7 +183,7 @@ public final class ToolingLaunch {
 	private void requestDiscovery() {
 		if (!progress.claimDiscovery()) return;
 
-		client.request(ScenarioOperations.DISCOVER, null).result().whenComplete((definitions, error) -> {
+		client.request(ScenarioOperations.DISCOVER, null).getResult().whenComplete((definitions, error) -> {
 			if (error == null) {
 				progress.discovered(definitions);
 				return;

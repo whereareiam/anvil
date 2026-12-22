@@ -75,8 +75,8 @@ the retained list, but the project remains busy until its execution finishes cle
 one moment of the session and says what is possible in it. The controls in `EnvironmentCommands`
 report transport submission asynchronously; contributed actions return their remote results.
 
-`ToolingClient.request(operation, payload)` serializes writes, correlates replies, and completes
-pending results when the connection closes or fails. Each pending request retains the operation's
+`ToolingClient.request(operation, payload)` hands the request to `ToolingRequests`, which serializes
+writes, correlates replies, and completes pending results when the connection closes or fails. Each pending request retains the operation's
 response type, including collection element types. `ToolingMessageCodec` maps typed envelopes and
 shared payload models through Jackson, and validates protocol compatibility before delivering events
 and results. `ToolingOperationRegistry` binds shared operation declarations to typed session handlers

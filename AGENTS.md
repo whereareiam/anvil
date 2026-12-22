@@ -886,8 +886,8 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   execution: `getState()` is one moment of it, which a view that asks several questions reads once, and
   `getCommands()` sends requests; commands never look up a replacement through a project service. `SourceDiscovery`, once
   initialized, observes the project independently of open views, and reloads wait for environment cleanup.
-- `ToolingClient` owns handshake, ordered request submission, response correlation, and pending-result
-  completion on closure or failure. `ToolingMessageCodec` owns typed JSON binding and version checks over the
+- `ToolingClient` reads what the runner reports and is the door to requests. `ToolingRequests` owns their ordered
+  submission, response correlation, and completion on closure or failure, under one lock. `ToolingMessageCodec` owns typed JSON binding and version checks over the
   payloads' JSON form, which `tooling-api`'s `ToolingJson.builder()` sets for both peers: fields, no scalar
   coercion; transport frames stay
   internal. Portable `tooling-api` payloads use Jackson-compatible Lombok builders
