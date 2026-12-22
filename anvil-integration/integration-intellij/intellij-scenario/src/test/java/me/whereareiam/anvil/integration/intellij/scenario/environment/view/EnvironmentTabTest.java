@@ -13,6 +13,7 @@ import com.intellij.openapi.actionSystem.ex.ActionUtil;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.StoragePathMacros;
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.registry.Registry;
 import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
@@ -65,6 +66,8 @@ public class EnvironmentTabTest extends ScenarioPlatformTestCase {
 	@Override
 	protected void setUp() throws Exception {
 		super.setUp();
+		// A toolbar refreshes at once when its actions answer within this time, so only a slow machine would refresh later.
+		Registry.get("actionSystem.update.actions.async.fast-track.timeout.ms").setValue(0, getTestRootDisposable());
 		savedSettings = ScenarioSettings.getInstance().getState();
 		ScenarioSettings.getInstance().loadState(new ScenarioSettings.Options());
 		getProject().getService(SectionMemory.class).loadState(new SectionMemory.Options());
@@ -492,8 +495,13 @@ public class EnvironmentTabTest extends ScenarioPlatformTestCase {
 		}
 	}
 
+	/**
+	 * Renders the panel once its toolbars show their current actions. Changes the session has announced and not delivered
+	 * yet reach the panel first, because each refreshes its toolbar, which cancels the refresh awaited here.
+	 */
 	private static void captureRun(EnvironmentTab panel, String name, int width, int height)
 			throws Exception {
+		UIUtil.dispatchAllInvocationEvents();
 		SwingTestSupport.capture(panel, name, width, height);
 		updateToolbars(panel);
 		UIUtil.dispatchAllInvocationEvents();
