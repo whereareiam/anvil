@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.testkit.tests.server.fixture;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.dispatch.Dispatch;
 import me.whereareiam.anvil.capability.messages.Messages;

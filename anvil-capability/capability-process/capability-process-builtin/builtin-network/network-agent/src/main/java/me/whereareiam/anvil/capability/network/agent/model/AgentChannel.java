@@ -3,6 +3,8 @@ package me.whereareiam.anvil.capability.network.agent.model;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.capability.network.agent.type.AgentChannelFlow;
+import me.whereareiam.anvil.capability.network.agent.type.AgentChannelPhase;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

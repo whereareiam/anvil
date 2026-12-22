@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.api.model.player;
 
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.type.AuthenticationMode;
 import org.junit.jupiter.api.Test;
 

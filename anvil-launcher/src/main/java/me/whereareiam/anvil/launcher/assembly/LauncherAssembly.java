@@ -3,7 +3,7 @@ package me.whereareiam.anvil.launcher.assembly;
 import lombok.Getter;
 import me.whereareiam.anvil.agent.client.api.AgentArtifactLocator;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
 import me.whereareiam.anvil.capability.AgentExtensions;
 import me.whereareiam.anvil.engine.CleanupFailures;

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.workbench.local;
 
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.model.NetworkPolicy;
 import me.whereareiam.anvil.api.model.process.lifecycle.ProcessScheduling;
 import me.whereareiam.anvil.api.type.ProcessPriority;

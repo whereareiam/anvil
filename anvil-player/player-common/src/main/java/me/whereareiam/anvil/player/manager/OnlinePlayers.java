@@ -2,8 +2,8 @@ package me.whereareiam.anvil.player.manager;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.player.CleanupFailures;
 import me.whereareiam.anvil.player.account.AccountReservations;
 import org.jetbrains.annotations.NotNull;

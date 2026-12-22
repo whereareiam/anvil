@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.api.model.player;
 
 import lombok.Value;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.type.ClientLoader;
 import org.jetbrains.annotations.NotNull;
 

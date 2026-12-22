@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.api.model.player;
 
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

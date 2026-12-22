@@ -2,6 +2,7 @@ package me.whereareiam.anvil.edition.java.physics.geometry;
 
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Axis;
 import org.jetbrains.annotations.NotNull;
 
 /**

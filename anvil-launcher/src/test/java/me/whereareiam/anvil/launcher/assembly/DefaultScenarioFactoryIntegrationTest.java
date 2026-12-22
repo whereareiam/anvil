@@ -6,11 +6,11 @@ import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandReques
 import me.whereareiam.anvil.agent.api.model.transport.command.AgentCommandResponse;
 import me.whereareiam.anvil.agent.client.api.AgentClient;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.exception.CapabilityUnavailableException;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioStartupException;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSelection;

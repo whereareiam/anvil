@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.tooling.launcher;
 
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineDefaults;
 import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import me.whereareiam.anvil.player.api.library.ProtocolAuthentication;

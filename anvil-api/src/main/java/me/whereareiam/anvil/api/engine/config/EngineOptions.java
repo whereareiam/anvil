@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.api.model;
+package me.whereareiam.anvil.api.engine.config;
 
 import lombok.Builder;
 import lombok.Singular;

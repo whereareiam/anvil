@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.edition.java.physics.geometry;
+package me.whereareiam.anvil.edition.java.physics.geometry.type;
 
 import org.jetbrains.annotations.NotNull;
 

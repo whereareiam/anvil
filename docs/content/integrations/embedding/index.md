@@ -41,7 +41,7 @@ an entrypoint and any desired processes. If its workspace uses
 `AssetSource.artifact("plugin-under-test")`, the helper registers the supplied plugin JAR under that name:
 
 ```java
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.model.process.lifecycle.ProcessTimeouts;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;

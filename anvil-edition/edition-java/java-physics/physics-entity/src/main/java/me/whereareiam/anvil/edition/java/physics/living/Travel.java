@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.edition.java.physics.living;
 
-import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.entity.BlockEffects;
 import me.whereareiam.anvil.edition.java.physics.entity.EntityMove;
 import me.whereareiam.anvil.edition.java.physics.entity.FluidState;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
-import me.whereareiam.anvil.edition.java.physics.geometry.Trigonometry;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Trigonometry;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.LivingAttributes;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
-import me.whereareiam.anvil.edition.java.physics.living.effect.MobEffect;
+import me.whereareiam.anvil.edition.java.physics.living.effect.type.MobEffect;
+import me.whereareiam.anvil.edition.java.physics.type.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.world.Collisions;
 import me.whereareiam.anvil.edition.java.physics.world.Fluids;
 import org.jetbrains.annotations.NotNull;

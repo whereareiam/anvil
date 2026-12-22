@@ -3,9 +3,9 @@ package me.whereareiam.anvil.edition.java.physics.world.shape;
 import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
 import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
-import me.whereareiam.anvil.edition.java.physics.geometry.Axis;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Axis;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

@@ -3,7 +3,7 @@ package me.whereareiam.anvil.launcher.assembly;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.scenario.ScenarioObserver;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.edition.java.physics.living.effect;
+package me.whereareiam.anvil.edition.java.physics.living.effect.type;
 
 import lombok.AccessLevel;
 import lombok.Getter;

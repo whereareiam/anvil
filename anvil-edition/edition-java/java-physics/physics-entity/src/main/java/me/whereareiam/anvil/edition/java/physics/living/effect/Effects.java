@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.living.effect;
 
+import me.whereareiam.anvil.edition.java.physics.living.effect.type.MobEffect;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 

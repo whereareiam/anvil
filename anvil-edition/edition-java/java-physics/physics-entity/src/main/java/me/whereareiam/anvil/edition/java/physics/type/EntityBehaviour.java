@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.edition.java.physics;
+package me.whereareiam.anvil.edition.java.physics.type;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import org.jetbrains.annotations.NotNull;

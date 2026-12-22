@@ -42,7 +42,7 @@ Place this helper at `src/main/java/DockerScenario.java` in your application. Pa
 servers use Java 21, plus a verified immutable Java 21 image reference from your own image selection:
 
 ```java
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.model.java.JavaRequirement;
 import me.whereareiam.anvil.api.model.java.JavaSelection;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;

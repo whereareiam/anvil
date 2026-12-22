@@ -50,7 +50,7 @@ entrypoint accepts online authentication and the Session capability is installed
 package com.example.test;
 
 import me.whereareiam.anvil.api.model.player.PlayerLogin;
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.type.AuthenticationMode;

@@ -1,8 +1,11 @@
-package me.whereareiam.anvil.api.model.player;
+package me.whereareiam.anvil.api.player.config;
 
 import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.api.model.PresentationMetadata;
+import me.whereareiam.anvil.api.model.player.PlayerClient;
+import me.whereareiam.anvil.api.model.player.PlayerConnection;
+import me.whereareiam.anvil.api.model.player.PlayerLogin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

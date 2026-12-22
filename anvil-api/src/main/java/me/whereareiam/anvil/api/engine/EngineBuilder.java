@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.api.engine;
 
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.edition.java.physics.entity;
 
-import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
+import me.whereareiam.anvil.edition.java.physics.type.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.world.Collisions;
 import me.whereareiam.anvil.edition.java.physics.world.EntityContext;
 import me.whereareiam.anvil.edition.java.physics.world.shape.PlacedShape;

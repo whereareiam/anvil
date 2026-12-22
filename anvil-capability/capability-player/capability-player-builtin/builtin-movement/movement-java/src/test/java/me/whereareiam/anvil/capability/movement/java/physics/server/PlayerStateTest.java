@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.movement.java.physics.server;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.edition.java.physics.living.effect.MobEffect;
+import me.whereareiam.anvil.edition.java.physics.living.effect.type.MobEffect;
 import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundRespawn;
 import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
