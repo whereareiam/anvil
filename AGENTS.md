@@ -897,8 +897,8 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   the debug executor and gives the Run tab its own console presentation. Running from the catalog does not
   create a configuration.
 - `intellij-account` keeps `AccountLibrary` (the project and global directories it reads), `storage`
-  (account and pool files, `StagedAccountDirectory`, `ProjectAccountStaging`), `AccountSignIn` (one browser
-  sign-in with its processes and manifest), `settings` (`AccountSettings` and the Accounts settings page,
+  (account and pool files, `StagedAccountDirectory`, `ProjectAccountStaging`), `signin` (`AccountSignIn`, one
+  browser sign-in with its manifest, whose programs `SignInProcesses` starts and stops), `settings` (`AccountSettings` and the Accounts settings page,
   which owns both directories and global participation), and `view` (the account window: `AccountsController`
   shows what is loaded, `AccountActions` and `PoolActions` change it, and every slow step of theirs runs through
   `BackgroundWork`).

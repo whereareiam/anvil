@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.intellij.account.view.signin
 
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
-import me.whereareiam.anvil.integration.intellij.account.AccountSignIn
+import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignIn
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
 import java.util.function.Consumer
 import java.util.function.Function
@@ -29,7 +29,7 @@ class SignInDialog(
 	)
 
 	init {
-		controller = SignInController(project, accountId, factory, form, changed) { setCancelButtonText("Close") }
+		controller = SignInController(project, factory, form, changed) { setCancelButtonText("Close") }
 		title = "Sign in · $accountId"
 		setCancelButtonText("Cancel sign-in")
 		init()

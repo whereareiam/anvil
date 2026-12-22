@@ -13,7 +13,7 @@ import javax.swing.JPanel;
 import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.account.AccountSignInFixture;
+import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignInFixture;
 
 public class SignInDialogPlatformTest extends AccountPlatformTestCase {
 	public void testInstructionsAppearWhileSigningInAndCompletionOffersClose() throws Exception {

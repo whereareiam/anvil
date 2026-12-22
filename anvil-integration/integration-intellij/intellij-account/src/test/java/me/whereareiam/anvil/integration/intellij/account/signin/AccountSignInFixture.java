@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.integration.intellij.account;
+package me.whereareiam.anvil.integration.intellij.account.signin;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -38,7 +38,7 @@ public final class AccountSignInFixture {
 				.manifestPath(manifest)
 				.build();
 
-		return new AccountSignIn(() -> plan, new ManifestToolingCommands(), directory.resolve("accounts"), "alice", output,
-				builder -> processes.removeFirst());
+		return new AccountSignIn(() -> plan, new ManifestToolingCommands(), 
+				new AccountDestination(directory.resolve("accounts"), "alice"), output, builder -> processes.removeFirst());
 	}
 }
