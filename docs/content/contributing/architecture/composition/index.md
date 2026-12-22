@@ -192,8 +192,9 @@ updating observations, including callbacks already in flight during listener rem
 
 The worker class path is the release's runtime closure followed by the host class path. Of the host
 entries that carry segment properties, only the selected segment of each owner stays: the one with the
-greatest start version not above the release key. A kept host entry that carries netty, MCProtocolLib,
-CloudburstMC or adventure classes is refused, because those come only from the closure.
+greatest start version not above the release key. Netty, MCProtocolLib, CloudburstMC and adventure classes
+come only from the closure: a host JAR of nothing else is left out, and a kept host entry that mixes them
+with other classes is refused.
 
 The workbench that starts the worker writes the ordered class path to a Java argument file in its work
 directory. Only the file reference goes on the command line, so a large test class path fits within the

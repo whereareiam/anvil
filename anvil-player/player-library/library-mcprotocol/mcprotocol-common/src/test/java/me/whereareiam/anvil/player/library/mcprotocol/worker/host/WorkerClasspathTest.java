@@ -73,8 +73,20 @@ class WorkerClasspathTest {
 	}
 
 	@Test
-	void refusesHostEntriesThatCarryReleasePackages() throws Exception {
-		Path netty = jar("fat.jar", Map.of("io/netty/channel/Channel.class", ""));
+	void leavesOutHostJarsOfOnlyReleasePackages() throws Exception {
+		Path adventure = jar("adventure-key.jar", Map.of(
+				"net/kyori/adventure/key/Key.class", "",
+				"module-info.class", "",
+				"META-INF/versions/9/module-info.class", "",
+				"META-INF/services/net.kyori.adventure.key.Example", "example"
+		));
+
+		assertEquals(List.of(closure, firstClient, capability), resolve("1.16.5", List.of(adventure, firstClient, capability)));
+	}
+
+	@Test
+	void refusesHostEntriesThatMixReleasePackagesWithOthers() throws Exception {
+		Path netty = jar("fat.jar", Map.of("io/netty/channel/Channel.class", "", "example/Plugin.class", ""));
 		Path adventure = Files.createDirectories(temporary.resolve("classes/net/kyori/adventure/text"));
 		Files.writeString(adventure.resolve("Component.class"), "");
 
