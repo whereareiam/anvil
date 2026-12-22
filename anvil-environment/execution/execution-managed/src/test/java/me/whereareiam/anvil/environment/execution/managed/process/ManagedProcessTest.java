@@ -48,6 +48,7 @@ class ManagedProcessTest {
 		assertEquals(ProcessState.READY, process.state());
 		process.stop(Duration.ofSeconds(3));
 		assertEquals(ProcessState.STOPPED, process.state());
+		assertFalse(process.failed());
 		assertTrue(process.console().tail(10).contains("READY"));
 	}
 
@@ -105,20 +106,41 @@ class ManagedProcessTest {
 	}
 
 	@Test
-	void escalatesWhenTheProcessIgnoresStopAndTermination() {
+	void escalatesWhenTheProcessIgnoresStopAndTerminationAndFailsIt() {
 		ManagedServer process = process("stubborn");
 		start(process,
-				List.of("sh", "-c", "trap '' TERM; echo READY; while read line; do :; done"),
+				List.of("sh", "-c", "trap '' TERM; echo READY; while :; do sleep 0.1; done"),
 				Map.of(), Duration.ofSeconds(3)
 		);
 		try {
-			assertTimeoutPreemptively(Duration.ofSeconds(5), () -> process.stop(Duration.ofMillis(50)));
+			ProcessException failure = assertTimeoutPreemptively(Duration.ofSeconds(5),
+					() -> assertThrows(ProcessException.class, () -> process.stop(Duration.ofMillis(50))));
+			assertEquals("Process 'stubborn' did not stop within PT0.05S of its stop command and was killed",
+					failure.getMessage());
 			assertEquals(ProcessState.STOPPED, process.state());
+			assertTrue(process.failed());
 			assertThrows(ProcessException.class, () -> process.console().sendCommand("after-stop"));
 			process.stop(Duration.ofMillis(50));
 		} finally {
 			process.stop(Duration.ofMillis(50));
 		}
+	}
+
+	@Test
+	void failsAProcessThatOnlyEndsWhenItIsTerminatedAfterItsStopCommand() {
+		ManagedServer process = process("hanging-shutdown");
+		start(process,
+				List.of("sh", "-c", "echo READY; while read line; do [ \"$line\" = stop ] && exec sleep 60; done"),
+				Map.of(), Duration.ofSeconds(3)
+		);
+
+		ProcessException failure = assertTimeoutPreemptively(Duration.ofSeconds(5),
+				() -> assertThrows(ProcessException.class, () -> process.stop(Duration.ofMillis(200))));
+		assertEquals("Process 'hanging-shutdown' did not stop within PT0.2S of its stop command and was terminated",
+				failure.getMessage());
+		assertEquals(ProcessState.STOPPED, process.state());
+		assertTrue(process.failed());
+		assertTrue(process.console().tail(10).contains("READY"));
 	}
 
 	@Test

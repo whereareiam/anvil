@@ -23,9 +23,12 @@ final class ProcessShutdown {
 
 	/**
 	 * Requests graceful shutdown, then escalates to process-tree termination as needed.
-	 * A broken command channel does not prevent termination and is reported after the process stops.
+	 * A broken command channel does not prevent termination and is reported after the process stops. A workload
+	 * that took its stop command but did not exit within the timeout is terminated and fails the generation: its
+	 * shutdown hung, which a clean stop would have hidden.
 	 *
 	 * @param timeout maximum wait for the workload to exit and for its last output
+	 * @throws ProcessException when the stop command could not be sent, or the workload had to be terminated after it
 	 */
 	void stop(@NotNull Duration timeout) {
 		generation.thawForEnding();
@@ -38,9 +41,12 @@ final class ProcessShutdown {
 		ProcessState previous = generation.beginStop();
 		boolean graceful = previous == ProcessState.READY && identity.stopCommand() != null;
 		ProcessException commandFailure = graceful ? requestStop() : null;
+		boolean awaited = graceful && commandFailure == null;
+		Ending ending;
 		try {
-			stopAndAwait(current, timeout, !graceful || commandFailure != null);
-			generation.stopped();
+			ending = stopAndAwait(current, timeout, !awaited);
+			if (awaited && ending != Ending.EXITED) generation.stoppedByForce();
+			else generation.stopped();
 		} catch (InterruptedException failure) {
 			Thread.currentThread().interrupt();
 			current.terminate(true);
@@ -53,9 +59,14 @@ final class ProcessShutdown {
 		} finally {
 			console.closeInput();
 		}
-		console.awaitOutput(timeout);
 
+		console.awaitOutput(timeout);
 		if (commandFailure != null) throw commandFailure;
+		if (awaited && ending != Ending.EXITED) {
+			String name = identity.name();
+			throw new ProcessException(name, "Process '" + name + "' did not stop within " + timeout
+					+ " of its stop command and was " + ending.description);
+		}
 	}
 
 	/**
@@ -118,18 +129,30 @@ final class ProcessShutdown {
 		}
 	}
 
-	private void stopAndAwait(ProcessExecution current, Duration timeout, boolean terminateImmediately) throws InterruptedException {
-		if (!terminateImmediately && current.await(timeout)) return;
+	private Ending stopAndAwait(ProcessExecution current, Duration timeout, boolean terminateImmediately) throws InterruptedException {
+		if (!terminateImmediately && current.await(timeout)) return Ending.EXITED;
 
 		long escalationMillis = Math.max(1000, timeout.toMillis() / 3);
 		current.terminate(false);
-		if (current.await(Duration.ofMillis(escalationMillis))) return;
+		if (current.await(Duration.ofMillis(escalationMillis))) return Ending.TERMINATED;
 
 		current.terminate(true);
-		if (current.await(Duration.ofMillis(escalationMillis))) return;
+		if (current.await(Duration.ofMillis(escalationMillis))) return Ending.KILLED;
 
 		String name = identity.name();
 		throw new ProcessException(name, "Process '" + name + "' did not exit after forced termination");
+	}
+
+	/**
+	 * How a stopped workload ended: by itself, or terminated by Anvil.
+	 */
+	@RequiredArgsConstructor
+	private enum Ending {
+		EXITED("stopped"),
+		TERMINATED("terminated"),
+		KILLED("killed");
+
+		private final String description;
 	}
 
 	private ProcessException shutdownFailure(String message, Throwable cause, @Nullable ProcessException commandFailure) {
