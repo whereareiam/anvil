@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.gradle.sync;
 
 import com.intellij.build.events.MessageEvent;
+import com.intellij.util.ExceptionUtil;
 import me.whereareiam.anvil.integration.intellij.exception.ProjectSyncException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -84,7 +85,7 @@ final class SyncFailureBuilder {
 			append(details, problem);
 
 		if (nativeDetails != null && !nativeDetails.isBlank()) details.append(limit(nativeDetails)).append('\n');
-		if (cause != null) details.append(ProjectSyncException.from(cause).getDetails());
+		if (cause != null) details.append(ExceptionUtil.getThrowableText(cause));
 		if (problems.isEmpty()) {
 			details.append("Open the IDE Build tool window and select " +
 					"Sync for the full project sync output.\n");

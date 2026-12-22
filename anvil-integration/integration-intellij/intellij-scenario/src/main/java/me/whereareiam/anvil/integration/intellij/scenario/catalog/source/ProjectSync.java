@@ -3,7 +3,6 @@ package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.project.Project;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.exception.ProjectSyncException;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.model.SourceSnapshot;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
@@ -95,7 +94,7 @@ final class ProjectSync {
 	}
 
 	private void failed(@NotNull Throwable failure) {
-		progress.update(snapshot -> snapshot.toBuilder().syncFailure(ProjectSyncException.from(failure)).build());
+		progress.update(snapshot -> snapshot.toBuilder().syncFailure(SyncFailureReader.read(failure)).build());
 		loading.cancelRequest();
 		loading.importFailed();
 	}
