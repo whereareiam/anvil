@@ -14,6 +14,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
@@ -245,6 +246,11 @@ class ToolingConnectionTest {
 		}
 
 		@Override
+		public Stream<ProcessHandle> descendants() {
+			return Stream.empty();
+		}
+
+		@Override
 		public int waitFor() {
 			if (alive) throw failure;
 			return 0;
@@ -284,6 +290,11 @@ class ToolingConnectionTest {
 		@Override
 		public InputStream getErrorStream() {
 			return InputStream.nullInputStream();
+		}
+
+		@Override
+		public Stream<ProcessHandle> descendants() {
+			return Stream.empty();
 		}
 
 		@Override

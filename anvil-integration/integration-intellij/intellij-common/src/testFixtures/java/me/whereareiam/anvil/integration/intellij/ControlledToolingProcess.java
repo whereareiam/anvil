@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -149,6 +150,11 @@ public final class ControlledToolingProcess extends Process {
 	@Override
 	public InputStream getErrorStream() {
 		return new ByteArrayInputStream(new byte[0]);
+	}
+
+	@Override
+	public Stream<ProcessHandle> descendants() {
+		return Stream.empty();
 	}
 
 	@Override

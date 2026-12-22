@@ -193,8 +193,6 @@ public final class ToolingConnection implements AutoCloseable {
 	private static void forceTermination(Process process) {
 		try {
 			process.descendants().forEach(ProcessHandle::destroyForcibly);
-		} catch (UnsupportedOperationException ignored) {
-			// In-memory process fixtures may not expose native process handles.
 		} finally {
 			process.destroyForcibly();
 		}
