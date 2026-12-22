@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.anvil.agent.api.AgentJson;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
-import me.whereareiam.anvil.agent.server.api.event.PlayerEvents;
+import me.whereareiam.anvil.agent.server.api.PlayerEvents;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationProvider;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServer;
 import org.jetbrains.annotations.NotNull;

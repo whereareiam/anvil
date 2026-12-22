@@ -2,8 +2,8 @@ package me.whereareiam.anvil.capability.ticks;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.api.exception.ChannelUnavailableException;
-import me.whereareiam.anvil.capability.api.model.channel.ChannelOperation;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
+import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import me.whereareiam.anvil.capability.ticks.agent.TicksOperations;
 import me.whereareiam.anvil.capability.ticks.agent.model.AgentTickPace;
 import me.whereareiam.anvil.capability.ticks.type.TickPace;

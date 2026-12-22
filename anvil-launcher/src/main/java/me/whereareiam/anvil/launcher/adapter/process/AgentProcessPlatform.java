@@ -14,9 +14,9 @@ import me.whereareiam.anvil.agent.client.api.connection.AgentConnection;
 import me.whereareiam.anvil.agent.client.api.exception.AgentUnavailableException;
 import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.capability.api.exception.ChannelUnavailableException;
-import me.whereareiam.anvil.capability.api.model.platform.PlatformEvent;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
-import me.whereareiam.anvil.capability.api.type.PlatformEventType;
+import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;
+import me.whereareiam.anvil.capability.api.platform.type.PlatformEventType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

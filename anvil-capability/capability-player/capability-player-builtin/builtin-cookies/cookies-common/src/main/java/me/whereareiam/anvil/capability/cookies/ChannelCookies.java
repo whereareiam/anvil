@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.cookies;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.capability.api.history.HistoryCursor;
+import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.cookies.channel.CookiesChannel;
 import me.whereareiam.anvil.capability.cookies.model.CookieKey;
 import me.whereareiam.anvil.capability.cookies.model.CookieRequest;

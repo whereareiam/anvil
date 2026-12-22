@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.messages;
 
 import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.capability.api.history.HistoryCursor;
+import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.messages.channel.MessagesChannel;
 import me.whereareiam.anvil.capability.messages.model.ChatLines;
 import me.whereareiam.anvil.capability.messages.model.DroppedChat;

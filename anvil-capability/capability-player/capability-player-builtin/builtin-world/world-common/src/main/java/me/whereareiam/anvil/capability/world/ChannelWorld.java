@@ -3,7 +3,7 @@ package me.whereareiam.anvil.capability.world;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.capability.api.history.HistoryCursor;
+import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.world.block.BlockView;
 import me.whereareiam.anvil.capability.world.block.ChannelBlockView;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;

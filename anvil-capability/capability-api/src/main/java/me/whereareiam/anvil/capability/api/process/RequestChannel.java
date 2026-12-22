@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.api.process;
 
-import me.whereareiam.anvil.capability.api.model.channel.ChannelOperation;
+import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

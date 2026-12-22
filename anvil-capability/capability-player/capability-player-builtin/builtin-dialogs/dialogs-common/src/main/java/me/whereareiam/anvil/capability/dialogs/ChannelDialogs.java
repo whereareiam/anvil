@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.dialogs;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.capability.api.history.HistoryCursor;
+import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.commands.Commands;
 import me.whereareiam.anvil.capability.dialogs.channel.DialogsChannel;
 import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;

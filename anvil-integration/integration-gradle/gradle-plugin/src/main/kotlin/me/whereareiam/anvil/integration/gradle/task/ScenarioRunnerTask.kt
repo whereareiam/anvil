@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.integration.gradle.task
 
-import me.whereareiam.anvil.integration.gradle.artifact.provider.ArtifactJvmArgumentProvider
+import me.whereareiam.anvil.integration.gradle.artifact.ArtifactJvmArgumentProvider
 import me.whereareiam.anvil.tooling.gradle.ScenarioDefinitionScanner
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection

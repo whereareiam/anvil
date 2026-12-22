@@ -2,7 +2,7 @@ package external.fixture.capability;
 
 import external.fixture.agent.FixtureOperations;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
-import me.whereareiam.anvil.capability.api.model.channel.ChannelOperation;
+import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import org.jetbrains.annotations.NotNull;
 
 final class FixtureChannels {

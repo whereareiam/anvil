@@ -26,7 +26,7 @@ import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityC
 import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityProvider;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
 import me.whereareiam.anvil.capability.api.model.CapabilityDescriptor;
-import me.whereareiam.anvil.capability.api.model.channel.ChannelOperation;
+import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -2,7 +2,7 @@ package me.whereareiam.anvil.agent.velocity;
 
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
-import me.whereareiam.anvil.agent.server.api.event.PlayerEvents;
+import me.whereareiam.anvil.agent.server.api.PlayerEvents;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServer;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServerProvider;
 import org.jetbrains.annotations.NotNull;

@@ -5,7 +5,6 @@ import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsReq
 import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationHandler;
-import me.whereareiam.anvil.agent.server.event.PlatformEventLog;
 import org.jetbrains.annotations.NotNull;
 
 /**

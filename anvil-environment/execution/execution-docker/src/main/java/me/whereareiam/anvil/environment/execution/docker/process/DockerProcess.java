@@ -2,8 +2,8 @@ package me.whereareiam.anvil.environment.execution.docker.process;
 
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
+import me.whereareiam.anvil.environment.execution.docker.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.DockerContainerFactory;
-import me.whereareiam.anvil.environment.execution.docker.container.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import org.jetbrains.annotations.NotNull;
 
