@@ -2,6 +2,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.environment.view.over
 
 import com.intellij.icons.AllIcons
 import com.intellij.ui.ColoredTreeCellRenderer
+import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.model.OverviewItem
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusIcon
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusPresentation
@@ -16,8 +17,8 @@ class ProcessTreeRenderer : ColoredTreeCellRenderer() {
 		val item = (value as DefaultMutableTreeNode).userObject
 		toolTipText = null
 		when (item) {
-			is OverviewController.ProcessItem -> renderProcess(item)
-			is OverviewController.ScenarioItem -> {
+			is OverviewItem.Process -> renderProcess(item)
+			is OverviewItem.Scenario -> {
 				append(item.name())
 				icon = StatusIcon.overlay(
 					StatusPresentation.environmentTone(item.status()),
@@ -30,7 +31,7 @@ class ProcessTreeRenderer : ColoredTreeCellRenderer() {
 		accessibleContext?.accessibleDescription = toolTipText
 	}
 
-	private fun renderProcess(item: OverviewController.ProcessItem) {
+	private fun renderProcess(item: OverviewItem.Process) {
 		val reported = item.live()?.state()
 		val label = StatusPresentation.processLabel(reported, item.session())
 		append(item.displayName())

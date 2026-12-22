@@ -24,8 +24,8 @@ import javax.swing.tree.DefaultTreeModel
 /**
  * Environment page of a session tab: the process tree with its actions, details, and contributions.
  *
- * The panel offers its session and selection to actions through the data context; [OverviewController] owns the
- * tree model, the selection, and the details.
+ * The panel offers its session and selection to actions through the data context. [ProcessTree] fills the tree,
+ * [SelectionDetails] shows what is selected, and [OverviewController] connects them.
  */
 class OverviewPanel(project: Project, private val session: EnvironmentSession) : ToolWindowPanel(BorderLayout()), UiDataProvider {
 	@JvmField internal val root = DefaultMutableTreeNode("Environment")
