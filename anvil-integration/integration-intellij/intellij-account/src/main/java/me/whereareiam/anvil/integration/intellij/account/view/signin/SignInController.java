@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
-import me.whereareiam.anvil.integration.intellij.account.AccountSignIn;
+import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignIn;
 import org.jetbrains.annotations.NotNull;
 
 final class SignInController {
@@ -26,7 +26,6 @@ final class SignInController {
 
 	SignInController(
 			@NotNull Project project,
-			@NotNull String accountId,
 			@NotNull Function<Consumer<String>, ? extends AccountSignIn> factory,
 			@NotNull SignInForm form,
 			@NotNull Runnable changed,

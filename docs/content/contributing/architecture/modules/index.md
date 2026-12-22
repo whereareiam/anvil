@@ -125,7 +125,8 @@ configurations, and environment tabs — goes through `EnvironmentLifecycle.run`
 and give the same reasons.
 
 The account module follows the same split: `AccountLibrary` reads the project and global directories,
-`storage` owns the account and pool files and staged copies, `AccountSignIn` runs one browser sign-in,
+`storage` owns the account and pool files and staged copies, `signin.AccountSignIn` runs one browser
+sign-in, whose programs `SignInProcesses` starts and stops,
 `settings` holds `AccountSettings` and the **Accounts** settings page, and `view` holds the account window.
 There `AccountsController` loads and shows the accounts and pools, `AccountActions` and `pool.PoolActions` change
 them, and `BackgroundWork` runs their slow steps while the window's lists are disabled.

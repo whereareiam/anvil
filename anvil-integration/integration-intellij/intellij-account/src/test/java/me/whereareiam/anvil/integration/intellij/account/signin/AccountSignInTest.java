@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.integration.intellij.account;
+package me.whereareiam.anvil.integration.intellij.account.signin;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -31,7 +32,7 @@ class AccountSignInTest {
 		var processes = new ArrayDeque<>(List.of(build, login));
 		var received = new CountDownLatch(1);
 		var output = new CopyOnWriteArrayList<String>();
-		var enrollment = new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), directory, "test", line -> {
+		var enrollment = new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), destination(), line -> {
 			output.add(line);
 			if (line.startsWith("Open https")) received.countDown();
 		}, builder -> processes.removeFirst());
@@ -53,7 +54,7 @@ class AccountSignInTest {
 		var build = new ControlledToolingProcess(false);
 		build.complete(1);
 		var enrollment =
-				new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), directory, "test", ignored -> {}, builder -> build);
+				new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), destination(), ignored -> {}, builder -> build);
 		var completion = enrollment.start(Runnable::run);
 		assertTrue(completion.isCompletedExceptionally());
 		assertFalse(Files.exists(manifest));
@@ -66,8 +67,7 @@ class AccountSignInTest {
 		var login = new ControlledToolingProcess(false);
 		login.complete(0);
 		var processes = new ArrayDeque<>(List.of(build, login));
-		var enrollment = new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), directory,
-				"test",
+		var enrollment = new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), destination(),
 				ignored -> {},
 				ignored -> processes.removeFirst());
 
@@ -81,7 +81,7 @@ class AccountSignInTest {
 	}
 
 	@Test void disposingBeforeStartCompletesWithCancellation() throws Exception {
-		var enrollment = new AccountSignIn(() -> plan(manifest()), new ManifestToolingCommands(), directory, "test", ignored -> {}, ProcessBuilder::start);
+		var enrollment = new AccountSignIn(() -> plan(manifest()), new ManifestToolingCommands(), destination(), ignored -> {}, ProcessBuilder::start);
 		enrollment.dispose();
 
 		assertThrows(
@@ -102,8 +102,7 @@ class AccountSignInTest {
 								return plan(manifest);
 						},
 						new ManifestToolingCommands(),
-						directory,
-						"test",
+						destination(),
 						ignored -> {},
 						builder -> {
 							launchAttempted.set(true);
@@ -118,6 +117,31 @@ class AccountSignInTest {
 			assertFalse(launchAttempted.get());
 			assertFalse(Files.exists(manifest));
 		} finally { release.countDown(); enrollment.dispose(); }
+	}
+
+	@Test void anOutputFailureStopsTheRunningProcess() throws Exception {
+		Path manifest = manifest();
+		var build = new ControlledToolingProcess(false);
+		build.emit("Preparing");
+		var enrollment = new AccountSignIn(() -> plan(manifest), new ManifestToolingCommands(), destination(), line -> {
+			if (line.equals("Preparing")) throw new IllegalStateException("The window is gone.");
+		}, builder -> build);
+
+		var completion = enrollment.start(Runnable::run);
+
+		assertThrows(IllegalStateException.class, () -> {
+			try {
+				completion.join();
+			} catch (CompletionException failure) {
+				throw failure.getCause();
+			}
+		});
+		assertFalse(build.isAlive());
+		assertFalse(Files.exists(manifest));
+	}
+
+	private AccountDestination destination() {
+		return new AccountDestination(directory, "test");
 	}
 
 	private Path manifest() throws Exception {
