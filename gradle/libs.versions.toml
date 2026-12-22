@@ -39,10 +39,10 @@ bukkit-cookies = "1.21.1-R0.1-SNAPSHOT"
 # The Velocity API the Velocity agent compiles against; Velocity 4 proxies load the same agent.
 velocity = "3.5.1"
 # The oldest NeoForge release the NeoForge agent compiles against.
-neoforge = "21.1.256"
+neoforge-1-21-1 = "21.1.256"
 # The NeoForge release the capabilities' NeoForge parts for Minecraft 1.21.11 on compile against: the first whose
 # Minecraft names those parts use. The parts for 1.21.1 compile against the agent's release above.
-neoforge12111 = "21.11.45"
+neoforge-1-21-11 = "21.11.45"
 bungeecord = "26.1-R0.1-SNAPSHOT"
 
 # minecraft protocol

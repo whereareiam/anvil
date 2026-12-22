@@ -1,3 +1,5 @@
+import me.whereareiam.anvil.buildlogic.module.neoForgeRelease
+
 plugins {
 	id("net.neoforged.moddev")
 	id("module-assembly")
@@ -14,7 +16,7 @@ toolkitPublish {
 // The agent compiles against the oldest NeoForge release that Anvil's version data lists and uses only names that
 // later releases keep, so one mod JAR loads on every supported release.
 neoForge {
-	version = libs.versions.neoforge.get()
+	version = neoForgeRelease("1.21.1")
 
 	// The tests compare the agent's descriptor with its @Mod annotation.
 	addModdingDependenciesTo(sourceSets.test.get())

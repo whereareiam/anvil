@@ -1,3 +1,5 @@
+import me.whereareiam.anvil.buildlogic.module.neoForgeRelease
+
 plugins {
 	id("net.neoforged.moddev")
 	id("module-api")
@@ -12,5 +14,5 @@ toolkitPublish {
 // Compiled against the agent's own NeoForge release, the oldest Anvil supports; the services name only types that
 // later releases keep.
 neoForge {
-	version = libs.versions.neoforge.get()
+	version = neoForgeRelease("1.21.1")
 }

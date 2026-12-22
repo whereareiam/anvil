@@ -1,17 +1,19 @@
+import me.whereareiam.anvil.buildlogic.module.neoForgeRelease
+
 plugins {
 	id("net.neoforged.moddev")
 	id("module-java")
 	id("packaging-publication")
 }
 
-description = "NeoForge side of the built-in worlds capability for Minecraft 1.21.11 and later"
+description = "NeoForge side of the built-in worlds capability for Minecraft 1.21.1 until 1.21.11"
 
 toolkitPublish {
-	artifactId.set("builtin-worlds-neoforge-1.21.11")
+	artifactId.set("builtin-worlds-neoforge-1.21.1")
 }
 
 neoForge {
-	version = libs.versions.neoforge12111.get()
+	version = neoForgeRelease("1.21.1")
 }
 
 dependencies {
