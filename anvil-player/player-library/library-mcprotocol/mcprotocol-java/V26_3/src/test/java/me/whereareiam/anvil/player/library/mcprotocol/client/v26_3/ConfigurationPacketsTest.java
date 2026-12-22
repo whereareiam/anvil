@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_3;
 
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
-import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.edition.java.protocol.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
 import net.kyori.adventure.key.Key;
 import org.cloudburstmc.nbt.NbtMap;
@@ -31,9 +31,9 @@ class ConfigurationPacketsTest {
 		));
 
 		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dialog"), List.of(
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						me.whereareiam.anvil.player.api.model.Key.minecraft("server_links"), null),
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						me.whereareiam.anvil.player.api.model.Key.of("example", "rules"), NbtCompound.builder()
 						.put("type", new NbtString("minecraft:notice"))
 						.put("title", new NbtString("Rules"))
@@ -48,7 +48,7 @@ class ConfigurationPacketsTest {
 		));
 
 		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.of("example", "names"), List.of(
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						me.whereareiam.anvil.player.api.model.Key.of("example", "name"), null)
 		)), packets.decode(registry));
 	}

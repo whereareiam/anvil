@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
+import me.whereareiam.anvil.edition.java.protocol.command.ClientboundCommands;
+import me.whereareiam.anvil.edition.java.protocol.command.model.CommandNode;
+import me.whereareiam.anvil.edition.java.protocol.command.type.CommandNodeType;
+import me.whereareiam.anvil.edition.java.protocol.command.type.StringArgumentMode;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
-import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
-import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
 import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
 import org.geysermc.mcprotocollib.protocol.data.game.command.CommandParser;

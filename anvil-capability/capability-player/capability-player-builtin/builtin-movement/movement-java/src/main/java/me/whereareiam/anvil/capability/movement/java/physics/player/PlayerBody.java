@@ -12,7 +12,7 @@ import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.living.LivingBody;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.LivingAttributes;
 import me.whereareiam.anvil.edition.java.physics.world.BlockReader;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerAbilities;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerAbilities;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

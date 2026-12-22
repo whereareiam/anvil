@@ -7,11 +7,11 @@ import com.github.steveice10.mc.protocol.data.game.world.notify.ThunderStrengthV
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerNotifyClientPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerSpawnPositionPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerUpdateTimePacket;
-import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetDefaultSpawnPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
-import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundGameEvent;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetDefaultSpawnPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetTime;
+import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.type.GameEventType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

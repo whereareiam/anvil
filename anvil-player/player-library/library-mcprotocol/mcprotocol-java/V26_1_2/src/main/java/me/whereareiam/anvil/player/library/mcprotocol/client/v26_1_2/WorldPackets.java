@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_1_2;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
-import me.whereareiam.anvil.edition.java.protocol.model.world.ClockState;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
+import me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetTime;
+import me.whereareiam.anvil.edition.java.protocol.world.model.ClockState;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.WorldTranslation;

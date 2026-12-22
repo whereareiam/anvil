@@ -2,9 +2,9 @@ package me.whereareiam.anvil.edition.java.physics.living.attribute;
 
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeModifier;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.type.AttributeOperation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;

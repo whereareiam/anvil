@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_1_2;
 
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundRespawn;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
 import net.kyori.adventure.key.Key;

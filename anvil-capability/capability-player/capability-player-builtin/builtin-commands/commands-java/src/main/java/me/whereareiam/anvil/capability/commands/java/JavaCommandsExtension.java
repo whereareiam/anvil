@@ -7,8 +7,8 @@ import me.whereareiam.anvil.capability.commands.type.ArgumentParser;
 import me.whereareiam.anvil.capability.commands.type.CommandNodeType;
 import me.whereareiam.anvil.capability.commands.type.StringArgumentMode;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
-import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
-import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
+import me.whereareiam.anvil.edition.java.protocol.command.ClientboundCommands;
+import me.whereareiam.anvil.edition.java.protocol.command.model.CommandNode;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
@@ -79,7 +79,7 @@ public final class JavaCommandsExtension implements WorkerExtension {
 	}
 
 	private static @Nullable StringArgumentMode stringMode(
-			me.whereareiam.anvil.edition.java.protocol.type.chat.@Nullable StringArgumentMode mode
+			me.whereareiam.anvil.edition.java.protocol.command.type.@Nullable StringArgumentMode mode
 	) {
 		if (mode == null) return null;
 

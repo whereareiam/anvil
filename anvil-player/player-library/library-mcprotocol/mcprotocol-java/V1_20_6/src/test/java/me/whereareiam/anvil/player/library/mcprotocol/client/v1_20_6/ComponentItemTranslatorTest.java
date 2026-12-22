@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
+import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.anvil.player.api.model.text.TextColor;
 import net.kyori.adventure.text.Component;

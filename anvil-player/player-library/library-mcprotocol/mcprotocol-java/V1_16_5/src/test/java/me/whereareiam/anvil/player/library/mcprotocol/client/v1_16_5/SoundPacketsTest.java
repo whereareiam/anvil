@@ -8,11 +8,11 @@ import com.github.steveice10.mc.protocol.data.game.world.sound.SoundCategory;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerEntitySoundEffectPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerPlayBuiltinSoundPacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.world.ServerPlaySoundPacket;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
-import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSound;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSoundEntity;
+import me.whereareiam.anvil.edition.java.protocol.sound.type.SoundSource;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 

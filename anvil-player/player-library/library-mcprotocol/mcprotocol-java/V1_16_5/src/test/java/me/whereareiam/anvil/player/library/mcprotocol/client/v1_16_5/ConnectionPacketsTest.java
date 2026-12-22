@@ -10,11 +10,11 @@ import com.github.steveice10.opennbt.tag.builtin.IntTag;
 import com.github.steveice10.opennbt.tag.builtin.ListTag;
 import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundRespawn;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
+import me.whereareiam.anvil.edition.java.protocol.world.model.DimensionType;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 
@@ -117,19 +117,19 @@ class ConnectionPacketsTest {
 
 	@Test
 	void carriesTheGameModeOfTheLoginAndTheRespawn() {
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.CREATIVE,
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.CREATIVE,
 				loginMode(GameMode.CREATIVE));
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SPECTATOR,
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SPECTATOR,
 				respawnMode(GameMode.SPECTATOR));
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.ADVENTURE,
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.ADVENTURE,
 				respawnMode(GameMode.ADVENTURE));
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SURVIVAL,
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SURVIVAL,
 				respawnMode(GameMode.SURVIVAL));
 	}
 
 	@Test
 	void takesTheLibrarysUnknownGameModeForSurvival() {
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SURVIVAL,
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SURVIVAL,
 				loginMode(GameMode.UNKNOWN));
 	}
 
@@ -139,11 +139,11 @@ class ConnectionPacketsTest {
 		assertFalse(((ClientboundLogin) packets.decode(login(overworld()).withEnableRespawnScreen(false))).showDeathScreen());
 	}
 
-	private me.whereareiam.anvil.edition.java.protocol.type.player.GameMode loginMode(GameMode mode) {
+	private me.whereareiam.anvil.edition.java.protocol.player.type.GameMode loginMode(GameMode mode) {
 		return ((ClientboundLogin) packets.decode(login(overworld()).withGameMode(mode))).gameMode();
 	}
 
-	private me.whereareiam.anvil.edition.java.protocol.type.player.GameMode respawnMode(GameMode mode) {
+	private me.whereareiam.anvil.edition.java.protocol.player.type.GameMode respawnMode(GameMode mode) {
 		packets.decode(login(overworld()));
 		return ((ClientboundRespawn) packets.decode(new ServerRespawnPacket(overworld(), "minecraft:overworld", 0, mode,
 				GameMode.UNKNOWN, false, false, false))).gameMode();

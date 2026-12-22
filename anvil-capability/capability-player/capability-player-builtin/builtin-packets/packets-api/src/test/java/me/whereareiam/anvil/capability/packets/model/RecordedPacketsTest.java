@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.capability.packets.model;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.junit.jupiter.api.Test;
 

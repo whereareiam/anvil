@@ -9,11 +9,11 @@ import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.Clientb
 import com.github.steveice10.packetlib.packet.Packet;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.data.registry.type.VanillaRegistry;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSound;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSoundEntity;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

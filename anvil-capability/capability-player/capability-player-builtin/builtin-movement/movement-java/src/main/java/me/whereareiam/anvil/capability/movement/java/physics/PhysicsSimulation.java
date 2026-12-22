@@ -10,8 +10,8 @@ import me.whereareiam.anvil.edition.java.data.block.exception.BlockDataUnavailab
 import me.whereareiam.anvil.edition.java.physics.world.BlockReader;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundClientTickEnd;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerAbilities;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundClientTickEnd;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerAbilities;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

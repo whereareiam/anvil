@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.edition.java.protocol;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

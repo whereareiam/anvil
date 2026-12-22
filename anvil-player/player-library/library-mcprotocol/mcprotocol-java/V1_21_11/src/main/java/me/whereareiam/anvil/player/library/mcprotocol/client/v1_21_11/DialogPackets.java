@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
+import me.whereareiam.anvil.edition.java.protocol.dialog.ClientboundClearDialog;
+import me.whereareiam.anvil.edition.java.protocol.dialog.ClientboundShowDialog;
+import me.whereareiam.anvil.edition.java.protocol.dialog.ServerboundCustomClickAction;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundClearDialog;
-import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowDialog;
-import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ServerboundCustomClickAction;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.NbtMapper;
 import net.kyori.adventure.key.Key;

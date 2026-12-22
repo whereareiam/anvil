@@ -2,11 +2,11 @@ package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtList;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtNumber;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtList;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtNumber;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtTag;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.Nullable;
 

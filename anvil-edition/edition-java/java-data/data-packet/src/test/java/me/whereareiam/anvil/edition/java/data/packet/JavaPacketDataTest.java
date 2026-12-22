@@ -2,7 +2,7 @@ package me.whereareiam.anvil.edition.java.data.packet;
 
 import me.whereareiam.anvil.edition.java.data.packet.exception.PacketDataUnavailableException;
 import me.whereareiam.anvil.edition.java.data.packet.model.PacketDataSource;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;

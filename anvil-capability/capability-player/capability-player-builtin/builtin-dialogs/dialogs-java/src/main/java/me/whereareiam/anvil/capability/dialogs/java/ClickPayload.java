@@ -7,11 +7,11 @@ import me.whereareiam.anvil.capability.dialogs.model.input.ChoiceValue;
 import me.whereareiam.anvil.capability.dialogs.model.input.NumberValue;
 import me.whereareiam.anvil.capability.dialogs.model.input.TextValue;
 import me.whereareiam.anvil.capability.dialogs.model.input.ToggleValue;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtFloat;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtByte;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtFloat;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

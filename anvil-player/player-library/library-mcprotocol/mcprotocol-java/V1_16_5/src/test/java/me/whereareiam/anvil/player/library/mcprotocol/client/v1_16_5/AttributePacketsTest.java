@@ -5,12 +5,12 @@ import com.github.steveice10.mc.protocol.data.game.entity.attribute.AttributeTyp
 import com.github.steveice10.mc.protocol.data.game.entity.attribute.ModifierOperation;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerKeepAlivePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.entity.ServerEntityPropertiesPacket;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundUpdateAttributes;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeModifier;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.type.AttributeOperation;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 

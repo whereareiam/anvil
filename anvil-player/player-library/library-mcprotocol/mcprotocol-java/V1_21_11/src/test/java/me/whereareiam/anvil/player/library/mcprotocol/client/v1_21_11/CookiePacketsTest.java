@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundCookieRequest;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundStoreCookie;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ServerboundCookieResponse;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundCookieRequest;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundStoreCookie;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ServerboundCookieResponse;
 import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundKeepAlivePacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundStoreCookiePacket;

@@ -2,7 +2,7 @@ package me.whereareiam.anvil.edition.java.data.packet.generator;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

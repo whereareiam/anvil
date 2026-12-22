@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.capability.movement.java.physics.server;
 
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
-import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.edition.java.protocol.player.ClientboundPlayerAbilities;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundGameEvent;
+import me.whereareiam.anvil.edition.java.protocol.world.type.GameEventType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

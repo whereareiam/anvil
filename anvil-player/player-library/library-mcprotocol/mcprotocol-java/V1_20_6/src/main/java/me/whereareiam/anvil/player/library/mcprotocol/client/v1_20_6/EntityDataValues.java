@@ -2,12 +2,12 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomName;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.CustomNameVisible;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityDataValue;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.SharedFlags;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.ShownItem;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.CustomName;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.CustomNameVisible;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.DisplayText;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityDataValue;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.SharedFlags;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.ShownItem;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.type.EntityDataField;
 import net.kyori.adventure.text.Component;

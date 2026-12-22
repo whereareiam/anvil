@@ -6,9 +6,9 @@ import lombok.Value;
 import me.whereareiam.anvil.capability.movement.model.Position;
 import me.whereareiam.anvil.edition.java.physics.geometry.Trigonometry;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerPosition;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
+import me.whereareiam.anvil.edition.java.protocol.entity.type.Relative;
+import me.whereareiam.anvil.edition.java.protocol.player.ClientboundPlayerPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;

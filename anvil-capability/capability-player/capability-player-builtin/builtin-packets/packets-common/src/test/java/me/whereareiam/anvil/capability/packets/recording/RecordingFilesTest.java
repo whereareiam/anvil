@@ -2,11 +2,11 @@ package me.whereareiam.anvil.capability.packets.recording;
 
 import me.whereareiam.anvil.capability.packets.model.RecordedPackets;
 import me.whereareiam.anvil.capability.packets.model.RecordingHeader;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.entity.ClientboundRemoveEntities;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundRemoveEntities;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.api.model.text.Text;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

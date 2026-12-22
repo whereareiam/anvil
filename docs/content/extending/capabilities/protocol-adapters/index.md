@@ -152,7 +152,8 @@ that a Minecraft server accepted a game action.
 ## Act over the Java Edition protocol
 
 `player.protocol(JavaProtocol.class)` returns the player's protocol. Packets are immutable values grouped by area,
-such as `packet.chat` and `packet.interaction`, one class per game packet:
+such as `chat` and `interaction` below `me.whereareiam.anvil.edition.java.protocol`, one class per game packet, with the
+values it carries in the area's `model` and `type`:
 
 ```java
 JavaProtocol protocol = player.protocol(JavaProtocol.class);
@@ -163,8 +164,8 @@ protocol.send(new ServerboundChatCommand("spawn"));
 Chat messages, container titles and the names and lore of item stacks arrive as `Text` from `player-api`'s
 `model.text`: the text component the server sent, with `spans()` for what the player sees and `plain()` for the text
 alone; other text arrives flattened to plain strings. NBT, such as the dialog of a show-dialog packet or the entries of a
-registry the server sends during configuration (`packet.configuration.ClientboundRegistryData`), arrives as the
-protocol's tags in `model.nbt`: `NbtCompound` keeps its entries in order, finds a typed tag by key, such as
+registry the server sends during configuration (`configuration.ClientboundRegistryData`), arrives as the
+protocol's tags in `nbt.model`: `NbtCompound` keeps its entries in order, finds a typed tag by key, such as
 `dialog.string("title")`, and `with(key, tag)` returns a changed copy. Your capability interprets that NBT itself.
 
 The protocol belongs to the player, not to one connection: a listener receives the packets of whichever connection

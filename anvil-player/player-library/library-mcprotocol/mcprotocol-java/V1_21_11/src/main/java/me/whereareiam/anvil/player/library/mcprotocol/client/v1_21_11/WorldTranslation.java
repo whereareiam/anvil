@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetDefaultSpawnPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
-import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundGameEvent;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetDefaultSpawnPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetTime;
+import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.type.GameEventType;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.cloudburstmc.math.vector.Vector3i;

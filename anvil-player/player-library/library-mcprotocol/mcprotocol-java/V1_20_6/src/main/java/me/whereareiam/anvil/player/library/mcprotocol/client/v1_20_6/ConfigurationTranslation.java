@@ -2,11 +2,11 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.cloudburstmc.nbt.NbtMap;
@@ -38,9 +38,9 @@ public abstract class ConfigurationTranslation implements PacketTranslation<Pack
 	public final @Nullable ClientboundPacket decode(@NotNull Packet packet) {
 		if (!(packet instanceof ClientboundRegistryDataPacket registry)) return null;
 
-		List<me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry> entries = registry.getEntries()
+		List<me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry> entries = registry.getEntries()
 				.stream()
-				.map(entry -> new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				.map(entry -> new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						Key.parse(entry.getId().asString()), data(entry)))
 				.toList();
 		ClientboundRegistryData decoded = new ClientboundRegistryData(Key.parse(registry.getRegistry().asString()),

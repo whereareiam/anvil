@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1;
 
 import io.netty.channel.ChannelHandlerContext;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;

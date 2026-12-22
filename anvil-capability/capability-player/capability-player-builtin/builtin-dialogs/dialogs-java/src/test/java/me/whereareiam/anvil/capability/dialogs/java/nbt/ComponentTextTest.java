@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtFloat;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtInt;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtIntArray;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtList;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtByte;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtFloat;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtInt;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtIntArray;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtList;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtTag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

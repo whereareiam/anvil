@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_3;
 
-import me.whereareiam.anvil.edition.java.protocol.model.entity.DisplayText;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundEntityPositionSync;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundSetEntityMotion;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundTeleportEntity;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
+import me.whereareiam.anvil.edition.java.protocol.entity.ClientboundAddEntity;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.DisplayText;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.entity.move.ClientboundEntityPositionSync;
+import me.whereareiam.anvil.edition.java.protocol.entity.move.ClientboundSetEntityMotion;
+import me.whereareiam.anvil.edition.java.protocol.entity.move.ClientboundTeleportEntity;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundSetEntityData;
+import me.whereareiam.anvil.edition.java.protocol.entity.type.Relative;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.ComponentItemTranslator;

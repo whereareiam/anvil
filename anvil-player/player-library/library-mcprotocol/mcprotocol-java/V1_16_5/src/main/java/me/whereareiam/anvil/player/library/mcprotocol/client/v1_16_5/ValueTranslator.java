@@ -4,8 +4,8 @@ import com.github.steveice10.mc.protocol.data.game.entity.player.Hand;
 import com.github.steveice10.mc.protocol.data.game.world.block.BlockFace;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.type.interaction.Direction;
-import me.whereareiam.anvil.edition.java.protocol.type.interaction.InteractionHand;
+import me.whereareiam.anvil.edition.java.protocol.interaction.type.Direction;
+import me.whereareiam.anvil.edition.java.protocol.interaction.type.InteractionHand;
 import org.jetbrains.annotations.NotNull;
 
 /**

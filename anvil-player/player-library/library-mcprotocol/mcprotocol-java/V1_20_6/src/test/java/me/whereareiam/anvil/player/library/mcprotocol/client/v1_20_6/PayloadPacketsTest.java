@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.payload.ClientboundCustomPayload;
-import me.whereareiam.anvil.edition.java.protocol.packet.payload.ServerboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.payload.ClientboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.payload.ServerboundCustomPayload;
 import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundCustomPayloadPacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundKeepAlivePacket;

@@ -2,10 +2,10 @@ package me.whereareiam.anvil.capability.movement.java.physics.server;
 
 import lombok.Getter;
 import lombok.Setter;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
-import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
-import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.edition.java.protocol.player.ClientboundPlayerAbilities;
+import me.whereareiam.anvil.edition.java.protocol.player.type.GameMode;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundGameEvent;
+import me.whereareiam.anvil.edition.java.protocol.world.type.GameEventType;
 import org.jetbrains.annotations.NotNull;
 
 /**

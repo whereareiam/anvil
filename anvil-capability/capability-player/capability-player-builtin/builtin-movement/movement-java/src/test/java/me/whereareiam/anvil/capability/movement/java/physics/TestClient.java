@@ -7,12 +7,12 @@ import me.whereareiam.anvil.capability.movement.model.Position;
 import me.whereareiam.anvil.edition.java.data.block.BlockRegistry;
 import me.whereareiam.anvil.edition.java.physics.TestWorld;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
-import me.whereareiam.anvil.edition.java.protocol.type.player.GameMode;
+import me.whereareiam.anvil.edition.java.protocol.player.type.GameMode;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
+import me.whereareiam.anvil.edition.java.protocol.world.model.DimensionType;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 

@@ -2,13 +2,13 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.command.CommandNode;
+import me.whereareiam.anvil.edition.java.protocol.command.ClientboundCommands;
+import me.whereareiam.anvil.edition.java.protocol.command.model.CommandNode;
+import me.whereareiam.anvil.edition.java.protocol.command.type.CommandNodeType;
+import me.whereareiam.anvil.edition.java.protocol.command.type.StringArgumentMode;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
-import me.whereareiam.anvil.edition.java.protocol.type.chat.CommandNodeType;
-import me.whereareiam.anvil.edition.java.protocol.type.chat.StringArgumentMode;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.geysermc.mcprotocollib.network.packet.Packet;

@@ -6,12 +6,12 @@ import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerBody;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.capability.movement.model.Position;
 import me.whereareiam.anvil.edition.java.physics.entity.placement.EntityPlacement;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPos;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerRot;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerStatusOnly;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerPos;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerPosRot;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerRot;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerStatusOnly;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
