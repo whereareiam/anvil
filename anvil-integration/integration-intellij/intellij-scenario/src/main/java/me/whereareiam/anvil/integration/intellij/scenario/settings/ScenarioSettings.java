@@ -75,9 +75,11 @@ public final class ScenarioSettings implements PersistentStateComponent<Scenario
 		options.setExpandScenarios(values.isExpandScenarios());
 		options.setRefreshAfterSync(values.isRefreshAfterSync());
 		options.setOpeningSection(values.getOpeningSection());
+
 		options.setRevealConsoleOnFailure(values.isRevealConsoleOnFailure());
 		options.setCompletedTabs(values.getCompletedTabs());
 		options.setCommandHistory(values.getCommandHistory());
+
 		return options;
 	}
 

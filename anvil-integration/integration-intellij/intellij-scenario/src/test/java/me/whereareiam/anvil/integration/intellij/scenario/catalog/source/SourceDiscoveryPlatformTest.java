@@ -313,15 +313,16 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 	}
 
 	private EnvironmentSession startRun() throws Exception {
-		var run = session.run(getProject().getService(ScenarioCatalog.class).snapshot().getSource(), getProject().getService(ScenarioCatalog.class).snapshot().getScenarios().getFirst(), null);
+		var loaded = getProject().getService(ScenarioCatalog.class).snapshot();
+		var run = session.run(loaded.getSource(), loaded.getScenarios().getFirst(), null);
 		await(() -> run.getState().getSnapshot().state() == SessionState.RUNNING);
 		return run;
 	}
 
 	private void awaitLoaded(int count) throws Exception {
 		try {
-			await(
-					() -> exports.size() == count && getProject().getService(ScenarioCatalog.class).snapshot().getState() == ScenarioCatalog.State.READY);
+			await(() -> exports.size() == count
+					&& getProject().getService(ScenarioCatalog.class).snapshot().getState() == ScenarioCatalog.State.READY);
 		} catch (AssertionError failure) {
 			throw new AssertionError(
 					"Expected "
@@ -397,8 +398,7 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		@Override
 		public @NotNull SourceListing discover(@NotNull Project project) {
 			reads.incrementAndGet();
-			if (!imported)
-				return SourceListing.builder().status(SourceListingStatus.NOT_IMPORTED).message("Not imported").build();
+			if (!imported) return SourceListing.builder().status(SourceListingStatus.NOT_IMPORTED).message("Not imported").build();
 
 			return SourceListing.builder()
 					.status(SourceListingStatus.READY)
@@ -444,7 +444,8 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 			Path manifest = Files.createTempFile(directory, "anvil-refresh-", ".json");
 			Files.writeString(
 					manifest,
-					"{\"schemaVersion\":1,\"toolingJavaExecutable\":\"fixture-java\",\"classpath\":[\"fixture-runtime\"],\"definitions\":[\"fixture.Definition\"]}");
+					"{\"schemaVersion\":1,\"toolingJavaExecutable\":\"fixture-java\","
+							+ "\"classpath\":[\"fixture-runtime\"],\"definitions\":[\"fixture.Definition\"]}");
 			if (notifyDuringPreparation) changed(ProjectChange.IMPORTED);
 			return ScenarioPreparation.builder()
 					.command(List.of("fixture-prepare"))

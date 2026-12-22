@@ -94,7 +94,9 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		}
 		assertEquals(
 				ScenarioSettings.Section.PLAYERS, getProject().getService(SectionMemory.class).getLastSection());
-		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().openingSection(ScenarioSettings.Section.LAST_USED).build());
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder()
+				.openingSection(ScenarioSettings.Section.LAST_USED)
+				.build());
 		EnvironmentTab restored = panel(createRun());
 		assertEquals("Players", restored.tabs().getTitleAt(restored.tabs().getSelectedIndex()));
 	}
@@ -468,8 +470,8 @@ public class EnvironmentTabPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentTab panel = panel(createCompatibilityRun());
 		for (String themeId :
 				List.of("ExperimentalDark", "ExperimentalLight", "Islands Dark", "Islands Light")) {
-			if (UiThemeProviderListManager.Companion.getInstance().findThemeById(themeId) == null)
-				continue;
+			if (UiThemeProviderListManager.Companion.getInstance().findThemeById(themeId) == null) continue;
+
 			boolean dark = themeId.endsWith("Dark");
 			String theme = themeId.startsWith("Islands") ? "islands-" : "";
 			theme += dark ? "dark" : "light";

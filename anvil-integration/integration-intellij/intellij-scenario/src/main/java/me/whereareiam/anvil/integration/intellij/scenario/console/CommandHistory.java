@@ -200,7 +200,9 @@ public final class CommandHistory implements PersistentStateComponent<CommandHis
 			command.definition = submission.scope.getDefinition();
 			command.target = submission.scope.getTarget();
 			command.operation = submission.scope.getOperation();
+
 			command.text = submission.text;
+
 			return command;
 		}
 	}

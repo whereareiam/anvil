@@ -56,6 +56,7 @@ public final class ImportedModule implements Serializable {
 		this.incompatible = incompatible;
 		this.moduleDirectory = moduleDirectory;
 		this.buildRootDirectory = buildRootDirectory;
+
 		this.projectPath = projectPath;
 		this.executionDirectory = executionDirectory;
 		this.preparationTaskPath = preparationTaskPath;

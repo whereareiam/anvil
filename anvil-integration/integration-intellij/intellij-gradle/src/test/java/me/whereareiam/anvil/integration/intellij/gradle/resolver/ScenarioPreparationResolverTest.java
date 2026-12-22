@@ -37,7 +37,8 @@ class ScenarioPreparationResolverTest {
 
 	@Test
 	void rejectsMissingWrapper() {
-		var failure = assertThrows(IOException.class, () -> resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT));
+		var failure = assertThrows(IOException.class,
+				() -> resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT));
 		assertTrue(failure.getMessage().contains("wrapper is missing"));
 	}
 
@@ -46,7 +47,8 @@ class ScenarioPreparationResolverTest {
 		assumeTrue(Files.getFileStore(directory).supportsFileAttributeView("posix"));
 		Path wrapper = Files.createFile(directory.resolve("gradlew"));
 		Files.setPosixFilePermissions(wrapper, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
-		var failure = assertThrows(IOException.class, () -> resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT));
+		var failure = assertThrows(IOException.class,
+				() -> resolver.resolve(directory, ":anvilTooling", false, ScenarioPreparationResolver.Settings.DEFAULT));
 		assertTrue(failure.getMessage().contains("not executable"));
 		Files.setPosixFilePermissions(wrapper, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE));
 

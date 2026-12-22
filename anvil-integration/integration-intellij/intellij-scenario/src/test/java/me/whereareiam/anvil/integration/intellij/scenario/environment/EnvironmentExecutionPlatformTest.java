@@ -61,7 +61,8 @@ public class EnvironmentExecutionPlatformTest extends ScenarioPlatformTestCase {
 
 		JsonNode scenarios = runner.nextRequest();
 		assertEquals("scenarios", scenarios.path("operation").asText());
-		runner.emit(success(scenarios, "[{\"definition\":\"example.Definition\",\"name\":\"registration\",\"displayName\":\"Registration\"}]"));
+		runner.emit(success(scenarios,
+				"[{\"definition\":\"example.Definition\",\"name\":\"registration\",\"displayName\":\"Registration\"}]"));
 		JsonNode start = runner.nextRequest();
 		assertEquals("start", start.path("operation").asText());
 		assertEquals("example.Definition", start.path("definition").asText());
@@ -226,7 +227,8 @@ public class EnvironmentExecutionPlatformTest extends ScenarioPlatformTestCase {
 		assertEquals("lobby", start.path("target").asText());
 		runtime.emit(
 				"{\"type\":\"snapshot\",\"snapshot\":{\"state\":\"RUNNING\",\"processes\":["
-						+ "{\"name\":\"lobby\",\"executionId\":\"00000000-0000-0000-0000-000000000001\",\"displayName\":\"Lobby\",\"state\":\"READY\",\"host\":\"127.0.0.1\",\"port\":25566,\"workDirectory\":\"/work/lobby\"}]}}");
+						+ "{\"name\":\"lobby\",\"executionId\":\"00000000-0000-0000-0000-000000000001\",\"displayName\":\"Lobby\","
+						+ "\"state\":\"READY\",\"host\":\"127.0.0.1\",\"port\":25566,\"workDirectory\":\"/work/lobby\"}]}}");
 		await(() -> run.getState().getSnapshot().processes().size() == 1);
 		run.stop();
 		assertTrue(recorded(run.getLog()).waitFor(5000));
@@ -246,7 +248,8 @@ public class EnvironmentExecutionPlatformTest extends ScenarioPlatformTestCase {
 		build.complete(0);
 		assertTrue(runner.started.await(5, TimeUnit.SECONDS));
 		runner.emit("{\"type\":\"ready\",\"protocolVersion\":7}");
-		runner.emit(success(runner.nextRequest(), "[{\"definition\":\"example.Definition\",\"name\":\"registration\",\"displayName\":\"Registration\"}]"));
+		runner.emit(success(runner.nextRequest(),
+				"[{\"definition\":\"example.Definition\",\"name\":\"registration\",\"displayName\":\"Registration\"}]"));
 		await(() -> catalog().snapshot().getState() == ScenarioCatalog.State.READY);
 
 		var environment = environments.run(selectedProject(directory), scenario(), null);
@@ -435,7 +438,8 @@ public class EnvironmentExecutionPlatformTest extends ScenarioPlatformTestCase {
 								Files.writeString(
 										manifest,
 										"""
-										{"schemaVersion":1,"toolingJavaExecutable":"test-java","classpath":["test-runtime"],"definitions":["example.Definition"],"properties":{}}
+										{"schemaVersion":1,"toolingJavaExecutable":"test-java","classpath":["test-runtime"],
+										"definitions":["example.Definition"],"properties":{}}
 										""");
 								return ScenarioPreparation.builder()
 										.command(List.of("fixture-prepare"))

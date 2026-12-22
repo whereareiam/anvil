@@ -48,6 +48,7 @@ public final class ScenarioConfigurationProducer extends LazyRunConfigurationPro
 		if (definition == null || !configuration.getProcessId().isBlank()) return false;
 
 		ScenarioSource source = ScenarioDefinitions.source(definition);
+
 		return source != null
 				&& source.getId().equals(configuration.getSourceId())
 				&& configuration.getDefinition().equals(definition.getQualifiedName());

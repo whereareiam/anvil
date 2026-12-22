@@ -135,11 +135,12 @@ public class ScenarioTreeExecutionPlatformTest extends ScenarioPlatformTestCase 
 		showExecution(tree,
 				scenario, snapshot(SessionState.RUNNING, live("paper", "READY"), live("proxy", "READY")));
 		DefaultMutableTreeNode group = node(tree, 0);
-		assertIcon(
-				tree, child(group, 0), StatusIcon.overlay(StatusPresentation.Tone.RUNNING, "Running", ScenarioPresentation.processIcon(ProcessRole.SERVER)));
-		assertIcon(
-				tree, child(group, 2), StatusIcon.overlay(StatusPresentation.Tone.RUNNING, "Running", ScenarioPresentation.processIcon(ProcessRole.PROXY)));
-		assertIcon(tree, group, StatusIcon.overlay(StatusPresentation.Tone.TRANSITION, "Partially running", ScenarioPresentation.scenarioIcon()));
+		assertIcon(tree, child(group, 0), StatusIcon.overlay(
+				StatusPresentation.Tone.RUNNING, "Running", ScenarioPresentation.processIcon(ProcessRole.SERVER)));
+		assertIcon(tree, child(group, 2), StatusIcon.overlay(
+				StatusPresentation.Tone.RUNNING, "Running", ScenarioPresentation.processIcon(ProcessRole.PROXY)));
+		assertIcon(tree, group, StatusIcon.overlay(
+				StatusPresentation.Tone.TRANSITION, "Partially running", ScenarioPresentation.scenarioIcon()));
 		for (int index : List.of(0, 2)) {
 			var process = scenario.processes().get(index);
 			var standalone =
@@ -147,7 +148,8 @@ public class ScenarioTreeExecutionPlatformTest extends ScenarioPlatformTestCase 
 			tree.showScenarios(List.of(standalone), "");
 			showExecution(tree, standalone, snapshot(SessionState.STARTING));
 			assertEquals(0, node(tree, 0).getChildCount());
-			assertIcon(tree, node(tree, 0), StatusIcon.overlay(StatusPresentation.Tone.TRANSITION, "Starting", ScenarioPresentation.processIcon(process)));
+			assertIcon(tree, node(tree, 0), StatusIcon.overlay(
+					StatusPresentation.Tone.TRANSITION, "Starting", ScenarioPresentation.processIcon(process)));
 		}
 	}
 

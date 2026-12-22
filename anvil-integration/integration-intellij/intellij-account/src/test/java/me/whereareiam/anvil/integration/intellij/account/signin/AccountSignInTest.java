@@ -84,7 +84,8 @@ class AccountSignInTest {
 	}
 
 	@Test void disposingBeforeStartCompletesWithCancellation() throws Exception {
-		var enrollment = new AccountSignIn(() -> plan(manifest()), new ManifestToolingCommands(), destination(), ignored -> {}, ProcessBuilder::start);
+		var enrollment = new AccountSignIn(
+				() -> plan(manifest()), new ManifestToolingCommands(), destination(), ignored -> {}, ProcessBuilder::start);
 		enrollment.dispose();
 
 		assertThrows(
@@ -149,7 +150,8 @@ class AccountSignInTest {
 
 	private Path manifest() throws Exception {
 		return Files.writeString(directory.resolve("manifest.json"),
-				"{\"schemaVersion\":1,\"toolingJavaExecutable\":\"java\",\"classpath\":[\"fixture.jar\"],\"definitions\":[],\"properties\":{}}");
+				"{\"schemaVersion\":1,\"toolingJavaExecutable\":\"java\","
+						+ "\"classpath\":[\"fixture.jar\"],\"definitions\":[],\"properties\":{}}");
 	}
 
 	private ScenarioPreparation plan(Path manifest) {

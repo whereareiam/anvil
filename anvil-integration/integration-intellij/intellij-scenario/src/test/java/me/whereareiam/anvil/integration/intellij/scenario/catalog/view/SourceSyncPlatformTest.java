@@ -206,9 +206,7 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 
 	private static JLabel findExplanation(Container root) {
 		for (Component component : root.getComponents()) {
-			if (component instanceof JLabel label
-					&& label.getText() != null
-					&& label.getText().startsWith("<html><div")) return label;
+			if (component instanceof JLabel label && label.getText() != null && label.getText().startsWith("<html><div")) return label;
 			if (component instanceof Container child) {
 				JLabel found = findExplanation(child);
 				if (found != null) return found;
@@ -251,8 +249,7 @@ public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 
 	private static AbstractButton button(Container root, String text) {
 		for (Component component : root.getComponents()) {
-			if (component instanceof AbstractButton button && text.equals(button.getText()))
-				return button;
+			if (component instanceof AbstractButton button && text.equals(button.getText())) return button;
 			if (component instanceof Container child) {
 				AbstractButton found = button(child, text);
 				if (found != null) return found;

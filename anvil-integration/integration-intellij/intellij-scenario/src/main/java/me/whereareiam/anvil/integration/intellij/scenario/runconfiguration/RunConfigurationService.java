@@ -122,6 +122,7 @@ public final class RunConfigurationService {
 
 		// The runner selects by definition; the descriptor is completed once the launch has loaded the scenarios.
 		String definition = configuration.getDefinition();
+
 		return ScenarioDescriptor.builder()
 				.definition(definition)
 				.name(definition.substring(definition.lastIndexOf('.') + 1))
@@ -147,8 +148,7 @@ public final class RunConfigurationService {
 
 	private static @NotNull String displayName(@NotNull ScenarioDescriptor scenario, @Nullable ProcessDefinition process) {
 		if (process == null) return scenario.displayName();
-		if (!process.displayName().equals(scenario.displayName()))
-			return scenario.displayName() + " · " + process.displayName();
+		if (!process.displayName().equals(scenario.displayName())) return scenario.displayName() + " · " + process.displayName();
 
 		return scenario.displayName() + " · " + (process.role() == ProcessRole.PROXY ? "Proxy" : "Server");
 	}

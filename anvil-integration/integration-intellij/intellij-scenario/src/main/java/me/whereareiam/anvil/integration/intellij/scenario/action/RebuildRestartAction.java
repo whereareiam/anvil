@@ -27,6 +27,7 @@ public final class RebuildRestartAction extends DumbAwareAction {
 	public void update(@NotNull AnActionEvent event) {
 		var presentation = event.getPresentation();
 		presentation.setIcon(AllIcons.Actions.ForceRefresh);
+
 		Selection selection = Selection.of(event);
 		EnvironmentSession running = selection == null ? null : selection.runningSession();
 		EnvironmentState state = running == null ? null : running.getState();
@@ -58,7 +59,8 @@ public final class RebuildRestartAction extends DumbAwareAction {
 			if (failure == null) return;
 
 			Throwable cause = failure instanceof CompletionException && failure.getCause() != null ? failure.getCause() : failure;
-			ScenarioNotifications.error(selection.getProject(), "Could not rebuild and restart " + process, String.valueOf(cause.getMessage()));
+			ScenarioNotifications.error(
+					selection.getProject(), "Could not rebuild and restart " + process, String.valueOf(cause.getMessage()));
 		});
 	}
 }

@@ -23,6 +23,7 @@ public final class ScenarioTreeExpansion {
 		if (this.automatic == automatic) return false;
 		this.automatic = automatic;
 		choices.clear();
+
 		return true;
 	}
 

@@ -63,7 +63,8 @@ public abstract class ScenarioPlatformTestCase extends BasePlatformTestCase {
 		var catalog = new ScenarioCatalog(getProject());
 		ServiceContainerUtil.registerOrReplaceServiceInstance(getProject(), ScenarioCatalog.class, catalog, getTestRootDisposable());
 		var environments = new EnvironmentLifecycle(getProject());
-		ServiceContainerUtil.registerOrReplaceServiceInstance(getProject(), EnvironmentLifecycle.class, environments, getTestRootDisposable());
+		ServiceContainerUtil.registerOrReplaceServiceInstance(
+				getProject(), EnvironmentLifecycle.class, environments, getTestRootDisposable());
 		var discovery = new SourceDiscovery(getProject());
 		ServiceContainerUtil.registerOrReplaceServiceInstance(getProject(), SourceDiscovery.class, discovery, getTestRootDisposable());
 		Disposer.register(getTestRootDisposable(), discovery);

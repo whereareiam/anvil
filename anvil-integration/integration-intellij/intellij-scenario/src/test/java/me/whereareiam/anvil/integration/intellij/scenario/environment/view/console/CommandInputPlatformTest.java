@@ -565,7 +565,8 @@ public class CommandInputPlatformTest extends ScenarioPlatformTestCase {
 			Path manifest = Files.createTempFile(source.getDirectory(), "anvil-history-", ".json");
 			Files.writeString(
 					manifest,
-					"{\"schemaVersion\":1,\"toolingJavaExecutable\":\"history-java\",\"classpath\":[\"runtime\"],\"definitions\":[\"example.AuthenticationScenarios\"]}");
+					"{\"schemaVersion\":1,\"toolingJavaExecutable\":\"history-java\","
+							+ "\"classpath\":[\"runtime\"],\"definitions\":[\"example.AuthenticationScenarios\"]}");
 			return ScenarioPreparation.builder()
 					.command(List.of("history-prepare"))
 					.workingDirectory(source.getDirectory())

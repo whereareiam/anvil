@@ -245,8 +245,8 @@ public class ConsolePanelPlatformTest extends ScenarioPlatformTestCase {
 		EnvironmentSessionFixture.append(run, "proxy", "Listening on 127.0.0.1:25565\n", false);
 		for (String themeId :
 				List.of("ExperimentalDark", "ExperimentalLight", "Islands Dark", "Islands Light")) {
-			if (UiThemeProviderListManager.Companion.getInstance().findThemeById(themeId) == null)
-				continue;
+			if (UiThemeProviderListManager.Companion.getInstance().findThemeById(themeId) == null) continue;
+
 			SwingTestSupport.useTheme(getTestRootDisposable(), themeId, themeId.endsWith("Dark"));
 			SwingUtilities.updateComponentTreeUI(panel);
 			sources(panel).setSelectedIndex(1);

@@ -219,7 +219,8 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		coordinator.addSession(run);
 		contents.setSelectedContent(contents.getContent(0), false);
 
-		EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder().state(SessionState.FAILED).failure("Port 25565 is in use").build());
+		EnvironmentSessionFixture.update(run, run.getState().getSnapshot().toBuilder()
+				.state(SessionState.FAILED).failure("Port 25565 is in use").build());
 		UIUtil.dispatchAllInvocationEvents();
 
 		assertEquals(1, notifications.size());
@@ -292,8 +293,8 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 									@NotNull ProcessEvent event, boolean willBeDestroyed) {
 								assertFalse(cleaning.isActive());
 								assertFalse(cleaningHandler.isProcessTerminated());
-								ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(2).build());
-								ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(1).build());
+								keepCompletedTabs(2);
+								keepCompletedTabs(1);
 								assertFalse(removed(secondTab));
 							}
 						});
@@ -345,6 +346,10 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 		complete(success, SessionState.STOPPED, 0);
 		assertFalse(removed(failedTab));
 		assertEquals(3, contents.getContentCount());
+	}
+
+	private static void keepCompletedTabs(int count) {
+		ScenarioSettings.getInstance().update(ScenarioSettings.getInstance().values().toBuilder().completedTabs(count).build());
 	}
 
 	private EnvironmentSession fixtureRun() {
@@ -407,8 +412,7 @@ public class ToolWindowControllerPlatformTest extends ScenarioPlatformTestCase {
 			Gate current = gate;
 			current.started.countDown();
 			try {
-				if (!current.release.await(5, TimeUnit.SECONDS))
-					throw new IOException("Fixture preparation timed out");
+				if (!current.release.await(5, TimeUnit.SECONDS)) throw new IOException("Fixture preparation timed out");
 			} catch (InterruptedException failure) {
 				Thread.currentThread().interrupt();
 				throw new IOException(failure);

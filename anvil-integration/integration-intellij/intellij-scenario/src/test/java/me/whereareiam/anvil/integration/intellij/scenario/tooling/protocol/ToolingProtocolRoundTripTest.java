@@ -126,7 +126,8 @@ class ToolingProtocolRoundTripTest {
 					"\"targetType\":\"PROCESS\",\"target\":\"lobby\",\"arguments\":{}",
 					"\"target\":{\"type\":\"PROCESS\",\"name\":\"lobby\"},\"arguments\":{\"count\":42}",
 					"\"target\":{\"type\":\"MISSING\",\"name\":\"lobby\"},\"arguments\":{}")) {
-				peer.send("{\"id\":\"bad\",\"operation\":\"action\",\"sessionId\":\"session-1\",\"actionId\":\"example.inspect\"," + invalid + "}");
+				peer.send("{\"id\":\"bad\",\"operation\":\"action\",\"sessionId\":\"session-1\",\"actionId\":\"example.inspect\","
+						+ invalid + "}");
 				assertNotNull(peer.response("bad").error());
 				assertFalse(invoked.get());
 			}

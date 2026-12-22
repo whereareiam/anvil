@@ -75,8 +75,7 @@ public final class ScenarioTreeModel {
 
 	@Nullable
 	static ScenarioDescriptor scenario(@Nullable Object value) {
-		if (value instanceof ScenarioNode scenarioNode)
-			return (ScenarioDescriptor) scenarioNode.getUserObject();
+		if (value instanceof ScenarioNode scenarioNode) return (ScenarioDescriptor) scenarioNode.getUserObject();
 
 		if (value instanceof ScenarioDescriptor scenario) return scenario;
 		if (value instanceof ProcessNode process) return process.scenario();
@@ -86,8 +85,7 @@ public final class ScenarioTreeModel {
 
 	@Nullable
 	static ProcessDefinition process(@Nullable Object value) {
-		if (value instanceof ProcessNode processNode)
-			return (ProcessDefinition) processNode.getUserObject();
+		if (value instanceof ProcessNode processNode) return (ProcessDefinition) processNode.getUserObject();
 
 		if (value instanceof ProcessDefinition process) return process;
 		if (value instanceof ScenarioNode scenarioNode)

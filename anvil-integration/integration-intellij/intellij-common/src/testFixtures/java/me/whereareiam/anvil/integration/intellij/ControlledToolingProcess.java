@@ -37,7 +37,8 @@ public final class ControlledToolingProcess extends Process {
 
 	@Setter
 	private String scenariosJson =
-			"[{\"definition\":\"fixture.Definition\",\"name\":\"example\",\"displayName\":\"Example\",\"entrypoint\":\"server\",\"processes\":[]}]";
+			"[{\"definition\":\"fixture.Definition\",\"name\":\"example\",\"displayName\":\"Example\","
+					+ "\"entrypoint\":\"server\",\"processes\":[]}]";
 
 	private volatile CountDownLatch heldFlush = new CountDownLatch(0);
 	private volatile CountDownLatch flushEntered = new CountDownLatch(1);

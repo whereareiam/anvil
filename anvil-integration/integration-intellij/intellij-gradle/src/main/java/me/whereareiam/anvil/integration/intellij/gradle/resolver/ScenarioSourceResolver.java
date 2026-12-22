@@ -72,8 +72,7 @@ public final class ScenarioSourceResolver {
 	) throws IOException {
 		Resolution resolution = resolveImports(ideDirectory, imports);
 		for (ResolvedModule module : resolution.modules())
-			if (module.getSource().getId().equals(id))
-				return module;
+			if (module.getSource().getId().equals(id)) return module;
 
 		throw new IOException("The selected Anvil project is no longer in the imported project model.");
 	}
@@ -101,9 +100,7 @@ public final class ScenarioSourceResolver {
 		if (info == null) return new Resolution(List.of(), ImportIssue.MISSING);
 
 		long revision = info.getLastSuccessfulImportTimestamp();
-		if (info.getLastImportTimestamp() != revision) {
-			return new Resolution(List.of(), ImportIssue.FAILED);
-		}
+		if (info.getLastImportTimestamp() != revision) return new Resolution(List.of(), ImportIssue.FAILED);
 
 		var root = info.getExternalProjectStructure();
 		if (revision <= 0 || root == null) return new Resolution(List.of(), ImportIssue.MISSING);
@@ -163,10 +160,9 @@ public final class ScenarioSourceResolver {
 		var module = node.getData(ProjectKeys.MODULE);
 		String identity = module == null ? null : GradleModuleDataKt.getGradleIdentityPathOrNull(module);
 
-		if (identity == null) {
-			throw new IllegalStateException("Anvil's imported module " +
-					"is missing its native project identity. Sync the project again.");
-		}
+		if (identity == null)
+			throw new IllegalStateException(
+					"Anvil's imported module is missing its native project identity. Sync the project again.");
 
 		return identity;
 	}

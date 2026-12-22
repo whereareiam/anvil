@@ -76,8 +76,7 @@ public final class ManifestToolingCommands implements ToolingCommands {
 		if (executable.isBlank()) throw new IOException("Missing toolingJavaExecutable in the Anvil tooling manifest.");
 
 		JsonNode classpath = root.path("classpath");
-		if (!classpath.isArray() || classpath.isEmpty())
-			throw new IOException("The Anvil tooling manifest contains no runtime classpath.");
+		if (!classpath.isArray() || classpath.isEmpty()) throw new IOException("The Anvil tooling manifest contains no runtime classpath.");
 
 		List<String> command = new ArrayList<>();
 		command.add(executable);

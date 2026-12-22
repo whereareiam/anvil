@@ -103,9 +103,7 @@ public final class AccountDirectoryRepository {
 	}
 
 	public void removeAccount(@NotNull AvailableAccount account) throws IOException {
-		if (account.getSource() != AccountSource.PROJECT) {
-			throw new IOException("Global accounts cannot be removed from this project.");
-		}
+		if (account.getSource() != AccountSource.PROJECT) throw new IOException("Global accounts cannot be removed from this project.");
 
 		Files.delete(account.getFile());
 	}
@@ -119,9 +117,7 @@ public final class AccountDirectoryRepository {
 					.filter(AccountDirectoryRepository::isAccountFile)
 					.toList()) {
 				Path destination = target.resolve(file.getFileName());
-				if (Files.exists(destination)) {
-					throw new IOException("Account file exists in both stores: " + file.getFileName());
-				}
+				if (Files.exists(destination)) throw new IOException("Account file exists in both stores: " + file.getFileName());
 
 				copyOpaqueFile(file, destination);
 			}

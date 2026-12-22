@@ -149,10 +149,14 @@ class ToolingPayloadMappingTest {
 						json.readTree(
 								"""
 								{"sessionId":"session-1","state":"FAILED","failure":"Paper stopped",
-								"processes":[{"name":"paper","executionId":"00000000-0000-0000-0000-000000000041","displayName":"Paper Backend","state":"STOPPED", "host":"localhost","port":25565,"workDirectory":"/work/paper"}],
+								"processes":[{"name":"paper","executionId":"00000000-0000-0000-0000-000000000041",
+								"displayName":"Paper Backend","state":"STOPPED",
+								"host":"localhost","port":25565,"workDirectory":"/work/paper"}],
 								"players":[{"name":"alice","displayName":"Returning Player"}],
-								"actions":[{"definition":{"id":"fixture.inspect","inputs":[]},"target":{"type":"PLAYER","name":"alice"},"availability":{"enabled":false,"reason":"Disconnected"}}],
-								"observations":[{"definition":{"id":"fixture.connection","displayName":"Connection"},"target":{"type":"PLAYER","name":"alice"},"value":{"text":"Disconnected","tone":"WARNING"}}]}
+								"actions":[{"definition":{"id":"fixture.inspect","inputs":[]},
+								"target":{"type":"PLAYER","name":"alice"},"availability":{"enabled":false,"reason":"Disconnected"}}],
+								"observations":[{"definition":{"id":"fixture.connection","displayName":"Connection"},
+								"target":{"type":"PLAYER","name":"alice"},"value":{"text":"Disconnected","tone":"WARNING"}}]}
 								"""));
 
 		assertEquals(SessionState.FAILED, snapshot.state());
@@ -170,7 +174,8 @@ class ToolingPayloadMappingTest {
 		var payload =
 				json.readTree(
 						"""
-						{"state":"RUNNING","processes":[{"name":"paper","executionId":"00000000-0000-0000-0000-000000000001","displayName":"Paper",
+						{"state":"RUNNING","processes":[{"name":"paper","executionId":"00000000-0000-0000-0000-000000000001",
+						"displayName":"Paper",
 						"state":"READY","host":"127.0.0.1","port":25565,"workDirectory":"/work/paper"}]}
 						""");
 		var first = snapshot(payload);

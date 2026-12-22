@@ -40,6 +40,7 @@ public final class ProjectBuildIntegrations implements BuildIntegrations {
 	public static final @NotNull ExtensionPointName<BuildIntegration> BUILD_INTEGRATIONS =
 			ExtensionPointName.create("me.whereareiam.anvil.buildIntegration");
 
+	private static final String UNTRUSTED = "Trust this project in IntelliJ IDEA before loading Anvil scenarios.";
 	private static final SourceSelection SELECTIONS = new SourceSelection();
 	private final @NotNull Project project;
 	private @Nullable CompletableFuture<Void> activeSync;
@@ -59,12 +60,7 @@ public final class ProjectBuildIntegrations implements BuildIntegrations {
 	 */
 	@Override
 	public synchronized @NotNull CompletableFuture<Void> sync() {
-		if (!TrustedProjects.isProjectTrusted(project)) {
-			return CompletableFuture.failedFuture(new IllegalStateException(
-					"Trust this project in IntelliJ " +
-							"IDEA before loading Anvil scenarios.")
-			);
-		}
+		if (!TrustedProjects.isProjectTrusted(project)) return CompletableFuture.failedFuture(new IllegalStateException(UNTRUSTED));
 
 		if (activeSync != null && !activeSync.isDone()) return activeSync;
 		List<BuildIntegration> integrations =
@@ -72,12 +68,9 @@ public final class ProjectBuildIntegrations implements BuildIntegrations {
 						.filter(integration -> integration.canSync(project))
 						.toList();
 
-		if (integrations.isEmpty()) {
+		if (integrations.isEmpty())
 			return CompletableFuture.failedFuture(new IllegalStateException(
-					"Open or import a supported project " +
-							"before syncing Anvil.")
-			);
-		}
+					"Open or import a supported project before syncing Anvil."));
 
 		List<CompletableFuture<Void>> operations = new ArrayList<>();
 		for (BuildIntegration integration : integrations) {
@@ -89,6 +82,7 @@ public final class ProjectBuildIntegrations implements BuildIntegrations {
 		}
 
 		activeSync = CompletableFuture.allOf(operations.toArray(CompletableFuture[]::new));
+
 		return activeSync;
 	}
 
@@ -220,15 +214,11 @@ public final class ProjectBuildIntegrations implements BuildIntegrations {
 	 */
 	@Override
 	public @NotNull ScenarioPreparation prepare(@NotNull ScenarioSource selected) throws IOException {
-		if (!TrustedProjects.isProjectTrusted(project)) {
-			throw new IOException("Trust this project in IntelliJ " +
-					"IDEA before loading Anvil scenarios.");
-		}
+		if (!TrustedProjects.isProjectTrusted(project)) throw new IOException(UNTRUSTED);
 
 		ScenarioSource current = resolve(selected.getId());
 		for (BuildIntegration integration : BUILD_INTEGRATIONS.getExtensionList())
-			if (integration.getId().equals(current.getIntegrationId()))
-				return integration.prepare(project, current);
+			if (integration.getId().equals(current.getIntegrationId())) return integration.prepare(project, current);
 
 		throw new IllegalStateException(
 				"The selected project's build integration is no longer available.");

@@ -82,8 +82,7 @@ public final class RunAction extends DumbAwareAction {
 	}
 
 	private static @NotNull String description(@NotNull Selection selection) {
-		if (selection.getProcess() != null)
-			return "Start " + selection.getProcess() + " and the processes it depends on";
+		if (selection.getProcess() != null) return "Start " + selection.getProcess() + " and the processes it depends on";
 		if (selection.runningSession() != null) return "Start the scenario's remaining processes and its setup";
 
 		return "Prepare the project and start " + selection.getScenario().displayName();

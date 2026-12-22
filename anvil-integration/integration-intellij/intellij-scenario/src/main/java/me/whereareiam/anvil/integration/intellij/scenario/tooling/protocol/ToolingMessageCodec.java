@@ -31,6 +31,7 @@ final class ToolingMessageCodec {
 		if (message == null || !message.isObject()) throw new IOException("Tooling message must be an object.");
 
 		Header header = json.treeToValue(message, Header.class);
+
 		return switch (header.type()) {
 			case READY -> {
 				Ready ready = json.treeToValue(message, Ready.class);
@@ -55,6 +56,7 @@ final class ToolingMessageCodec {
 			throw new IllegalArgumentException("Missing request for tooling operation '" + operation.name() + "'");
 
 		Q request = operation.requestType().cast(payload);
+
 		return json.writeValueAsString(new Outgoing<>(id, operation.name(), request));
 	}
 
@@ -126,8 +128,7 @@ final class ToolingMessageCodec {
 			if (!success) requireText(error, "error");
 			if (success && (result == null || result.isNull()))
 				throw new IllegalArgumentException("Successful tooling response requires a result");
-			if (success && error != null)
-				throw new IllegalArgumentException("Successful tooling response cannot contain an error");
+			if (success && error != null) throw new IllegalArgumentException("Successful tooling response cannot contain an error");
 		}
 	}
 

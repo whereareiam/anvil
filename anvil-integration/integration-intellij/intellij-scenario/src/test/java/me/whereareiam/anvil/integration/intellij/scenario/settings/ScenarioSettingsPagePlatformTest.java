@@ -117,7 +117,8 @@ public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 				page.reset();
 				SwingTestSupport.capture(form, "anvil-scenario-settings-" + theme.replace(' ', '-').toLowerCase() + ".png",
 						720, Math.max(420, form.getPreferredSize().height));
-				for (String name : List.of("openingSection", "revealConsoleOnFailure", "completedTabs", "commandHistory", "refreshAfterSync")) {
+				for (String name : List.of(
+						"openingSection", "revealConsoleOnFailure", "completedTabs", "commandHistory", "refreshAfterSync")) {
 					Component control = named(form, name);
 					assertTrue(name, control.getWidth() > 0 && control.getHeight() > 0);
 				}

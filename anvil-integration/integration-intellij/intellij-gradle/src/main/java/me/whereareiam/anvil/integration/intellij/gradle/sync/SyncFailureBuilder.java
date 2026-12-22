@@ -16,9 +16,7 @@ final class SyncFailureBuilder {
 	private final List<Problem> problems = new ArrayList<>();
 
 	synchronized void add(@NotNull MessageEvent event) {
-		if (event.getKind() != MessageEvent.Kind.ERROR
-				&& event.getKind() != MessageEvent.Kind.WARNING)
-			return;
+		if (event.getKind() != MessageEvent.Kind.ERROR && event.getKind() != MessageEvent.Kind.WARNING) return;
 
 		Problem problem = problem(event);
 		if (problems.contains(problem)) return;
@@ -44,6 +42,7 @@ final class SyncFailureBuilder {
 		}
 
 		String details = event.getResult().getDetails();
+
 		return new Problem(event.getKind(), message, details == null ? "" : limit(details));
 	}
 
@@ -57,6 +56,7 @@ final class SyncFailureBuilder {
 		if (warning.isEmpty()) return false;
 
 		problems.remove(warning.get());
+
 		return true;
 	}
 
