@@ -1,16 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.players;
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
-import com.intellij.ui.components.JBLabel;
-import com.intellij.ui.components.JBList;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import javax.swing.DefaultListModel;
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution.ContributionsPanel;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
 import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
@@ -22,12 +18,8 @@ import org.jetbrains.annotations.Nullable;
  */
 final class PlayersController {
 	private final @NotNull EnvironmentSession session;
+	private final @NotNull PlayersPanel view;
 	private final @NotNull Map<String, PlayerDescriptor> retainedPlayers = new LinkedHashMap<>();
-	private final @NotNull DefaultListModel<PlayerDescriptor> model;
-	private final @NotNull JBList<PlayerDescriptor> players;
-	private final @NotNull JBLabel title;
-	private final @NotNull JBLabel info;
-	private final @NotNull ContributionsPanel contributions;
 
 	private @NotNull List<PlayerDescriptor> displayedPlayers = List.of();
 	private boolean updatingList;
@@ -37,15 +29,11 @@ final class PlayersController {
 			@NotNull PlayersPanel view
 	) {
 		this.session = session;
+		this.view = view;
 
-		model = view.model;
-		players = view.players;
-		title = view.title;
-		info = view.info;
-		contributions = view.contributions;
 
-		players.setCellRenderer(new PlayerRenderer(player -> status(player, session.getState())));
-		players.addListSelectionListener(event -> {
+		view.players.setCellRenderer(new PlayerRenderer(player -> status(player, session.getState())));
+		view.players.addListSelectionListener(event -> {
 			if (!updatingList) updateControls(session.getState());
 		});
 	}
@@ -56,7 +44,7 @@ final class PlayersController {
 		List<PlayerDescriptor> current = List.copyOf(retainedPlayers.values());
 
 		if (!current.equals(displayedPlayers)) refreshList(current);
-		players.repaint();
+		view.players.repaint();
 		updateControls(state);
 	}
 
@@ -70,13 +58,13 @@ final class PlayersController {
 	}
 
 	private void refreshList(@NotNull List<PlayerDescriptor> current) {
-		PlayerDescriptor previous = players.getSelectedValue();
+		PlayerDescriptor previous = view.players.getSelectedValue();
 		displayedPlayers = current;
 		updatingList = true;
 
 		try {
-			model.clear();
-			current.forEach(model::addElement);
+			view.model.clear();
+			current.forEach(view.model::addElement);
 			restoreSelection(previous);
 		} finally {
 			updatingList = false;
@@ -85,29 +73,29 @@ final class PlayersController {
 
 	private void restoreSelection(@Nullable PlayerDescriptor previous) {
 		if (previous != null && retainedPlayers.containsKey(previous.name())) {
-			players.setSelectedValue(retainedPlayers.get(previous.name()), true);
+			view.players.setSelectedValue(retainedPlayers.get(previous.name()), true);
 			return;
 		}
 
-		if (!model.isEmpty()) players.setSelectedIndex(0);
+		if (!view.model.isEmpty()) view.players.setSelectedIndex(0);
 	}
 
 	private void updateControls(@NotNull EnvironmentState state) {
-		PlayerDescriptor selected = players.getSelectedValue();
+		PlayerDescriptor selected = view.players.getSelectedValue();
 		updateContributions(selected);
-		title.setText(selected == null ? "No player selected" : selected.displayName());
-		info.setText(selected == null
+		view.title.setText(selected == null ? "No player selected" : selected.displayName());
+		view.info.setText(selected == null
 				? "Players appear when the scenario creates them."
 				: status(selected, state).getLabel());
 	}
 
 	private void updateContributions(@Nullable PlayerDescriptor selected) {
 		if (selected == null) {
-			contributions.update(null);
+			view.contributions.update(null);
 			return;
 		}
 
-		contributions.update(target(selected.name()));
+		view.contributions.update(target(selected.name()));
 	}
 
 	private static @NotNull ActionTarget target(@NotNull String player) {
