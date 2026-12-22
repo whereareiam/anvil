@@ -17,10 +17,6 @@ import com.intellij.openapi.options.ex.ConfigurableGroupEP;
 import com.intellij.openapi.options.ex.ConfigurableWrapper;
 import com.intellij.openapi.wm.ToolWindowEP;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import java.util.Arrays;
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.account.AccountStaging;
 import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettingsPage;
 import me.whereareiam.anvil.integration.intellij.account.storage.ProjectAccountStaging;
@@ -33,6 +29,9 @@ import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.source.ManifestToolingCommands;
 import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
 import me.whereareiam.anvil.integration.intellij.source.ToolingCommands;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Checks that the plugin descriptor composes every module's fragment into one working plugin.

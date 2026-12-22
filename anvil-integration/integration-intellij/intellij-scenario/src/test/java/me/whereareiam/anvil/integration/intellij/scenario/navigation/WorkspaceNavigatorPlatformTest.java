@@ -3,15 +3,14 @@ package me.whereareiam.anvil.integration.intellij.scenario.navigation;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.fixtures.TempDirTestFixture;
 import com.intellij.testFramework.fixtures.impl.TempDirTestFixtureImpl;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import org.jetbrains.annotations.NotNull;
 
 public class WorkspaceNavigatorPlatformTest extends ScenarioPlatformTestCase {
 	@Override

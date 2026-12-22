@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.integration.intellij.scenario.log;
 
-import java.util.UUID;
-
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 /**
  * One ordered raw output entry retained for presentation by an attached session view.

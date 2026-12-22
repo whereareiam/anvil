@@ -2,13 +2,12 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.util.Disposer;
+import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
-
-import lombok.RequiredArgsConstructor;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Delivers one launch's events to its listeners until the launch finishes or a listener's owner is disposed.

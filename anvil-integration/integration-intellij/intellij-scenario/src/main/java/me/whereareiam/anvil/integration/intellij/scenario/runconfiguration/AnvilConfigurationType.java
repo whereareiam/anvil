@@ -7,7 +7,6 @@ import com.intellij.execution.configurations.RunConfiguration;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.IconLoader;
-
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -1,17 +1,16 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.players;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
-
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
 import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
 import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Retains observed players and coordinates the selected player controls.

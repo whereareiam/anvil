@@ -2,6 +2,11 @@ package me.whereareiam.anvil.integration.intellij.account.storage;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
+import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
+import me.whereareiam.anvil.integration.intellij.account.AccountSource;
+import me.whereareiam.anvil.integration.intellij.account.AvailableAccount;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -16,12 +21,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
-
-import me.whereareiam.anvil.api.model.player.AuthenticationAccount;
-import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
-import me.whereareiam.anvil.integration.intellij.account.AccountSource;
-import me.whereareiam.anvil.integration.intellij.account.AvailableAccount;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Persists and reads account JSON files in one account directory.

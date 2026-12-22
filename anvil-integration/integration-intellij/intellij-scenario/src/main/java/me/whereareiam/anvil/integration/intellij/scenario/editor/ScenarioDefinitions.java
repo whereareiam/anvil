@@ -7,9 +7,6 @@ import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiModifier;
 import com.intellij.psi.util.InheritanceUtil;
-
-import java.nio.file.Path;
-
 import lombok.experimental.UtilityClass;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
@@ -19,6 +16,8 @@ import org.jetbrains.uast.UClass;
 import org.jetbrains.uast.UElement;
 import org.jetbrains.uast.UastContextKt;
 import org.jetbrains.uast.UastUtils;
+
+import java.nio.file.Path;
 
 /**
  * Recognizes scenario definition classes in source code, in any language with UAST support.

@@ -2,17 +2,16 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
 import org.junit.jupiter.api.Assertions;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ToolingHostPlatformTest extends ScenarioPlatformTestCase {
 	public void testThrowingListenerStillStartsTheLaunchSoReplacementsProceed() throws Exception {

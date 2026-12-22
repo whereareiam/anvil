@@ -9,6 +9,12 @@ import com.intellij.ui.CommonActionsPanel;
 import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
+import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
+import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
+import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
+import me.whereareiam.anvil.integration.intellij.account.view.pool.PoolsPanel;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -19,13 +25,6 @@ import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-
-import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
-import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
-import me.whereareiam.anvil.integration.intellij.account.view.pool.PoolsPanel;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 
 public class AccountsDialogPlatformTest extends AccountPlatformTestCase {
 	public void testProjectAndGlobalAccountsAreListedWithTheirSource() throws Exception {

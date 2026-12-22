@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.integration.intellij.exception;
 
-import java.util.concurrent.CompletionException;
-
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

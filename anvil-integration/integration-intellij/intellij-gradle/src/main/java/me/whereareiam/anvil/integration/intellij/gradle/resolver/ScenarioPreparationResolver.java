@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.integration.intellij.gradle.resolver;
 
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Selects the Gradle executable for a build and allocates the caller-owned preparation manifest.

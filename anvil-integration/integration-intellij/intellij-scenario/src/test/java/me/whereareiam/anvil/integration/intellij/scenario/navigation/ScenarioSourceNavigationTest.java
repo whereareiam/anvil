@@ -14,14 +14,13 @@ import com.intellij.testFramework.HeavyPlatformTestCase;
 import com.intellij.testFramework.IndexingTestUtil;
 import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.PsiTestUtil;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import org.jetbrains.annotations.NotNull;
 
 import java.awt.Toolkit;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import org.jetbrains.annotations.NotNull;
 
 public class ScenarioSourceNavigationTest extends HeavyPlatformTestCase {
 	@Override

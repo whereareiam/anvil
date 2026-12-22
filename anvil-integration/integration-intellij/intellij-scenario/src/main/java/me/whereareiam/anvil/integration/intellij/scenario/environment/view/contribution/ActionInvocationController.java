@@ -1,18 +1,17 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.ui.ValidationInfo;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
+import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
 import javax.swing.JComponent;
-
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Native form generated from portable action inputs, retaining input until explicitly changed.

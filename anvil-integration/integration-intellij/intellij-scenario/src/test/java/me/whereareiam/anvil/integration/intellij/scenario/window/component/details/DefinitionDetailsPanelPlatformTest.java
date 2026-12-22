@@ -1,11 +1,22 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window.component.details;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
 import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.ui.TitledSeparator;
 import com.intellij.ui.components.labels.LinkLabel;
 import com.intellij.util.ui.JBUI;
 import com.intellij.util.ui.UIUtil;
+import me.whereareiam.anvil.api.model.ScenarioCategory;
+import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.type.EnvironmentStatus;
+import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusBadge;
+import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
+import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
+import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.type.ProcessState;
+import me.whereareiam.anvil.tooling.api.type.SessionState;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -20,18 +31,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.text.View;
-
-import me.whereareiam.anvil.api.model.ScenarioCategory;
-import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
-import me.whereareiam.anvil.integration.intellij.scenario.window.component.status.StatusBadge;
-import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessState;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
 
 public class DefinitionDetailsPanelPlatformTest extends ScenarioPlatformTestCase {
 	@Override

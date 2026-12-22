@@ -2,18 +2,18 @@ package me.whereareiam.anvil.integration.intellij.account.view.signin;
 
 import com.intellij.openapi.util.Disposer;
 import com.intellij.util.ui.JBUI;
-
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import javax.swing.JButton;
-import javax.swing.JPanel;
-
 import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.account.signin.AccountSignInFixture;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.swing.JButton;
+import javax.swing.JPanel;
 
 public class SignInDialogPlatformTest extends AccountPlatformTestCase {
 	public void testInstructionsAppearWhileSigningInAndCompletionOffersClose() throws Exception {
@@ -24,7 +24,7 @@ public class SignInDialogPlatformTest extends AccountPlatformTestCase {
 				output -> {
 					try {
 						return AccountSignInFixture.controlled(directory, output, authentication);
-					} catch (java.io.IOException failure) {
+					} catch (IOException failure) {
 						throw new AssertionError(failure);
 					}
 				}, () -> {});
@@ -57,7 +57,7 @@ public class SignInDialogPlatformTest extends AccountPlatformTestCase {
 				output -> {
 					try {
 						return AccountSignInFixture.controlled(directory, output, authentication);
-					} catch (java.io.IOException failure) {
+					} catch (IOException failure) {
 						throw new AssertionError(failure);
 					}
 				}, () -> {});

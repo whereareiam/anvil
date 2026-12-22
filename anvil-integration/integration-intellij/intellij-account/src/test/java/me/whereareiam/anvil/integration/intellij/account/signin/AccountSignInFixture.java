@@ -1,18 +1,18 @@
 package me.whereareiam.anvil.integration.intellij.account.signin;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.List;
-import java.util.function.Consumer;
-
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.source.ManifestToolingCommands;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Sign-ins whose preparation succeeds at once and whose authentication process the test controls.

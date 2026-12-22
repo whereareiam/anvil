@@ -6,15 +6,16 @@ import com.intellij.openapi.ui.TextFieldWithBrowseButton;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.ui.components.JBCheckBox;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import javax.swing.JComponent;
-
 import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
+
+import java.awt.Container;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JComponent;
 
 public class AccountSettingsPagePlatformTest extends AccountPlatformTestCase {
 	public void testPageIsNestedUnderAnvilAsAProjectPage() {
@@ -82,19 +83,19 @@ public class AccountSettingsPagePlatformTest extends AccountPlatformTestCase {
 	}
 
 	private static List<TextFieldWithBrowseButton> fields(JComponent form) {
-		var found = new java.util.ArrayList<TextFieldWithBrowseButton>();
+		var found = new ArrayList<TextFieldWithBrowseButton>();
 		collect(form, found);
 		assertEquals(2, found.size());
 		return found;
 	}
 
-	private static void collect(java.awt.Container parent, List<TextFieldWithBrowseButton> found) {
+	private static void collect(Container parent, List<TextFieldWithBrowseButton> found) {
 		for (var child : parent.getComponents()) {
 			if (child instanceof TextFieldWithBrowseButton field) {
 				found.add(field);
 				continue;
 			}
-			if (child instanceof java.awt.Container nested) collect(nested, found);
+			if (child instanceof Container nested) collect(nested, found);
 		}
 	}
 

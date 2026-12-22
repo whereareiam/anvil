@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.integration.intellij.scenario.window;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
@@ -14,6 +13,16 @@ import com.intellij.ui.content.Content;
 import com.intellij.ui.content.ContentManager;
 import com.intellij.ui.content.ContentManagerEvent;
 import com.intellij.ui.content.ContentManagerListener;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.intellij.scenario.ScenarioNotifications;
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.CatalogPanel;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.view.EnvironmentTab;
+import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
+import me.whereareiam.anvil.tooling.api.type.SessionState;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,16 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.scenario.ScenarioNotifications;
-import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.CatalogPanel;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.view.EnvironmentTab;
-import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
-import me.whereareiam.anvil.tooling.api.type.SessionState;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Owns the Anvil tool window's catalog tab and one closable tab per retained environment session.

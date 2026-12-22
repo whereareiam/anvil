@@ -2,7 +2,6 @@ package me.whereareiam.anvil.integration.intellij.gradle;
 
 import com.intellij.openapi.externalSystem.model.DataNode;
 import com.intellij.openapi.externalSystem.model.project.ModuleData;
-
 import me.whereareiam.anvil.integration.intellij.gradle.model.ImportedModule;
 import org.gradle.tooling.model.GradleProject;
 import org.gradle.tooling.model.GradleTask;

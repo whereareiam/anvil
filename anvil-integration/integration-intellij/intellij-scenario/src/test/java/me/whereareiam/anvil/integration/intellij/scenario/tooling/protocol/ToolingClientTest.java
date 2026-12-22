@@ -1,15 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.TimeUnit;
-
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.tooling.api.ProcessOperations;
@@ -17,7 +8,20 @@ import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
 import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandRequest;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ToolingClientTest {
 	@Test
@@ -121,7 +125,7 @@ class ToolingClientTest {
 			this(Runnable::run);
 		}
 
-		private Fixture(java.util.concurrent.Executor executor) throws IOException {
+		private Fixture(Executor executor) throws IOException {
 			connection.startRunner(new ProcessBuilder("unused"));
 			client = new ToolingClient(connection, executor, snapshot -> {}, output -> {}, failures::add);
 			client.receive("{\"type\":\"ready\",\"protocolVersion\":7}");

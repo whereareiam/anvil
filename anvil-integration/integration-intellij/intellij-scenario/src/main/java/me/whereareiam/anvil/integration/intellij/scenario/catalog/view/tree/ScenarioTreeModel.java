@@ -1,16 +1,16 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
-import java.util.List;
-import java.util.Locale;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
-
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Locale;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreePath;
 
 /**
  * Projects scenario descriptors into typed tree nodes and restores stable selections.

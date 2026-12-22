@@ -3,7 +3,6 @@ package me.whereareiam.anvil.integration.intellij.gradle;
 import com.intellij.openapi.externalSystem.model.Key;
 import com.intellij.openapi.externalSystem.model.ProjectKeys;
 import com.intellij.openapi.externalSystem.service.project.manage.AbstractProjectDataService;
-
 import me.whereareiam.anvil.integration.intellij.gradle.model.ImportedModule;
 import org.jetbrains.annotations.NotNull;
 

@@ -2,11 +2,10 @@ package me.whereareiam.anvil.integration.intellij.scenario.settings;
 
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
-
-import javax.swing.JComponent;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import javax.swing.JComponent;
 
 /**
  * Settings | Tools | Anvil | Scenarios, bound to the IDE's Apply and Reset lifecycle.

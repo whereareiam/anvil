@@ -4,7 +4,6 @@ import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.DumbAwareAction;
-
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import org.jetbrains.annotations.NotNull;

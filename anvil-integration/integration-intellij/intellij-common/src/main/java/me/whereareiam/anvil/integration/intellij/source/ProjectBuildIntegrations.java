@@ -10,6 +10,14 @@ import com.intellij.openapi.extensions.ExtensionPointName;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.CheckedDisposable;
 import com.intellij.openapi.util.Disposer;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
+import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -20,15 +28,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-
-import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Discovers project tooling through installed build integrations and resolves saved selections.

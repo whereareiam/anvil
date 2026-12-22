@@ -3,15 +3,14 @@ package me.whereareiam.anvil.integration.intellij.account.settings;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.project.Project;
+import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import javax.swing.JComponent;
-
-import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Settings | Tools | Anvil | Accounts: where the global and this project's account files live.

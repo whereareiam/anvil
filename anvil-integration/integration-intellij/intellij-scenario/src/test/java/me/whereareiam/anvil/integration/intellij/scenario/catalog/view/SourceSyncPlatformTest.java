@@ -7,6 +7,17 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.util.ui.UIUtil;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
+import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
+import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
+import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
+import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -22,18 +33,6 @@ import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
-import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
-import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
-import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
-import org.jetbrains.annotations.NotNull;
 
 public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
 	@Override

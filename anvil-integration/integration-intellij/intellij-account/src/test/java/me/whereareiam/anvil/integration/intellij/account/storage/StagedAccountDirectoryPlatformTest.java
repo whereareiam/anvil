@@ -1,16 +1,17 @@
 package me.whereareiam.anvil.integration.intellij.account.storage;
 
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.io.FileUtil;
+import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
+import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.Map;
-
-import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
-import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
 
 public class StagedAccountDirectoryPlatformTest extends AccountPlatformTestCase {
 	public void testProjectAndGlobalPoolFilesMergeWithoutModifyingEitherStore() throws Exception {
@@ -50,7 +51,7 @@ public class StagedAccountDirectoryPlatformTest extends AccountPlatformTestCase 
 			copied = workspace.directory();
 			assertEquals("opaque credential fixture", Files.readString(copied.resolve("alice.json")));
 			if (Files.getFileStore(copied).supportsFileAttributeView("posix"))
-				assertEquals(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"),
+				assertEquals(PosixFilePermissions.fromString("rw-------"),
 						Files.getPosixFilePermissions(copied.resolve("alice.json")));
 		}
 		assertFalse(Files.exists(copied));
@@ -73,7 +74,7 @@ public class StagedAccountDirectoryPlatformTest extends AccountPlatformTestCase 
 
 	private Path temporary(String prefix) throws Exception {
 		Path path = Files.createTempDirectory(prefix);
-		Disposer.register(getTestRootDisposable(), () -> com.intellij.openapi.util.io.FileUtil.delete(path.toFile()));
+		Disposer.register(getTestRootDisposable(), () -> FileUtil.delete(path.toFile()));
 		return path;
 	}
 

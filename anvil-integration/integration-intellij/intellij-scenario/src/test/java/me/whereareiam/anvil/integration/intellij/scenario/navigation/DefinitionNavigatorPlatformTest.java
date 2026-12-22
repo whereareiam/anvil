@@ -15,6 +15,8 @@ import com.intellij.testFramework.PsiTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.ui.popup.PopupFactoryImpl;
 import com.intellij.util.Consumer;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
@@ -24,9 +26,6 @@ import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.ListCellRenderer;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 
 public class DefinitionNavigatorPlatformTest extends ScenarioPlatformTestCase {
 	public void testOpensIndexedDefinitionFromAsyncReadAction() {

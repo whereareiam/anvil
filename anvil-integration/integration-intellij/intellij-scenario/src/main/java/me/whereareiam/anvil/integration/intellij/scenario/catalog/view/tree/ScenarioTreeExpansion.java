@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
 import com.intellij.ui.treeStructure.Tree;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -9,8 +10,6 @@ import java.util.function.Function;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
-
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Retains user expansion choices independently from catalog refreshes and search filtering.

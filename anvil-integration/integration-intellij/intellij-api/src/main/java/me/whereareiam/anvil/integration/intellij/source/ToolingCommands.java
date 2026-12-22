@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.integration.intellij.source;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Builds the JVM commands that run the tooling runtime a source's preparation wrote into its manifest.

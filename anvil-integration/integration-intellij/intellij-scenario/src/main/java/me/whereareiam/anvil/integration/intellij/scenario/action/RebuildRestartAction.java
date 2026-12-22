@@ -1,16 +1,15 @@
 package me.whereareiam.anvil.integration.intellij.scenario.action;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import com.intellij.icons.AllIcons;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.DumbAwareAction;
-
-import java.util.concurrent.CompletionException;
-
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioNotifications;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.CompletionException;
 
 /**
  * Rebuilds the project and restarts the selected server or proxy, so it runs the rebuilt plugin.

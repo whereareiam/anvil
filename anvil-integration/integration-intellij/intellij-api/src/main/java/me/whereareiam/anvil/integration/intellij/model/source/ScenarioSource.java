@@ -1,13 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.model.source;
 
 import com.intellij.openapi.actionSystem.DataKey;
-
-import java.nio.file.Path;
-
 import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
 import org.jetbrains.annotations.NotNull;
+
+import java.nio.file.Path;
 
 /**
  * Imported project source that exposes Anvil scenario tooling.

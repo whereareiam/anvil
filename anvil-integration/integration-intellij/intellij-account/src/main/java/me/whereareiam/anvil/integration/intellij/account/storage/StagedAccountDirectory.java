@@ -1,5 +1,10 @@
 package me.whereareiam.anvil.integration.intellij.account.storage;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.integration.intellij.account.StagedAccounts;
+import org.jetbrains.annotations.NotNull;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,11 +12,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.account.StagedAccounts;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Temporary merged account directory borrowed by one tooling process.

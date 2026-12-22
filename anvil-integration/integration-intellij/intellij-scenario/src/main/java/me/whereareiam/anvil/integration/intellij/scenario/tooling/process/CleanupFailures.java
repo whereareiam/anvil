@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.integration.intellij.scenario.tooling.process;
 
-import java.util.function.Consumer;
-
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
 
 /**
  * The rule the tooling processes finish by: each step runs even when an earlier one failed, the first failure is

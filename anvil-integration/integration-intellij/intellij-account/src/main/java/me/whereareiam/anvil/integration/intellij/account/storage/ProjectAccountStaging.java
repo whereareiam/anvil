@@ -1,14 +1,13 @@
 package me.whereareiam.anvil.integration.intellij.account.storage;
 
 import com.intellij.openapi.project.Project;
-
-import java.io.IOException;
-
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import me.whereareiam.anvil.integration.intellij.account.AccountStaging;
 import me.whereareiam.anvil.integration.intellij.account.StagedAccounts;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
 
 /**
  * Stages the directories the project's {@link AccountLibrary} reads for one scenario run.

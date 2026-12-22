@@ -1,22 +1,21 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment;
 
-import me.whereareiam.anvil.integration.intellij.scenario.environment.model.Availability;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
-
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
+import me.whereareiam.anvil.integration.intellij.scenario.environment.model.Availability;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Owns the project's active environment and the sessions retained for its views.

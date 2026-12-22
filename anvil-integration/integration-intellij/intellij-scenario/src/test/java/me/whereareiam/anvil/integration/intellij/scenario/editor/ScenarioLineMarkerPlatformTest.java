@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.editor;
 
+import com.intellij.execution.PsiLocation;
 import com.intellij.execution.actions.ConfigurationContext;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
@@ -9,12 +10,6 @@ import com.intellij.psi.PsiIdentifier;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.testFramework.ExtensionTestUtil;
-
-import java.nio.file.Path;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
@@ -25,6 +20,11 @@ import me.whereareiam.anvil.integration.intellij.source.ProjectBuildIntegrations
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class ScenarioLineMarkerPlatformTest extends ScenarioPlatformTestCase {
 	private static final String API = """
@@ -70,7 +70,7 @@ public class ScenarioLineMarkerPlatformTest extends ScenarioPlatformTestCase {
 		listSourceOf(definition);
 
 		var context = ConfigurationContext.createEmptyContextForLocation(
-				com.intellij.execution.PsiLocation.fromPsiElement(identifier(definition)));
+				PsiLocation.fromPsiElement(identifier(definition)));
 		var created = context.getConfiguration();
 
 		assertNotNull(created);

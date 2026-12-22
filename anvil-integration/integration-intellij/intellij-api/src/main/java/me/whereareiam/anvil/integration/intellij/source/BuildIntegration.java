@@ -2,16 +2,15 @@ package me.whereareiam.anvil.integration.intellij.source;
 
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
-
-import java.io.IOException;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
-
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
 import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /**
  * Connects a native IntelliJ build integration to scenario-source discovery and preparation.

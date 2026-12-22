@@ -1,15 +1,14 @@
 package me.whereareiam.anvil.integration.intellij.account.view.pool;
 
 import com.intellij.openapi.ui.ValidationInfo;
-
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-
 import me.whereareiam.anvil.integration.intellij.account.AccountLibrary;
 import me.whereareiam.anvil.integration.intellij.account.AvailableAccount;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 final class PoolEditorController {
 	private final @NotNull AccountLibrary library;

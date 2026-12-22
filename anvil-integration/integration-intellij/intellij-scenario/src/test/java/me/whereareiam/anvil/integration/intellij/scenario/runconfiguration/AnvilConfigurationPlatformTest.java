@@ -10,12 +10,6 @@ import com.intellij.execution.runners.ExecutionEnvironmentBuilder;
 import com.intellij.execution.runners.ProgramRunner;
 import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.openapi.util.Disposer;
-
-import java.awt.Component;
-import java.awt.Container;
-import java.util.List;
-import javax.swing.JComboBox;
-
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
@@ -28,6 +22,11 @@ import me.whereareiam.anvil.tooling.api.type.ProcessRole;
 import org.jdom.Element;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
+
+import java.awt.Component;
+import java.awt.Container;
+import java.util.List;
+import javax.swing.JComboBox;
 
 public class AnvilConfigurationPlatformTest extends ScenarioPlatformTestCase {
 	private static final String DEFINITION = "example.RegistrationScenario";

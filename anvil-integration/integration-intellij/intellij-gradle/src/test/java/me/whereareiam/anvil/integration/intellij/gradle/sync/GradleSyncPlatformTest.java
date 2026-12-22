@@ -15,13 +15,12 @@ import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImp
 import com.intellij.openapi.externalSystem.service.remote.RemoteExternalSystemProgressNotificationManager;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.atomic.AtomicReference;
-
 import me.whereareiam.anvil.integration.intellij.exception.ProjectSyncException;
 import me.whereareiam.anvil.integration.intellij.gradle.GradleBuildIntegration;
 import org.jetbrains.plugins.gradle.util.GradleConstants;
+
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class GradleSyncPlatformTest extends BasePlatformTestCase {
 	public void testAlreadyRunningNativeResolveIsObservedUntilDataImportFinishes() throws Exception {

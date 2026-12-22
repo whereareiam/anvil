@@ -1,13 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.gradle.sync;
 
 import com.intellij.build.events.MessageEvent;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import me.whereareiam.anvil.integration.intellij.exception.ProjectSyncException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 final class SyncFailureBuilder {
 	private static final int MAX_PROBLEMS = 32;

@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.integration.intellij.account;
 
-import java.util.List;
-import java.util.Map;
-
 import lombok.Builder;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Accounts and editable project pools available through one project's configured sources.

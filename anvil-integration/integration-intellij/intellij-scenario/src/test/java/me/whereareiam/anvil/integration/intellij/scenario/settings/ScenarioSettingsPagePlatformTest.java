@@ -7,6 +7,8 @@ import com.intellij.openapi.options.ConfigurationException;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.ui.components.JBCheckBox;
 import com.intellij.ui.components.fields.IntegerField;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -14,9 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 
 public class ScenarioSettingsPagePlatformTest extends ScenarioPlatformTestCase {
 	private ScenarioSettings settings;

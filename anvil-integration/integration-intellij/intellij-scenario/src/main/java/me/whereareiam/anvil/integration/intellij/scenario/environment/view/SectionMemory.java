@@ -5,7 +5,6 @@ import com.intellij.openapi.components.Service;
 import com.intellij.openapi.components.State;
 import com.intellij.openapi.components.Storage;
 import com.intellij.openapi.components.StoragePathMacros;
-
 import lombok.Getter;
 import lombok.Setter;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;

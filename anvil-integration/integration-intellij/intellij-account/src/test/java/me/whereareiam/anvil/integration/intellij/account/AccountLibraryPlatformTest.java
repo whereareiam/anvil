@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.integration.intellij.account;
 
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.io.FileUtil;
+import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
+import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-
-import me.whereareiam.anvil.integration.intellij.AccountPlatformTestCase;
-import me.whereareiam.anvil.integration.intellij.account.settings.AccountSettings;
 
 public class AccountLibraryPlatformTest extends AccountPlatformTestCase {
 	public void testPoolsCanBeRenamedWithoutLosingOtherPools() throws Exception {
@@ -22,7 +22,7 @@ public class AccountLibraryPlatformTest extends AccountPlatformTestCase {
 			assertEquals(List.of("bob"), library.catalog().getPools().get("players"));
 			assertEquals(List.of("alice"), library.catalog().getPools().get("admins"));
 			assertFalse(library.catalog().getPools().containsKey("testers"));
-			assertThrows(java.io.IOException.class, () -> library.savePool(null, "players", List.of("alice")));
+			assertThrows(IOException.class, () -> library.savePool(null, "players", List.of("alice")));
 			library.removePool("players");
 			assertEquals(1, library.catalog().getPools().size());
 		} finally { library.loadState(previous); }
@@ -103,7 +103,7 @@ public class AccountLibraryPlatformTest extends AccountPlatformTestCase {
 
 	private Path temporary(String prefix) throws Exception {
 		Path path = Files.createTempDirectory(prefix);
-		Disposer.register(getTestRootDisposable(), () -> com.intellij.openapi.util.io.FileUtil.delete(path.toFile()));
+		Disposer.register(getTestRootDisposable(), () -> FileUtil.delete(path.toFile()));
 		return path;
 	}
 

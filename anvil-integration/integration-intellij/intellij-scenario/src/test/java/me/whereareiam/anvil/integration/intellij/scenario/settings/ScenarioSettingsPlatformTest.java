@@ -6,13 +6,12 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.util.ui.UIUtil;
 import com.intellij.util.xmlb.XmlSerializer;
+import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
+import org.jdom.Element;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
-import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
-import org.jdom.Element;
 
 public class ScenarioSettingsPlatformTest extends ScenarioPlatformTestCase {
 	private ScenarioSettings settings;
