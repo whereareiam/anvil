@@ -1,5 +1,6 @@
 plugins {
 	`java-gradle-plugin`
+	id("me.whereareiam.toolkit.testkit")
 	id("module-defaults")
 	id("packaging-publication")
 	id("packaging-version-stamp")

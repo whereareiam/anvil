@@ -53,6 +53,14 @@ Agent client tests exercise host lifetimes and connections; server tests exercis
 and endpoints. Cross-process assertions belong in the live suite, with the independently compiled
 fixture checking the public client and server API dependencies.
 
+## Test Gradle plugins and conventions
+
+Tests of the Gradle plugins and of `build-logic` run small builds with Gradle's TestKit. A test may edit a build file
+and build again at once: the builds do not watch files, so each one reads the edit. Toolkit's
+`me.whereareiam.toolkit.testkit` plugin sees to that for every test task of a module that applies
+`module-gradle-plugin`, so create a `GradleRunner` as usual, without `--no-watch-fs` or `withTestKitDir`. The
+`checkNestedBuilds` task, part of `check`, fails a module that creates a `GradleRunner` without the plugin.
+
 ## Run the Docker engine tests
 
 Tests that start containers on a real Docker engine live in the module's `dockerTest` test suite, in

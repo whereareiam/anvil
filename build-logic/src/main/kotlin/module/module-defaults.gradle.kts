@@ -1,4 +1,5 @@
 import me.whereareiam.anvil.buildlogic.edition.Editions
+import me.whereareiam.anvil.buildlogic.module.CheckNestedBuilds
 import me.whereareiam.anvil.buildlogic.module.CheckSharedTestDoubles
 import me.whereareiam.anvil.buildlogic.module.JavaRelease
 import me.whereareiam.anvil.buildlogic.module.catalog
@@ -94,6 +95,14 @@ val sharedTestDoubles = tasks.register<CheckSharedTestDoubles>("checkSharedTestD
 	report.set(layout.buildDirectory.file("reports/test-doubles/shared-test-doubles.txt"))
 }
 
+val nestedBuilds = tasks.register<CheckNestedBuilds>("checkNestedBuilds") {
+	group = LifecycleBasePlugin.VERIFICATION_GROUP
+	description = "Verifies that the builds the module's tests run do not watch files."
+	classes.from(testing.suites.withType<JvmTestSuite>().map { suite -> suite.sources.output.classesDirs })
+	pluginApplied.set(provider { pluginManager.hasPlugin(CheckNestedBuilds.PLUGIN) })
+	report.set(layout.buildDirectory.file("reports/nested-builds/nested-builds.txt"))
+}
+
 // Services whose providers one project owns: only that project's JAR ships their descriptor. The agent's embedded
 // endpoint is server side, so the agent client, which the launcher embeds, must not install it in the host.
 val serviceOwners = mapOf(
@@ -109,7 +118,7 @@ val serviceDescriptors = tasks.register<CheckServiceDescriptors>("checkServiceDe
 }
 
 tasks.named("check") {
-	dependsOn(sharedTestDoubles, serviceDescriptors)
+	dependsOn(sharedTestDoubles, nestedBuilds, serviceDescriptors)
 }
 
 // An edition's members derive their family and published artifact ID from their folders through module-edition, so a

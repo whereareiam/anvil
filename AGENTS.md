@@ -702,6 +702,13 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   by a packaging boundary.
 - After publication, run `./gradlew -p anvil-testkit/fixtures clean build -PanvilVersion=<version>`
   to verify the public artifacts without source substitution, in addition to the standalone example.
+- Tests that run builds with Gradle's TestKit run them in the TestKit directory Toolkit's testkit plugin
+  (`me.whereareiam.toolkit.testkit`, catalog `toolkit-testkit`) gives each test task, whose `gradle.properties` turns
+  file watching off: Gradle otherwise learns of an edit from the operating system's file events, which can arrive after
+  the test's next build started, and that build runs with the old file. `module-gradle-plugin` and `build-logic` apply
+  the plugin. No test passes `--no-watch-fs`, retries, waits after an edit or names a directory with `withTestKitDir`.
+  `checkNestedBuilds` of `module-defaults`, part of every module's `check`, fails a module whose tests create a
+  `GradleRunner` without the plugin.
 - Do not mix live and non-live methods behind tags in one test class. Do not move framework assertions
   into the consumer example. Never introduce real online-account tests into CI.
 
