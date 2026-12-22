@@ -967,7 +967,9 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   and build files to the standard's general rules. A category Anvil still breaks is deferred in the root build's
   `shipshape` block with what is still wrong (`defer(TypeRules.CATEGORY, "...")`): its task warns instead of failing,
   and once nothing breaks it the deferral fails until it is removed. Fix a category's breaches and remove its `defer`;
-  never defer a category again or exempt a place to hide a breach.
+  never defer a category again or exempt a place to hide a breach. A boundary that must catch everything is exempted in
+  the root build file, those of the IntelliJ modules in `integration-intellij`'s own `shipshape` block, because builds that
+  leave the modules out must leave out their exemptions too.
 - `settings.gradle.kts` declares the included builds and, through `projectDiscovery { exclude(...) }`, the projects a
   build leaves out: the server suite in a bootstrap build and the IntelliJ modules with `-Panvil.intellij=false`.
   Discovery skips every directory with a settings script of its own, such as the examples and the fixtures build, by
