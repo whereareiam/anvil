@@ -1,15 +1,22 @@
 package me.whereareiam.anvil.integration.intellij.scenario.navigation;
 
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.WriteAction;
 import com.intellij.openapi.fileEditor.FileEditorManager;
+import com.intellij.openapi.module.Module;
+import com.intellij.openapi.project.Project;
 import com.intellij.openapi.roots.ProjectFileIndex;
 import com.intellij.openapi.ui.popup.IPopupChooserBuilder;
 import com.intellij.openapi.ui.popup.JBPopup;
 import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.io.FileUtil;
+import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.openapi.vfs.VirtualFileManager;
 import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.DumbModeTestUtils;
+import com.intellij.testFramework.LightProjectDescriptor;
 import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.PsiTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
@@ -17,6 +24,7 @@ import com.intellij.ui.popup.PopupFactoryImpl;
 import com.intellij.util.Consumer;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Proxy;
 import java.nio.file.Path;
@@ -28,6 +36,14 @@ import javax.swing.JList;
 import javax.swing.ListCellRenderer;
 
 public class DefinitionNavigatorTest extends ScenarioPlatformTestCase {
+	private static final String INCLUDED_BUILD = "included-build";
+	private static final LightProjectDescriptor WITH_INCLUDED_BUILD = new ProjectWithIncludedBuild();
+
+	@Override
+	protected LightProjectDescriptor getProjectDescriptor() {
+		return WITH_INCLUDED_BUILD;
+	}
+
 	public void testOpensIndexedDefinitionFromAsyncReadAction() {
 		PsiFile provider =
 				myFixture.addFileToProject(
@@ -74,6 +90,20 @@ public class DefinitionNavigatorTest extends ScenarioPlatformTestCase {
 						.isInTestSourceContent(provider.getVirtualFile()));
 
 		open(source(tests.getParent().getParent().getParent()), "example.TestCatalog", provider.getVirtualFile());
+	}
+
+	public void testFindsDefinitionInSeparateImportedModule() throws Exception {
+		VirtualFile sources = VirtualFileManager.getInstance().findFileByUrl("temp:///" + INCLUDED_BUILD);
+		VirtualFile provider = WriteAction.compute(() -> {
+			VirtualFile file = sources.createChildDirectory(this, "example").createChildData(this, "IncludedCatalog.java");
+			VfsUtil.saveText(file, "package example; public class IncludedCatalog {}\n");
+			return file;
+		});
+		var index = ProjectFileIndex.getInstance(getProject());
+		assertEquals(INCLUDED_BUILD, index.getModuleForFile(provider).getName());
+		assertTrue(index.isInTestSourceContent(provider));
+
+		open(source(sources), "example.IncludedCatalog", provider);
 	}
 
 	public void testDuplicateDefinitionsPreferSelectedModuleAndOtherwiseKeepSortedChoices()
@@ -238,4 +268,17 @@ public class DefinitionNavigatorTest extends ScenarioPlatformTestCase {
 		}
 	}
 
+	/**
+	 * A project with the module of an included build beside its own; a light test may add no module while it runs.
+	 */
+	private static final class ProjectWithIncludedBuild extends LightProjectDescriptor {
+		@Override
+		public void setUpProject(@NotNull Project project, @NotNull SetupHandler handler) throws Exception {
+			super.setUpProject(project, handler);
+			WriteAction.run(() -> {
+				Module included = createModule(project, FileUtil.getTempDirectory() + "/" + INCLUDED_BUILD + ".iml");
+				PsiTestUtil.addSourceContentToRoots(included, createSourceRoot(included, INCLUDED_BUILD), true);
+			});
+		}
+	}
 }

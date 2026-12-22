@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.integration.intellij.scenario.window;
+package me.whereareiam.anvil.integration.intellij.scenario.environment.view.console;
 
 import com.intellij.ide.ui.UISettings;
 import com.intellij.ide.ui.laf.UiThemeProviderListManager;
@@ -9,7 +9,6 @@ import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
-import me.whereareiam.anvil.integration.intellij.scenario.environment.view.console.ConsolePanel;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.OverviewPanel;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
@@ -30,7 +29,7 @@ import javax.swing.JPanel;
 import javax.swing.JTree;
 import javax.swing.SwingUtilities;
 
-public class SidebarRowsPlatformTest extends ScenarioPlatformTestCase {
+public class ConsoleProcessRendererTest extends ScenarioPlatformTestCase {
 	@Override
 	protected boolean isIconRequired() {
 		return true;
