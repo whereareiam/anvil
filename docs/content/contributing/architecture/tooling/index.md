@@ -45,10 +45,11 @@ The plugin's modules and how they reach each other are described in
 [the module architecture](../modules/index.md#intellij-plugin-modules). This section follows one run
 through the scenario module's services.
 
-`SourceDiscovery` owns source selection, native sync, and reloading after successful imports.
+`SourceDiscovery` is the door to source selection, native sync, and reloading after successful imports:
+`SourceDetection` inspects the project, `ProjectSync` imports it, and `CatalogLoading` decides when to load.
 Initialization begins when Anvil is first opened in a project. Observation continues until the project
 closes, independently of open views. Reloads coalesce imported revisions and wait for preparation and
-environment cleanup. Views read `SourceDiscovery.Snapshot` and submit selection, reload, or sync commands.
+environment cleanup. Views read its `SourceSnapshot` and submit selection, reload, or sync commands.
 
 `ScenarioCatalog` owns the selected source's discovered definitions, loading state, and preparation
 output in one `ScenarioCatalog.Snapshot`. `EnvironmentLifecycle` owns the active environment and the

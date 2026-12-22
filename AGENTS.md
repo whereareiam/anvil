@@ -853,15 +853,16 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
   error lines; `ConsoleActions` builds the console's toolbar. Filtering never drops retained output.
 - `intellij-scenario` groups packages by what they own, with a `view` subpackage for Swing screens:
   `tooling` (`ToolingHost`, `ToolingLaunch`, `tooling.process`, and `tooling.protocol`), `catalog`
-  (`ScenarioCatalog`, `catalog.source.SourceDiscovery` with `ImportRefreshPolicy`, `catalog.view` with the
-  tree), `environment` (`EnvironmentLifecycle`, `EnvironmentSession`, its `EnvironmentState` and `EnvironmentCommands`, and the tab
-  pages in `environment.view`), `action`, `editor`, `runconfiguration`, `log`, `console`, `navigation`,
+  (`ScenarioCatalog`, `catalog.source.SourceDiscovery` over `SourceDetection`, `ProjectSync` and
+  `CatalogLoading`, `catalog.view` with the tree), `environment` (`EnvironmentLifecycle`,
+  `EnvironmentSession`, its `EnvironmentState` and `EnvironmentCommands`, and the tab pages in
+  `environment.view`), `action`, `editor`, `runconfiguration`, `log`, `console`, `navigation`,
   `settings`, and `window` (tool-window factory, `ToolWindowController`, `ScenarioPresentation`, shared
   components). Concrete project and application services are light services (`@Service`); only shared
   contracts are interfaces. Values and closed types another package family needs live in their area's `model` and
   `type` packages, such as `environment.model.EnvironmentState` and `environment.type.EnvironmentStatus`; a small
-  one is nested in its owner: `ScenarioCatalog.Snapshot`/`State`, `SourceDiscovery.Snapshot`/`State`,
-  `CommandHistory.Scope`, `ScenarioSettings.Values`/`Section`/`History`.
+  one is nested in its owner: `ScenarioCatalog.Snapshot`/`State`, `CommandHistory.Scope`,
+  `ScenarioSettings.Values`/`Section`/`History`.
 - `ToolingHost` arbitrates reuse, reservation, and replacement of the project's one tooling launch, and
   `ToolingLaunch` is one launch's door: it orders the steps, and decides what a stop or a failure does.
   `LaunchProgress` keeps its `LaunchState`, first failure, and pending results, and `LaunchListeners` delivers

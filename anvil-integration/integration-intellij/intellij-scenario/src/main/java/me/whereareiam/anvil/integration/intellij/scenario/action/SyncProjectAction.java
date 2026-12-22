@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.action;
 
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import com.intellij.icons.AllIcons;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
@@ -41,7 +42,7 @@ public final class SyncProjectAction extends DumbAwareAction {
 		if (!TrustedProjects.isProjectTrusted(project)) return "Trust the project to sync it";
 		var discovery = SourceDiscovery.getInstance(project).snapshot();
 		if (!discovery.isCanSync()) return "No linked build to sync";
-		if (discovery.getState() != SourceDiscovery.State.IDLE) return "The project is being inspected";
+		if (discovery.getState() != DiscoveryState.IDLE) return "The project is being inspected";
 		if (EnvironmentLifecycle.getInstance(project).hasActiveSession()) return "Stop the running environment first";
 
 		return null;

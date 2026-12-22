@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
@@ -226,6 +227,50 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		assertEquals(2, getProject().getService(ScenarioCatalog.class).snapshot().getSource().getImportRevision());
 	}
 
+	public void testUnimportedProjectSyncsOnceThenLoadsItsScenarios() throws Exception {
+		provider.unimported();
+		SourceDiscovery discovery = discovery();
+		await(() -> discovery.snapshot().getState() == DiscoveryState.SYNCING);
+		assertEquals(0, exports.size());
+
+		provider.completeSync();
+		awaitLoaded(1);
+		assertEquals(1, provider.syncs.get());
+		assertEquals("fixture:first", discovery.snapshot().getSelectedSource().getId());
+	}
+
+	public void testFailedSyncIsReportedAndNotRepeatedUntilRequested() throws Exception {
+		provider.unimported();
+		SourceDiscovery discovery = discovery();
+		await(() -> discovery.snapshot().getState() == DiscoveryState.SYNCING);
+
+		provider.sync.completeExceptionally(new IOException("Controlled sync failure"));
+		await(() -> discovery.snapshot().getSyncFailure() != null
+				&& discovery.snapshot().getState() == DiscoveryState.IDLE);
+		provider.changed(ProjectChange.IMPORT_FAILED);
+		await(() -> discovery.snapshot().getState() == DiscoveryState.IDLE);
+		assertEquals(1, provider.syncs.get());
+		assertEquals(0, exports.size());
+
+		provider.sync = new CompletableFuture<>();
+		discovery.sync();
+		assertNull(discovery.snapshot().getSyncFailure());
+		provider.completeSync();
+		awaitLoaded(1);
+		assertEquals(2, provider.syncs.get());
+	}
+
+	public void testSyncAlreadyRunningIsFollowedInsteadOfRepeated() throws Exception {
+		provider.unimported();
+		getProject().getService(BuildIntegrations.class).sync();
+		SourceDiscovery discovery = discovery();
+		await(() -> discovery.snapshot().getState() == DiscoveryState.SYNCING);
+
+		provider.completeSync();
+		awaitLoaded(1);
+		assertEquals(1, provider.syncs.get());
+	}
+
 	public void testCommandsRejectBackgroundThreadsBeforeChangingDiscoveryState() throws Exception {
 		SourceDiscovery discovery = getProject().getService(SourceDiscovery.class);
 		var before = discovery.snapshot();
@@ -255,7 +300,7 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 				.get(5, java.util.concurrent.TimeUnit.SECONDS);
 
 		assertSame(expected, observed);
-		assertEquals(SourceDiscovery.State.IDLE, observed.getState());
+		assertEquals(DiscoveryState.IDLE, observed.getState());
 		assertEquals("fixture:first", observed.getSelectedSource().getId());
 	}
 
@@ -294,7 +339,7 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 	private void applyLatestImport() throws Exception {
 		await(() -> {
 			var state = getProject().getService(SourceDiscovery.class).snapshot();
-			return state.getState() == SourceDiscovery.State.IDLE
+			return state.getState() == DiscoveryState.IDLE
 					&& state.getListing().getSources().equals(provider.discover(getProject()).getSources());
 		});
 	}
@@ -332,6 +377,10 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		private final AtomicInteger syncs = new AtomicInteger();
 		private volatile long first = 1;
 		private volatile long second = 1;
+		private volatile boolean imported = true;
+		private volatile boolean syncable;
+		private volatile CompletableFuture<Void> sync = CompletableFuture.failedFuture(
+				new AssertionError("Catalog refresh cannot sync the project"));
 		private boolean notifyDuringPreparation;
 
 		private CatalogProvider(Path directory) {
@@ -346,6 +395,9 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 		@Override
 		public @NotNull SourceListing discover(@NotNull Project project) {
 			reads.incrementAndGet();
+			if (!imported)
+				return SourceListing.builder().status(SourceListingStatus.NOT_IMPORTED).message("Not imported").build();
+
 			return SourceListing.builder()
 					.status(SourceListingStatus.READY)
 					.message("Ready")
@@ -365,14 +417,13 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 
 		@Override
 		public boolean canSync(@NotNull Project project) {
-			return false;
+			return syncable;
 		}
 
 		@Override
 		public @NotNull CompletableFuture<Void> sync(@NotNull Project project) {
 			syncs.incrementAndGet();
-			return CompletableFuture.failedFuture(
-					new AssertionError("Catalog refresh cannot sync the project"));
+			return sync;
 		}
 
 		@Override
@@ -398,6 +449,17 @@ public class SourceDiscoveryPlatformTest extends ScenarioPlatformTestCase {
 					.workingDirectory(directory)
 					.manifestPath(manifest)
 					.build();
+		}
+
+		private void unimported() {
+			imported = false;
+			syncable = true;
+			sync = new CompletableFuture<>();
+		}
+
+		private void completeSync() {
+			imported = true;
+			sync.complete(null);
 		}
 
 		private void imported(long first, long second) {
