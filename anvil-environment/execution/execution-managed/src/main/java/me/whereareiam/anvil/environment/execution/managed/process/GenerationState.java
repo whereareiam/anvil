@@ -96,6 +96,14 @@ final class GenerationState {
 		state.set(ProcessState.STOPPED);
 	}
 
+	/**
+	 * Stops a generation whose workload had to be terminated after its stop command, which fails it.
+	 */
+	void stoppedByForce() {
+		failed = true;
+		state.set(ProcessState.STOPPED);
+	}
+
 	void markFailed() {
 		failed = true;
 		state.set(ProcessState.FAILED);
