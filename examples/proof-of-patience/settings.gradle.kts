@@ -2,9 +2,11 @@ import java.util.Properties
 
 pluginManagement {
     repositories {
-        mavenLocal()
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
         gradlePluginPortal()
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://repo.opencollab.dev/main/")
         maven("https://repo.opencollab.dev/maven-snapshots/")
     }
@@ -40,9 +42,11 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
     repositories {
-        mavenLocal()
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://repo.opencollab.dev/main/")
         maven("https://repo.opencollab.dev/maven-snapshots/")

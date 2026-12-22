@@ -1,5 +1,6 @@
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import me.whereareiam.anvil.buildlogic.repository.CheckRegistryDeclarations
 import me.whereareiam.toolkit.shipshape.rule.language.LanguageRules
 import me.whereareiam.toolkit.shipshape.rule.packages.PackageRules
 import me.whereareiam.toolkit.versioning.extension.ToolkitVersioningExtension
@@ -149,8 +150,19 @@ tasks.named("build") {
 	fixtureBuild?.let { dependsOn(it.task(":build")) }
 }
 
+// Covers the scripts of the separate builds and the setup the documentation shows as well.
+val registryDeclarations = tasks.register<CheckRegistryDeclarations>("checkRegistryDeclarations") {
+	group = "verification"
+	description = "Checks that the registry is the only remote repository asked for Anvil's and the toolkit's modules."
+	files.setDir(layout.projectDirectory)
+	files.include("**/*.gradle.kts", "**/*.md", "**/*.mdx")
+	files.exclude("**/build/**", "**/.*/**", "**/src/**", "run/**")
+	report.set(layout.buildDirectory.file("reports/registry-declarations.txt"))
+}
+
 // The conventions' own tests verify segment naming, release data, linkage and the library layout.
 tasks.named("check") {
+	dependsOn(registryDeclarations)
 	dependsOn(conventionBuilds.map { it.task(":check") })
 }
 

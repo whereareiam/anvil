@@ -58,15 +58,21 @@ Anvil needs Java 21 or newer. Add the repositories to `settings.gradle.kts`:
 ```kotlin
 pluginManagement {
     repositories {
+        exclusiveContent {
+            forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
         gradlePluginPortal()
-        maven("https://registry.whereareiam.me/maven/packages")
     }
 }
 
 dependencyResolutionManagement {
     repositories {
+        exclusiveContent {
+            forRepository { maven("https://registry.whereareiam.me/maven/packages") }
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://repo.opencollab.dev/main/")
     }
 }
