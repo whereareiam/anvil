@@ -1,18 +1,18 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtByte;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtInt;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
-import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
+import me.whereareiam.anvil.edition.java.protocol.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundRespawn;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundStartConfiguration;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtByte;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtInt;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundStartConfiguration;
+import me.whereareiam.anvil.edition.java.protocol.world.model.DimensionType;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Level;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import net.kyori.adventure.key.Key;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.GameMode;
@@ -82,10 +82,10 @@ class ConnectionPacketsTest {
 		ClientboundRespawn adventure = (ClientboundRespawn) packets.decode(new ClientboundRespawnPacket(
 				spawnIn(Key.key("minecraft", "overworld"), GameMode.ADVENTURE), false, false));
 
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.CREATIVE, login.gameMode());
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SPECTATOR, respawn.gameMode());
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.ADVENTURE, adventure.gameMode());
-		assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SURVIVAL, respawnInto(0).gameMode());
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.CREATIVE, login.gameMode());
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SPECTATOR, respawn.gameMode());
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.ADVENTURE, adventure.gameMode());
+		assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SURVIVAL, respawnInto(0).gameMode());
 	}
 
 	@Test

@@ -2,7 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.type.DisconnectCause;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;

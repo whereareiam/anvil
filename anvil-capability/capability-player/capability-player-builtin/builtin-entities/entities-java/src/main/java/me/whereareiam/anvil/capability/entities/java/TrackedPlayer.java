@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.capability.entities.java;
 
 import me.whereareiam.anvil.capability.entities.model.SeenEntity;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
+import me.whereareiam.anvil.edition.java.protocol.entity.type.Relative;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

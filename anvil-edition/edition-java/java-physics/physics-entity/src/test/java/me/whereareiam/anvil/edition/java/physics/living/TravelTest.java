@@ -6,7 +6,7 @@ import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeMap;
 import me.whereareiam.anvil.edition.java.physics.living.attribute.AttributeSupplier;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeSnapshot;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

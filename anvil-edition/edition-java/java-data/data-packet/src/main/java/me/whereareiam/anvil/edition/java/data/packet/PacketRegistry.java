@@ -2,7 +2,7 @@ package me.whereareiam.anvil.edition.java.data.packet;
 
 import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.packet.model.PacketDataSource;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;

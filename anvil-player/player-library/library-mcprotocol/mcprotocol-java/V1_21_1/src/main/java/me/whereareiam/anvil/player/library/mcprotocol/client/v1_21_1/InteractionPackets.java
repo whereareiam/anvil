@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItem;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItemOn;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItem;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItemOn;
+import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.InteractionTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ValueTranslator;
 import org.cloudburstmc.math.vector.Vector3i;

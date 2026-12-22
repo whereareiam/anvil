@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v26_1_2;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundAttack;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundInteract;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItem;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItemOn;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundAttack;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundInteract;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItem;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItemOn;
+import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ValueTranslator;
 import org.cloudburstmc.math.vector.Vector3d;

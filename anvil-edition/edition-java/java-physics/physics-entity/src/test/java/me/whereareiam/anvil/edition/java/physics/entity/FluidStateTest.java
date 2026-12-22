@@ -3,7 +3,7 @@ package me.whereareiam.anvil.edition.java.physics.entity;
 import me.whereareiam.anvil.edition.java.physics.TestEntity;
 import me.whereareiam.anvil.edition.java.physics.TestWorld;
 import me.whereareiam.anvil.edition.java.physics.living.LivingSimulation;
-import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
+import me.whereareiam.anvil.edition.java.protocol.world.model.DimensionType;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;

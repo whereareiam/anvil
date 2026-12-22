@@ -2,12 +2,12 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5;
 
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerTitlePacket;
 import com.github.steveice10.packetlib.packet.Packet;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundClearTitles;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetActionBarText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetSubtitleText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetTitleText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetTitlesAnimation;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundClearTitles;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetActionBarText;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetSubtitleText;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitlesAnimation;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

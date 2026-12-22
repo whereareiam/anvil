@@ -3,8 +3,8 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_18_2;
 import com.github.steveice10.mc.protocol.data.game.entity.metadata.Position;
 import com.github.steveice10.mc.protocol.data.game.level.notify.GameEvent;
 import com.github.steveice10.mc.protocol.packet.ingame.clientbound.level.ClientboundSetDefaultSpawnPositionPacket;
-import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
-import me.whereareiam.anvil.edition.java.protocol.type.world.GameEventType;
+import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.type.GameEventType;
 import org.jetbrains.annotations.NotNull;
 
 /**

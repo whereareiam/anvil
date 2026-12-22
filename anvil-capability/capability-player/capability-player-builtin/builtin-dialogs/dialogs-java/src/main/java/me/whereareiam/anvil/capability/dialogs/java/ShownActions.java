@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.dialogs.java;
 
 import lombok.Value;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtTag;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

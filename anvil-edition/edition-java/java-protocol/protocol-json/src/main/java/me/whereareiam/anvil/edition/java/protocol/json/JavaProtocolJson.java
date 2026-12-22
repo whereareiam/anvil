@@ -20,11 +20,11 @@ import com.fasterxml.jackson.databind.module.SimpleSerializers;
 import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.LevelChunkSection;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtTag;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPackets;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.LevelChunkSection;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 

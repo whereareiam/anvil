@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChat;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.ServerboundChatPacket;

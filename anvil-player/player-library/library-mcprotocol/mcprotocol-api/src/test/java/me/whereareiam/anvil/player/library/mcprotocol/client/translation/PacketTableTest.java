@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.translation;
 
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChatCommand;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundCookieRequest;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChatCommand;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundCookieRequest;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.model.text.Text;

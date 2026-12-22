@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.LevelChunkSection;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.LevelChunkSection;
 
 import java.io.IOException;
 

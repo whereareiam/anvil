@@ -2,9 +2,9 @@ package me.whereareiam.anvil.capability.movement.java;
 
 import me.whereareiam.anvil.capability.movement.channel.MovementChannel;
 import me.whereareiam.anvil.capability.movement.model.Position;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerPosRot;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.player.ViewRotation;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;

@@ -1,10 +1,10 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtInt;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
+import me.whereareiam.anvil.edition.java.protocol.configuration.ClientboundRegistryData;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtInt;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.configuration.ClientboundRegistryData;
 import net.kyori.adventure.key.Key;
 import org.cloudburstmc.nbt.NbtMap;
 import org.geysermc.mcprotocollib.protocol.data.game.RegistryEntry;
@@ -33,9 +33,9 @@ class ConfigurationPacketsTest {
 		));
 
 		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dialog"), List.of(
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						me.whereareiam.anvil.player.api.model.Key.minecraft("server_links"), null),
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						me.whereareiam.anvil.player.api.model.Key.of("example", "rules"), NbtCompound.builder()
 						.put("type", new NbtString("minecraft:notice"))
 						.put("title", new NbtString("Rules"))
@@ -50,7 +50,7 @@ class ConfigurationPacketsTest {
 		));
 
 		assertEquals(new ClientboundRegistryData(me.whereareiam.anvil.player.api.model.Key.minecraft("dimension_type"), List.of(
-				new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+				new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 						me.whereareiam.anvil.player.api.model.Key.minecraft("overworld"),
 						NbtCompound.EMPTY.with("height", new NbtInt(384)))
 		)), packets.decode(registry));
@@ -63,7 +63,7 @@ class ConfigurationPacketsTest {
 				new RegistryEntry(Key.key("minecraft:the_end"), null)
 		)));
 
-		var expected = new me.whereareiam.anvil.edition.java.protocol.model.configuration.RegistryEntry(
+		var expected = new me.whereareiam.anvil.edition.java.protocol.configuration.model.RegistryEntry(
 				me.whereareiam.anvil.player.api.model.Key.minecraft("the_end"),
 				null);
 		assertEquals(expected, registries.entry(me.whereareiam.anvil.player.api.model.Key.minecraft("world_clock"), 1));

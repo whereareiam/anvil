@@ -3,7 +3,7 @@ package me.whereareiam.anvil.capability.inventory.java;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.PlayerInventoryLayout;
-import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ServerboundSetCarriedItem;
+import me.whereareiam.anvil.edition.java.protocol.inventory.player.ServerboundSetCarriedItem;
 import org.jetbrains.annotations.NotNull;
 
 /**

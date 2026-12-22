@@ -28,66 +28,66 @@ import com.github.steveice10.opennbt.tag.builtin.StringTag;
 import com.github.steveice10.opennbt.tag.builtin.Tag;
 import com.github.steveice10.packetlib.Session;
 import com.github.steveice10.packetlib.packet.Packet;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.LevelChunkSection;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundDisguisedChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChatCommand;
+import me.whereareiam.anvil.edition.java.protocol.command.ClientboundCommands;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundRespawn;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundStartConfiguration;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundCookieRequest;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundStoreCookie;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ServerboundCookieResponse;
+import me.whereareiam.anvil.edition.java.protocol.dialog.ClientboundShowDialog;
+import me.whereareiam.anvil.edition.java.protocol.dialog.ServerboundCustomClickAction;
+import me.whereareiam.anvil.edition.java.protocol.entity.ClientboundAddEntity;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.entity.move.ClientboundEntityPositionSync;
+import me.whereareiam.anvil.edition.java.protocol.entity.move.ClientboundSetEntityMotion;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundRemoveMobEffect;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundSetEntityData;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundUpdateAttributes;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundUpdateMobEffect;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeModifier;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.type.AttributeOperation;
+import me.whereareiam.anvil.edition.java.protocol.entity.type.Relative;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundAttack;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundInteract;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundSwing;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItem;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItemOn;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ClientboundContainerSetSlot;
+import me.whereareiam.anvil.edition.java.protocol.inventory.container.ServerboundContainerClick;
+import me.whereareiam.anvil.edition.java.protocol.inventory.player.ClientboundSetPlayerInventory;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundBossEvent;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetActionBarText;
+import me.whereareiam.anvil.edition.java.protocol.overlay.ClientboundSetTitleText;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundDisguisedChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChatCommand;
-import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundRespawn;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundStartConfiguration;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundCookieRequest;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundStoreCookie;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ServerboundCookieResponse;
-import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ClientboundShowDialog;
-import me.whereareiam.anvil.edition.java.protocol.packet.dialog.ServerboundCustomClickAction;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.ClientboundAddEntity;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundEntityPositionSync;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.move.ClientboundSetEntityMotion;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundRemoveMobEffect;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundSetEntityData;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateMobEffect;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundAttack;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundInteract;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundSwing;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItem;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItemOn;
-import me.whereareiam.anvil.edition.java.protocol.packet.inventory.container.ClientboundContainerSetSlot;
-import me.whereareiam.anvil.edition.java.protocol.packet.inventory.container.ServerboundContainerClick;
-import me.whereareiam.anvil.edition.java.protocol.packet.inventory.player.ClientboundSetPlayerInventory;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundBossEvent;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetActionBarText;
-import me.whereareiam.anvil.edition.java.protocol.packet.overlay.ClientboundSetTitleText;
-import me.whereareiam.anvil.edition.java.protocol.packet.payload.ClientboundCustomPayload;
-import me.whereareiam.anvil.edition.java.protocol.packet.payload.ServerboundCustomPayload;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerAbilities;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ClientboundPlayerPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundClientTickEnd;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerAbilities;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerCommand;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerInput;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPos;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerPosRot;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerRot;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.move.ServerboundMovePlayerStatusOnly;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundGameEvent;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetDefaultSpawnPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.ClientboundSetTime;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundInitializeBorder;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.Relative;
-import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
+import me.whereareiam.anvil.edition.java.protocol.payload.ClientboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.payload.ServerboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.player.ClientboundPlayerAbilities;
+import me.whereareiam.anvil.edition.java.protocol.player.ClientboundPlayerPosition;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundClientTickEnd;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerAbilities;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerCommand;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerInput;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerPos;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerPosRot;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerRot;
+import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePlayerStatusOnly;
+import me.whereareiam.anvil.edition.java.protocol.player.type.PlayerCommandAction;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSound;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSoundEntity;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundGameEvent;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetDefaultSpawnPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.ClientboundSetTime;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundInitializeBorder;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.LevelChunkSection;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.library.mcprotocol.client.TestClientListener;
@@ -327,9 +327,9 @@ class McProtocolClientAdapterTest {
 	class Connection {
 		@Test
 		void carriesTheGameModeOfTheLogin() {
-			assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.CREATIVE,
+			assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.CREATIVE,
 					((ClientboundLogin) packets.decode(login(GameMode.CREATIVE))).gameMode());
-			assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SURVIVAL,
+			assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SURVIVAL,
 					((ClientboundLogin) packets.decode(login(GameMode.UNKNOWN))).gameMode());
 		}
 
@@ -337,10 +337,10 @@ class McProtocolClientAdapterTest {
 		void carriesTheGameModeOfTheRespawn() {
 			packets.decode(login(GameMode.SURVIVAL));
 
-			assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.SPECTATOR,
+			assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.SPECTATOR,
 					((ClientboundRespawn) packets.decode(new ServerRespawnPacket(overworld(), "minecraft:overworld", 0,
 							GameMode.SPECTATOR, GameMode.SURVIVAL, false, false, true))).gameMode());
-			assertEquals(me.whereareiam.anvil.edition.java.protocol.type.player.GameMode.ADVENTURE,
+			assertEquals(me.whereareiam.anvil.edition.java.protocol.player.type.GameMode.ADVENTURE,
 					((ClientboundRespawn) packets.decode(new ServerRespawnPacket(overworld(), "minecraft:overworld", 0,
 							GameMode.ADVENTURE, GameMode.SPECTATOR, false, false, true))).gameMode());
 		}

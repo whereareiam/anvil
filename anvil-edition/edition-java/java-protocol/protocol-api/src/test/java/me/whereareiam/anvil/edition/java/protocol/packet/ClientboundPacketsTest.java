@@ -1,8 +1,9 @@
 package me.whereareiam.anvil.edition.java.protocol.packet;
 
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundBlockUpdate;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundBlockUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -22,9 +23,9 @@ class ClientboundPacketsTest {
 	@Test
 	void listsEveryClientboundPacketClassOfTheProtocol() throws IOException, URISyntaxException, ClassNotFoundException {
 		Path root = Path.of(ClientboundPacket.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-		Path packets = root.resolve(ClientboundPacket.class.getPackageName().replace('.', '/'));
+		Path protocol = root.resolve(JavaProtocol.class.getPackageName().replace('.', '/'));
 		Set<Class<?>> compiled = new HashSet<>();
-		try (Stream<Path> files = Files.walk(packets)) {
+		try (Stream<Path> files = Files.walk(protocol)) {
 			for (Path file : files.filter(path -> path.toString().endsWith(".class")).toList()) {
 				String name = root.relativize(file).toString().replace('/', '.').replaceAll("\\.class$", "");
 				Class<?> type = Class.forName(name);

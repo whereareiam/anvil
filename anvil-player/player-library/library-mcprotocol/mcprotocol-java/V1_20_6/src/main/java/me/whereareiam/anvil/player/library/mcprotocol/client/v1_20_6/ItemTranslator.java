@@ -2,7 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
+import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;

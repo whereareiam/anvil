@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundInitializeBorder;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundSetBorderCenter;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundSetBorderLerpSize;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundSetBorderSize;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundSetBorderWarningDelay;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.border.ClientboundSetBorderWarningDistance;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundInitializeBorder;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundSetBorderCenter;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundSetBorderLerpSize;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundSetBorderSize;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundSetBorderWarningDelay;
+import me.whereareiam.anvil.edition.java.protocol.world.border.ClientboundSetBorderWarningDistance;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.border.ClientboundInitializeBorderPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.border.ClientboundSetBorderCenterPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.border.ClientboundSetBorderLerpSizePacket;

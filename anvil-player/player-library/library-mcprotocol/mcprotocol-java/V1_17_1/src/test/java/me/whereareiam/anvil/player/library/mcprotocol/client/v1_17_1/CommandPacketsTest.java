@@ -5,7 +5,7 @@ import com.github.steveice10.mc.protocol.data.game.command.CommandParser;
 import com.github.steveice10.mc.protocol.data.game.command.CommandType;
 import com.github.steveice10.mc.protocol.data.game.command.properties.LongProperties;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerDeclareCommandsPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.command.ClientboundCommands;
+import me.whereareiam.anvil.edition.java.protocol.command.ClientboundCommands;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 

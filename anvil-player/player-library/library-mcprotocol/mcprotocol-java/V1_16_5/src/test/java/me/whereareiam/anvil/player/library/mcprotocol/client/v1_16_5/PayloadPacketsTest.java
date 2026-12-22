@@ -4,8 +4,8 @@ import com.github.steveice10.mc.protocol.packet.ingame.client.ClientPluginMessag
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerKeepAlivePacket;
 import com.github.steveice10.mc.protocol.packet.ingame.server.ServerPluginMessagePacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.payload.ClientboundCustomPayload;
-import me.whereareiam.anvil.edition.java.protocol.packet.payload.ServerboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.payload.ClientboundCustomPayload;
+import me.whereareiam.anvil.edition.java.protocol.payload.ServerboundCustomPayload;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 

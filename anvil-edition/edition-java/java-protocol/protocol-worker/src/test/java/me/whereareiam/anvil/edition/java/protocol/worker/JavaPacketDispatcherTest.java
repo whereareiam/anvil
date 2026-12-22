@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.edition.java.protocol.worker;
 
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundDisguisedChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundPlayerChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChat;
+import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChatCommand;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundDisguisedChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundPlayerChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ClientboundSystemChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChat;
-import me.whereareiam.anvil.edition.java.protocol.packet.chat.ServerboundChatCommand;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.text.Text;

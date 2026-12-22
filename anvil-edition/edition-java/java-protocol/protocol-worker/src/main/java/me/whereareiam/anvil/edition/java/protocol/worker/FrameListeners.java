@@ -2,9 +2,9 @@ package me.whereareiam.anvil.edition.java.protocol.worker;
 
 import me.whereareiam.anvil.edition.java.data.packet.JavaPacketData;
 import me.whereareiam.anvil.edition.java.data.packet.PacketRegistry;
+import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.type.connection.ConnectionState;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

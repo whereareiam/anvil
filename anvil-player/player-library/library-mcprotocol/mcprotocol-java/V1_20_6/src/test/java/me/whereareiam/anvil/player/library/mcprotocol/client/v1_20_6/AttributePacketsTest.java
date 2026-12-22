@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeModifier;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.state.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.ClientboundUpdateAttributes;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeModifier;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.model.AttributeSnapshot;
+import me.whereareiam.anvil.edition.java.protocol.entity.state.type.AttributeOperation;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.entity.state.ClientboundUpdateAttributes;
-import me.whereareiam.anvil.edition.java.protocol.type.entity.AttributeOperation;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.Attribute;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.attribute.AttributeType;

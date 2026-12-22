@@ -14,16 +14,16 @@ import me.whereareiam.anvil.edition.java.data.block.BlockRegistry;
 import me.whereareiam.anvil.edition.java.data.block.JavaBlockData;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.DimensionType;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.BlockChange;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.LevelChunkSection;
-import me.whereareiam.anvil.edition.java.protocol.packet.connection.ClientboundLogin;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundBlockUpdate;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundForgetLevelChunk;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
+import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundBlockUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundForgetLevelChunk;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundSectionBlocksUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.BlockChange;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.LevelChunkSection;
+import me.whereareiam.anvil.edition.java.protocol.world.model.DimensionType;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.worker.TestOperations;
@@ -145,12 +145,12 @@ class WorldBlocksTest {
 		return new ClientboundLevelChunkWithLight(chunk(x, z), List.copyOf(sections));
 	}
 
-	private static me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition chunk(int x, int z) {
-		return new me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition(x, z);
+	private static me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition chunk(int x, int z) {
+		return new me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition(x, z);
 	}
 
 	private static BlockChange change(BlockPosition position, int state) {
-		return new BlockChange(me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition.builder()
+		return new BlockChange(me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition.builder()
 				.x(position.x())
 				.y(position.y())
 				.z(position.z())

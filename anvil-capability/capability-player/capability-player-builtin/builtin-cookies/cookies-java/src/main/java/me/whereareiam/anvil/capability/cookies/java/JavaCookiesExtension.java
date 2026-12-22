@@ -2,10 +2,10 @@ package me.whereareiam.anvil.capability.cookies.java;
 
 import me.whereareiam.anvil.capability.cookies.channel.CookiesChannel;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundCookieRequest;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ClientboundStoreCookie;
+import me.whereareiam.anvil.edition.java.protocol.cookie.ServerboundCookieResponse;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundCookieRequest;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ClientboundStoreCookie;
-import me.whereareiam.anvil.edition.java.protocol.packet.cookie.ServerboundCookieResponse;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;

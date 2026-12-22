@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.inventory.java;
 
 import lombok.Getter;
 import me.whereareiam.anvil.edition.java.protocol.PlayerInventoryLayout;
-import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
+import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

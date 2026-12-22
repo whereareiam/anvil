@@ -6,12 +6,12 @@ import com.github.steveice10.mc.protocol.packet.ingame.server.entity.player.Serv
 import com.github.steveice10.packetlib.packet.Packet;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.edition.java.protocol.health.ClientboundPlayerCombatKill;
+import me.whereareiam.anvil.edition.java.protocol.health.ClientboundSetHealth;
+import me.whereareiam.anvil.edition.java.protocol.health.ServerboundClientCommand;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.health.ClientboundPlayerCombatKill;
-import me.whereareiam.anvil.edition.java.protocol.packet.health.ClientboundSetHealth;
-import me.whereareiam.anvil.edition.java.protocol.packet.health.ServerboundClientCommand;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.jetbrains.annotations.NotNull;

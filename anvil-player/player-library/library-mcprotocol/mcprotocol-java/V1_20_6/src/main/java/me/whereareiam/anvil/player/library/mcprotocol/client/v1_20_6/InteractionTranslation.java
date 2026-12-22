@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundAttack;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundInteract;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundSwing;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItem;
+import me.whereareiam.anvil.edition.java.protocol.interaction.ServerboundUseItemOn;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundAttack;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundInteract;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundSwing;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItem;
-import me.whereareiam.anvil.edition.java.protocol.packet.interaction.ServerboundUseItemOn;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.Hand;

@@ -6,7 +6,7 @@ import me.whereareiam.anvil.capability.inventory.model.ItemDisplay;
 import me.whereareiam.anvil.capability.inventory.model.ItemType;
 import me.whereareiam.anvil.capability.inventory.type.ItemNameSource;
 import me.whereareiam.anvil.edition.java.data.registry.Registry;
-import me.whereareiam.anvil.edition.java.protocol.model.inventory.ItemStack;
+import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**

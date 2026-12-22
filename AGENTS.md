@@ -180,9 +180,10 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   value, `supports`, `world`,
   `protocolNumber`), which a worker extension gets from
   `PlayerBindingContext.protocol(JavaProtocol.class)`. Packets are immutable values grouped by area under
-  `packet.<area>`, an area of more than seven packets split by subject below it (`packet.world.border`,
-  `packet.world.chunk`), one class per game packet in the game's shape; the protocol owns the data types they need
-  (`model.<area>`, enums in `type`) and carries text flattened to plain strings, except chat, container titles and the
+  `protocol.<area>`, an area of more than seven packets split by subject below it (`world.border`,
+  `world.chunk`), one class per game packet in the game's shape; `protocol.packet` holds only what every packet shares.
+  The protocol owns the data types packets need, in `model` and `type` below the area they are about
+  (`world.chunk.model`, `player.type`), and carries text flattened to plain strings, except chat, container titles and the
   names and lore of item stacks, which it carries as `player-api`'s `Text` (`player.api.model.text`): the component
   tree the server sent, whose `spans()` resolve what the player sees, translated by the segment's `TextTranslator`.
   Item stacks are translated by each segment's one item translator, which its adapter hands to every translation that
@@ -190,7 +191,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   data components from 1.20.5 on (`V1_20_6`'s `ItemTranslator`, whose `ComponentItemTranslator` each segment whose
   components moved replaces).
   Where a packet holds NBT, such as a
-  dialog or a registry entry, the protocol carries it as `model.nbt` tags (`NbtTag`, `NbtCompound`), never as SNBT
+  dialog or a registry entry, the protocol carries it as `nbt.model` tags (`NbtTag`, `NbtCompound`), never as SNBT
   text, and the feature interprets it: `dialogs-java` reads dialogs, flattens their text components itself and
   keeps custom payloads in the worker, where a click names them by handle. A listener follows the player's current
   connection. `JavaProtocol.world()` is the world the client knows, its `JavaWorld`, which the kit's dispatcher keeps

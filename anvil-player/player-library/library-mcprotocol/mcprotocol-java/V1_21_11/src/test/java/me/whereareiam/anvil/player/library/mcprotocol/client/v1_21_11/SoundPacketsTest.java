@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Vec3d;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSound;
-import me.whereareiam.anvil.edition.java.protocol.packet.sound.ClientboundSoundEntity;
-import me.whereareiam.anvil.edition.java.protocol.type.world.SoundSource;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSound;
+import me.whereareiam.anvil.edition.java.protocol.sound.ClientboundSoundEntity;
+import me.whereareiam.anvil.edition.java.protocol.sound.type.SoundSource;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.geysermc.mcprotocollib.protocol.data.game.level.sound.BuiltinSound;
 import org.geysermc.mcprotocollib.protocol.data.game.level.sound.CustomSound;

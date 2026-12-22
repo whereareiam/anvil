@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.edition.java.protocol;
 
-import me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;

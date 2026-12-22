@@ -6,10 +6,10 @@ import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput;
 import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogOption;
 import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtCompound;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtList;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtString;
-import me.whereareiam.anvil.edition.java.protocol.model.nbt.NbtTag;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtList;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtString;
+import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtTag;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.Nullable;
 

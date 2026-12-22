@@ -16,11 +16,11 @@ import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
 import me.whereareiam.anvil.edition.java.protocol.WorldView;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.BlockChange;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundBlockUpdate;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundSectionBlocksUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundBlockUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundSectionBlocksUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.BlockChange;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Level;
 import me.whereareiam.anvil.player.api.channel.Subscription;
 import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
@@ -127,7 +127,7 @@ final class WorldBlocks {
 
 	private @Nullable Loaded read(
 			WorldView view,
-			me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition chunk,
+			me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition chunk,
 			Map<Integer, BlockArea> open
 	) {
 		Level level = view.level().orElse(null);
@@ -190,12 +190,12 @@ final class WorldBlocks {
 		return new BlockIdentity(named.block().name(), named.properties(), named.isAir());
 	}
 
-	private static BlockPosition position(me.whereareiam.anvil.edition.java.protocol.model.world.BlockPosition position) {
+	private static BlockPosition position(me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition position) {
 		return new BlockPosition(position.x(), position.y(), position.z());
 	}
 
-	private static me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition chunk(ChunkPosition chunk) {
-		return new me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition(chunk.x(), chunk.z());
+	private static me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition chunk(ChunkPosition chunk) {
+		return new me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition(chunk.x(), chunk.z());
 	}
 
 	/**

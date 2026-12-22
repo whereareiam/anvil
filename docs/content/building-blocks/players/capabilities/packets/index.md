@@ -37,12 +37,13 @@ loading 312 chunk columns made 28.7 MB on the worker channel and a 4.4 MB record
 ## Name packets
 
 A packet the Java protocol models has a value of its class, such as `ClientboundBlockUpdate` or
-`ClientboundLevelChunkWithLight` from `me.whereareiam.anvil.edition.java.protocol.packet`. Every packet, modelled
+`ClientboundLevelChunkWithLight`, both in `me.whereareiam.anvil.edition.java.protocol.world.chunk`. Packets are
+grouped by what they are about, such as `chat`, `inventory.container` or `world.chunk`. Every packet, modelled
 or not, also has a name: minecraft-data's name of the packet in the player's protocol, such as `map_chunk`,
 `block_change`, `multi_block_change` or `update_light`. These are [minecraft-data's
-names](https://github.com/PrismarineJS/minecraft-data), not those of Mojang's code, and stay the same across
-the releases that carry the packet. Anvil ships them for every protocol minecraft-data has; for a protocol it
-lacks, currently Minecraft 26.2 and 26.3, packets have no name, and a tap refuses to select by name.
+names](https://github.com/PrismarineJS/minecraft-data), not those of Mojang's code, and stay the same across the
+releases that carry the packet. Anvil ships them for every protocol minecraft-data has; for a protocol it lacks,
+currently Minecraft 26.2 and 26.3, packets have no name, and a tap refuses to select by name.
 
 A value's class need not match the name: where releases say the same thing in different packets, the protocol
 reports the current packet, so a 1.16.5 `spawn_entity_living` arrives as a `ClientboundAddEntity`.
@@ -56,9 +57,9 @@ This fragment belongs in a live test after Alice has connected. It uses `Simulat
 import me.whereareiam.anvil.capability.packets.PacketTap;
 import me.whereareiam.anvil.capability.packets.Packets;
 import me.whereareiam.anvil.capability.packets.model.PacketSelection;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundBlockUpdate;
-import me.whereareiam.anvil.edition.java.protocol.packet.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundBlockUpdate;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
 ```
 
 Open the tap before the action, then wait for the packets in order:

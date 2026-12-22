@@ -4,11 +4,11 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.capability.movement.java.physics.player.PlayerBody;
 import me.whereareiam.anvil.capability.movement.java.physics.server.PlayerState;
 import me.whereareiam.anvil.capability.movement.model.MovementInput;
-import me.whereareiam.anvil.edition.java.protocol.model.entity.EntityId;
+import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerCommand;
-import me.whereareiam.anvil.edition.java.protocol.packet.player.ServerboundPlayerInput;
-import me.whereareiam.anvil.edition.java.protocol.type.player.PlayerCommandAction;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerCommand;
+import me.whereareiam.anvil.edition.java.protocol.player.ServerboundPlayerInput;
+import me.whereareiam.anvil.edition.java.protocol.player.type.PlayerCommandAction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

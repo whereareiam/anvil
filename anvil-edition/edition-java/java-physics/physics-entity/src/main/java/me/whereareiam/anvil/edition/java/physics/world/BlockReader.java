@@ -6,8 +6,8 @@ import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionSha
 import me.whereareiam.anvil.edition.java.physics.world.shape.BlockShape;
 import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
 import me.whereareiam.anvil.edition.java.protocol.WorldView;
-import me.whereareiam.anvil.edition.java.protocol.model.world.Level;
-import me.whereareiam.anvil.edition.java.protocol.model.world.chunk.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
+import me.whereareiam.anvil.edition.java.protocol.world.model.Level;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
