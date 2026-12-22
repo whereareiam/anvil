@@ -906,7 +906,9 @@ then rerun the `Release drafter` workflow; text typed into the draft is lost on 
 - `intellij-account` keeps `AccountLibrary` (the project and global directories it reads), `storage`
   (account and pool files, `StagedAccountDirectory`, `ProjectAccountStaging`), `AccountSignIn` (one browser
   sign-in with its processes and manifest), `settings` (`AccountSettings` and the Accounts settings page,
-  which owns both directories and global participation), and `view` (the account window).
+  which owns both directories and global participation), and `view` (the account window: `AccountsController`
+  shows what is loaded, `AccountActions` and `PoolActions` change it, and every slow step of theirs runs through
+  `BackgroundWork`).
 - Each feature owns its settings: `ScenarioSettings` with the Scenarios page and `AccountSettings` with the
   Accounts page, both under the `me.whereareiam.anvil` group. Name persistent components and storage files
   after their feature (`AnvilScenarios`, `anvil-scenarios.xml`) and keep them stable when renaming classes.

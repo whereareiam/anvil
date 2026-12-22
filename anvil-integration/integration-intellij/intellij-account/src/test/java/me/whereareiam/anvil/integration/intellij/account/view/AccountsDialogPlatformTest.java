@@ -1,7 +1,11 @@
 package me.whereareiam.anvil.integration.intellij.account.view;
 
+import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.ui.TestDialogManager;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.io.FileUtil;
+import com.intellij.testFramework.TestActionEvent;
+import com.intellij.ui.CommonActionsPanel;
 import com.intellij.ui.components.JBTabbedPane;
 import com.intellij.ui.table.JBTable;
 import com.intellij.util.ui.JBUI;
@@ -10,6 +14,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -102,6 +107,65 @@ public class AccountsDialogPlatformTest extends AccountPlatformTestCase {
 		var view = dialog(project);
 
 		SwingTestSupport.await(() -> SwingTestSupport.text(view).contains("Duplicate account ID 'alice'"));
+	}
+
+	public void testRemovingAnAccountNamesItsPoolsAndDeletesItsFile() throws Exception {
+		var library = AccountLibrary.getInstance(getProject());
+		Path directory = temporary("project-account-removal");
+		library.setDirectory(directory);
+		library.setIncludesGlobal(false);
+		Files.writeString(directory.resolve("alice.json"), account("alice", "Alice"));
+		library.savePool(null, "Test players", List.of("alice"));
+
+		var view = dialog(directory);
+		var questions = answerYes();
+		remove(SwingTestSupport.find(view, AccountListPanel.class));
+
+		assertEquals(List.of("Remove project account 'alice'? Its saved sign-in will be deleted."
+				+ "\nPool memberships are retained in: Test players"), questions);
+		SwingTestSupport.await(() -> SwingTestSupport.text(view).contains("0 accounts available to this project."));
+		assertFalse(Files.exists(directory.resolve("alice.json")));
+	}
+
+	public void testRemovingAPoolKeepsItsAccounts() throws Exception {
+		var library = AccountLibrary.getInstance(getProject());
+		Path directory = temporary("project-pool-removal");
+		library.setDirectory(directory);
+		library.setIncludesGlobal(false);
+		Files.writeString(directory.resolve("alice.json"), account("alice", "Alice"));
+		library.savePool(null, "Test players", List.of("alice"));
+
+		var view = dialog(directory);
+		var questions = answerYes();
+		var panel = SwingTestSupport.find(view, PoolsPanel.class);
+		remove(panel);
+
+		assertEquals(List.of("Remove pool 'Test players'? Account files will remain available."), questions);
+		var pools = SwingTestSupport.find(panel, JBTable.class);
+		SwingTestSupport.await(() -> pools.getRowCount() == 0 && pools.isEnabled());
+		assertTrue(library.catalog().getPools().isEmpty());
+		assertTrue(Files.exists(directory.resolve("alice.json")));
+	}
+
+	/**
+	 * Removes the first row of a list with its toolbar, once the list has loaded.
+	 */
+	private void remove(JComponent list) throws Exception {
+		var table = SwingTestSupport.find(list, JBTable.class);
+		SwingTestSupport.await(() -> table.getRowCount() == 1 && table.isEnabled());
+		table.setRowSelectionInterval(0, 0);
+		var button = SwingTestSupport.find(list, CommonActionsPanel.class).getAnActionButton(CommonActionsPanel.Buttons.REMOVE);
+		button.actionPerformed(TestActionEvent.createTestEvent(button));
+	}
+
+	private List<String> answerYes() {
+		List<String> questions = new ArrayList<>();
+		TestDialogManager.setTestDialog(question -> {
+			questions.add(question);
+			return Messages.YES;
+		}, getTestRootDisposable());
+
+		return questions;
 	}
 
 	private JComponent dialog(Path directory) {

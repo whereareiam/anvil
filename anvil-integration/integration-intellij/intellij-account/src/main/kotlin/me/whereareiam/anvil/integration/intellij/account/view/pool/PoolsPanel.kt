@@ -11,7 +11,7 @@ import javax.swing.ListSelectionModel
 import javax.swing.table.AbstractTableModel
 
 /**
- * Account pools with the native list toolbar; persistence belongs to the accounts controller.
+ * Account pools with the native list toolbar; [PoolActions] performs the requests.
  */
 class PoolsPanel(addPool: Runnable, editPool: Consumer<String>, removePool: Consumer<String>) : JPanel(BorderLayout()) {
 	private var busy = false
