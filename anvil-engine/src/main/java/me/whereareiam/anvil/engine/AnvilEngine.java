@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.engine;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;

@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.physics.geometry;
 
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Axis;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

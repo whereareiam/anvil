@@ -2,7 +2,8 @@ package me.whereareiam.anvil.edition.java.physics;
 
 import lombok.Getter;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
-import me.whereareiam.anvil.edition.java.physics.geometry.Trigonometry;
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Trigonometry;
+import me.whereareiam.anvil.edition.java.physics.type.EntityBehaviour;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;

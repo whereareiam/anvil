@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.engine;
 
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioStartupException;
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
-import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;

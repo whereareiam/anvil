@@ -3,6 +3,8 @@ package me.whereareiam.anvil.edition.java.physics.geometry;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Axis;
+import me.whereareiam.anvil.edition.java.physics.geometry.type.Trigonometry;
 import org.jetbrains.annotations.NotNull;
 
 /**

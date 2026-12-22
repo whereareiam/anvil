@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.testkit.tests.server.behavior;
 
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.model.MinecraftVersion;
 import me.whereareiam.anvil.api.model.process.console.ConsoleLine;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;

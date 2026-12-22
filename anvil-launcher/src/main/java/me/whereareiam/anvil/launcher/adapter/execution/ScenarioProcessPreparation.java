@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.launcher.adapter.execution;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.model.process.ContainerProcess;
 import me.whereareiam.anvil.api.model.process.ProcessAddresses;
 import me.whereareiam.anvil.api.process.ProcessFiles;

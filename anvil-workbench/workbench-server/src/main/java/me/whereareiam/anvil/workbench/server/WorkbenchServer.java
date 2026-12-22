@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.workbench.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineDefaults;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.workbench.api.Workbench;

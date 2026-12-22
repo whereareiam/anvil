@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.workbench.local;
 
 import lombok.Getter;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.environment.cache.filesystem.FileCache;
 import me.whereareiam.anvil.environment.provisioning.artifact.HttpArtifactAcquirer;
 import me.whereareiam.anvil.environment.provisioning.java.JavaRuntimeResolver;

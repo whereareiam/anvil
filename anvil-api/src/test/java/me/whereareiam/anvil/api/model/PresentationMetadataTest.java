@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.api.model;
 
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
 import me.whereareiam.anvil.api.model.process.Distribution;
 import me.whereareiam.anvil.api.model.process.MinecraftProcess;
 import me.whereareiam.anvil.api.model.process.MinecraftProxy;
 import me.whereareiam.anvil.api.model.process.MinecraftServer;
 import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashSet;

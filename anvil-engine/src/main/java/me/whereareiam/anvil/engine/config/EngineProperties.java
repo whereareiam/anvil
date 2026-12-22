@@ -5,7 +5,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Names the process-property contract used by Gradle, JUnit, and command-line tooling.
  * Property names remain separate from the immutable engine configuration; {@link EnginePropertiesMapper} reads
- * properties into {@link me.whereareiam.anvil.api.model.EngineOptions}.
+ * properties into {@link me.whereareiam.anvil.api.engine.config.EngineOptions}.
  */
 public final class EngineProperties {
 	/**

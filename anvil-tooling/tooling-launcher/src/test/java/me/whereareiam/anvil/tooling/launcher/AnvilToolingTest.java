@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.tooling.launcher;
 
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineProperties;
 import me.whereareiam.anvil.engine.config.EnginePropertiesMapper;
 import org.junit.jupiter.api.Test;

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.api.model.player;
 
 import lombok.Builder;
 import lombok.Value;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

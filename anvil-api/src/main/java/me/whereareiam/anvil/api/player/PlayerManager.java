@@ -2,8 +2,8 @@ package me.whereareiam.anvil.api.player;
 
 import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.model.player.PlayerLogin;
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
 import me.whereareiam.anvil.api.player.account.AccountPool;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.type.AuthenticationMode;
 import org.jetbrains.annotations.NotNull;
 

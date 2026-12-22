@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.edition.java.physics.living;
 
 import lombok.Getter;
-import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.entity.BlockEffects;
 import me.whereareiam.anvil.edition.java.physics.entity.FluidState;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
 import me.whereareiam.anvil.edition.java.physics.living.effect.Effects;
-import me.whereareiam.anvil.edition.java.physics.living.effect.MobEffect;
+import me.whereareiam.anvil.edition.java.physics.living.effect.type.MobEffect;
+import me.whereareiam.anvil.edition.java.physics.type.EntityBehaviour;
 import org.jetbrains.annotations.NotNull;
 
 /**

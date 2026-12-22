@@ -2,10 +2,10 @@ package me.whereareiam.anvil.edition.java.physics.entity;
 
 import lombok.Getter;
 import me.whereareiam.anvil.edition.java.data.block.type.FluidType;
-import me.whereareiam.anvil.edition.java.physics.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.geometry.Box;
 import me.whereareiam.anvil.edition.java.physics.geometry.Coordinates;
 import me.whereareiam.anvil.edition.java.physics.geometry.Vector;
+import me.whereareiam.anvil.edition.java.physics.type.EntityBehaviour;
 import me.whereareiam.anvil.edition.java.physics.world.BlockReader;
 import me.whereareiam.anvil.edition.java.physics.world.Fluids;
 import org.jetbrains.annotations.NotNull;

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.edition.java.physics.geometry;
+package me.whereareiam.anvil.edition.java.physics.geometry.type;
 
 /**
  * Vanilla's table sine and cosine ({@code Mth.sin}, {@code Mth.cos}) in both of its forms, so that an entity turns by

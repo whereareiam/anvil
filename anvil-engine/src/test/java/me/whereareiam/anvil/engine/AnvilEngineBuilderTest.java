@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.engine;
 
 import me.whereareiam.anvil.api.engine.EngineRegistration;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.exception.AnvilException;
-import me.whereareiam.anvil.api.model.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
 import org.junit.jupiter.api.Test;
 

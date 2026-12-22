@@ -25,7 +25,7 @@ disconnection, reconnects, and kick observations.
 Attach presentation details through `PlayerOptions` when a participant's role is more useful in
 tooling than its connection name. With no player named `ReturningPlayer` registered yet, import
 `me.whereareiam.anvil.api.model.PresentationMetadata` and
-`me.whereareiam.anvil.api.model.player.PlayerOptions`, then create:
+`me.whereareiam.anvil.api.player.config.PlayerOptions`, then create:
 
 ```java
 var returning = anvil.players().create(PlayerOptions.builder()

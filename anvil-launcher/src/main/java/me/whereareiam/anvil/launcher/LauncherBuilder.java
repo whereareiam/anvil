@@ -2,7 +2,7 @@ package me.whereareiam.anvil.launcher;
 
 import me.whereareiam.anvil.api.engine.EngineBuilder;
 import me.whereareiam.anvil.api.engine.EngineExtension;
-import me.whereareiam.anvil.api.model.EngineOptions;
+import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
 import me.whereareiam.anvil.engine.AnvilEngineBuilder;
 import me.whereareiam.anvil.engine.CleanupFailures;
