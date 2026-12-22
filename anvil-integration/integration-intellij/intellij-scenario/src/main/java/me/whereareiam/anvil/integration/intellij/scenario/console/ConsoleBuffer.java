@@ -70,57 +70,38 @@ final class ConsoleBuffer {
 			@NotNull String text,
 			boolean error
 	) {
-		Channel channel = new Channel(process, executionId);
-		DecoderState state = decoder(channel);
-		if (sequence > 0) {
-			if (state.sequence > 0 && sequence > state.sequence + 1)
-				state.decoder = new AnsiEscapeDecoder();
-			state.sequence = Math.max(state.sequence, sequence);
-		}
+		DecoderState state = decoder(new Channel(process, executionId));
+		state.advanceTo(sequence);
 
 		Key<?> stream = error ? ProcessOutputTypes.STDERR : ProcessOutputTypes.STDOUT;
+		String retained = text.substring(0, Math.min(text.length(), MAX_ENTRY_CHARACTERS));
+		String prefix = process == null ? "" : "[" + process + "] ";
 		List<Chunk> chunks = new ArrayList<>();
-		int retainedLength = Math.min(text.length(), MAX_ENTRY_CHARACTERS);
-		state.decoder.escapeText(
-				text.substring(0, retainedLength),
-				stream,
-				(value, attributes) -> {
-					if (value.isEmpty()) return;
-					if (chunks.isEmpty() && process != null) {
-						chunks.add(new Chunk("[" + process + "] ", stream));
-					}
-					chunks.add(new Chunk(value, attributes));
-				});
+		state.decode(retained, stream, (value, attributes) -> {
+			if (!value.isEmpty()) addChunk(chunks, prefix, stream, new Chunk(value, attributes));
+		});
 
-		if (retainedLength < text.length()) {
-			// Discard the oversized entry's tail from the view, while consuming its actual resets/styles.
-			for (int offset = retainedLength; offset < text.length(); offset += MAX_ENTRY_CHARACTERS) {
-				state.decoder.escapeText(
-						text.substring(offset, Math.min(text.length(), offset + MAX_ENTRY_CHARACTERS)),
-						stream,
-						(value, attributes) -> {
-						}
-				);
-
-				state.decoder.escapeText("", stream, (value, attributes) -> {
-				});
-			}
-
-			if (chunks.isEmpty() && process != null) chunks.add(new Chunk("[" + process + "] ", stream));
-			chunks.add(new Chunk(ENTRY_TRUNCATED, ProcessOutputTypes.SYSTEM));
+		int retainedCharacters = prefix.length() + retained.length();
+		if (retained.length() < text.length()) {
+			state.discard(text.substring(retained.length()), stream);
+			addChunk(chunks, prefix, stream, new Chunk(ENTRY_TRUNCATED, ProcessOutputTypes.SYSTEM));
+			retainedCharacters += ENTRY_TRUNCATED.length();
 		}
 
-		// The native lexer releases consumed input on the next append. Empty input preserves SGR and
-		// incomplete escape state.
-		state.decoder.escapeText("", stream, (value, attributes) -> {});
-		int retainedCharacters = retainedLength
-				+ (process == null ? 0 : process.length() + 3)
-				+ (retainedLength < text.length() ? ENTRY_TRUNCATED.length() : 0);
+		state.level = ConsoleLevel.of(retained, state.level, error);
 
-		ConsoleLevel level = ConsoleLevel.of(text.substring(0, retainedLength), state.level, error);
-		state.level = level;
+		return new Entry(state, List.copyOf(chunks), retainedCharacters, state.level);
+	}
 
-		return new Entry(state, List.copyOf(chunks), retainedCharacters, level);
+	private static void addChunk(
+			@NotNull List<Chunk> chunks,
+			@NotNull String prefix,
+			@NotNull Key<?> stream,
+			@NotNull Chunk chunk
+	) {
+		if (chunks.isEmpty() && !prefix.isEmpty()) chunks.add(new Chunk(prefix, stream));
+
+		chunks.add(chunk);
 	}
 
 	/**
@@ -194,5 +175,35 @@ final class ConsoleBuffer {
 		private long sequence;
 		private int retainedEntries;
 		private @Nullable ConsoleLevel level;
+
+		/**
+		 * Starts over when output is missing in between: its escape sequences are lost with it.
+		 */
+		private void advanceTo(long next) {
+			if (next <= 0) return;
+			if (sequence > 0 && next > sequence + 1) decoder = new AnsiEscapeDecoder();
+
+			sequence = Math.max(sequence, next);
+		}
+
+		private void decode(
+				@NotNull String text,
+				@NotNull Key<?> stream,
+				@NotNull AnsiEscapeDecoder.ColoredTextAcceptor output
+		) {
+			decoder.escapeText(text, stream, output);
+			// The native lexer releases consumed input on the next append. Empty input preserves SGR and
+			// incomplete escape state.
+			decoder.escapeText("", stream, (value, attributes) -> {});
+		}
+
+		/**
+		 * Leaves out the end of an oversized entry, but follows the styles it sets.
+		 */
+		private void discard(@NotNull String text, @NotNull Key<?> stream) {
+			for (int offset = 0; offset < text.length(); offset += MAX_ENTRY_CHARACTERS)
+				decode(text.substring(offset, Math.min(text.length(), offset + MAX_ENTRY_CHARACTERS)), stream,
+						(value, attributes) -> {});
+		}
 	}
 }

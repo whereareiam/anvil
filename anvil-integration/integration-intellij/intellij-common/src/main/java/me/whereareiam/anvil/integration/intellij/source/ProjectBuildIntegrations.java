@@ -139,62 +139,57 @@ public final class ProjectBuildIntegrations implements BuildIntegrations {
 	 */
 	@Override
 	public @NotNull SourceListing discover() {
-		var sources = new LinkedHashMap<String, ScenarioSource>();
-		List<SourceListing> results = new ArrayList<>();
-		for (BuildIntegration integration : BUILD_INTEGRATIONS.getExtensionList()) {
-			SourceListing result = integration.discover(project);
-			results.add(result);
-			result.getSources().forEach(source -> sources.put(source.getId(), source));
-		}
-
-		var imports = results.stream()
-				.map(SourceListing::getActiveSync)
-				.filter(Objects::nonNull)
+		List<SourceListing> listings = BUILD_INTEGRATIONS.getExtensionList().stream()
+				.map(integration -> integration.discover(project))
 				.toList();
-		CompletableFuture<Void> importing = imports.isEmpty()
-				? null
-				: CompletableFuture.allOf(imports.toArray(CompletableFuture[]::new));
+		List<ScenarioSource> sources = sources(listings);
+		CompletableFuture<Void> importing = importing(listings);
+		if (sources.isEmpty()) return unavailable(listings, importing);
 
-		if (!sources.isEmpty()) {
-			List<ScenarioSource> available =
-					sources.values().stream()
-							.sorted(Comparator.comparing(ScenarioSource::getDisplayName)
-									.thenComparing(ScenarioSource::getId))
-							.toList();
-			String message =
-					results.stream()
-							.filter(result -> result.getStatus() == SourceListingStatus.NOT_IMPORTED)
-							.map(SourceListing::getMessage)
-							.findFirst()
-							.orElse(available.size() == 1
-									? "Anvil project detected."
-									: "Choose an Anvil project."
-							);
+		String message = listings.stream()
+				.filter(listing -> listing.getStatus() == SourceListingStatus.NOT_IMPORTED)
+				.map(SourceListing::getMessage)
+				.findFirst()
+				.orElse(sources.size() == 1 ? "Anvil project detected." : "Choose an Anvil project.");
 
-			return SourceListing.builder()
-					.sources(available)
-					.status(SourceListingStatus.READY)
-					.message(message)
-					.activeSync(importing)
-					.build();
-		}
+		return SourceListing.builder()
+				.sources(sources)
+				.status(SourceListingStatus.READY)
+				.message(message)
+				.activeSync(importing)
+				.build();
+	}
 
-		for (SourceListingStatus status : List.of(
-				SourceListingStatus.NOT_IMPORTED,
-				SourceListingStatus.NOT_CONFIGURED)
-		) {
-			for (SourceListing result : results)
-				if (result.getStatus() == status)
-					return result.toBuilder()
-						.activeSync(importing)
-						.build();
-		}
+	private static @NotNull List<ScenarioSource> sources(@NotNull List<SourceListing> listings) {
+		var sources = new LinkedHashMap<String, ScenarioSource>();
+		for (SourceListing listing : listings)
+			listing.getSources().forEach(source -> sources.put(source.getId(), source));
+
+		return sources.values().stream()
+				.sorted(Comparator.comparing(ScenarioSource::getDisplayName).thenComparing(ScenarioSource::getId))
+				.toList();
+	}
+
+	private static @Nullable CompletableFuture<Void> importing(@NotNull List<SourceListing> listings) {
+		var imports = listings.stream().map(SourceListing::getActiveSync).filter(Objects::nonNull).toList();
+
+		return imports.isEmpty() ? null : CompletableFuture.allOf(imports.toArray(CompletableFuture[]::new));
+	}
+
+	/**
+	 * Says why there are no sources: the first integration that has yet to import or configure the project knows best.
+	 */
+	private static @NotNull SourceListing unavailable(
+			@NotNull List<SourceListing> listings,
+			@Nullable CompletableFuture<Void> importing
+	) {
+		for (SourceListingStatus status : List.of(SourceListingStatus.NOT_IMPORTED, SourceListingStatus.NOT_CONFIGURED))
+			for (SourceListing listing : listings)
+				if (listing.getStatus() == status) return listing.toBuilder().activeSync(importing).build();
 
 		return SourceListing.builder()
 				.status(SourceListingStatus.UNSUPPORTED)
-				.message(
-						"No supported project integration is available. Open or import an Anvil-enabled"
-								+ " project.")
+				.message("No supported project integration is available. Open or import an Anvil-enabled project.")
 				.build();
 	}
 
