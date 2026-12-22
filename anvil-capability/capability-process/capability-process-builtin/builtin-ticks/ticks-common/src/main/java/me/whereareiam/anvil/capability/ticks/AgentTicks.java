@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.LongSupplier;
 
 /**
  * Ticks capability of one server, over the operations its ticks agent extension answers. A wait asks the agent for
@@ -22,7 +23,7 @@ import java.util.Objects;
  * ticks without sleeping; it asks for at most a second at a time, so a frozen server still lets it give up in time.
  *
  * <p>How fast the server runs is up to {@link OpenPaces}, which a wait does not touch: it counts whatever ticks the
- * server runs.</p>
+ * server runs. How long a wait has taken is read from the given clock, in nanoseconds.</p>
  */
 @RequiredArgsConstructor
 final class AgentTicks implements Ticks {
@@ -33,6 +34,7 @@ final class AgentTicks implements Ticks {
 	private final @NotNull String process;
 	private final @NotNull RequestChannel channel;
 	private final @NotNull OpenPaces paces;
+	private final @NotNull LongSupplier nanoClock;
 
 	@Override
 	public long tick() {
@@ -78,7 +80,7 @@ final class AgentTicks implements Ticks {
 	 * of the new process, and the time it has left.
 	 */
 	private final class Progress {
-		private final long started = System.nanoTime();
+		private final long started = nanoClock.getAsLong();
 		private final long deadline;
 		private AgentTickCount seen;
 		private long elapsed;
@@ -104,7 +106,7 @@ final class AgentTicks implements Ticks {
 		 * Waits for the server's next tick, unless the time is up.
 		 */
 		private boolean step() {
-			long remaining = deadline - System.nanoTime();
+			long remaining = deadline - nanoClock.getAsLong();
 			if (remaining <= 0) return false;
 
 			long wait = Math.min(Duration.ofNanos(remaining).toMillis(), LONGEST_WAIT.toMillis());
@@ -121,7 +123,7 @@ final class AgentTicks implements Ticks {
 
 		@Override
 		public String toString() {
-			double seconds = (System.nanoTime() - started) / 1e9;
+			double seconds = (nanoClock.getAsLong() - started) / 1e9;
 			return String.format(Locale.ROOT, "%.1f s and %d ticks", seconds, elapsed);
 		}
 	}

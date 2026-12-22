@@ -13,10 +13,13 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /**
  * A server whose agent answers the ticks channel over a real {@link TickClock}: it runs one tick for each wait, ten
- * while it sprints and none while it is frozen, keeps the pace it was given, and can restart its process.
+ * while it sprints and none while it is frozen, keeps the pace it was given, and can restart its process. Its time is
+ * simulated too: a tick takes as long as its rate says, a sprinted one a millisecond, and a frozen server lets the whole
+ * wait pass.
  */
 final class SimulatedServer implements RequestChannel {
 	static final AgentTickPace NORMAL = AgentTickPace.builder().rate(20).sprinting(false).build();
@@ -24,14 +27,17 @@ final class SimulatedServer implements RequestChannel {
 	final List<AgentTickPace> paces = new ArrayList<>();
 	TickClock clock = new TickClock();
 	AgentTickPace pace = NORMAL;
+	long nanos;
 	int waits;
 	boolean frozen;
 	boolean stopped;
 	boolean restartAtNextWait;
 
 	void run(int ticks) {
-		for (int tick = 0; tick < ticks; tick++)
+		for (int tick = 0; tick < ticks; tick++) {
+			nanos += pace.sprinting() ? TimeUnit.MILLISECONDS.toNanos(1) : (long) (TimeUnit.SECONDS.toNanos(1) / pace.rate());
 			clock.ticked();
+		}
 	}
 
 	void restart() {
@@ -62,7 +68,10 @@ final class SimulatedServer implements RequestChannel {
 			restartAtNextWait = false;
 			restart();
 		}
-		if (frozen) return frozen(wait);
+		if (frozen) {
+			nanos += TimeUnit.MILLISECONDS.toNanos(wait.waitMillis());
+			return clock.count();
+		}
 
 		run(pace.sprinting() ? 10 : 1);
 		try {
@@ -70,15 +79,5 @@ final class SimulatedServer implements RequestChannel {
 		} catch (InterruptedException exception) {
 			throw new IllegalStateException(exception);
 		}
-	}
-
-	private @NotNull Object frozen(@NotNull AgentTickWait wait) {
-		try {
-			wait(Math.max(1, wait.waitMillis()));
-		} catch (InterruptedException exception) {
-			throw new IllegalStateException(exception);
-		}
-
-		return clock.count();
 	}
 }

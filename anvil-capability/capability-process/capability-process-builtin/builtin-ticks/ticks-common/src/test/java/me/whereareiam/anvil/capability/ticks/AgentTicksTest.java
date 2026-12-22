@@ -10,14 +10,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AgentTicksTest {
 	private static final Duration LONG = Duration.ofSeconds(10);
 	private static final Duration SHORT = Duration.ofMillis(200);
 
 	private final SimulatedServer server = new SimulatedServer();
-	private final AgentTicks ticks = new AgentTicks("server", server, new OpenPaces("server", server));
+	private final AgentTicks ticks = new AgentTicks("server", server, new OpenPaces("server", server), () -> server.nanos);
 
 	@Test
 	void readsHowManyTicksTheServerHasRun() {
@@ -79,8 +78,7 @@ class AgentTicksTest {
 		IllegalStateException failure = assertThrows(IllegalStateException.class, () -> ticks.until(
 				Condition.of("the wheat is fully grown", () -> "age=3", block -> block.equals("age=7")), SHORT));
 
-		assertTrue(failure.getMessage().startsWith("Gave up on 'server' after 0.2 s and "), failure.getMessage());
-		assertTrue(failure.getMessage().endsWith(" ticks waiting until the wheat is fully grown; last seen: age=3"),
+		assertEquals("Gave up on 'server' after 0.2 s and 4 ticks waiting until the wheat is fully grown; last seen: age=3",
 				failure.getMessage());
 	}
 
