@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.integration.intellij.scenario.environment.view.console;
+package me.whereareiam.anvil.integration.intellij.scenario.console;
 
 import com.intellij.execution.impl.ConsoleViewImpl;
 import com.intellij.execution.impl.ConsoleViewRunningState;
@@ -13,7 +13,6 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.Key;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.scenario.console.ConsolePresentation;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
@@ -26,7 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AnsiConsolePlatformTest extends ScenarioPlatformTestCase {
+public class ConsoleBufferTest extends ScenarioPlatformTestCase {
 	public void testNativeConsoleUsesEmittedColorsAndResetsWithoutColoringPlainSeverityText() {
 		EnvironmentSession run = createRun();
 		EnvironmentSessionFixture.append(run, 

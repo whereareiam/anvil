@@ -32,7 +32,7 @@ import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 
-public class SourceSyncPlatformTest extends ScenarioPlatformTestCase {
+public class CatalogControllerTest extends ScenarioPlatformTestCase {
 	@Override
 	protected boolean isIconRequired() {
 		return true;
