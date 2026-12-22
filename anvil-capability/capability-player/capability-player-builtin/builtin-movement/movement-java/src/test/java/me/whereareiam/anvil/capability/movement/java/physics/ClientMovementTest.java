@@ -23,7 +23,7 @@ import me.whereareiam.anvil.edition.java.protocol.player.move.ServerboundMovePla
 import me.whereareiam.anvil.edition.java.protocol.player.type.PlayerCommandAction;
 import me.whereareiam.anvil.edition.java.protocol.world.model.Vec3d;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.model.ViewRotation;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;

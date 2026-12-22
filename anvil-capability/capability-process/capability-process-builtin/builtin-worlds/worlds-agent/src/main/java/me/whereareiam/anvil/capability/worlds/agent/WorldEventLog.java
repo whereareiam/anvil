@@ -2,9 +2,9 @@ package me.whereareiam.anvil.capability.worlds.agent;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvent;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvents;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentLogRequest;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldEvent;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldEvents;
 import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldEventType;
 import org.jetbrains.annotations.NotNull;
 

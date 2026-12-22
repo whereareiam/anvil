@@ -2,9 +2,9 @@ package me.whereareiam.anvil.capability.dialogs.java.nbt;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogInput;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogOption;
-import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.model.DialogInput;
+import me.whereareiam.anvil.capability.dialogs.model.DialogOption;
 import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtList;

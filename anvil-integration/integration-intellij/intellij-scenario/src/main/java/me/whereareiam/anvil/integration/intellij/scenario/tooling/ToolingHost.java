@@ -5,9 +5,9 @@ import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

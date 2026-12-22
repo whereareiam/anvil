@@ -4,8 +4,8 @@ import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;

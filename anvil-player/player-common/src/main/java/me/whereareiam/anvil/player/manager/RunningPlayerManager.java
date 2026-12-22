@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.player.manager;
 
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.player.account.AccountManager;
@@ -9,6 +8,7 @@ import me.whereareiam.anvil.api.player.account.AccountPool.AccountLease;
 import me.whereareiam.anvil.api.player.account.model.AuthenticationAccount;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.connection.GameConnectionResolver;

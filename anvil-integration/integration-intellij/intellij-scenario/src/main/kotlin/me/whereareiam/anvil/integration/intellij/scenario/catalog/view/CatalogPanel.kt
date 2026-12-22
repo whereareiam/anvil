@@ -17,7 +17,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.EditSourceOnDoubleClickHandler
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree.ScenarioTree
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowActions
@@ -26,8 +26,8 @@ import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolW
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowSplitter
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.details.DefinitionDetailsPanel
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor
 import java.awt.BorderLayout
 import java.awt.CardLayout
 import java.awt.FlowLayout

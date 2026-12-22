@@ -7,7 +7,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.pom.Navigatable
 import com.intellij.util.EditSourceOnDoubleClickHandler
 import com.intellij.util.ui.JBUI
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.contribution.ContributionsPanel

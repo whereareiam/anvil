@@ -5,7 +5,7 @@ import me.whereareiam.anvil.capability.movement.channel.MovementState;
 import me.whereareiam.anvil.capability.movement.model.Motion;
 import me.whereareiam.anvil.capability.movement.model.Position;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
-import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.model.ViewRotation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

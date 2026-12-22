@@ -2,13 +2,13 @@ package me.whereareiam.anvil.capability.worlds.bukkit;
 
 import me.whereareiam.anvil.capability.worlds.agent.WorldChangeLog;
 import me.whereareiam.anvil.capability.worlds.agent.WorldEventLog;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentLocation;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentLogRequest;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldChange;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldEvent;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorld;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChange;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldCreation;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvent;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldLoad;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentLocation;
 import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldGenerator;
 import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.bukkit.Keyed;

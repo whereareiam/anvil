@@ -4,9 +4,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.experimental.UtilityClass;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessControlRequest;
-import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandRequest;
-import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandResult;
+import me.whereareiam.anvil.tooling.api.process.console.model.ConsoleCommandRequest;
+import me.whereareiam.anvil.tooling.api.process.console.model.ConsoleCommandResult;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessControlRequest;
 import org.jetbrains.annotations.NotNull;
 
 /**

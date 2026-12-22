@@ -7,8 +7,13 @@ import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
 import com.fasterxml.jackson.databind.introspect.ClassIntrospector;
 import com.fasterxml.jackson.databind.jsontype.impl.TypeIdResolverBase;
 import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.click.model.TextClick;
+import me.whereareiam.anvil.player.api.text.content.model.TextContent;
+import me.whereareiam.anvil.player.api.text.content.nbt.model.NbtSource;
+import me.whereareiam.anvil.player.api.text.hover.model.TextHover;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Set;
 
 /**
  * Mixes {@link SealedKind} into every sealed type of the protocol's values, those of the Java protocol and the
@@ -17,16 +22,15 @@ import org.jetbrains.annotations.Nullable;
  */
 final class SealedKinds implements ClassIntrospector.MixInResolver {
 	private static final String PROTOCOL_PACKAGE = JavaProtocol.class.getPackageName();
-	private static final String TEXT_PACKAGE = Text.class.getPackageName();
+	private static final Set<Class<?>> TEXT_TYPES = Set.of(TextContent.class, NbtSource.class, TextClick.class, TextHover.class);
 
 	@Override
 	public Class<?> findMixInClassFor(Class<?> type) {
-		return type.isSealed() && protocolValue(type) ? SealedKind.class : null;
+		return type.isSealed() && (TEXT_TYPES.contains(type) || protocolValue(type)) ? SealedKind.class : null;
 	}
 
 	private static boolean protocolValue(Class<?> type) {
-		String name = type.getPackageName();
-		return name.startsWith(PROTOCOL_PACKAGE) || name.startsWith(TEXT_PACKAGE);
+		return type.getPackageName().startsWith(PROTOCOL_PACKAGE);
 	}
 
 	@Override

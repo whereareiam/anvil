@@ -3,9 +3,9 @@ package me.whereareiam.anvil.capability.worlds.agent;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationProvider;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationRegistry;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentPlacements;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldList;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldOutcome;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentPlacements;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;

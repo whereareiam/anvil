@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.source;
 
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.SourceListing;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

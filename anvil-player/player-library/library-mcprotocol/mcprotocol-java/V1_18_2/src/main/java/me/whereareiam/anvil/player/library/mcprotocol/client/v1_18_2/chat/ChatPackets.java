@@ -11,7 +11,7 @@ import me.whereareiam.anvil.edition.java.protocol.chat.ServerboundChatCommand;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.JavaPacket;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTranslation;
 import org.jetbrains.annotations.NotNull;

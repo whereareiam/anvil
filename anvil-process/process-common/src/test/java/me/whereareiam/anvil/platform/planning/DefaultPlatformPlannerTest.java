@@ -16,12 +16,12 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.PlatformRequest;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
-import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

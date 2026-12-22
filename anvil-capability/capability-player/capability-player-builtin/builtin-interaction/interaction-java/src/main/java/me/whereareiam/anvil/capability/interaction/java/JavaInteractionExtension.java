@@ -21,7 +21,7 @@ import me.whereareiam.anvil.edition.java.protocol.interaction.type.InteractActio
 import me.whereareiam.anvil.edition.java.protocol.interaction.type.InteractionHand;
 import me.whereareiam.anvil.edition.java.protocol.packet.ServerboundPacket;
 import me.whereareiam.anvil.edition.java.protocol.world.model.BlockPosition;
-import me.whereareiam.anvil.player.api.model.player.ViewRotation;
+import me.whereareiam.anvil.player.api.model.ViewRotation;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;

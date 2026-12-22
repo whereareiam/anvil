@@ -3,7 +3,7 @@ package me.whereareiam.anvil.player.api;
 import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

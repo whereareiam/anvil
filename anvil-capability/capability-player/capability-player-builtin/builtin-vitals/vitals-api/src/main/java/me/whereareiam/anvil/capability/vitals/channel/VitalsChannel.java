@@ -4,8 +4,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.capability.vitals.model.Death;
 import me.whereareiam.anvil.capability.vitals.model.VitalStatus;
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 
 /**
  * The channel contract between the host vitals capability and its worker extensions: the capability ID both register

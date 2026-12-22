@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.capability.dialogs;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.capability.dialogs.action.model.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.ShowRegistryDialogAction;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
+import me.whereareiam.anvil.capability.dialogs.model.DialogButton;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
-import me.whereareiam.anvil.capability.dialogs.model.action.DialogAction;
-import me.whereareiam.anvil.capability.dialogs.model.action.ShowDialogAction;
-import me.whereareiam.anvil.capability.dialogs.model.action.ShowRegistryDialogAction;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.DialogButton;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens;
 import me.whereareiam.anvil.capability.dialogs.screen.ClientScreens.Screen;
 import org.jetbrains.annotations.NotNull;

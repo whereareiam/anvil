@@ -11,11 +11,11 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.CheckedDisposable;
 import com.intellij.openapi.util.Disposer;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.SourceListing;
+import me.whereareiam.anvil.integration.intellij.source.type.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.source.type.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,17 +1,17 @@
 package me.whereareiam.anvil.runner.command;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import me.whereareiam.anvil.runner.model.command.RunnerCommand;
+import me.whereareiam.anvil.runner.command.model.RunnerCommand;
+import me.whereareiam.anvil.runner.command.type.RunnerCommandType;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
-import me.whereareiam.anvil.runner.type.RunnerCommandType;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
+import me.whereareiam.anvil.tooling.api.action.model.ActionRequest;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
+import me.whereareiam.anvil.tooling.api.action.type.ActionTargetType;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionRequest;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
-import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.BufferedReader;

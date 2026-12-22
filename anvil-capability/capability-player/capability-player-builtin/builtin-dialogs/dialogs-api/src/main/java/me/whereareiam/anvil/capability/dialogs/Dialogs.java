@@ -2,9 +2,9 @@ package me.whereareiam.anvil.capability.dialogs;
 
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.capability.dialogs.model.click.CommandConfirmation;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.capability.dialogs.model.input.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.click.model.CommandConfirmation;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;

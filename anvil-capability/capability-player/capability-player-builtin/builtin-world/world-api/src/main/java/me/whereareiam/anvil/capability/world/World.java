@@ -2,13 +2,13 @@ package me.whereareiam.anvil.capability.world;
 
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.capability.world.block.BlockView;
-import me.whereareiam.anvil.capability.world.model.environment.SpawnPoint;
-import me.whereareiam.anvil.capability.world.model.environment.Weather;
-import me.whereareiam.anvil.capability.world.model.environment.WorldBorder;
-import me.whereareiam.anvil.capability.world.model.environment.WorldTime;
-import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
-import me.whereareiam.anvil.capability.world.model.level.Level;
-import me.whereareiam.anvil.capability.world.model.level.ServerLevels;
+import me.whereareiam.anvil.capability.world.environment.model.SpawnPoint;
+import me.whereareiam.anvil.capability.world.environment.model.Weather;
+import me.whereareiam.anvil.capability.world.environment.model.WorldBorder;
+import me.whereareiam.anvil.capability.world.environment.model.WorldTime;
+import me.whereareiam.anvil.capability.world.level.model.DimensionChange;
+import me.whereareiam.anvil.capability.world.level.model.Level;
+import me.whereareiam.anvil.capability.world.level.model.ServerLevels;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 

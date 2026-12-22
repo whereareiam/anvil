@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
-import me.whereareiam.anvil.player.api.model.WorkerLaunch;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.model.WorkerLaunch;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.child.McProtocolWorkerMain;
 import org.junit.jupiter.api.Test;
 

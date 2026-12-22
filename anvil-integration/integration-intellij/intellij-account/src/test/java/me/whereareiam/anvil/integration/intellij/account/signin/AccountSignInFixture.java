@@ -3,8 +3,8 @@ package me.whereareiam.anvil.integration.intellij.account.signin;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.source.ManifestToolingCommands;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

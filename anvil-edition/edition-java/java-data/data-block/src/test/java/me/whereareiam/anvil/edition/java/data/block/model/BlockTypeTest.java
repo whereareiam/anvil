@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.edition.java.data.block.model;
 
-import me.whereareiam.anvil.edition.java.data.block.model.movement.BlockMovement;
+import me.whereareiam.anvil.edition.java.data.block.movement.model.BlockMovement;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockKind;
 import me.whereareiam.anvil.edition.java.data.block.type.BlockPropertyType;
 import me.whereareiam.anvil.edition.java.data.block.type.CollisionKind;

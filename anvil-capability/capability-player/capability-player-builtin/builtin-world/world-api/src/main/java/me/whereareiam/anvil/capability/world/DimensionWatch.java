@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.world;
 
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.wait.model.Expectation;
-import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
+import me.whereareiam.anvil.capability.world.level.model.DimensionChange;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.NotNull;
 

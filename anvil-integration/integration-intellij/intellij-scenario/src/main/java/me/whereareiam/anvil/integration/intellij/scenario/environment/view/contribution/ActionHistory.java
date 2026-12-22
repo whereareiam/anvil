@@ -2,9 +2,9 @@ package me.whereareiam.anvil.integration.intellij.scenario.environment.view.cont
 
 import me.whereareiam.anvil.integration.intellij.scenario.console.CommandHistory;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
-import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionInput;
+import me.whereareiam.anvil.tooling.api.action.type.ActionInputType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;

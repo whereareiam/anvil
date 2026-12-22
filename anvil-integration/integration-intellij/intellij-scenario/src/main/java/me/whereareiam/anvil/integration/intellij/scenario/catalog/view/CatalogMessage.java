@@ -8,7 +8,7 @@ import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalo
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.SourceDiscovery;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.model.SourceSnapshot;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import me.whereareiam.anvil.integration.intellij.source.type.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

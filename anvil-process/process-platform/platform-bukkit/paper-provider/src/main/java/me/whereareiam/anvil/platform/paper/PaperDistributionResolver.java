@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.BuildSelector;
+import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 
 import java.io.IOException;
 import java.net.URI;

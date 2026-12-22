@@ -4,8 +4,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import lombok.experimental.UtilityClass;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioLaunchRequest;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioLaunchRequest;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

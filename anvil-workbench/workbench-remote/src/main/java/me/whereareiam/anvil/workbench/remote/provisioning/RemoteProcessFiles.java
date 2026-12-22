@@ -2,12 +2,12 @@ package me.whereareiam.anvil.workbench.remote.provisioning;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.process.ProcessFiles;
-import me.whereareiam.anvil.workbench.protocol.model.file.CheckFile;
-import me.whereareiam.anvil.workbench.protocol.model.file.DeleteFile;
-import me.whereareiam.anvil.workbench.protocol.model.file.ListFiles;
-import me.whereareiam.anvil.workbench.protocol.model.file.ReadFile;
-import me.whereareiam.anvil.workbench.protocol.model.file.ReadFileBytes;
-import me.whereareiam.anvil.workbench.protocol.model.file.WriteFile;
+import me.whereareiam.anvil.workbench.protocol.file.model.CheckFile;
+import me.whereareiam.anvil.workbench.protocol.file.model.DeleteFile;
+import me.whereareiam.anvil.workbench.protocol.file.model.ListFiles;
+import me.whereareiam.anvil.workbench.protocol.file.model.ReadFile;
+import me.whereareiam.anvil.workbench.protocol.file.model.ReadFileBytes;
+import me.whereareiam.anvil.workbench.protocol.file.model.WriteFile;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 

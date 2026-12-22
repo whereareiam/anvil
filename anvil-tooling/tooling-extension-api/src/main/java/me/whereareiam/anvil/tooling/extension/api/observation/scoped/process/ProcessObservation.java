@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.tooling.extension.api.observation.scoped.process;
 
 import me.whereareiam.anvil.api.process.RunningProcess;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDefinition;
 import me.whereareiam.anvil.tooling.extension.api.observation.ToolingObservation;
 import org.jetbrains.annotations.NotNull;
 

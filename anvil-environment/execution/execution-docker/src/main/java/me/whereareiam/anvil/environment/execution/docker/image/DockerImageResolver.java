@@ -7,7 +7,7 @@ import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLease;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import org.jetbrains.annotations.NotNull;
 

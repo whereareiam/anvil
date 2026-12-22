@@ -4,9 +4,9 @@ import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.BuildSelector;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

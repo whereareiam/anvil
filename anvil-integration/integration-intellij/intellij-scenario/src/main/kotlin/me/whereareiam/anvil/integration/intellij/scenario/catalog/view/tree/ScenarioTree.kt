@@ -6,8 +6,8 @@ import com.intellij.ui.treeStructure.Tree
 import com.intellij.util.ui.JBUI
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor
 import javax.swing.event.TreeExpansionEvent
 import javax.swing.event.TreeExpansionListener
 import javax.swing.tree.DefaultMutableTreeNode

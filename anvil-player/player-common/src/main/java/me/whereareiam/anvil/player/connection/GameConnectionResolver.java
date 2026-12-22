@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.player.connection;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.connection.RemoteAddressResolver.Resolution;

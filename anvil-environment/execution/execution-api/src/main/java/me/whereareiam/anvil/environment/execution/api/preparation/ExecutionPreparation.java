@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.environment.execution.api.preparation;
 
 import me.whereareiam.anvil.api.process.model.ProcessAddresses;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;

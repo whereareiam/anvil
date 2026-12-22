@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.workbench.remote.port;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.workbench.protocol.model.connection.Reverse;
-import me.whereareiam.anvil.workbench.protocol.model.message.ReverseConnection;
-import me.whereareiam.anvil.workbench.protocol.model.workbench.Expose;
+import me.whereareiam.anvil.workbench.protocol.connection.model.Reverse;
+import me.whereareiam.anvil.workbench.protocol.message.model.ReverseConnection;
+import me.whereareiam.anvil.workbench.protocol.workbench.model.Expose;
 import me.whereareiam.anvil.workbench.remote.CleanupFailures;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;

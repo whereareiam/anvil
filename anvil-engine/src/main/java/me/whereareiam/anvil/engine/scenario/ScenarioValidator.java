@@ -1,11 +1,11 @@
 package me.whereareiam.anvil.engine.scenario;
 
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.ProcessLifetime;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import org.jetbrains.annotations.NotNull;

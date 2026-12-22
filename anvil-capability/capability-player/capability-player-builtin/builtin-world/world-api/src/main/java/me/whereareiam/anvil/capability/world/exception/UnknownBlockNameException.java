@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.capability.world.exception;
 
 import lombok.Getter;
-import me.whereareiam.anvil.capability.world.model.block.Block;
+import me.whereareiam.anvil.capability.world.block.model.Block;
 import org.jetbrains.annotations.NotNull;
 
 /**

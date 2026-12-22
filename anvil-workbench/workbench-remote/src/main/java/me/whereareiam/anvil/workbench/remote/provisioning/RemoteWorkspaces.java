@@ -9,12 +9,12 @@ import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorks
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceLayout;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRequest;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.DeleteRunDirectory;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.FinishRunDirectory;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.LayoutWorkspaces;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.PrepareWorkspace;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.PreparedWorkspaceHandle;
-import me.whereareiam.anvil.workbench.protocol.model.workspace.RecreateRunDirectory;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.DeleteRunDirectory;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.FinishRunDirectory;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.LayoutWorkspaces;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.PrepareWorkspace;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.PreparedWorkspaceHandle;
+import me.whereareiam.anvil.workbench.protocol.workspace.model.RecreateRunDirectory;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 

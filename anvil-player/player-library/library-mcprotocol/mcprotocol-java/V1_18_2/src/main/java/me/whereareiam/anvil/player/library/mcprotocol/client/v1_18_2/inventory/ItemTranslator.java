@@ -8,7 +8,7 @@ import com.github.steveice10.opennbt.tag.builtin.Tag;
 import com.google.gson.JsonParseException;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.edition.java.protocol.inventory.model.ItemStack;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.adventure.ComponentTranslator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

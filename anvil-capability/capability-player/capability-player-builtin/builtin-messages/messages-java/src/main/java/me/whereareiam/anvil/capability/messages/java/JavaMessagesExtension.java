@@ -17,7 +17,7 @@ import me.whereareiam.anvil.edition.java.protocol.chat.type.FilterMaskType;
 import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundLogin;
 import me.whereareiam.anvil.edition.java.protocol.connection.ClientboundStartConfiguration;
 import me.whereareiam.anvil.player.api.channel.Subscription;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;

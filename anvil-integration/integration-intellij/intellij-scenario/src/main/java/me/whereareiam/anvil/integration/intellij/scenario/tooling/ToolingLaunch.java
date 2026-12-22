@@ -3,15 +3,15 @@ package me.whereareiam.anvil.integration.intellij.scenario.tooling;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import lombok.Getter;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.log.SessionLogEntry;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.LaunchRun;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingClient;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import me.whereareiam.anvil.tooling.api.ScenarioOperations;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

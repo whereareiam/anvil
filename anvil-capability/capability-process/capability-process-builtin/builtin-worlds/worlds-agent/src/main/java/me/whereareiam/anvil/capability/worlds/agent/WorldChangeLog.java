@@ -2,9 +2,9 @@ package me.whereareiam.anvil.capability.worlds.agent;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChange;
-import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldChanges;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentLogRequest;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldChange;
+import me.whereareiam.anvil.capability.worlds.agent.change.model.AgentWorldChanges;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

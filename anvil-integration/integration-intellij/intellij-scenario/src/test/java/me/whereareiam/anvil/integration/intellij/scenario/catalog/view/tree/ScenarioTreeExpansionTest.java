@@ -11,9 +11,9 @@ import me.whereareiam.anvil.integration.intellij.scenario.environment.type.Envir
 import me.whereareiam.anvil.integration.intellij.scenario.environment.view.overview.OverviewPanel;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessState;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessState;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import me.whereareiam.anvil.tooling.api.type.SessionState;
 
 import java.util.List;

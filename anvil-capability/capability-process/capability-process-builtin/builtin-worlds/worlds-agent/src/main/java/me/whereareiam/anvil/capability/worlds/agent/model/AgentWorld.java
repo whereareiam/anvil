@@ -3,6 +3,7 @@ package me.whereareiam.anvil.capability.worlds.agent.model;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.whereareiam.anvil.capability.worlds.agent.placement.model.AgentLocation;
 import me.whereareiam.anvil.capability.worlds.agent.type.AgentWorldKind;
 import org.jetbrains.annotations.NotNull;
 

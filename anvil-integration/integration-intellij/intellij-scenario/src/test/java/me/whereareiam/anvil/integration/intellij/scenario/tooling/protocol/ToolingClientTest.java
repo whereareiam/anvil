@@ -5,7 +5,7 @@ import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.process.ToolingConnection;
 import me.whereareiam.anvil.tooling.api.ProcessOperations;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
-import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandRequest;
+import me.whereareiam.anvil.tooling.api.process.console.model.ConsoleCommandRequest;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

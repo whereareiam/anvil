@@ -2,14 +2,15 @@ package external.tooling.action;
 
 import external.tooling.Counter;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
-import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.action.model.ActionInput;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
+import me.whereareiam.anvil.tooling.api.action.type.ActionInputType;
 import me.whereareiam.anvil.tooling.extension.api.action.scoped.player.PlayerCapabilityAction;
 import me.whereareiam.anvil.tooling.extension.api.model.ToolingArguments;
-import java.util.List;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 /**
  * Increments an external player capability through its typed tooling action.

@@ -3,7 +3,7 @@ package me.whereareiam.anvil.integration.intellij.scenario.environment.view.cont
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.ValidationInfo
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor
 import javax.swing.Action
 import javax.swing.JComponent
 

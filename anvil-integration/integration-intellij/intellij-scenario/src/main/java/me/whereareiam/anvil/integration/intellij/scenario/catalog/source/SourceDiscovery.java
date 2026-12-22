@@ -6,14 +6,14 @@ import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.util.concurrency.annotations.RequiresEdt;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.model.SourceSnapshot;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import me.whereareiam.anvil.integration.intellij.scenario.settings.ScenarioSettings;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegrations;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.type.ProjectChange;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;

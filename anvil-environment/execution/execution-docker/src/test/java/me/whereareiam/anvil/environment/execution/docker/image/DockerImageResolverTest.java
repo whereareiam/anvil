@@ -11,7 +11,7 @@ import me.whereareiam.anvil.api.java.model.JavaSelection;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
 import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;

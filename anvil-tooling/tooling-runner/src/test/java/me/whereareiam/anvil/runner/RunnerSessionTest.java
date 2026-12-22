@@ -19,10 +19,10 @@ import me.whereareiam.anvil.api.scenario.ScenarioEngine;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.runner.scenario.ScenarioRepository;
+import me.whereareiam.anvil.tooling.api.action.model.ActionRequest;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
+import me.whereareiam.anvil.tooling.api.action.type.ActionTargetType;
 import me.whereareiam.anvil.tooling.api.model.LogEvent;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionRequest;
-import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.InvocationHandler;
@@ -199,7 +199,8 @@ class RunnerSessionTest {
 			assertEquals(replacementId, event.executionId());
 			assertEquals(replacementId, session.snapshot().processes().getFirst().executionId());
 			assertEquals("Current generation", event.text());
-			assertEquals(me.whereareiam.anvil.tooling.api.type.ProcessState.READY, session.snapshot().processes().getFirst().state());
+			assertEquals(me.whereareiam.anvil.tooling.api.process.type.ProcessState.READY,
+					session.snapshot().processes().getFirst().state());
 		}
 	}
 
@@ -255,14 +256,16 @@ class RunnerSessionTest {
 			assertEquals(List.of("prepare", "start:server"), fixture.lifecycle);
 			assertEquals(0, fixture.setupCalls);
 			assertFalse(session.snapshot().setupComplete());
-			assertEquals(me.whereareiam.anvil.tooling.api.type.ProcessState.READY, session.snapshot().processes().getFirst().state());
+			assertEquals(me.whereareiam.anvil.tooling.api.process.type.ProcessState.READY,
+					session.snapshot().processes().getFirst().state());
 			session.stopProcess("server");
 			assertEquals(
-					me.whereareiam.anvil.tooling.api.type.ProcessState.STOPPED,
+					me.whereareiam.anvil.tooling.api.process.type.ProcessState.STOPPED,
 					session.snapshot().processes().getFirst().state()
 			);
 			session.startProcess("server");
-			assertEquals(me.whereareiam.anvil.tooling.api.type.ProcessState.READY, session.snapshot().processes().getFirst().state());
+			assertEquals(me.whereareiam.anvil.tooling.api.process.type.ProcessState.READY,
+					session.snapshot().processes().getFirst().state());
 			session.startAll();
 			session.startAll();
 			assertEquals(1, fixture.setupCalls);

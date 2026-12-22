@@ -2,11 +2,11 @@ package me.whereareiam.anvil.capability.dialogs.java;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.capability.dialogs.model.click.DialogValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.ChoiceValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.NumberValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.TextValue;
-import me.whereareiam.anvil.capability.dialogs.model.input.ToggleValue;
+import me.whereareiam.anvil.capability.dialogs.click.model.DialogValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.ChoiceValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.NumberValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.TextValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.ToggleValue;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtByte;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtCompound;
 import me.whereareiam.anvil.edition.java.protocol.nbt.model.NbtFloat;

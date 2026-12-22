@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.player.worker;
 
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 import me.whereareiam.anvil.player.api.worker.OperationRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

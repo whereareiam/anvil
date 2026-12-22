@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import me.whereareiam.anvil.api.scenario.AnvilScenarioDefinition;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

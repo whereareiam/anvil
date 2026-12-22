@@ -1,13 +1,13 @@
 package me.whereareiam.anvil.player.manager;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.player.account.AccountPool.AccountLease;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.player.model.PlayerLogin;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;

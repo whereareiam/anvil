@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.capability.world.block;
 
+import me.whereareiam.anvil.capability.world.block.model.Block;
+import me.whereareiam.anvil.capability.world.block.model.BlockIdentity;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import me.whereareiam.anvil.capability.world.exception.UnknownBlockNameException;
-import me.whereareiam.anvil.capability.world.model.block.Block;
-import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.junit.jupiter.api.Test;
 

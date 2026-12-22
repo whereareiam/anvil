@@ -2,12 +2,12 @@ package me.whereareiam.anvil.workbench.requirement;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioRequirementsException;
 import me.whereareiam.anvil.api.java.local.model.LocalJavaExecutable;
 import me.whereareiam.anvil.api.java.local.model.LocalJavaHome;
 import me.whereareiam.anvil.api.java.model.JavaSelection;
 import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioRequirementsException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.model.ScenarioRequirements;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;

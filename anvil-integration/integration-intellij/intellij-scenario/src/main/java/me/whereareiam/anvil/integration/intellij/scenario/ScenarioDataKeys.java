@@ -3,9 +3,9 @@ package me.whereareiam.anvil.integration.intellij.scenario;
 import com.intellij.openapi.actionSystem.DataKey;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 
 /**
  * What a scenario view shows, offered to actions through the IDE's data context.

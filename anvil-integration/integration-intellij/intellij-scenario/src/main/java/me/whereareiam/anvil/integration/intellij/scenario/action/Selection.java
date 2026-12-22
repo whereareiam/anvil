@@ -3,12 +3,12 @@ package me.whereareiam.anvil.integration.intellij.scenario.action;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.Project;
 import lombok.Value;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessRole;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  * The scenario, process, and session an action applies to, read from the event's data context.
  */
 @Value
-class Selection {
+public class Selection {
 	@NotNull Project project;
 	@NotNull ScenarioSource source;
 	@NotNull ScenarioDescriptor scenario;
@@ -32,7 +32,7 @@ class Selection {
 	/**
 	 * Reads the selection, or returns null when the view offers no scenario.
 	 */
-	static @Nullable Selection of(@NotNull AnActionEvent event) {
+	public static @Nullable Selection of(@NotNull AnActionEvent event) {
 		Project project = event.getProject();
 		ScenarioSource source = event.getData(ScenarioSource.DATA_KEY);
 		ScenarioDescriptor scenario = event.getData(ScenarioDataKeys.SCENARIO);
@@ -44,14 +44,14 @@ class Selection {
 	/**
 	 * Returns the session when it runs the selected scenario.
 	 */
-	@Nullable EnvironmentSession runningSession() {
+	public @Nullable EnvironmentSession runningSession() {
 		return session != null && session.isActive() && session.runs(source, scenario) ? session : null;
 	}
 
 	/**
 	 * Returns the declaration of the selected process, or null for the scenario or a process it does not declare.
 	 */
-	@Nullable ProcessDefinition definition() {
+	public @Nullable ProcessDefinition definition() {
 		if (process == null) return null;
 
 		return scenario.processes().stream().filter(candidate -> candidate.name().equals(process)).findFirst().orElse(null);
@@ -60,7 +60,7 @@ class Selection {
 	/**
 	 * Names the selected process by its role, such as "server" or "proxy".
 	 */
-	@NotNull String role() {
+	public @NotNull String role() {
 		ProcessDefinition definition = definition();
 		return definition != null && definition.role() == ProcessRole.PROXY ? "Proxy" : "Server";
 	}

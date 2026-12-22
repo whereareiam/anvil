@@ -10,7 +10,7 @@ import me.whereareiam.anvil.edition.java.protocol.entity.ClientboundRemoveEntiti
 import me.whereareiam.anvil.edition.java.protocol.entity.model.EntityId;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;

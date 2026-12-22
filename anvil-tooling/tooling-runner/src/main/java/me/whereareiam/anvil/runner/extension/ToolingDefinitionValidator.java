@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.runner.extension;
 
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionInput;
-import me.whereareiam.anvil.tooling.api.type.action.ActionInputType;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.action.model.ActionInput;
+import me.whereareiam.anvil.tooling.api.action.type.ActionInputType;
 import me.whereareiam.anvil.tooling.extension.api.model.ToolingArguments;
 
 import java.util.HashSet;

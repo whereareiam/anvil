@@ -4,10 +4,10 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioRequirementsException;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioRequirementsException;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
-import me.whereareiam.anvil.workbench.protocol.model.message.Failure;
+import me.whereareiam.anvil.workbench.protocol.message.model.Failure;
 import me.whereareiam.anvil.workbench.protocol.type.WireFailure;
 import org.jetbrains.annotations.NotNull;
 

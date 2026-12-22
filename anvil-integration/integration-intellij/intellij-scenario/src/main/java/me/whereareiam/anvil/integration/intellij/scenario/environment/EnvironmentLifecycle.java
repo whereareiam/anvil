@@ -5,12 +5,12 @@ import com.intellij.openapi.components.Service;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ChangeListeners;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.Availability;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.ToolingHost;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

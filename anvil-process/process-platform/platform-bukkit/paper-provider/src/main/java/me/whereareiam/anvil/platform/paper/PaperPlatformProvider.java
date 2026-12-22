@@ -7,10 +7,10 @@ import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
+import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.jetbrains.annotations.NotNull;
 

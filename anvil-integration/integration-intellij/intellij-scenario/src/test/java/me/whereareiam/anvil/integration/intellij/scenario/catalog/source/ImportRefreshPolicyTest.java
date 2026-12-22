@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;

@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

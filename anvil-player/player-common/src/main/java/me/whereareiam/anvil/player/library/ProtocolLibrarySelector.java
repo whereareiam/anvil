@@ -1,15 +1,15 @@
 package me.whereareiam.anvil.player.library;
 
 import lombok.Value;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.api.version.type.SupportPolicy;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

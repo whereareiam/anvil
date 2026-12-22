@@ -2,14 +2,14 @@ package me.whereareiam.anvil.capability.world.channel;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
-import me.whereareiam.anvil.capability.world.model.environment.WorldState;
-import me.whereareiam.anvil.capability.world.model.level.ChunkPosition;
-import me.whereareiam.anvil.capability.world.model.level.DimensionChange;
-import me.whereareiam.anvil.capability.world.model.level.ServerLevels;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
+import me.whereareiam.anvil.capability.world.environment.model.WorldState;
+import me.whereareiam.anvil.capability.world.level.model.ChunkPosition;
+import me.whereareiam.anvil.capability.world.level.model.DimensionChange;
+import me.whereareiam.anvil.capability.world.level.model.ServerLevels;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
 
 /**
  * The channel contract between the host world capability and its worker extensions: the capability ID both register

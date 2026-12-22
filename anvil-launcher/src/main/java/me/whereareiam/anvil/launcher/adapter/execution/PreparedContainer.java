@@ -7,9 +7,9 @@ import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedLaunch;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedProcess;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

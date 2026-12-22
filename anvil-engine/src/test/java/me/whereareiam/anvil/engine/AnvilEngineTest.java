@@ -1,8 +1,6 @@
 package me.whereareiam.anvil.engine;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioStartupException;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
@@ -11,6 +9,8 @@ import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioEngine;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioStartupException;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioExtension;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioHook;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;

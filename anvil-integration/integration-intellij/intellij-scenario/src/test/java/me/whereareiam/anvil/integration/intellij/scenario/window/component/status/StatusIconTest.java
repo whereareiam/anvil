@@ -7,7 +7,7 @@ import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.scenario.window.ScenarioPresentation;
 import me.whereareiam.anvil.integration.intellij.scenario.window.component.ToolWindowPanel;
-import me.whereareiam.anvil.tooling.api.type.ProcessRole;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole;
 
 import java.awt.GridLayout;
 import java.awt.image.BufferedImage;

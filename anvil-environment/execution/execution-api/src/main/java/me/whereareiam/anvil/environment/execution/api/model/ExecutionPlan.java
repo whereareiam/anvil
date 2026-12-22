@@ -5,7 +5,7 @@ import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.api.process.lifecycle.model.ProcessScheduling;
 import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessSpec;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;

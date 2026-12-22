@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.agent.server.operation;
 
-import me.whereareiam.anvil.agent.api.model.transport.AgentPingResponse;
+import me.whereareiam.anvil.agent.api.model.AgentPingResponse;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationHandler;
 import org.jetbrains.annotations.NotNull;

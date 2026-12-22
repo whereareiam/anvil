@@ -7,7 +7,7 @@ import me.whereareiam.anvil.tooling.api.ProcessOperations;
 import me.whereareiam.anvil.tooling.api.ScenarioOperations;
 import me.whereareiam.anvil.tooling.api.ToolingSession;
 import me.whereareiam.anvil.tooling.api.model.ToolingOperation;
-import me.whereareiam.anvil.tooling.api.model.process.console.ConsoleCommandResult;
+import me.whereareiam.anvil.tooling.api.process.console.model.ConsoleCommandResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

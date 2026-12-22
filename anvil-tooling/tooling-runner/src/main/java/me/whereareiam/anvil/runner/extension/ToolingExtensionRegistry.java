@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.runner.extension;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.definition.ActionDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionRequest;
-import me.whereareiam.anvil.tooling.api.model.action.invocation.ActionResult;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDefinition;
+import me.whereareiam.anvil.tooling.api.action.model.ActionDescriptor;
+import me.whereareiam.anvil.tooling.api.action.model.ActionRequest;
+import me.whereareiam.anvil.tooling.api.action.model.ActionResult;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDefinition;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDescriptor;
 import me.whereareiam.anvil.tooling.extension.api.ToolingExtension;
 import me.whereareiam.anvil.tooling.extension.api.ToolingRegistration;
 import me.whereareiam.anvil.tooling.extension.api.ToolingRegistry;

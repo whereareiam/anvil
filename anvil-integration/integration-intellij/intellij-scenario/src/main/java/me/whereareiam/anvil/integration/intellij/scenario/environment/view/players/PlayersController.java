@@ -2,9 +2,9 @@ package me.whereareiam.anvil.integration.intellij.scenario.environment.view.play
 
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSession;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.model.EnvironmentState;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
+import me.whereareiam.anvil.tooling.api.action.type.ActionTargetType;
 import me.whereareiam.anvil.tooling.api.model.PlayerDescriptor;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

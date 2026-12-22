@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.gradle.resolver;
 
 import me.whereareiam.anvil.integration.intellij.gradle.model.PreparationSettings;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

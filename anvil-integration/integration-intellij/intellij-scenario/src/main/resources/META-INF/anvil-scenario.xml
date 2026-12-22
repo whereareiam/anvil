@@ -10,20 +10,20 @@
 		<notificationGroup id="Anvil" displayType="BALLOON"/>
 	</extensions>
 	<actions>
-		<action id="Anvil.Run" class="me.whereareiam.anvil.integration.intellij.scenario.action.RunAction" text="Run Scenario"
+		<action id="Anvil.Run" class="me.whereareiam.anvil.integration.intellij.scenario.action.environment.RunAction" text="Run Scenario"
 				description="Run the selected scenario, or start the selected server or proxy" icon="AllIcons.Actions.Execute"/>
-		<action id="Anvil.Stop" class="me.whereareiam.anvil.integration.intellij.scenario.action.StopAction" text="Stop Environment"
+		<action id="Anvil.Stop" class="me.whereareiam.anvil.integration.intellij.scenario.action.environment.StopAction" text="Stop Environment"
 				description="Stop the selected process, or the whole environment" icon="AllIcons.Actions.Suspend"/>
-		<action id="Anvil.RestartProcess" class="me.whereareiam.anvil.integration.intellij.scenario.action.RestartProcessAction" text="Restart Process"
+		<action id="Anvil.RestartProcess" class="me.whereareiam.anvil.integration.intellij.scenario.action.environment.RestartProcessAction" text="Restart Process"
 				description="Restart the selected server or proxy with its workspace" icon="AllIcons.Actions.Restart"/>
-		<action id="Anvil.RebuildRestartProcess" class="me.whereareiam.anvil.integration.intellij.scenario.action.RebuildRestartAction"
+		<action id="Anvil.RebuildRestartProcess" class="me.whereareiam.anvil.integration.intellij.scenario.action.environment.RebuildRestartAction"
 				text="Rebuild and Restart" description="Rebuild the project, then restart the selected server or proxy with the rebuilt artifacts"
 				icon="AllIcons.Actions.ForceRefresh"/>
 		<action id="Anvil.SaveRunConfiguration" class="me.whereareiam.anvil.integration.intellij.scenario.action.SaveRunConfigurationAction" text="Save as Run Configuration"
 				description="Save the selection as a run configuration" icon="AllIcons.Actions.MenuSaveall"/>
-		<action id="Anvil.RefreshScenarios" class="me.whereareiam.anvil.integration.intellij.scenario.action.RefreshScenariosAction" text="Reload Scenarios"
+		<action id="Anvil.RefreshScenarios" class="me.whereareiam.anvil.integration.intellij.scenario.action.catalog.RefreshScenariosAction" text="Reload Scenarios"
 				description="Compile the project and read its scenario definitions" icon="AllIcons.Actions.Refresh"/>
-		<action id="Anvil.SyncProject" class="me.whereareiam.anvil.integration.intellij.scenario.action.SyncProjectAction" text="Sync Project"
+		<action id="Anvil.SyncProject" class="me.whereareiam.anvil.integration.intellij.scenario.action.catalog.SyncProjectAction" text="Sync Project"
 				description="Import the build again and discover its scenario sources" icon="AllIcons.Actions.SyncPanels"/>
 
 		<group id="Anvil.Catalog.Toolbar">

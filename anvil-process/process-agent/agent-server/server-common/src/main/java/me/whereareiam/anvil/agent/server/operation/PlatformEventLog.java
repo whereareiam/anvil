@@ -1,9 +1,9 @@
 package me.whereareiam.anvil.agent.server.operation;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.agent.api.event.model.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.model.AgentPlayerEvent;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
-import me.whereareiam.anvil.agent.api.model.transport.event.AgentPlayerEventsResponse;
 import me.whereareiam.anvil.agent.api.type.AgentPlayerEventType;
 import me.whereareiam.anvil.agent.server.api.PlayerEvents;
 import org.jetbrains.annotations.NotNull;

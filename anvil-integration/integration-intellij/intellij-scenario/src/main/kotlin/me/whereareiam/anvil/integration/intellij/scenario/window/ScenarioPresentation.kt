@@ -2,10 +2,10 @@ package me.whereareiam.anvil.integration.intellij.scenario.window
 
 import com.intellij.openapi.util.IconLoader
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
-import me.whereareiam.anvil.tooling.api.type.ProcessRole
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole
 import java.util.Locale
 import javax.swing.Icon
 

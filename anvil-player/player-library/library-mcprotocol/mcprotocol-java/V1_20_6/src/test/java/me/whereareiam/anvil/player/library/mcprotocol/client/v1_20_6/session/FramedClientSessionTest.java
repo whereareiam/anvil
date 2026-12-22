@@ -10,7 +10,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
 import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
 import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.library.mcprotocol.client.TestClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;

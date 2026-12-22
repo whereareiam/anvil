@@ -3,9 +3,9 @@ package me.whereareiam.anvil.integration.intellij.scenario.catalog.source.model;
 import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.integration.intellij.exception.ProjectSyncException;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.source.type.DiscoveryState;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.SourceListing;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

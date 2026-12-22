@@ -5,7 +5,7 @@ import lombok.Getter;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.model.ToolingOutcome;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.protocol.ToolingClient;
 import me.whereareiam.anvil.integration.intellij.scenario.tooling.type.LaunchState;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

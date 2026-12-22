@@ -2,11 +2,11 @@ package me.whereareiam.anvil.capability.dialogs.channel;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import me.whereareiam.anvil.capability.dialogs.click.model.DialogClick;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
 import me.whereareiam.anvil.capability.dialogs.model.DialogRegistry;
-import me.whereareiam.anvil.capability.dialogs.model.click.DialogClick;
-import me.whereareiam.anvil.capability.dialogs.model.dialog.Dialog;
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 
 /**
  * The channel contract between the host dialogs capability and its worker extensions: the capability ID both register

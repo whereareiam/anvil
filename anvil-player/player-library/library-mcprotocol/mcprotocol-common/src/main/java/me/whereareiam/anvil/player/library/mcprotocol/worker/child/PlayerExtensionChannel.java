@@ -2,9 +2,9 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.child;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.player.api.model.channel.EventDescriptor;
+import me.whereareiam.anvil.player.api.channel.model.EventDescriptor;
 import me.whereareiam.anvil.player.api.worker.PlayerBindingContext;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerCapabilities;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.player.model.WorkerPlayerCapabilities;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageWriter;
 import me.whereareiam.anvil.player.worker.PlayerBindings;

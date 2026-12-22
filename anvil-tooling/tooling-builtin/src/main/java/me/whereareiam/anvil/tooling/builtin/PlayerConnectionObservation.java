@@ -2,9 +2,9 @@ package me.whereareiam.anvil.tooling.builtin;
 
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.capability.session.Session;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationDefinition;
-import me.whereareiam.anvil.tooling.api.model.action.observation.ObservationValue;
-import me.whereareiam.anvil.tooling.api.type.ObservationTone;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationDefinition;
+import me.whereareiam.anvil.tooling.api.observation.model.ObservationValue;
+import me.whereareiam.anvil.tooling.api.observation.type.ObservationTone;
 import me.whereareiam.anvil.tooling.extension.api.observation.scoped.player.PlayerCapabilityObservation;
 import org.jetbrains.annotations.NotNull;
 

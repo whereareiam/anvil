@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.environment.view.console.model;
 
 import lombok.Value;
-import me.whereareiam.anvil.tooling.api.type.ProcessRole;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.directory;
 
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.workspace.type.WorkspaceMode;
 import me.whereareiam.anvil.environment.paths.PathConfinement;

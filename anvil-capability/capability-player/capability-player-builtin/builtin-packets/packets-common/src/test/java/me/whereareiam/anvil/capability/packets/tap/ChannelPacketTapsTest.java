@@ -10,7 +10,7 @@ import me.whereareiam.anvil.capability.packets.model.RecordingHeader;
 import me.whereareiam.anvil.edition.java.protocol.chat.ClientboundSystemChat;
 import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionState;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

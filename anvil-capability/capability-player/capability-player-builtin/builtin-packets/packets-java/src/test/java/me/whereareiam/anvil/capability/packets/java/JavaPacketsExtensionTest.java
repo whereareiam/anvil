@@ -10,7 +10,7 @@ import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionStat
 import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.model.ChunkPosition;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import org.junit.jupiter.api.Test;

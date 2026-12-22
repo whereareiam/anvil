@@ -7,8 +7,8 @@ import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.console.model.ConsoleOutput;
 import me.whereareiam.anvil.runner.scenario.DisplayNameResolver;
 import me.whereareiam.anvil.tooling.api.model.LogEvent;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessSnapshot;
-import me.whereareiam.anvil.tooling.api.type.ProcessState;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessSnapshot;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

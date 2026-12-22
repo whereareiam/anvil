@@ -1,14 +1,14 @@
 package me.whereareiam.anvil.capability.world.block;
 
 import me.whereareiam.anvil.api.wait.model.Expectation;
+import me.whereareiam.anvil.capability.world.block.model.BlockArea;
+import me.whereareiam.anvil.capability.world.block.model.BlockChange;
+import me.whereareiam.anvil.capability.world.block.model.BlockIdentity;
+import me.whereareiam.anvil.capability.world.block.model.BlockPosition;
 import me.whereareiam.anvil.capability.world.channel.BlockReading;
 import me.whereareiam.anvil.capability.world.channel.WatchedChanges;
 import me.whereareiam.anvil.capability.world.channel.WorldChannel;
 import me.whereareiam.anvil.capability.world.exception.UnknownBlockNameException;
-import me.whereareiam.anvil.capability.world.model.block.BlockArea;
-import me.whereareiam.anvil.capability.world.model.block.BlockChange;
-import me.whereareiam.anvil.capability.world.model.block.BlockIdentity;
-import me.whereareiam.anvil.capability.world.model.block.BlockPosition;
 import me.whereareiam.anvil.player.api.channel.TestProtocolChannel;
 import me.whereareiam.anvil.player.api.model.Key;
 import org.jetbrains.annotations.Nullable;

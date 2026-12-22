@@ -5,7 +5,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import me.whereareiam.anvil.tooling.api.model.SessionSnapshot
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor
 import java.awt.Color
 import java.awt.Graphics
 import java.awt.Graphics2D

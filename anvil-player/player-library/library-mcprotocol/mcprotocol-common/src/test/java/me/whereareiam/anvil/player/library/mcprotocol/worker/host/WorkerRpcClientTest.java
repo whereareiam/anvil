@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.player.library.mcprotocol.worker.host;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerResponse;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.message.model.WorkerResponse;
 import me.whereareiam.anvil.player.library.mcprotocol.worker.transport.WorkerMessageCodec;
 import org.junit.jupiter.api.Test;
 

@@ -16,6 +16,8 @@ import me.whereareiam.anvil.launcher.adapter.player.WorkbenchWorkerLauncher;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ArtifactPlatformSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ClasspathPlatformAgentSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ProvisionedPlatformJavaSource;
+import me.whereareiam.anvil.launcher.assembly.process.ProcessLauncher;
+import me.whereareiam.anvil.launcher.assembly.process.RetainedProcessSet;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
 import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import me.whereareiam.anvil.player.DefaultPlayerService;

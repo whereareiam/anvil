@@ -2,10 +2,10 @@ package me.whereareiam.anvil.player.library.mcprotocol.worker.channel;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.player.api.model.channel.OperationDescriptor;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerCapabilities;
-import me.whereareiam.anvil.player.library.mcprotocol.model.worker.WorkerPlayerOptions;
+import me.whereareiam.anvil.player.api.channel.model.OperationDescriptor;
 import me.whereareiam.anvil.player.library.mcprotocol.type.WorkerControlOperation;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.player.model.WorkerPlayerCapabilities;
+import me.whereareiam.anvil.player.library.mcprotocol.worker.player.model.WorkerPlayerOptions;
 
 /**
  * The lifecycle operations the host sends a worker, with the values each carries: the contract both ends of the

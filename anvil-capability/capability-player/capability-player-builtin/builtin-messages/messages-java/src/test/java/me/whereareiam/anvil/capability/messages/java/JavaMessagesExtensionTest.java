@@ -22,11 +22,11 @@ import me.whereareiam.anvil.edition.java.protocol.worker.TestJavaPlayer;
 import me.whereareiam.anvil.edition.java.protocol.world.model.DimensionType;
 import me.whereareiam.anvil.player.api.exception.ProtocolUnavailableException;
 import me.whereareiam.anvil.player.api.model.Key;
-import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.anvil.player.api.model.text.TextColor;
-import me.whereareiam.anvil.player.api.model.text.TextStyle;
-import me.whereareiam.anvil.player.api.model.text.click.RunCommandClick;
-import me.whereareiam.anvil.player.api.model.text.content.LiteralContent;
+import me.whereareiam.anvil.player.api.text.click.model.RunCommandClick;
+import me.whereareiam.anvil.player.api.text.content.model.LiteralContent;
+import me.whereareiam.anvil.player.api.text.model.Text;
+import me.whereareiam.anvil.player.api.text.model.TextColor;
+import me.whereareiam.anvil.player.api.text.model.TextStyle;
 import me.whereareiam.anvil.player.api.worker.WorkerBinding;
 import me.whereareiam.anvil.player.worker.TestOperations;
 import me.whereareiam.anvil.player.worker.TestWorkerPlayer;
@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static me.whereareiam.anvil.player.api.type.TextDecoration.BOLD;
+import static me.whereareiam.anvil.player.api.text.type.TextDecoration.BOLD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;

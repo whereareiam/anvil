@@ -9,11 +9,11 @@ import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.intellij.util.ui.UIUtil;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.SourceListing;
+import me.whereareiam.anvil.integration.intellij.source.type.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.source.type.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

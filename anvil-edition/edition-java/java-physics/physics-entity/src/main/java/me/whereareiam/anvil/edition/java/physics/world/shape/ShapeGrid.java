@@ -3,7 +3,7 @@ package me.whereareiam.anvil.edition.java.physics.world.shape;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionBox;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionBox;
 import me.whereareiam.anvil.edition.java.physics.geometry.type.Axis;
 import org.jetbrains.annotations.NotNull;
 

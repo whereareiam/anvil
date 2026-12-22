@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.intellij.gradle.sync;
 
 import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImportListener;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.source.type.ProjectChange;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.plugins.gradle.settings.GradleSettings;

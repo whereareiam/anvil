@@ -2,10 +2,10 @@ package me.whereareiam.anvil.workbench.remote.execution;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
-import me.whereareiam.anvil.workbench.protocol.model.execution.CloseSession;
-import me.whereareiam.anvil.workbench.protocol.model.execution.PrepareTarget;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
+import me.whereareiam.anvil.workbench.protocol.execution.model.CloseSession;
+import me.whereareiam.anvil.workbench.protocol.execution.model.PrepareTarget;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 

@@ -46,7 +46,7 @@ class NeoForgeBusyServerSystemTest {
 			 var context = engine.start(withExtension(release, fixture.artifact()))) {
 			RunningProcess server = context.processes().server("server");
 			Dispatch dispatch = server.capability(Dispatch.class);
-			Class<? extends ProcessCapability> echoType = fixture.load("external.fixture.capability.ProcessEcho")
+			Class<? extends ProcessCapability> echoType = fixture.load("external.fixture.capability.echo.ProcessEcho")
 					.asSubclass(ProcessCapability.class);
 			Object echo = server.capability(echoType);
 			ConsoleWatch output = server.console().watch();

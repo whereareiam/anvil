@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.edition.java.physics.world;
 
 import me.whereareiam.anvil.edition.java.data.block.BlockRegistry;
+import me.whereareiam.anvil.edition.java.data.block.collision.model.CollisionShape;
 import me.whereareiam.anvil.edition.java.data.block.model.BlockState;
-import me.whereareiam.anvil.edition.java.data.block.model.collision.CollisionShape;
 import me.whereareiam.anvil.edition.java.physics.world.shape.BlockShape;
 import me.whereareiam.anvil.edition.java.protocol.JavaWorld;
 import me.whereareiam.anvil.edition.java.protocol.WorldView;

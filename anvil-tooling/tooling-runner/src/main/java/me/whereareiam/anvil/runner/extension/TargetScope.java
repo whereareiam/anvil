@@ -8,8 +8,8 @@ import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.scenario.ScenarioAccess;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.tooling.api.model.action.binding.ActionTarget;
-import me.whereareiam.anvil.tooling.api.type.action.ActionTargetType;
+import me.whereareiam.anvil.tooling.api.action.model.ActionTarget;
+import me.whereareiam.anvil.tooling.api.action.type.ActionTargetType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

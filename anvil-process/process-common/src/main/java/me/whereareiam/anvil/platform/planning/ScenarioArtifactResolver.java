@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.platform.planning;
 
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.process.model.Distribution;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.workspace.model.AssetSource;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;

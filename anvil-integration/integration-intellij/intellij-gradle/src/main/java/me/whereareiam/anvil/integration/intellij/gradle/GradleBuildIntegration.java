@@ -12,12 +12,12 @@ import me.whereareiam.anvil.integration.intellij.gradle.resolver.ScenarioPrepara
 import me.whereareiam.anvil.integration.intellij.gradle.resolver.ScenarioSourceResolver;
 import me.whereareiam.anvil.integration.intellij.gradle.sync.GradleSync;
 import me.whereareiam.anvil.integration.intellij.gradle.sync.ModuleImportListener;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioPreparation;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.integration.intellij.model.source.SourceListing;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
-import me.whereareiam.anvil.integration.intellij.type.source.SourceListingStatus;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.integration.intellij.source.model.SourceListing;
+import me.whereareiam.anvil.integration.intellij.source.type.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.source.type.SourceListingStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.plugins.gradle.service.GradleInstallationManager;

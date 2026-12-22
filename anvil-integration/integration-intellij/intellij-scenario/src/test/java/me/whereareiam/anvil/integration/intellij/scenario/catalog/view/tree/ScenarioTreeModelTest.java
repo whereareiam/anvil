@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree;
 
 import me.whereareiam.anvil.integration.intellij.ScenarioFixtures;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;

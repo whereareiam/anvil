@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.execution.api;
 
-import me.whereareiam.anvil.environment.execution.api.model.process.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
+import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import org.jetbrains.annotations.NotNull;
 
 /**

@@ -4,7 +4,7 @@ import com.intellij.openapi.externalSystem.service.project.manage.ProjectDataImp
 import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.gradle.GradleBuildIntegration;
-import me.whereareiam.anvil.integration.intellij.type.source.ProjectChange;
+import me.whereareiam.anvil.integration.intellij.source.type.ProjectChange;
 import org.jetbrains.plugins.gradle.settings.GradleProjectSettings;
 import org.jetbrains.plugins.gradle.settings.GradleSettings;
 

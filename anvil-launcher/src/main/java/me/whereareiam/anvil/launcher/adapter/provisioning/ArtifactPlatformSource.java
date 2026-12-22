@@ -3,7 +3,7 @@ package me.whereareiam.anvil.launcher.adapter.provisioning;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactInstallerCommand;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.model.PlatformInstallerCommand;
+import me.whereareiam.anvil.platform.api.distribution.model.PlatformInstallerCommand;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

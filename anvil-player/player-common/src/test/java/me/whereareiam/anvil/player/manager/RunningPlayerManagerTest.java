@@ -1,7 +1,6 @@
 package me.whereareiam.anvil.player.manager;
 
 import me.whereareiam.anvil.api.exception.AnvilException;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
 import me.whereareiam.anvil.api.network.model.PayloadChannel;
 import me.whereareiam.anvil.api.network.type.ChannelPhase;
 import me.whereareiam.anvil.api.player.PlayerCapability;
@@ -20,6 +19,7 @@ import me.whereareiam.anvil.api.player.type.AuthenticationMode;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
@@ -29,9 +29,9 @@ import me.whereareiam.anvil.player.account.AccountReservations;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.type.ProtocolFeature;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
-import me.whereareiam.anvil.player.api.type.ProtocolFeature;
 import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
 import me.whereareiam.anvil.player.library.ProtocolLibrarySelector;
 import me.whereareiam.anvil.player.manager.model.PlayerEngine;

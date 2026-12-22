@@ -3,10 +3,10 @@ package me.whereareiam.anvil.integration.intellij;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
-import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
-import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition;
-import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor;
-import me.whereareiam.anvil.tooling.api.type.ProcessRole;
+import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
+import me.whereareiam.anvil.tooling.api.process.model.ProcessDefinition;
+import me.whereareiam.anvil.tooling.api.process.type.ProcessRole;
+import me.whereareiam.anvil.tooling.api.scenario.model.ScenarioDescriptor;
 
 import java.nio.file.Path;
 

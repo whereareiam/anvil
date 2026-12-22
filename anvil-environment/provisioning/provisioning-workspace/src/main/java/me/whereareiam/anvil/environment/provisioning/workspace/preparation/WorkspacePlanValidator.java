@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.environment.provisioning.workspace.preparation;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.workspace.model.AssetSource;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;

@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.platform.planning.java;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.exception.scenario.ScenarioValidationException;
+import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.api.version.type.SupportPolicy;

@@ -75,9 +75,9 @@ shipshape {
 		"PreparedLaunch.started runs the launcher's attachments under an unchecked contract; the generations turn any failure into a ProcessException with the process's name and last output")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.environment.provisioning.workspace.preparation.CleanupFailures",
 		"The workspace session's cleanup owner: a workspace whose preparation failed is finished, or its lock and fresh directory leak")
-	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.CleanupFailures",
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.scenario.CleanupFailures",
 		"The JUnit invocation's cleanup owner: the scenario is finished and the factory's objects closed whatever failed, or a failed test leaks processes")
-	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.ScenarioSelection",
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.integration.junit.scenario.ScenarioSelection",
 		"Instantiates the named factory or definition through JUnit's ReflectionSupport, which rethrows a constructor's checked exceptions unchecked; without it the failure is not reported as the ExtensionConfigurationException naming the class")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.player.CleanupFailures",
 		"The player family's cleanup owner: players are destroyed, accounts returned and libraries closed whatever an earlier step threw, or accounts stay reserved and workers keep running")

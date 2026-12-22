@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.runner.command;
 
-import me.whereareiam.anvil.runner.model.command.RunnerArguments;
+import me.whereareiam.anvil.runner.command.model.RunnerArguments;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,8 +1,8 @@
 package me.whereareiam.anvil.player.api.library;
 
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
-import me.whereareiam.anvil.player.api.model.ProtocolLibraryContext;
-import me.whereareiam.anvil.player.api.model.ProtocolRelease;
+import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

@@ -6,7 +6,7 @@ import me.whereareiam.anvil.edition.java.protocol.chat.model.MessageSignature;
 import me.whereareiam.anvil.edition.java.protocol.chat.model.PackedMessageSignature;
 import me.whereareiam.anvil.edition.java.protocol.chat.type.FilterMaskType;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundPacket;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -2,9 +2,9 @@ package me.whereareiam.anvil.workbench.server.engine;
 
 import me.whereareiam.anvil.workbench.protocol.WireErrors;
 import me.whereareiam.anvil.workbench.protocol.WireLines;
-import me.whereareiam.anvil.workbench.protocol.model.message.Request;
-import me.whereareiam.anvil.workbench.protocol.model.message.Response;
-import me.whereareiam.anvil.workbench.protocol.model.message.ServerMessage;
+import me.whereareiam.anvil.workbench.protocol.message.model.Request;
+import me.whereareiam.anvil.workbench.protocol.message.model.Response;
+import me.whereareiam.anvil.workbench.protocol.message.model.ServerMessage;
 import me.whereareiam.anvil.workbench.server.WorkbenchHost;
 import org.jetbrains.annotations.NotNull;
 
