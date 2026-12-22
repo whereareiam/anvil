@@ -31,7 +31,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
-import javax.swing.JList;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
@@ -147,37 +146,33 @@ public final class DefinitionNavigator {
 			Disposer.dispose(request);
 			return;
 		}
+
 		if (sources.size() == 1) {
 			navigate(sources.getFirst(), definition, request, status);
 			return;
 		}
 
-		status.accept(
-				"Choose one of " + sources.size() + " source declarations for " + definition + ".");
-		var chooser =
-				JBPopupFactory.getInstance()
-						.createPopupChooserBuilder(sources)
-						.setTitle("Choose Definition Source")
-						.setRenderer(
-								new SimpleListCellRenderer<>() {
-									@Override
-									public void customize(
-											@NotNull JList<? extends Target> list,
-											Target target,
-											int index,
-											boolean selected,
-											boolean focused) {
-										setText(target == null ? "" : target.file().getPresentableUrl());
-									}
-								})
-						.setItemChosenCallback(target -> navigate(target, definition, request, status))
-						.addListener(new JBPopupListener() {
-							@Override
-							public void onClosed(@NotNull LightweightWindowEvent event) {
-								if (!event.isOk()) Disposer.dispose(request);
-							}
-						})
-						.createPopup();
+		status.accept("Choose one of " + sources.size() + " source declarations for " + definition + ".");
+		choose(sources, request, target -> navigate(target, definition, request, status));
+	}
+
+	private void choose(
+			@NotNull List<Target> sources,
+			@NotNull CheckedDisposable request,
+			@NotNull Consumer<Target> chosen
+	) {
+		var chooser = JBPopupFactory.getInstance()
+				.createPopupChooserBuilder(sources)
+				.setTitle("Choose Definition Source")
+				.setRenderer(SimpleListCellRenderer.create("", target -> target.file().getPresentableUrl()))
+				.setItemChosenCallback(chosen::accept)
+				.addListener(new JBPopupListener() {
+					@Override
+					public void onClosed(@NotNull LightweightWindowEvent event) {
+						if (!event.isOk()) Disposer.dispose(request);
+					}
+				})
+				.createPopup();
 		Disposer.register(request, chooser);
 		chooser.showInFocusCenter();
 	}
