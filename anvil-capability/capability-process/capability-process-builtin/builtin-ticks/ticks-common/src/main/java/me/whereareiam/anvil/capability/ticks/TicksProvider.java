@@ -50,6 +50,6 @@ public final class TicksProvider implements AgentProcessCapabilityProvider<Ticks
 		context.on(ScenarioFinished.class, finished -> paces.closeAll());
 		context.on(ProcessRestarted.class, restarted -> paces.restarted());
 
-		return new AgentTicks(context.processName(), context.channel(), paces);
+		return new AgentTicks(context.processName(), context.channel(), paces, System::nanoTime);
 	}
 }
