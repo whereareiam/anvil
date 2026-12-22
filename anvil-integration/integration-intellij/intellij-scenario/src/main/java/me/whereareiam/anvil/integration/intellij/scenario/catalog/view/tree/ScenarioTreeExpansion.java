@@ -6,7 +6,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import javax.swing.event.TreeExpansionEvent;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
@@ -27,34 +26,23 @@ public final class ScenarioTreeExpansion {
 		return true;
 	}
 
-	void remember(
-			@NotNull TreeExpansionEvent event,
-			boolean expanded,
-			@NotNull Function<DefaultMutableTreeNode, String> identity
-	) {
+	void remember(@NotNull TreeExpansionEvent event, boolean expanded) {
 		if (restoring) return;
-		if (event.getPath().getLastPathComponent() instanceof DefaultMutableTreeNode node) {
-			String key = identity.apply(node);
-			if (key != null) choices.put(key, expanded);
-		}
+		if (event.getPath().getLastPathComponent() instanceof CatalogNode node) choices.put(node.getIdentity(), expanded);
 	}
 
 	void retain(@NotNull Set<String> identities) {
 		choices.keySet().retainAll(identities);
 	}
 
-	void restore(
-			@NotNull Tree tree,
-			@NotNull DefaultMutableTreeNode root,
-			@NotNull Function<DefaultMutableTreeNode, String> identity
-	) {
+	void restore(@NotNull Tree tree, @NotNull DefaultMutableTreeNode root) {
 		restoring = true;
 
 		try {
 			for (int index = 0; index < root.getChildCount(); index++) {
-				DefaultMutableTreeNode node = (DefaultMutableTreeNode) root.getChildAt(index);
+				CatalogNode node = (CatalogNode) root.getChildAt(index);
 				TreePath path = new TreePath(node.getPath());
-				if (choices.getOrDefault(identity.apply(node), automatic)) {
+				if (choices.getOrDefault(node.getIdentity(), automatic)) {
 					tree.expandPath(path);
 					continue;
 				}

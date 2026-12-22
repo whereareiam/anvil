@@ -15,6 +15,7 @@ import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.model.source.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.scenario.ScenarioDataKeys;
+import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree.CatalogNode;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.view.tree.ScenarioTree;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentLifecycle;
 import me.whereareiam.anvil.integration.intellij.scenario.environment.EnvironmentSessionFixture;
@@ -345,7 +346,7 @@ public class CatalogPanelPlatformTest extends ScenarioPlatformTestCase {
 		DefaultMutableTreeNode grouped = null;
 		for (int index = 0; index < root.getChildCount(); index++) {
 			var candidate = (DefaultMutableTreeNode) root.getChildAt(index);
-			if (((ScenarioDescriptor) candidate.getUserObject()).definition().equals(network.definition())) grouped = candidate;
+			if (((CatalogNode) candidate).getScenario().definition().equals(network.definition())) grouped = candidate;
 		}
 		assertNotNull(grouped);
 		assertEquals(2, grouped.getChildCount());

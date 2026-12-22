@@ -15,7 +15,7 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 
 /**
- * Projects scenario descriptors into typed tree nodes and restores stable selections.
+ * Projects scenario descriptors into {@link CatalogNode}s and restores stable selections.
  */
 public final class ScenarioTreeModel {
 	@Getter(AccessLevel.PACKAGE)
@@ -29,10 +29,10 @@ public final class ScenarioTreeModel {
 		for (ScenarioDescriptor scenario : scenarios) {
 			if (!matches(scenario, query)) continue;
 
-			ScenarioNode parent = new ScenarioNode(scenario);
+			var parent = new CatalogNode.ScenarioNode(scenario);
 			if (ScenarioPresentation.standaloneProcess(scenario) == null) {
 				for (ProcessDefinition process : scenario.processes())
-					parent.add(new ProcessNode(scenario, process));
+					parent.add(new CatalogNode.ProcessNode(scenario, process));
 			}
 
 			root.add(parent);
@@ -43,51 +43,11 @@ public final class ScenarioTreeModel {
 
 	@Nullable TreePath pathFor(@Nullable String identity) {
 		if (identity == null) return null;
+
 		var nodes = root.depthFirstEnumeration();
-
 		while (nodes.hasMoreElements()) {
-			DefaultMutableTreeNode node = (DefaultMutableTreeNode) nodes.nextElement();
-			if (identity.equals(identity(node))) return new TreePath(node.getPath());
+			if (nodes.nextElement() instanceof CatalogNode node && identity.equals(node.getIdentity())) return new TreePath(node.getPath());
 		}
-
-		return null;
-	}
-
-	@Nullable
-	static String identity(@NotNull DefaultMutableTreeNode node) {
-		Object value = node.getUserObject();
-		if (value instanceof ScenarioNode scenarioNode) value = scenarioNode.getUserObject();
-		if (value instanceof ProcessNode processNode) value = processNode.getUserObject();
-		if (value instanceof ScenarioDescriptor scenario) return ScenarioPresentation.identity(scenario);
-
-		if (value instanceof ProcessDefinition process
-				&& node.getParent() instanceof DefaultMutableTreeNode parent) {
-			String parentIdentity = identity(parent);
-			return parentIdentity == null ? null : parentIdentity + "/" + process.name();
-		}
-
-		return null;
-	}
-
-	@Nullable
-	static ScenarioDescriptor scenario(@Nullable Object value) {
-		if (value instanceof ScenarioNode scenarioNode) return (ScenarioDescriptor) scenarioNode.getUserObject();
-
-		if (value instanceof ScenarioDescriptor scenario) return scenario;
-		if (value instanceof ProcessNode process) return process.getScenario();
-
-		return null;
-	}
-
-	@Nullable
-	static ProcessDefinition process(@Nullable Object value) {
-		if (value instanceof ProcessNode processNode) return (ProcessDefinition) processNode.getUserObject();
-
-		if (value instanceof ProcessDefinition process) return process;
-		if (value instanceof ScenarioNode scenarioNode)
-			value = scenarioNode.getUserObject();
-
-		if (value instanceof ScenarioDescriptor scenario) return ScenarioPresentation.standaloneProcess(scenario);
 
 		return null;
 	}
@@ -113,24 +73,5 @@ public final class ScenarioTreeModel {
 		return text.toString()
 				.toLowerCase(Locale.ROOT)
 				.contains(query);
-	}
-
-	public static final class ScenarioNode extends DefaultMutableTreeNode {
-		public ScenarioNode(@NotNull ScenarioDescriptor scenario) {
-			super(scenario);
-		}
-	}
-
-	public static final class ProcessNode extends DefaultMutableTreeNode {
-		@Getter(AccessLevel.PACKAGE)
-		private final @NotNull ScenarioDescriptor scenario;
-
-		public ProcessNode(
-				@NotNull ScenarioDescriptor scenario,
-				@NotNull ProcessDefinition process
-		) {
-			super(process);
-			this.scenario = scenario;
-		}
 	}
 }

@@ -34,7 +34,7 @@ class ScenarioTree : Tree() {
 		selectionModel.selectionMode = TreeSelectionModel.SINGLE_TREE_SELECTION
 		getAccessibleContext().accessibleName = "Scenarios"
 		emptyText.text = "No scenario matches the filter"
-		TreeSpeedSearch.installOn(this, false) { path -> label(path.lastPathComponent as? DefaultMutableTreeNode) }
+		TreeSpeedSearch.installOn(this, false) { path -> (path.lastPathComponent as? CatalogNode)?.label }
 
 		addTreeExpansionListener(object : TreeExpansionListener {
 			override fun treeExpanded(event: TreeExpansionEvent) = rememberExpansion(event, true)
@@ -44,7 +44,7 @@ class ScenarioTree : Tree() {
 
 	fun setAutoExpand(expanded: Boolean) {
 		if (!expansion.setAutomatic(expanded)) return
-		expansion.restore(this, content.root, ScenarioTreeModel::identity)
+		expansion.restore(this, content.root)
 	}
 
 	fun showExecution(scenario: ScenarioDescriptor?, snapshot: SessionSnapshot?, status: EnvironmentStatus?) {
@@ -57,11 +57,11 @@ class ScenarioTree : Tree() {
 		expansion.retain(scenarios.mapTo(HashSet(), ScenarioPresentation::identity))
 		content.rebuild(scenarios, search)
 		selectionPath = content.pathFor(selected) ?: firstScenarioPath()
-		expansion.restore(this, content.root, ScenarioTreeModel::identity)
+		expansion.restore(this, content.root)
 	}
 
-	fun selectedScenario(): ScenarioDescriptor? = ScenarioTreeModel.scenario(selectedNode())
-	fun selectedProcess(): ProcessDefinition? = ScenarioTreeModel.process(selectedNode())
+	fun selectedScenario(): ScenarioDescriptor? = selectedNode()?.scenario
+	fun selectedProcess(): ProcessDefinition? = selectedNode()?.process
 
 	override fun updateUI() {
 		super.updateUI()
@@ -69,22 +69,16 @@ class ScenarioTree : Tree() {
 	}
 
 	private fun rememberExpansion(event: TreeExpansionEvent, expanded: Boolean) {
-		expansion.remember(event, expanded, ScenarioTreeModel::identity)
+		expansion.remember(event, expanded)
 	}
 
-	private fun selectedNode(): DefaultMutableTreeNode? = lastSelectedPathComponent as? DefaultMutableTreeNode
-	private fun selectionId(): String? = selectedNode()?.let(ScenarioTreeModel::identity)
+	private fun selectedNode(): CatalogNode? = lastSelectedPathComponent as? CatalogNode
+	private fun selectionId(): String? = selectedNode()?.identity
 
 	private fun firstScenarioPath(): TreePath? {
 		val root = content.root
 		if (root.childCount == 0) return null
 
 		return TreePath((root.getChildAt(0) as DefaultMutableTreeNode).path)
-	}
-
-	private fun label(node: DefaultMutableTreeNode?): String? = when (val value = node?.userObject) {
-		is ScenarioDescriptor -> value.displayName()
-		is ProcessDefinition -> value.displayName()
-		else -> null
 	}
 }

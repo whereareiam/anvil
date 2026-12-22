@@ -11,7 +11,6 @@ import me.whereareiam.anvil.tooling.api.model.process.ProcessDefinition
 import me.whereareiam.anvil.tooling.api.model.scenario.ScenarioDescriptor
 import java.util.Locale
 import javax.swing.JTree
-import javax.swing.tree.DefaultMutableTreeNode
 
 /**
  * Renders scenario and process nodes, including live execution state and accessible descriptions.
@@ -36,10 +35,9 @@ class ScenarioTreeRenderer : ColoredTreeCellRenderer() {
 		row: Int,
 		focus: Boolean
 	) {
-		val node = value as DefaultMutableTreeNode
-		when (val item = node.userObject) {
-			is ScenarioDescriptor -> renderScenario(item)
-			is ProcessDefinition -> renderProcess(node, item)
+		when (value) {
+			is CatalogNode.ScenarioNode -> renderScenario(value.scenario)
+			is CatalogNode.ProcessNode -> renderProcess(value.scenario, value.process)
 		}
 
 		accessibleContext?.accessibleDescription = toolTipText
@@ -59,13 +57,12 @@ class ScenarioTreeRenderer : ColoredTreeCellRenderer() {
 		toolTipText = tooltip(scenario.description(), label)
 	}
 
-	private fun renderProcess(node: DefaultMutableTreeNode, process: ProcessDefinition) {
+	private fun renderProcess(scenario: ScenarioDescriptor, process: ProcessDefinition) {
 		append(process.displayName())
 		appendPlatform(process.displayName(), process)
 		icon = ScenarioPresentation.processIcon(process)
 		toolTipText = tooltip(process.description(), ScenarioPresentation.platformLabel(process))
 
-		val scenario = (node.parent as? DefaultMutableTreeNode)?.userObject as? ScenarioDescriptor ?: return
 		val snapshot = executionFor(scenario) ?: return
 		val state = snapshot.processes().firstOrNull { it.name() == process.name() }?.state()
 		val label = StatusPresentation.processLabel(state, snapshot.state())
