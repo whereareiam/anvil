@@ -4,6 +4,25 @@ import com.github.steveice10.mc.protocol.MinecraftConstants;
 import com.github.steveice10.packetlib.packet.Packet;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.chat.ChatPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.chat.CommandPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.chat.OverlayPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.connection.ConnectionPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.connection.PayloadPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.entity.AttributePackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.entity.EffectPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.entity.EntityPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.inventory.InventoryPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.inventory.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.player.HealthPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.player.InteractionPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.player.PlayerPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.session.ReleaseAnswers;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.world.BorderPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.world.ChunkPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.world.SoundPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.world.WorldPackets;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -38,7 +57,7 @@ public final class McProtocolClientAdapter extends JavaClient {
 	 * @param demand the packets the session wants decoded
 	 * @return the release's translations
 	 */
-	static PacketTable<Packet> packets(PacketDemand demand) {
+	public static @NotNull PacketTable<Packet> packets(@NotNull PacketDemand demand) {
 		return new PacketTable<>(List.of(
 				new AttributePackets(),
 				new BorderPackets(),

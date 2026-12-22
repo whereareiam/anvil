@@ -30,7 +30,7 @@ import javax.inject.Inject
  * ```kotlin
  * segment {
  *     extends(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolJava.v12111)
- *     replaces("me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.InteractionPackets")
+ *     replaces("me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.player.InteractionPackets")
  * }
  * ```
  */
@@ -75,7 +75,7 @@ abstract class SegmentExtension @Inject constructor(
 	 * nested classes, and the build fails when one of them is not a class of the base chain or a class the segment
 	 * still takes from its base uses it. The segment's adapter then names its own class instead.
 	 *
-	 * @param classes binary names of top-level base classes, such as `a.b.v1_21_11.InteractionPackets`
+	 * @param classes binary names of top-level base classes, such as `a.b.v1_21_11.player.InteractionPackets`
 	 * @throws GradleException when the segment extends no base or a name is not a binary class name
 	 */
 	fun replaces(vararg classes: String) {

@@ -17,6 +17,9 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientProfile;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.session.ClientAnswers;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.session.ClientPacketListener;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_16_5.session.FramedClientSession;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;

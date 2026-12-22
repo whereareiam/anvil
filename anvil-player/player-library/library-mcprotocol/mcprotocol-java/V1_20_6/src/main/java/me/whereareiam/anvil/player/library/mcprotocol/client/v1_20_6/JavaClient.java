@@ -7,6 +7,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.McProtocolClient;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientLogin;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.session.ClientSessions;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;

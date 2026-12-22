@@ -3,19 +3,36 @@ package me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.ConnectionLevel;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketDemand;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ConfigurationPackets;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.EffectPackets;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.HealthPackets;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ItemTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.JavaClient;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.OverlayPackets;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.PayloadPackets;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.RegistryTranslator;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.SynchronizedRegistries;
-import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1.AttributePackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.chat.OverlayPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.configuration.ConfigurationPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.configuration.SynchronizedRegistries;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.connection.PayloadPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.entity.EffectPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.inventory.ItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.player.HealthPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_1.entity.AttributePackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.chat.ChatPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.chat.CommandPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.chat.DialogPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.connection.ConnectionPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.connection.CookiePackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.entity.EntityPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.inventory.ComponentItemTranslator;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.inventory.InventoryPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.player.InteractionPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.player.PlayerPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.session.NetworkClientSessions;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.session.ReleaseAnswers;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.world.BorderPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.world.ChunkPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.world.SoundPackets;
+import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.world.WorldPackets;
 import org.geysermc.mcprotocollib.network.ClientSession;
 import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.protocol.codec.MinecraftCodec;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -42,7 +59,7 @@ public final class McProtocolClientAdapter extends JavaClient<ClientSession> {
 	 * @param demand the packets the session wants decoded
 	 * @return the release's translations
 	 */
-	static PacketTable<Packet> packets(PacketDemand demand) {
+	public static @NotNull PacketTable<Packet> packets(@NotNull PacketDemand demand) {
 		SynchronizedRegistries registries = new SynchronizedRegistries();
 		ConnectionLevel level = new ConnectionLevel();
 		return new PacketTable<>(List.of(

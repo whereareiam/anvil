@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
  * The registry IDs of the MCProtocolLib 1.18.2 release, which reads a menu's ID into its constant through its
  * {@link MagicValues} table and an effect's through {@link Effect#fromNetworkId}, and gives each back the same way.
  */
-final class ReleaseRegistries extends RegistryTranslator {
-	ReleaseRegistries(int protocol) {
+public final class ReleaseRegistries extends RegistryTranslator {
+	public ReleaseRegistries(int protocol) {
 		super(protocol);
 	}
 

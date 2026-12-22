@@ -477,9 +477,14 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - Add subpackages for coherent responsibilities shared by several files, not merely to classify
   one implementation; a package holds two to seven files. The fixed role packages `config`, `model`, `type`,
   `exception`, `channel` and `mixin` are exempt: every capability with a worker side keeps its host-to-worker contract in
-  `.channel`, even when it is the package's only file. A segment's version package (`.v1_18_2`) and an edition
-  side's wiring package (`<feature>.java`) hold one class by design and are exempt too. Avoid catch-all
-  `util` or `common` packages.
+  `.channel`, even when it is the package's only file. An edition side's wiring package
+  (`<feature>.java`) holds one class by design and is exempt too. Avoid catch-all `util` or `common` packages.
+- Every client segment has the same packages below its version package (`.v1_18_2`): `session`, `configuration`,
+  `connection`, `chat`, `entity`, `player`, `world` and `inventory`. A class stands in the same one in every
+  segment, so releases compare package by package, and one that holds a single class there stays: a segment brings
+  only what changed. The version package itself holds the adapter, the chain's `JavaClient` base and the
+  translators several subjects share, such as `ValueTranslator`. The side folder's build file names these role
+  folders for its segments alone, and `compileJava` refuses a class outside the segment's version package.
 - Keep classes and methods focused. Prefer early returns and `continue` to nested or `else if` chains.
   For a short single-statement `if`/`for`, omit braces.
 - Prefer try-with-resources for lexical ownership. Each family has one cleanup owner, a `CleanupFailures` (in

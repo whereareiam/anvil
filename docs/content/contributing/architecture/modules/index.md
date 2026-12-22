@@ -375,7 +375,8 @@ reusable public values in `model` below it, enums and closed value types in `typ
 package names. Small implementation-local carriers can be inner records; public models use separate top-level files.
 A package holds two to seven files, and a larger one is split below by subject. The fixed role packages `config`,
 `exception`, `model`, `type`, `channel` and `mixin` may hold a single file: a capability with a worker side keeps the
-contract both sides share in `channel`, so it has the same place in every family. Avoid catch-all `util` or `common`
+contract both sides share in `channel`, so it has the same place in every family. The MCProtocolLib client segments
+share one set of subject packages for the same reason, so a class stands in the same one in every release. Avoid catch-all `util` or `common`
 packages; common code lives in the feature packages.
 
 Within workspace provisioning, `directory` owns confined file access and layout, `preparation` owns

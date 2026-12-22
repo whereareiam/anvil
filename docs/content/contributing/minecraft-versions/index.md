@@ -192,9 +192,14 @@ release it serves.
   ```kotlin
   segment {
       extends(projects.anvilPlayer.playerLibrary.libraryMcprotocol.mcprotocolJava.v12111)
-      replaces("me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.InteractionPackets")
+      replaces("me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.player.InteractionPackets")
   }
   ```
+
+  Put each class in the package it has in the other segments, below the segment's version package: `session`,
+  `configuration`, `connection`, `chat`, `entity`, `player`, `world` or `inventory`, even when it is the only one
+  there. Only the adapter, the chain's `JavaClient` base and the translators several subjects share stand in the
+  version package itself.
 
   The segment carries every class of its base chain but the bases' adapters and the classes it names in
   `replaces`, which leave its JAR; the build fails when a replaced class is not a
