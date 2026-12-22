@@ -313,7 +313,7 @@ named by its folder, generate the resource, and fail the build when a segment do
 a release it serves. Those conventions are not published, so an external build writes the
 resource itself. Compile each segment against its release's MCProtocolLib module with `compileOnly`
 and never bundle the library: a worker refuses a class path entry outside the release's own runtime
-that contains netty, MCProtocolLib, CloudburstMC, or adventure classes. Install the segment JARs with
+that mixes netty, MCProtocolLib, CloudburstMC, or adventure classes with its own. Install the segment JARs with
 your wiring artifact on the Anvil runtime class path.
 
 ## Declare support and verify it

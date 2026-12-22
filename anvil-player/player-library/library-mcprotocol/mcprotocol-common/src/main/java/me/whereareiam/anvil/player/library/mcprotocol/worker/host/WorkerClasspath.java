@@ -36,8 +36,11 @@ import java.util.regex.Pattern;
  * chain, as collected by {@link #hostEntries(ClassLoader)}. A host entry carrying
  * {@value SegmentDescriptor#PROPERTIES} is kept only when it is the selected segment of its owner: the
  * MCProtocolLib segment with the greatest start version that does not exceed the release key. Exactly one kept
- * entry must be a client segment, and no kept entry may contain classes of the release's own packages, which
- * come only from the closure.</p>
+ * entry must be a client segment.</p>
+ *
+ * <p>Classes of the release's own packages come only from the closure. A host JAR of nothing else, such as an
+ * Adventure module a test words its expected messages with, is left out. An entry that mixes them with other
+ * classes is refused, since the worker could neither take nor leave it whole.</p>
  */
 final class WorkerClasspath {
 	private static final List<String> RELEASE_PACKAGES = List.of(
@@ -83,7 +86,7 @@ final class WorkerClasspath {
 		hostEntries.forEach(entry -> paths.add(entry.toAbsolutePath()));
 		closure.forEach(jar -> paths.remove(jar.toAbsolutePath()));
 
-		List<Entry> entries = paths.stream().map(this::inspect).toList();
+		List<Entry> entries = paths.stream().map(this::inspect).filter(entry -> !entry.releaseLibrary()).toList();
 		Set<Path> selected = select(entries, release.version());
 		List<Entry> kept = entries.stream().filter(entry -> entry.segment() == null || selected.contains(entry.path())).toList();
 
@@ -131,7 +134,7 @@ final class WorkerClasspath {
 			throw new UncheckedIOException("Could not inspect worker class path entry " + path, exception);
 		}
 
-		return new Entry(path, null, false, Set.of());
+		return new Entry(path, null, false, Set.of(), false);
 	}
 
 	private Entry directory(Path path) throws IOException {
@@ -146,7 +149,7 @@ final class WorkerClasspath {
 		for (String name : RELEASE_PACKAGES)
 			if (Files.isDirectory(path.resolve(name))) packages.add(name);
 
-		return new Entry(path, segment, Files.isRegularFile(path.resolve(CLIENT_SERVICE)), packages);
+		return new Entry(path, segment, Files.isRegularFile(path.resolve(CLIENT_SERVICE)), packages, false);
 	}
 
 	private Entry jar(Path path) throws IOException {
@@ -158,13 +161,22 @@ final class WorkerClasspath {
 					segment = SegmentDescriptor.read(input, path.toString());
 				}
 
+			List<String> classes = jar.stream().map(JarEntry::getName).filter(WorkerClasspath::isPackagedClass).toList();
 			Set<String> packages = new LinkedHashSet<>();
-			jar.stream().map(JarEntry::getName).filter(name -> name.endsWith(".class")).forEach(name -> {
-				for (String release : RELEASE_PACKAGES)
-					if (name.startsWith(release)) packages.add(release);
-			});
-			return new Entry(path, segment, jar.getJarEntry(CLIENT_SERVICE) != null, packages);
+			for (String release : RELEASE_PACKAGES)
+				if (classes.stream().anyMatch(name -> name.startsWith(release))) packages.add(release);
+
+			boolean library = !classes.isEmpty() && classes.stream().allMatch(name -> RELEASE_PACKAGES.stream().anyMatch(name::startsWith));
+			return new Entry(path, segment, jar.getJarEntry(CLIENT_SERVICE) != null, packages, library);
 		}
+	}
+
+	/**
+	 * Returns whether a JAR entry is a class of a package, rather than a module descriptor or a class for newer Java
+	 * versions, which stands beside its ordinary one.
+	 */
+	private static boolean isPackagedClass(String name) {
+		return name.endsWith(".class") && name.contains("/") && !name.startsWith("META-INF/");
 	}
 
 	/**
@@ -189,6 +201,6 @@ final class WorkerClasspath {
 	/**
 	 * What one host class path entry offers the worker.
 	 */
-	private record Entry(Path path, @Nullable SegmentDescriptor segment, boolean client, Set<String> releasePackages) {
+	private record Entry(Path path, @Nullable SegmentDescriptor segment, boolean client, Set<String> releasePackages, boolean releaseLibrary) {
 	}
 }
