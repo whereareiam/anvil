@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -19,6 +20,8 @@ import java.util.concurrent.TimeUnit;
  */
 @RequiredArgsConstructor
 final class DockerJavaInspector {
+	private static final Duration EXIT_TIMEOUT = Duration.ofMinutes(5);
+
 	private final @NotNull DockerClient client;
 
 	String probe(String image) {
@@ -43,7 +46,7 @@ final class DockerJavaInspector {
 
 	private String read(Container container, String attempted) throws InterruptedException {
 		container.start();
-		container.awaitExit();
+		container.awaitExit(EXIT_TIMEOUT);
 
 		ByteArrayOutputStream output = new ByteArrayOutputStream();
 		ResultCallback.Adapter<Frame> callback = new ResultCallback.Adapter<>() {

@@ -28,7 +28,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -212,15 +211,10 @@ public final class DockerContainerFactory {
 					+ " within " + ATTACH_TIMEOUT);
 
 		container.start();
-		CompletableFuture.runAsync(() -> {
-			try {
-				container.awaitExit();
-				attachment.exited().complete(null);
-			} catch (ProvisioningException failure) {
-				attachment.exited().completeExceptionally(failure);
-			} finally {
-				attachment.close();
-			}
+		container.onExit().whenComplete((ignored, failure) -> {
+			if (failure == null) attachment.exited().complete(null);
+			else attachment.exited().completeExceptionally(failure);
+			attachment.close();
 		});
 	}
 }
