@@ -11,7 +11,6 @@ import com.github.dockerjava.api.model.Ports;
 import com.github.dockerjava.api.model.Volume;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
-import me.whereareiam.anvil.environment.execution.docker.container.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import me.whereareiam.anvil.environment.execution.docker.model.ContainerConfiguration;
 import me.whereareiam.anvil.environment.execution.docker.model.ImageContainerConfiguration;

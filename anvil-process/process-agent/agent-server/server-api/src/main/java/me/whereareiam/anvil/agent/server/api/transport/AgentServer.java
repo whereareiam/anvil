@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.agent.server.api.transport;
 
-import me.whereareiam.anvil.agent.server.api.event.PlayerEvents;
+import me.whereareiam.anvil.agent.server.api.PlayerEvents;
 import org.jetbrains.annotations.NotNull;
 
 /**

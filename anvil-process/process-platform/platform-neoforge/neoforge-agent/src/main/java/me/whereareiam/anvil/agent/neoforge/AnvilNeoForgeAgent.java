@@ -5,7 +5,6 @@ import me.whereareiam.anvil.agent.api.model.AgentInfo;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.api.type.AgentRole;
 import me.whereareiam.anvil.agent.neoforge.api.PayloadRegistrations;
-import me.whereareiam.anvil.agent.neoforge.network.AccessorPayloadRegistrations;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServer;
 import me.whereareiam.anvil.agent.server.api.transport.AgentServerProvider;

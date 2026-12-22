@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.integration.gradle
 
-import me.whereareiam.anvil.integration.gradle.artifact.provider.ArtifactJvmArgumentProvider
+import me.whereareiam.anvil.integration.gradle.artifact.ArtifactJvmArgumentProvider
 import me.whereareiam.anvil.integration.gradle.config.AnvilEngineProperties
 import me.whereareiam.anvil.integration.gradle.task.AccountLoginTask
 import me.whereareiam.anvil.integration.gradle.task.AccountLogoutTask

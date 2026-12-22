@@ -3,10 +3,10 @@ package me.whereareiam.anvil.capability.dispatch;
 import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.capability.agent.api.process.AgentProcessCapabilityContext;
 import me.whereareiam.anvil.capability.api.event.CapabilityEvent;
-import me.whereareiam.anvil.capability.api.model.channel.ChannelOperation;
-import me.whereareiam.anvil.capability.api.model.platform.PlatformEvent;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
+import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
+import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 

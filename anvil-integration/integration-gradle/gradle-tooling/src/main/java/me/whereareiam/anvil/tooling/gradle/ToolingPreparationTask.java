@@ -1,7 +1,7 @@
 package me.whereareiam.anvil.tooling.gradle;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import me.whereareiam.anvil.integration.gradle.artifact.provider.ArtifactJvmArgumentProvider;
+import me.whereareiam.anvil.integration.gradle.artifact.ArtifactJvmArgumentProvider;
 import me.whereareiam.anvil.tooling.gradle.model.ToolingLaunchModel;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.file.ConfigurableFileCollection;

@@ -6,9 +6,9 @@ import me.whereareiam.anvil.api.model.player.PlayerProfile;
 import me.whereareiam.anvil.api.model.player.PlayerState;
 import me.whereareiam.anvil.api.player.PlayerCapability;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
-import me.whereareiam.anvil.capability.api.model.platform.PlatformEvent;
 import me.whereareiam.anvil.capability.api.platform.ProcessPlatform;
-import me.whereareiam.anvil.capability.api.type.PlatformEventType;
+import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;
+import me.whereareiam.anvil.capability.api.platform.type.PlatformEventType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

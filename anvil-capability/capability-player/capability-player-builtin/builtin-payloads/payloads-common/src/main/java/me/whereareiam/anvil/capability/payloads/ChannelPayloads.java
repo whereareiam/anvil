@@ -2,7 +2,7 @@ package me.whereareiam.anvil.capability.payloads;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.capability.api.history.HistoryCursor;
+import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.payloads.channel.PayloadsChannel;
 import me.whereareiam.anvil.capability.payloads.model.ChannelPayload;
 import me.whereareiam.anvil.player.api.channel.ProtocolChannel;

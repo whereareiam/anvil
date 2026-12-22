@@ -24,6 +24,9 @@ allprojects {
 // Anvil is held to the general rules of the standard. The categories below still have breaches, so their tasks warn
 // with what is wrong instead of failing the build; once a category has none, its defer fails until it is removed.
 shipshape {
+	// `channel` holds the contract both ends of a channel share, `mixin` the classes a mixin configuration names by package
+	roleFolders.addAll("channel", "mixin")
+
 	defer(PackageRules.CATEGORY, "The MCProtocolLib library has packages of over seven files, capabilities packages of one")
 
 	// Boundaries that answer whatever is thrown: each family's cleanup owner, listener dispatch, wire request handlers

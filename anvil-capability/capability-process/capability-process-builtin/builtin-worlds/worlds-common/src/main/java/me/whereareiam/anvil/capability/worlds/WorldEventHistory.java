@@ -2,8 +2,8 @@ package me.whereareiam.anvil.capability.worlds;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.capability.api.model.channel.ChannelOperation;
 import me.whereareiam.anvil.capability.api.process.RequestChannel;
+import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import me.whereareiam.anvil.capability.worlds.agent.WorldsOperations;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentLogRequest;
 import me.whereareiam.anvil.capability.worlds.agent.model.AgentWorldEvent;

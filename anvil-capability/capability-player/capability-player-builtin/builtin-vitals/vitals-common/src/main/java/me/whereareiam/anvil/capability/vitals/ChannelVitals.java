@@ -3,7 +3,7 @@ package me.whereareiam.anvil.capability.vitals;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.player.Expectation;
-import me.whereareiam.anvil.capability.api.history.HistoryCursor;
+import me.whereareiam.anvil.capability.api.HistoryCursor;
 import me.whereareiam.anvil.capability.vitals.channel.VitalsChannel;
 import me.whereareiam.anvil.capability.vitals.model.Death;
 import me.whereareiam.anvil.capability.vitals.model.VitalStatus;

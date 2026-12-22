@@ -29,7 +29,7 @@ class AgentExtensionLoaderTest {
 
 	@Test
 	void loadsAnExternalJarAndCallsItsTypedOperationThroughTheAuthenticatedClient() throws Exception {
-		String provider = "external.sample.EchoOperationProvider";
+		String provider = "me.whereareiam.anvil.agent.server.transport.EchoOperationProvider";
 		String classResource = provider.replace('.', '/') + ".class";
 		try (var jar = new JarOutputStream(Files.newOutputStream(temporary.resolve("extension.jar")))) {
 			jar.putNextEntry(new JarEntry(classResource));

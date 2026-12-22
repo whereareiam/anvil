@@ -1,6 +1,6 @@
 package me.whereareiam.anvil.capability.api.platform;
 
-import me.whereareiam.anvil.capability.api.model.platform.PlatformEvent;
+import me.whereareiam.anvil.capability.api.platform.model.PlatformEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

@@ -2,7 +2,7 @@ package me.whereareiam.anvil.integration.junit.gradle
 
 import me.whereareiam.anvil.integration.gradle.AnvilBasePlugin
 import me.whereareiam.anvil.integration.gradle.AnvilExtension
-import me.whereareiam.anvil.integration.gradle.artifact.provider.ArtifactJvmArgumentProvider
+import me.whereareiam.anvil.integration.gradle.artifact.ArtifactJvmArgumentProvider
 import me.whereareiam.anvil.integration.gradle.config.AnvilEngineProperties
 import me.whereareiam.anvil.integration.gradle.provider.EngineJvmArgumentProvider
 import org.gradle.api.NamedDomainObjectContainer
