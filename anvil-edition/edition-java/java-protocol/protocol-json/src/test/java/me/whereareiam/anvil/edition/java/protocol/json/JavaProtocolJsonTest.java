@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.edition.java.protocol.json;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonMappingException;
@@ -67,6 +68,20 @@ class JavaProtocolJsonTest {
 
 			assertEquals(packet, mapper.readValue(json, ClientboundPacket.class), json);
 		}
+	}
+
+	@Test
+	void namesTheKindOfASealedValueTheProtocolDoesNotKnow() throws Exception {
+		Answer answer = new Typed("secret");
+
+		assertEquals("{\"kind\":\"Typed\",\"text\":\"secret\"}", mapper.writeValueAsString(answer));
+		assertEquals(answer, mapper.readValue(mapper.writeValueAsString(answer), Answer.class));
+	}
+
+	@Test
+	void leavesASealedTypeTheFormItDeclares() throws Exception {
+		assertEquals("{\"text\":\"ready\"}", mapper.writeValueAsString(new Notice("ready")));
+		assertEquals(new Notice("ready"), mapper.readValue("{\"text\":\"ready\"}", Notice.class));
 	}
 
 	@Test
@@ -141,5 +156,24 @@ class JavaProtocolJsonTest {
 				+ "[{\"palette\":[0],\"bitsPerEntry\":4,\"data\":[]}]}";
 
 		assertThrows(Exception.class, () -> mapper.readValue(json, ClientboundPacket.class));
+	}
+
+	/**
+	 * A sealed type of another module, such as a capability's.
+	 */
+	private sealed interface Answer permits Typed {
+	}
+
+	private record Typed(String text) implements Answer {
+	}
+
+	/**
+	 * A sealed type whose members are told apart by their own fields.
+	 */
+	@JsonTypeInfo(use = JsonTypeInfo.Id.NONE)
+	private sealed interface Message permits Notice {
+	}
+
+	private record Notice(String text) implements Message {
 	}
 }

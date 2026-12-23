@@ -37,7 +37,8 @@ import java.util.Map;
  * <p>Values are immutable classes, read back through their creator parameters. A value of a polymorphic type names its
  * kind in a {@code kind} member: a {@link ClientboundPacket} by its kind in {@link ClientboundPackets}, and a member of
  * a sealed type, such as an {@link NbtTag}, a text's content or a capability's sealed value, by its class's simple
- * name, which is unique among the sealed type's members. An {@link EntityId} is an
+ * name, which is unique among the sealed type's members. A sealed type that declares a form of its own with
+ * {@link JsonTypeInfo} keeps that form. An {@link EntityId} is an
  * object with the one member {@code entity}, so whatever reads the JSON can tell entity IDs from other numbers. A
  * {@link Key} is its text, such as {@code "minecraft:zombie"}, and a packet class is its kind, such as
  * {@code "ClientboundBlockUpdate"}: the JSON form is where such text becomes its type. A chunk section is its encoding as

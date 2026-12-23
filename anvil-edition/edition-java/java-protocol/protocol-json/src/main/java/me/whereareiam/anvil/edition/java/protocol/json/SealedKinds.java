@@ -6,31 +6,17 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
 import com.fasterxml.jackson.databind.introspect.ClassIntrospector;
 import com.fasterxml.jackson.databind.jsontype.impl.TypeIdResolverBase;
-import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
-import me.whereareiam.anvil.player.api.text.click.model.TextClick;
-import me.whereareiam.anvil.player.api.text.content.model.TextContent;
-import me.whereareiam.anvil.player.api.text.content.nbt.model.NbtSource;
-import me.whereareiam.anvil.player.api.text.hover.model.TextHover;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Set;
-
 /**
- * Mixes {@link SealedKind} into every sealed type of the protocol's values, those of the Java protocol and the
- * text it carries, so their members, which inherit it, are written with their kind; the sealed types of whoever
- * writes them alongside, such as a worker's messages, keep their own form.
+ * Mixes {@link SealedKind} into every sealed type, whoever owns it, so its members, which inherit it, are written with
+ * their kind: the Java protocol's values, the text they carry and the values of any capability. A sealed type that
+ * declares a form of its own with {@link JsonTypeInfo}, such as a worker's messages, keeps it.
  */
 final class SealedKinds implements ClassIntrospector.MixInResolver {
-	private static final String PROTOCOL_PACKAGE = JavaProtocol.class.getPackageName();
-	private static final Set<Class<?>> TEXT_TYPES = Set.of(TextContent.class, NbtSource.class, TextClick.class, TextHover.class);
-
 	@Override
 	public Class<?> findMixInClassFor(Class<?> type) {
-		return type.isSealed() && (TEXT_TYPES.contains(type) || protocolValue(type)) ? SealedKind.class : null;
-	}
-
-	private static boolean protocolValue(Class<?> type) {
-		return type.getPackageName().startsWith(PROTOCOL_PACKAGE);
+		return type.isSealed() && !type.isAnnotationPresent(JsonTypeInfo.class) ? SealedKind.class : null;
 	}
 
 	@Override
