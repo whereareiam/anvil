@@ -9,7 +9,7 @@ import me.whereareiam.anvil.environment.cache.api.CacheEntry;
 import me.whereareiam.anvil.environment.cache.api.exception.CacheException;
 import me.whereareiam.anvil.environment.cache.filesystem.FileCache;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
-import me.whereareiam.anvil.environment.provisioning.java.api.installatiion.JavaInstallationStorage;
+import me.whereareiam.anvil.environment.provisioning.java.api.installation.JavaInstallationStorage;
 import me.whereareiam.anvil.environment.provisioning.java.installation.JavaExecutables;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;

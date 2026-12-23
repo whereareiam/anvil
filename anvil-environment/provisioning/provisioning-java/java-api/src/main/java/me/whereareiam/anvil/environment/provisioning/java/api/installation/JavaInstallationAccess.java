@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.environment.provisioning.java.api.installatiion;
+package me.whereareiam.anvil.environment.provisioning.java.api.installation;
 
 import java.io.IOException;
 
