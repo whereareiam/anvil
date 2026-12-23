@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.paper;
 
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
@@ -11,6 +12,10 @@ import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
+import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
+import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
@@ -19,8 +24,10 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.io.IOException;
 import java.io.StringReader;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -32,9 +39,12 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaperPlatformProviderTest {
+	private static final String CHECKSUM = "2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1";
+
 	@TempDir
 	Path temporary;
 
@@ -98,6 +108,35 @@ class PaperPlatformProviderTest {
 		assertTrue(configured.at("/proxies/velocity/secret").isMissingNode());
 		assertEquals("retained", yaml.readTree(work.resolve("spigot.yml").toFile()).at("/settings/sample").asText());
 		assertFalse(Files.exists(work.resolve("paper.yml")), "Paper 1.19+ reads forwarding from paper-global.yml only");
+	}
+
+	@Test
+	void findsAPinnedBuildThatCameOutAfterTheKeptBuildList() throws Exception {
+		String builds = "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds";
+		URI jar = URI.create("https://fill-data.papermc.io/v1/objects/" + CHECKSUM + "/paper-1.21.11-133.jar");
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
+				.document(URI.create(builds), "[" + build(132) + "]")
+				.document(URI.create(builds + "/133"), build(133))
+				.artifact(jar, "jar");
+		Path destination = temporary.resolve("cache/distributions/paper/1.21.11/133/paper-1.21.11-133.jar");
+
+		ResolvedDistribution resolved = resolve("133", artifacts);
+
+		assertEquals(destination, resolved.jar());
+		assertEquals("Paper 1.21.11 build 133", resolved.description());
+		assertEquals(List.of(new Read(URI.create(builds + "/133")), new Obtain(jar, destination, CHECKSUM)), artifacts.requests());
+	}
+
+	@Test
+	void namesThePinnedBuildThatDoesNotExist() {
+		URI missing = URI.create("https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds/999999");
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
+				.failure(missing, new ProvisioningException("Download failed with HTTP 404: " + missing));
+
+		PlatformException failure = assertThrows(PlatformException.class, () -> resolve("999999", artifacts));
+
+		assertEquals("Could not read Paper 1.21.11 build 999999 from PaperMC: Download failed with HTTP 404: " + missing,
+				failure.getMessage());
 	}
 
 	@ParameterizedTest
@@ -169,6 +208,26 @@ class PaperPlatformProviderTest {
 		assertTrue(caches.stream().allMatch(cache -> cache.group().equals("paper")));
 		assertTrue(caches.stream().allMatch(cache -> cache.identity() == CacheIdentity.PROCESS),
 				"Paperclip's outputs follow from the distribution, so a rebuilt plugin must not start new snapshots");
+	}
+
+	private ResolvedDistribution resolve(String build, TestPlatformArtifactSource artifacts) throws IOException {
+		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
+				.distribution(Distribution.remote("1.21.11", build)).build();
+		AnvilScenario scenario = AnvilScenario.builder().name("pinned").entrypoint("server").server(server).build();
+		PlatformContext context = context(scenario, temporary.resolve("server"), Map.of()).toBuilder()
+				.artifactSource(artifacts).build();
+
+		return new PaperPlatformProvider().resolve(server, context);
+	}
+
+	private String build(int id) {
+		return """
+				{"id": %1$d, "channel": "STABLE", "downloads": {"server:default": {
+				  "name": "paper-1.21.11-%1$d.jar",
+				  "checksums": {"sha256": "%2$s"},
+				  "url": "https://fill-data.papermc.io/v1/objects/%2$s/paper-1.21.11-%1$d.jar"
+				}}}
+				""".formatted(id, CHECKSUM);
 	}
 
 	private PlatformContext context(

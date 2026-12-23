@@ -2,6 +2,7 @@ package me.whereareiam.anvil.platform.paper;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.BuildSelector;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
@@ -17,6 +18,8 @@ import java.nio.file.Path;
  * Resolves local artifacts or checksum-pinned Paper builds from PaperMC Fill.
  */
 final class PaperDistributionResolver {
+	private static final String VERSIONS = "https://fill.papermc.io/v3/projects/paper/versions/";
+
 	private final ObjectMapper mapper = new ObjectMapper();
 
 	ResolvedDistribution resolve(MinecraftServer process, PlatformContext context) throws IOException {
@@ -29,40 +32,45 @@ final class PaperDistributionResolver {
 		}
 
 		String version = required(distribution.version(), "Paper version");
-		BuildSelector build = distribution.build();
-		if (build == null) throw new PlatformException("Paper build is required for a remote distribution");
+		BuildSelector selector = distribution.build();
+		if (selector == null) throw new PlatformException("Paper build is required for a remote distribution");
 
-		URI metadata = URI.create("https://fill.papermc.io/v3/projects/paper/versions/" + version + "/builds");
-		JsonNode selected = selectBuild(mapper.readTree(context.artifactSource().read(metadata)), build);
-		JsonNode download = selected.path("downloads").path("server:default");
+		JsonNode build = build(version, selector, context);
+		String id = required(build.path("id").asText(), "build number");
+		JsonNode download = build.path("downloads").path("server:default");
 		String name = required(download.path("name").asText(), "artifact filename");
-		if (!Path.of(name).getFileName().toString().equals(name)) throw new PlatformException("Invalid Paper artifact filename: " + name);
+		if (!Path.of(name).getFileName().toString().equals(name))
+			throw new PlatformException("Invalid Paper artifact filename: " + name);
 
 		String checksum = required(download.path("checksums").path("sha256").asText(), "artifact SHA-256");
 		URI url = URI.create(required(download.path("url").asText(), "artifact URL"));
-		Path destination = context.cacheDirectory().resolve("distributions/paper")
-				.resolve(version).resolve(selected.path("id").asText()).resolve(name);
-
+		Path destination = context.cacheDirectory().resolve("distributions/paper").resolve(version).resolve(id).resolve(name);
 		Path jar = context.artifactSource().obtain(url, destination, checksum);
 
-		return ResolvedDistribution.builder().jar(jar)
-				.description("Paper " + version + " build " + selected.path("id").asText()).build();
+		return ResolvedDistribution.builder().jar(jar).description("Paper " + version + " build " + id).build();
 	}
 
-	private JsonNode selectBuild(JsonNode builds, BuildSelector requested) {
-		if (builds == null || !builds.isArray()) throw new PlatformException("Invalid PaperMC Fill build response for Paper");
-
-		for (JsonNode build : builds)
-			if (selects(requested, build)) return build;
-
-		throw new PlatformException("Paper build " + requested + " was not found");
-	}
-
-	private boolean selects(BuildSelector requested, JsonNode build) {
-		return switch (requested) {
-			case BuildSelector.Latest latest -> true;
-			case BuildSelector.Build pinned -> pinned.id().equals(build.path("id").asText());
+	/**
+	 * Reads the selected build from its own address. A build number names the same JAR for good, while the version's
+	 * list of builds grows with every new one: a kept list lacks the builds that came out after it.
+	 */
+	private JsonNode build(String version, BuildSelector selector, PlatformContext context) throws IOException {
+		String build = switch (selector) {
+			case BuildSelector.Latest latest -> "latest";
+			case BuildSelector.Build pinned -> number(pinned.id());
 		};
+
+		try {
+			return mapper.readTree(context.artifactSource().read(URI.create(VERSIONS + version + "/builds/" + build)));
+		} catch (ProvisioningException failure) {
+			throw new PlatformException("Could not read Paper " + version + " build " + selector + " from PaperMC: "
+					+ failure.getMessage(), failure);
+		}
+	}
+
+	private String number(String id) {
+		if (!id.matches("[0-9]+")) throw new PlatformException("Paper build must be a build number: " + id);
+		return id;
 	}
 
 	private String required(String value, String label) {
