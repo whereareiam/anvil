@@ -54,7 +54,9 @@ class ExternalJavaLibraryIntegrationTest {
 	@Test
 	void composesTheBuiltInCapabilitiesOnAnotherLibrarySpeakingTheJavaEditionProtocol() throws Exception {
 		try (var ignored = new TestExtensionLoader(FixtureArtifacts.javaLibrary(), false);
-		     ProtocolLibrary library = ProtocolLibraryRegistry.discover().require(LIBRARY).create(context())) {
+		     ProtocolLibrary library = ProtocolLibraryRegistry.discover().require(LIBRARY).create(context(), launch -> {
+		     throw new AssertionError("The in-process library starts no worker");
+		     })) {
 			ProtocolPlayer created = library.create(PlayerRequest.builder()
 					.name("Alice")
 					.clientVersion(MinecraftVersion.parse("1.21.11"))
@@ -97,9 +99,6 @@ class ExternalJavaLibraryIntegrationTest {
 
 	private ProtocolLibraryContext context() {
 		return ProtocolLibraryContext.builder()
-				.workers(launch -> {
-					throw new AssertionError("The in-process library starts no worker");
-				})
 				.cacheDirectory(temporary.resolve("cache"))
 				.accountsDirectory(temporary.resolve("accounts"))
 				.artifacts((uri, destination, sha256) -> {

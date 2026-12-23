@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server.engine;
+package me.whereareiam.anvil.workbench.server.request;
 
 import com.sun.net.httpserver.HttpServer;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
@@ -14,7 +14,7 @@ import me.whereareiam.anvil.workbench.protocol.WireProtocol;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.Hello;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.ReadFacts;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import me.whereareiam.anvil.workbench.server.WorkbenchServer;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;

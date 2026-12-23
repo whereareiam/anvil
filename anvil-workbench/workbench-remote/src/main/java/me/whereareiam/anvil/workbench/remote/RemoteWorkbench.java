@@ -7,15 +7,12 @@ import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProv
 import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
-import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
-import me.whereareiam.anvil.workbench.protocol.WireProtocol;
-import me.whereareiam.anvil.workbench.protocol.launch.model.Launch;
 import me.whereareiam.anvil.workbench.protocol.message.model.ReverseConnection;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.Greeting;
-import me.whereareiam.anvil.workbench.protocol.workbench.model.Hello;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.OfferedExecution;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.ReadFacts;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.execution.RemoteExecutionProvider;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import me.whereareiam.anvil.workbench.remote.port.ExposedPorts;
@@ -52,7 +49,7 @@ public final class RemoteWorkbench implements Workbench {
 		this.connection = WorkbenchConnection.open(pairing, this::carryBack);
 		this.exposedPorts = new ExposedPorts(connection);
 		greeting = CleanupFailures.undoing(connection::close,
-				() -> connection.call(new Hello(WireProtocol.VERSION, downloads)));
+				() -> connection.greet(downloads));
 		name = pairing.name();
 
 		executions = CleanupFailures.undoing(connection::close, () -> offered(mirrorAddress));
@@ -136,11 +133,6 @@ public final class RemoteWorkbench implements Workbench {
 	@Override
 	public void expose(int port) throws IOException {
 		exposedPorts.expose(port);
-	}
-
-	@Override
-	public @NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
-		return new RemoteProcess(connection, connection.request(new Launch(launch)).handle());
 	}
 
 	@Override

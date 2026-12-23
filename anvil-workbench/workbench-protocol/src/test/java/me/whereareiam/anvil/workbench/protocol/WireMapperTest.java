@@ -31,6 +31,8 @@ import me.whereareiam.anvil.workbench.protocol.execution.model.StartProcess;
 import me.whereareiam.anvil.workbench.protocol.file.model.FileBytes;
 import me.whereareiam.anvil.workbench.protocol.file.model.ReadFile;
 import me.whereareiam.anvil.workbench.protocol.file.model.ReadFileBytes;
+import me.whereareiam.anvil.workbench.protocol.message.model.EngineMessage;
+import me.whereareiam.anvil.workbench.protocol.message.model.Heartbeat;
 import me.whereareiam.anvil.workbench.protocol.message.model.Request;
 import me.whereareiam.anvil.workbench.protocol.message.model.Response;
 import me.whereareiam.anvil.workbench.protocol.message.model.ReverseConnection;
@@ -165,9 +167,9 @@ class WireMapperTest {
 		 */
 		@Test
 		void readsTheVersionOfAnEngineThatNamesNoDownloads() throws Exception {
-			var greeting = mapper.readValue("{\"request\":\"Hello\",\"version\":1}", WorkbenchRequest.class);
+			var line = mapper.readValue("{\"id\":1,\"request\":{\"request\":\"Hello\",\"version\":1}}", EngineMessage.class);
 
-			assertEquals(1, assertInstanceOf(Hello.class, greeting).version());
+			assertEquals(1, assertInstanceOf(Hello.class, assertInstanceOf(Request.class, line).request()).version());
 		}
 
 		@Test
@@ -185,7 +187,7 @@ class WireMapperTest {
 			ServerMessage done = new Response(7, mapper.valueToTree(new Done()), null);
 			ServerMessage failed = new Response(8, null, WireErrors.describe(new IllegalStateException("closed")));
 			ServerMessage reverse = new ReverseConnection("waiting", 25600);
-			ConnectionHeader upload = new Upload("token", "a".repeat(64), "plugin.jar", false, 1024);
+			ConnectionHeader upload = new Upload("token", "session", "a".repeat(64), "plugin.jar", false, 1024);
 
 			assertEquals(done, roundTrip(done, ServerMessage.class));
 			Response carried = (Response) roundTrip(failed, ServerMessage.class);
@@ -193,6 +195,8 @@ class WireMapperTest {
 			assertEquals(((Response) failed).failure(), carried.failure());
 			assertEquals(reverse, roundTrip(reverse, ServerMessage.class));
 			assertEquals(upload, roundTrip(upload, ConnectionHeader.class));
+			assertEquals(new Heartbeat(), roundTrip(new Heartbeat(), ServerMessage.class));
+			assertEquals(new Heartbeat(), roundTrip(new Heartbeat(), EngineMessage.class));
 		}
 
 		private <T extends WireLine> T roundTrip(T message, Class<T> type) throws Exception {

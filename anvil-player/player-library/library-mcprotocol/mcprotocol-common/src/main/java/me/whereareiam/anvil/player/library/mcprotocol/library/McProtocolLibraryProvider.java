@@ -4,6 +4,7 @@ import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.player.api.library.ProtocolAuthentication;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.library.mcprotocol.authentication.MicrosoftAuthentication;
@@ -58,9 +59,9 @@ public final class McProtocolLibraryProvider implements ProtocolLibraryProvider 
 	}
 
 	@Override
-	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 		return new McProtocolClientPool(context.cacheDirectory(), catalog(context.additionalReleases()),
-				new MicrosoftAuthentication(context.accountsDirectory()), context.artifacts(), context.workers());
+				new MicrosoftAuthentication(context.accountsDirectory()), context.artifacts(), workers);
 	}
 
 	@Override

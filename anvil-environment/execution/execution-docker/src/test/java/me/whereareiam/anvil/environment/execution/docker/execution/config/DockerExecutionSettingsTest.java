@@ -37,6 +37,20 @@ class DockerExecutionSettingsTest {
 	}
 
 	@Test
+	void choosesTheOldestImageThatIsRecentEnoughAndPrefersTemurin() {
+		var two = DockerExecutionSettings.builder()
+				.images(settings.images()).image("temurin:25", "eclipse-temurin:25-jdk").image("corretto:25", "amazoncorretto:25").build();
+
+		assertEquals("graalvm-community:21", two.key(two.atLeast(21)));
+		assertEquals("temurin:17", two.key(two.atLeast(12)));
+		assertEquals("temurin:25", two.key(two.atLeast(22)));
+
+		var none = assertThrows(ProvisioningException.class, () -> settings.atLeast(25));
+		assertEquals("No Docker image configured for Java 25 or newer; configured images: "
+				+ "[graalvm-community:21, temurin:11, temurin:17]", none.getMessage());
+	}
+
+	@Test
 	void keysImagesByDistributionAndFeatureVersionDefaultingToTemurin() {
 		assertEquals("temurin:25", settings.key(JavaRequirement.builder().featureVersion(25).build()));
 		assertEquals("graalvm-community:21",

@@ -7,11 +7,16 @@ import org.jetbrains.annotations.NotNull;
  * Carries a connection a workbench process made to an exposed port back to the engine.
  */
 @Value
-public class Reverse implements EngineConnection {
+public class Reverse implements SessionConnection {
 	/**
 	 * The engine's token.
 	 */
 	@NotNull String token;
+
+	/**
+	 * The engine's session.
+	 */
+	@NotNull String session;
 
 	/**
 	 * The waiting connection.

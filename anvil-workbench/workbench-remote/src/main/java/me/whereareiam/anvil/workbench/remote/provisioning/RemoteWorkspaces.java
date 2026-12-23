@@ -15,7 +15,7 @@ import me.whereareiam.anvil.workbench.protocol.workspace.model.LayoutWorkspaces;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.PrepareWorkspace;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.PreparedWorkspaceHandle;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.RecreateRunDirectory;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

@@ -21,6 +21,7 @@ import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
@@ -305,6 +306,11 @@ class ProcessLauncherIntegrationTest {
 		@Override
 		public @NotNull ExecutionSession open(@NotNull ExecutionContext context, @NotNull ExecutionServices services) {
 			return new ExecutionSession() {
+				@Override
+				public @NotNull Process launch(@NotNull JavaMainLaunch launch) {
+					throw new AssertionError("Only containers run here");
+				}
+
 				@Override
 				public @NotNull ProcessTarget prepare(@NotNull ProcessRequest request) {
 					assertNotNull(request.image());

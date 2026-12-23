@@ -8,8 +8,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Run-scoped protocol library that creates real protocol clients for its releases.
- * The engine creates one instance per library on first use and closes it when the engine closes.
+ * Scenario-scoped protocol library that creates real protocol clients for its releases.
+ * The engine creates one instance per library and scenario on first use and closes it when the scenario finishes.
  */
 public interface ProtocolLibrary extends AutoCloseable {
 	/**

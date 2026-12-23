@@ -11,7 +11,6 @@ import me.whereareiam.anvil.player.account.ProtocolAccountManager;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
-import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.connection.DnsLookup;
 import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
@@ -19,6 +18,7 @@ import me.whereareiam.anvil.player.library.ProtocolLibraries;
 import me.whereareiam.anvil.player.library.ProtocolLibrarySelector;
 import me.whereareiam.anvil.player.manager.RunningPlayerManager;
 import me.whereareiam.anvil.player.manager.model.PlayerEngine;
+import me.whereareiam.anvil.player.model.PlayerEnvironment;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Selects a protocol library for each player, lazily creates one library instance per selected
- * library, and owns the scenario player managers of one engine.
+ * Selects a protocol library for each player and owns the player managers of one engine's scenarios, each of which
+ * lazily creates the libraries its players select.
  */
 public final class DefaultPlayerService implements AutoCloseable {
 	private final @NotNull ProtocolLibraries libraries;
@@ -42,7 +42,6 @@ public final class DefaultPlayerService implements AutoCloseable {
 	 * @param options resolved engine options with an account directory
 	 * @param cacheDirectory cache root where the scenarios' processes run, below which libraries cache artifacts
 	 * @param artifacts verified artifact resolution where the scenarios' processes run
-	 * @param workers starts the libraries' worker JVMs where the scenarios' processes run
 	 * @throws IllegalArgumentException when the cache or account directory is unresolved, or when the
 	 * engine's library or a library with additional release data is not installed, or when additional
 	 * release data is invalid
@@ -51,8 +50,7 @@ public final class DefaultPlayerService implements AutoCloseable {
 			@NotNull ProtocolLibraryRegistry libraries,
 			@NotNull EngineOptions options,
 			@NotNull Path cacheDirectory,
-			@NotNull ProtocolArtifactResolver artifacts,
-			@NotNull ProtocolWorkerLauncher workers
+			@NotNull ProtocolArtifactResolver artifacts
 	) {
 		Path accountsDirectory = options.accountsDirectory();
 		if (accountsDirectory == null) throw new IllegalArgumentException("The player service requires a resolved account directory");
@@ -63,16 +61,15 @@ public final class DefaultPlayerService implements AutoCloseable {
 				.cacheDirectory(cacheDirectory)
 				.accountsDirectory(accountsDirectory)
 				.artifacts(artifacts)
-				.workers(workers)
 				.build();
 		this.libraries = new ProtocolLibraries(libraries, context, options.protocolReleases());
 		// One engine: pools and directly selected accounts of every scenario share these reservations.
 		AccountReservations reservations = new AccountReservations();
 
 		this.engine = PlayerEngine.builder()
+				.libraries(this.libraries::open)
 				.selector(new ProtocolLibrarySelector(libraries.ids(), this.libraries::releases, options.protocolLibrary(),
 						options.supportPolicy(), System.err::println))
-				.libraries(this.libraries::library)
 				.accounts(new ProtocolAccountManager(libraries, accountsDirectory, reservations))
 				.reservations(reservations)
 				.remoteAddresses(new RemoteAddressResolver(new DnsLookup()))
@@ -131,25 +128,24 @@ public final class DefaultPlayerService implements AutoCloseable {
 	 * @param scenario prepared scenario
 	 * @param processes scenario processes resolved at player creation
 	 * @param composer scenario-bound player composition
-	 * @param sourceAddressesPreserved whether the scenario's processes see a game connection's own source
-	 * address, which lets players declare one; an execution that translates connections refuses it
+	 * @param environment where the scenario's workers run and reach its processes
 	 * @return scenario-owned player manager
 	 */
 	public synchronized @NotNull PlayerManager open(
 			@NotNull AnvilScenario scenario,
 			@NotNull ScenarioProcesses processes,
 			@NotNull ProtocolPlayerComposer composer,
-			boolean sourceAddressesPreserved
+			@NotNull PlayerEnvironment environment
 	) {
 		ensureOpen();
-		RunningPlayerManager manager = new RunningPlayerManager(scenario, processes, composer, sourceAddressesPreserved, engine);
+		RunningPlayerManager manager = new RunningPlayerManager(scenario, processes, composer, environment, engine);
 		managers.add(manager);
 
 		return manager;
 	}
 
 	/**
-	 * Closes every scenario player manager, then every created library.
+	 * Closes every scenario player manager with the libraries it created.
 	 */
 	@Override
 	public synchronized void close() {
@@ -160,7 +156,6 @@ public final class DefaultPlayerService implements AutoCloseable {
 		for (PlayerManager manager : managers) failure = CleanupFailures.attempt(manager::close, failure);
 
 		managers.clear();
-		failure = CleanupFailures.attempt(libraries::close, failure);
 		CleanupFailures.rethrow(failure);
 	}
 

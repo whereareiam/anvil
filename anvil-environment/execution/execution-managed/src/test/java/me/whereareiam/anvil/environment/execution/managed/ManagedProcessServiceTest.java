@@ -6,16 +6,19 @@ import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutionException;
@@ -67,6 +70,37 @@ class ManagedProcessServiceTest {
 		assertEquals(lobby, fixture.preparation.observedPeers.get("proxy").get("lobby"));
 		group.finish(true);
 		assertTrue(fixture.calls.stream().noneMatch(call -> call.endsWith(":lobby")), fixture.calls.toString());
+	}
+
+	@Test
+	void launchesWorkersInThePlansOwnSessionWhichReachEveryProcessFromThere() {
+		ExecutionFixture fixture = new ExecutionFixture(directory);
+		InetSocketAddress lobby = new InetSocketAddress("127.0.0.1", 25001);
+		var plan = fixture.plan(fixture.spec("server", false), fixture.container("redis", "other"))
+				.toBuilder().peer("lobby", lobby).build();
+		var launch = JavaMainLaunch.builder().mainClass("example.Worker").build();
+
+		var group = fixture.service().prepare(plan, fixture.preparation, null);
+		assertThrows(IOException.class, () -> group.launch(launch));
+		assertTrue(fixture.calls.contains("launch:fixture"), fixture.calls.toString());
+
+		assertEquals(fixture.targets.get("server").peerAddress(), group.workerAddress("server"));
+		assertEquals(fixture.targets.get("redis").address(), group.workerAddress("redis"),
+				"Another environment is reached through the host");
+		assertEquals(lobby, group.workerAddress("lobby"));
+		assertThrows(NoSuchElementException.class, () -> group.workerAddress("missing"));
+		group.finish(true);
+	}
+
+	@Test
+	void launchesWorkersForAPlanWithoutProcesses() {
+		ExecutionFixture fixture = new ExecutionFixture(directory);
+
+		var group = fixture.service().prepare(fixture.plan(), fixture.preparation, null);
+		assertThrows(IOException.class, () -> group.launch(JavaMainLaunch.builder().mainClass("example.Worker").build()));
+		group.finish(true);
+
+		assertTrue(fixture.calls.contains("session-close"), fixture.calls.toString());
 	}
 
 	@Test

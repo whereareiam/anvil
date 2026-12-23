@@ -4,9 +4,9 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
 import me.whereareiam.anvil.agent.client.api.connection.AgentConnectionProvider;
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
-import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
+import me.whereareiam.anvil.environment.execution.managed.ManagedProcessGroup;
 import me.whereareiam.anvil.environment.execution.managed.ManagedProcessService;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.launcher.adapter.execution.ExecutionPlanMapper;
@@ -44,7 +44,7 @@ public final class ProcessLauncher {
 	 * @param peers        game addresses of running processes outside the plan that its processes connect to
 	 * @return prepared resource-owning group
 	 */
-	public @NotNull ProcessGroup prepare(
+	public @NotNull ManagedProcessGroup prepare(
 			@NotNull PlatformPlan platformPlan,
 			@NotNull ScenarioAgentDirectory agents,
 			@Nullable ProcessCapabilityRuntime capabilities,

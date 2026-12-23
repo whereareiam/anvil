@@ -108,6 +108,17 @@ each backend and each proxy. Loopback host binding restricts host exposure, and 
 processes from other programs on the same machine. Docker agents bind inside their containers and
 are published to host loopback with per-run authentication.
 
+Simulated players run in a container of their own on the scenario's network and join each process there. Their
+container uses the oldest mapped image from Java 21 on that fits their protocol library's release, so map at least
+one. A remote on the machine's loopback cannot be joined from there and is refused.
+
+A server sees these players at a container's address instead of loopback. Paper and Spigot exempt only loopback from
+their connection throttle, so a player that reconnects within four seconds is refused with "Connection throttled!".
+Supply a `bukkit.yml` with `settings.connection-throttle: -1` as a workspace asset when a test reconnects that fast.
+
+A server that saves its worlds to a slow disk can miss its shutdown timeout. `.setting("sync-chunk-writes", "false")`
+lets it save without waiting for the disk after each chunk.
+
 Docker forwards a published game port through its own network, so a container sees the bridge gateway
 instead of the address a client connected from. A player's
 [`sourceAddress`](../../../players/connections/index.md#connect-from-another-loopback-address) is therefore

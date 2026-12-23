@@ -5,7 +5,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * A connection a paired engine opens, which carries the token the workbench issued it.
  */
-public sealed interface EngineConnection extends ConnectionHeader permits Control, Stdio, Stderr, Upload, Tunnel, Reverse {
+public sealed interface EngineConnection extends ConnectionHeader permits Control, SessionConnection {
 	/**
 	 * Returns the engine's token.
 	 *

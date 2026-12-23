@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.workbench.local.adapter.execution;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
@@ -24,8 +25,8 @@ public final class JavaExecutionRuntime implements LocalRuntimePreparation, Runt
 	}
 
 	@Override
-	public void validate(@NotNull String properties, @NotNull ProcessRequest request) {
+	public void validate(@NotNull String properties, @NotNull JavaRequirement requirement) {
 		var installation = java.inspect(properties, Path.of("java"));
-		java.validate(installation, request.javaSelection().requirement());
+		java.validate(installation, requirement);
 	}
 }

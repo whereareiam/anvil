@@ -15,6 +15,7 @@ import me.whereareiam.anvil.environment.execution.api.PortReservations;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.model.ContainerImage;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,6 +35,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -187,8 +190,34 @@ class LocalExecutionSessionTest {
 		return Integer.parseInt(Files.readString(report).strip());
 	}
 
+	@Test
+	void endsAWorkerThatStillRunsWhenItCloses() throws Exception {
+		ExecutionSession session = new LocalExecutionProvider().open(ExecutionContext.builder().build(),
+				services((request, source) -> { throw new AssertionError("A worker runs on the engine's own Java"); }));
+		var launch = JavaMainLaunch.builder()
+				.classpathEntry(Path.of(WaitingWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI()))
+				.mainClass(WaitingWorker.class.getName())
+				.build();
+		Process worker = session.launch(launch);
+		assertTrue(worker.isAlive());
+
+		session.close();
+
+		assertTrue(worker.waitFor(10, TimeUnit.SECONDS));
+		assertThrows(IllegalStateException.class, () -> session.launch(launch));
+	}
+
+	/**
+	 * Stays alive until its caller closes stdin.
+	 */
+	public static class WaitingWorker {
+		public static void main(String[] args) throws IOException {
+			System.in.read();
+		}
+	}
+
 	private ExecutionServices services(LocalRuntimePreparation runtime) {
-		RuntimeValidator noImageInspection = (properties, request) -> {
+		RuntimeValidator noImageInspection = (properties, requirement) -> {
 			throw new AssertionError("Local execution must not inspect images");
 		};
 		ImageLocks noImageAccess = path -> {
@@ -197,6 +226,7 @@ class LocalExecutionSessionTest {
 
 		return ExecutionServices.builder()
 				.cacheDirectory(directory)
+				.workDirectory(directory)
 				.localRuntime(runtime)
 				.runtimeValidator(noImageInspection)
 				.imageLocks(noImageAccess)

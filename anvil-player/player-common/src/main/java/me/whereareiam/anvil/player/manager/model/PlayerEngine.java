@@ -5,9 +5,10 @@ import lombok.Value;
 import me.whereareiam.anvil.api.player.PlayerManager;
 import me.whereareiam.anvil.api.player.account.AccountManager;
 import me.whereareiam.anvil.player.account.AccountReservations;
-import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
 import me.whereareiam.anvil.player.library.ProtocolLibrarySelector;
+import me.whereareiam.anvil.player.library.ScenarioLibraries;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
@@ -25,9 +26,9 @@ public class PlayerEngine {
 	@NotNull ProtocolLibrarySelector selector;
 
 	/**
-	 * Returns the engine's instance of a selected library, creating it the first time.
+	 * Opens the libraries of one scenario, whose workers the given launcher starts; its manager closes them.
 	 */
-	@NotNull Function<String, ProtocolLibrary> libraries;
+	@NotNull Function<ProtocolWorkerLauncher, ScenarioLibraries> libraries;
 
 	/**
 	 * The engine-wide account manager aggregating every installed library's accounts.

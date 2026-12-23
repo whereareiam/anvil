@@ -2,7 +2,6 @@ package me.whereareiam.anvil.workbench.server;
 
 import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.api.java.model.JavaSelection;
-import me.whereareiam.anvil.api.java.model.JavaSource;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
@@ -12,6 +11,7 @@ import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
@@ -21,10 +21,9 @@ import me.whereareiam.anvil.environment.provisioning.workspace.api.model.Workspa
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRequest;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
-import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +46,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -179,8 +179,9 @@ class WorkbenchServerIntegrationTest {
 
 	@Test
 	void launchesAJvmOnTheWorkbenchAndCarriesItsStreams() throws Exception {
-		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
-			Process process = workbench.launch(JavaMainLaunch.builder()
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS);
+		     ExecutionSession session = workbench.executions().get("local").open(ExecutionContext.builder().build())) {
+			Process process = session.launch(JavaMainLaunch.builder()
 					.classpathEntry(workbench.store(testClasses()))
 					.mainClass(EchoWorker.class.getName())
 					.argument("first")
@@ -205,6 +206,69 @@ class WorkbenchServerIntegrationTest {
 	}
 
 	@Test
+	void keepsWhatAnEngineRunsWhenItsOtherConnectionEnds() throws Exception {
+		try (RemoteWorkbench running = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
+			RemoteWorkbench other = RemoteWorkbench.connect(pairing, DOWNLOADS);
+			Process process = echoWorker(running);
+			List<ProcessHandle> earlier = workers();
+			Process ended = echoWorker(other);
+			ProcessHandle second = workers().stream().filter(worker -> !earlier.contains(worker)).findFirst().orElseThrow();
+			other.close();
+
+			second.onExit().get(20, TimeUnit.SECONDS);
+			assertThrows(WorkbenchException.class, ended::isAlive);
+			process.getOutputStream().write("ping\n".getBytes(StandardCharsets.UTF_8));
+			process.getOutputStream().flush();
+			assertEquals(3, process.waitFor());
+		}
+	}
+
+	@Test
+	void endsAWorkerWithItsExecutionSession() throws Exception {
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
+			ExecutionSession session = workbench.executions().get("local").open(ExecutionContext.builder().build());
+			session.launch(echo(workbench));
+			ProcessHandle worker = workers().getFirst();
+			session.close();
+
+			worker.onExit().get(20, TimeUnit.SECONDS);
+			assertTrue(workbench.facts().executions().contains("local"), "The engine's session goes on");
+		}
+	}
+
+	@Test
+	void endsWhatEveryEngineRunsWhenItCloses() throws Exception {
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
+			echoWorker(workbench);
+			ProcessHandle worker = workers().getFirst();
+			server.close();
+
+			worker.onExit().get(20, TimeUnit.SECONDS);
+			assertThrows(WorkbenchException.class, workbench::facts);
+		}
+	}
+
+	private Process echoWorker(RemoteWorkbench workbench) throws Exception {
+		return workbench.executions().get("local").open(ExecutionContext.builder().build()).launch(echo(workbench));
+	}
+
+	private JavaMainLaunch echo(RemoteWorkbench workbench) throws Exception {
+		return JavaMainLaunch.builder()
+				.classpathEntry(workbench.store(testClasses()))
+				.mainClass(EchoWorker.class.getName())
+				.argument("first")
+				.javaVersion(Runtime.version().feature())
+				.build();
+	}
+
+	/**
+	 * The JVMs the workbench launched: it runs in this test's own JVM, so they are its children.
+	 */
+	private static List<ProcessHandle> workers() {
+		return ProcessHandle.current().children().filter(ProcessHandle::isAlive).toList();
+	}
+
+	@Test
 	void runsAProcessThroughAnExecutionSessionAndMirrorsItsPort() throws Exception {
 		// The engine and the workbench share this machine, so the mirror takes another loopback address than the
 		// process: 127.0.0.2 where the loopback has it, else the IPv6 loopback.
@@ -220,7 +284,6 @@ class WorkbenchServerIntegrationTest {
 					.workspace(workbench.workDirectory().resolve("run/listener"))
 					.javaSelection(JavaSelection.builder()
 							.requirement(JavaRequirement.builder().featureVersion(Runtime.version().feature()).build())
-							.source(JavaSource.home(Path.of(System.getProperty("java.home"))))
 							.build())
 					.build());
 			Files.createDirectories(workbench.workDirectory().resolve("run/listener"));

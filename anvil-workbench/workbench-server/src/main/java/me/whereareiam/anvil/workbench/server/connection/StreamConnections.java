@@ -8,7 +8,8 @@ import me.whereareiam.anvil.workbench.protocol.connection.model.Refused;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Upload;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Uploaded;
 import me.whereareiam.anvil.workbench.server.WorkbenchHost;
-import me.whereareiam.anvil.workbench.server.handle.HandleKind;
+import me.whereareiam.anvil.workbench.server.session.EngineSession;
+import me.whereareiam.anvil.workbench.server.session.HandleKind;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -29,21 +30,21 @@ public final class StreamConnections {
 	 * Relays the standard streams of a JVM the workbench launched, or the console of a process execution.
 	 *
 	 * @param socket the engine's connection
-	 * @param token token of the engine that owns the process
+	 * @param session session that holds the process
 	 * @param handle handle of the process
 	 * @throws IOException when the connection fails
 	 */
-	public void stdio(@NotNull Socket socket, @NotNull String token, @NotNull String handle) throws IOException {
-		if (host.handles().holds(token, handle, HandleKind.LAUNCHED)) {
-			Process process = host.handles().get(token, handle, HandleKind.LAUNCHED);
-			accept(socket);
+	public void stdio(@NotNull Socket socket, @NotNull EngineSession session, @NotNull String handle) throws IOException {
+		if (session.handles().holds(handle, HandleKind.LAUNCHED)) {
+			Process process = session.handles().get(handle, HandleKind.LAUNCHED);
+			relayed(socket, session);
 			StreamPipes.copy("anvil-stdout", process.getInputStream(), socket.getOutputStream(), socket);
 			StreamPipes.copy("anvil-stdin", socket.getInputStream(), process.getOutputStream(), process.getOutputStream());
 			return;
 		}
 
-		ProcessExecution execution = host.handles().get(token, handle, HandleKind.EXECUTION);
-		accept(socket);
+		ProcessExecution execution = session.handles().get(handle, HandleKind.EXECUTION);
+		relayed(socket, session);
 		StreamPipes.copy("anvil-output", execution.output(), socket.getOutputStream(), socket);
 		StreamPipes.copy("anvil-input", socket.getInputStream(), execution.input(), execution.input());
 	}
@@ -52,13 +53,13 @@ public final class StreamConnections {
 	 * Relays the standard error of a JVM the workbench launched.
 	 *
 	 * @param socket the engine's connection
-	 * @param token token of the engine that owns the JVM
+	 * @param session session that holds the JVM
 	 * @param handle handle of the JVM
 	 * @throws IOException when the connection fails
 	 */
-	public void stderr(@NotNull Socket socket, @NotNull String token, @NotNull String handle) throws IOException {
-		Process process = host.handles().get(token, handle, HandleKind.LAUNCHED);
-		accept(socket);
+	public void stderr(@NotNull Socket socket, @NotNull EngineSession session, @NotNull String handle) throws IOException {
+		Process process = session.handles().get(handle, HandleKind.LAUNCHED);
+		relayed(socket, session);
 		StreamPipes.copy("anvil-stderr", process.getErrorStream(), socket.getOutputStream(), socket);
 	}
 
@@ -66,11 +67,13 @@ public final class StreamConnections {
 	 * Receives a file or zipped directory the engine stores, and answers where the workbench keeps it.
 	 *
 	 * @param socket the engine's connection
+	 * @param session session the upload ends with
 	 * @param upload what the engine uploads
 	 * @throws IOException when the connection fails or the content does not match its hash
 	 */
-	public void upload(@NotNull Socket socket, @NotNull Upload upload) throws IOException {
+	public void upload(@NotNull Socket socket, @NotNull EngineSession session, @NotNull Upload upload) throws IOException {
 		try (socket) {
+			session.attach(socket);
 			accept(socket);
 			Path stored = host.uploads().receive(upload.sha256(), upload.name(), upload.directory(),
 					new BoundedInput(socket.getInputStream(), upload.size()));
@@ -82,10 +85,11 @@ public final class StreamConnections {
 	 * Connects to an address on the workbench's own loopback, such as a process's game or agent port, and relays it.
 	 *
 	 * @param socket the engine's connection
+	 * @param session session the tunnel belongs to
 	 * @param port loopback port to connect to
 	 * @throws IOException when the connection fails
 	 */
-	public void tunnel(@NotNull Socket socket, int port) throws IOException {
+	public void tunnel(@NotNull Socket socket, @NotNull EngineSession session, int port) throws IOException {
 		Socket target = new Socket();
 		try {
 			target.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 5000);
@@ -95,7 +99,7 @@ public final class StreamConnections {
 			return;
 		}
 
-		accept(socket);
+		relayed(socket, session);
 		relay(socket, target);
 	}
 
@@ -103,18 +107,29 @@ public final class StreamConnections {
 	 * Carries a connection to a port the engine exposed back to the engine, on the reverse stream it opened for it.
 	 *
 	 * @param socket the engine's reverse stream
+	 * @param session session that exposed the port
 	 * @param id ID of the waiting connection
 	 * @throws IOException when the connection fails
 	 */
-	public void reverse(@NotNull Socket socket, @NotNull String id) throws IOException {
-		Socket waiting = host.waitingReverse().remove(id);
+	public void reverse(@NotNull Socket socket, @NotNull EngineSession session, @NotNull String id) throws IOException {
+		Socket waiting = session.exposures().take(id);
 		if (waiting == null) {
 			refuse(socket, "No connection waits under " + id);
 			return;
 		}
 
-		accept(socket);
+		relayed(socket, session);
 		relay(socket, waiting);
+	}
+
+	/**
+	 * Accepts a connection that relays bytes until its session ends. It may rest for as long as it wants: the control
+	 * connection tells when the engine is gone.
+	 */
+	private void relayed(Socket socket, EngineSession session) throws IOException {
+		session.attach(socket);
+		socket.setSoTimeout(0);
+		accept(socket);
 	}
 
 	/**

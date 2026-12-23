@@ -1,30 +1,25 @@
 package me.whereareiam.anvil.player.library;
 
-import me.whereareiam.anvil.player.CleanupFailures;
-import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The protocol libraries of one engine: creates each installed library the first time a player selects it, reads
- * each library's releases once, and closes the libraries it created.
+ * The protocol libraries installed for one engine: reads each library's releases once and opens the libraries of each
+ * scenario.
  */
-public final class ProtocolLibraries implements AutoCloseable {
+public final class ProtocolLibraries {
 	private final @NotNull ProtocolLibraryRegistry registry;
 	private final @NotNull ProtocolLibraryContext context;
 	private final @NotNull Map<String, Path> additionalReleases;
 	private final Map<String, List<ProtocolRelease>> releases = new ConcurrentHashMap<>();
-	// Guarded by itself rather than the player service, so player creation never waits behind closing managers.
-	private final Map<String, ProtocolLibrary> created = new LinkedHashMap<>();
-	private boolean closed;
 
 	/**
 	 * Creates the libraries of one engine without creating any library.
@@ -45,23 +40,13 @@ public final class ProtocolLibraries implements AutoCloseable {
 	}
 
 	/**
-	 * Returns the library with the given identifier, creating it the first time.
+	 * Opens the libraries of one scenario without creating any library.
 	 *
-	 * @param id installed library identifier
-	 * @return the library, created once per engine
-	 * @throws IllegalStateException when the libraries are closed
+	 * @param workers starts the libraries' worker JVMs where the scenario's processes run
+	 * @return the scenario's libraries, owned by the caller
 	 */
-	public @NotNull ProtocolLibrary library(@NotNull String id) {
-		synchronized (created) {
-			if (closed) throw new IllegalStateException("Cannot use the player service after it is closed");
-
-			ProtocolLibrary library = created.get(id);
-			if (library != null) return library;
-
-			library = registry.require(id).create(context(id));
-			created.put(id, library);
-			return library;
-		}
+	public @NotNull ScenarioLibraries open(@NotNull ProtocolWorkerLauncher workers) {
+		return new ScenarioLibraries(id -> registry.require(id).create(context(id), workers));
 	}
 
 	/**
@@ -73,23 +58,6 @@ public final class ProtocolLibraries implements AutoCloseable {
 	 */
 	public @NotNull List<ProtocolRelease> releases(@NotNull String id) {
 		return releases.computeIfAbsent(id, key -> List.copyOf(registry.require(key).releases(context(key))));
-	}
-
-	/**
-	 * Closes every library created so far and refuses later ones.
-	 */
-	@Override
-	public void close() {
-		List<ProtocolLibrary> closing;
-		synchronized (created) {
-			closed = true;
-			closing = List.copyOf(created.values());
-			created.clear();
-		}
-
-		Throwable failure = null;
-		for (ProtocolLibrary library : closing) failure = CleanupFailures.attempt(library::close, failure);
-		CleanupFailures.rethrow(failure);
 	}
 
 	private ProtocolLibraryContext context(String id) {

@@ -2,6 +2,7 @@ package me.whereareiam.anvil.workbench.remote;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.pairing.Pairings;
 import me.whereareiam.anvil.workbench.remote.pairing.WorkbenchTargetMapper;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;

@@ -9,6 +9,7 @@ import me.whereareiam.anvil.workbench.protocol.connection.model.Refused;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Upload;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Uploaded;
 import me.whereareiam.anvil.workbench.protocol.store.model.FindStored;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -74,12 +75,12 @@ final class Uploads {
 
 	private Path upload(Path content, String sha256, String name, boolean directory) throws IOException {
 		long size = Files.size(content);
-		try (SSLSocket socket = connection.stream(token -> new Upload(token, sha256, name, directory, size))) {
+		try (SSLSocket socket = connection.stream((token, session) -> new Upload(token, session, sha256, name, directory, size))) {
 			OutputStream output = socket.getOutputStream();
 			Files.copy(content, output);
 			output.flush();
 
-			return switch (WorkbenchConnection.answer(connection.mapper(), socket, "the upload of " + name)) {
+			return switch (connection.answer(socket, "the upload of " + name)) {
 				case Uploaded uploaded -> uploaded.path();
 				case Refused refused -> throw new IOException(refused.reason());
 				case Accepted ignored -> throw new IOException("the workbench did not say where it keeps " + name);

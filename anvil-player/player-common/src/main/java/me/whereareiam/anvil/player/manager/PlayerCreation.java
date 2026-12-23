@@ -5,7 +5,6 @@ import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.player.account.AccountPool.AccountLease;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.player.model.PlayerLogin;
-import me.whereareiam.anvil.api.process.ScenarioProcesses;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
@@ -19,6 +18,7 @@ import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.connection.GameConnectionResolver;
 import me.whereareiam.anvil.player.library.ProtocolLibrarySelector.Selection;
+import me.whereareiam.anvil.player.library.ScenarioLibraries;
 import me.whereareiam.anvil.player.manager.model.PlayerEngine;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,7 +30,7 @@ import org.jetbrains.annotations.NotNull;
 final class PlayerCreation {
 	private final @NotNull AnvilScenario scenario;
 	private final @NotNull PlayerEngine engine;
-	private final @NotNull ScenarioProcesses processes;
+	private final @NotNull ScenarioLibraries libraries;
 	private final @NotNull ProtocolPlayerComposer composer;
 	private final @NotNull PlayerTargets targets;
 	private final @NotNull PlayerOptionsValidator validator;
@@ -87,7 +87,7 @@ final class PlayerCreation {
 		validator.validateAccount(options, selection, version);
 		validator.validateClient(options, selection, version);
 
-		GameConnection connection = connections.process(options, processes.get(targetName));
+		GameConnection connection = connections.process(options, targetName);
 
 		return connect(options, targetName, selection, version, connection);
 	}
@@ -115,7 +115,7 @@ final class PlayerCreation {
 			GameConnection connection
 	) {
 		String name = options.name();
-		ProtocolLibrary library = engine.libraries().apply(selection.library());
+		ProtocolLibrary library = libraries.library(selection.library());
 		Runnable directReturn = online.reserveDirectly(options);
 
 		// Creation can fail after the account is marked in use, for example when a token refresh fails.

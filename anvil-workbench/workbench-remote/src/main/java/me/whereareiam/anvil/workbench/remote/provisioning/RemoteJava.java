@@ -9,7 +9,7 @@ import me.whereareiam.anvil.workbench.protocol.java.model.InspectJava;
 import me.whereareiam.anvil.workbench.protocol.java.model.InspectJavaSource;
 import me.whereareiam.anvil.workbench.protocol.java.model.ResolveJava;
 import me.whereareiam.anvil.workbench.protocol.java.model.ValidateJava;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

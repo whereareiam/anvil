@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.workbench.server;
 
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.environment.paths.PathConfinement;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +23,7 @@ import java.util.zip.ZipInputStream;
  * Keeps the files engines store on the workbench by the SHA-256 of their content, so a file uploaded once, such as a
  * plugin JAR that did not change, is never uploaded again. A directory arrives zipped and is kept unpacked.
  */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+@RequiredArgsConstructor
 public final class UploadStore {
 	private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
 

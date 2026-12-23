@@ -8,16 +8,11 @@ import me.whereareiam.anvil.environment.provisioning.java.api.JavaProvisioner;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
-import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.requirement.MachineCapacity;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -123,35 +118,6 @@ public final class LocalWorkbench implements Workbench {
 	 */
 	@Override
 	public void expose(int port) {
-	}
-
-	/**
-	 * Starts the JVM with the engine's own Java runtime, which must be recent enough.
-	 * The Java launcher reads the class path from a file so the operating system's command line limit
-	 * does not restrict how many libraries the worker can load.
-	 */
-	@Override
-	public @NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
-		int java = Runtime.version().feature();
-		if (java < launch.javaVersion())
-			throw new IllegalStateException(launch.mainClass() + " requires Java " + launch.javaVersion()
-					+ ", but the local workbench runs Java " + java);
-
-		String executable = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win") ? "java.exe" : "java";
-		List<String> command = new ArrayList<>();
-		command.add(Path.of(System.getProperty("java.home"), "bin", executable).toString());
-		command.addAll(launch.jvmArguments());
-
-		try (var classpath = new JavaClasspathFile(workDirectory())) {
-			command.add(classpath.write(launch.classpath()));
-			command.add(launch.mainClass());
-			command.addAll(launch.arguments());
-
-			Process process = new ProcessBuilder(command).start();
-			classpath.keepUntilExit(process);
-
-			return process;
-		}
 	}
 
 	@Override

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.remote;
+package me.whereareiam.anvil.workbench.remote.connection;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -29,7 +29,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -46,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Connections to a workbench that ends each of them when the first request arrives on it, instead of answering.
+ * Connections to a workbench that never answers: it ends each when the first request arrives on it, or falls silent.
  */
 @Tag("integration")
 class WorkbenchConnectionIntegrationTest {
@@ -61,6 +63,7 @@ class WorkbenchConnectionIntegrationTest {
 
 	private final ExecutorService engines = Executors.newFixedThreadPool(CONNECTIONS_AT_ONCE);
 	private final ExecutorService threads = Executors.newCachedThreadPool();
+	private final AtomicBoolean silent = new AtomicBoolean();
 	private SSLServerSocket workbench;
 	private Pairing pairing;
 
@@ -104,6 +107,20 @@ class WorkbenchConnectionIntegrationTest {
 		for (var connection : connections) connection.get();
 	}
 
+	/**
+	 * This workbench answers no request and keeps the connection open, as one whose machine left the network does.
+	 */
+	@Test
+	void failsARequestToAWorkbenchThatFellSilent() throws Exception {
+		silent.set(true);
+		try (WorkbenchConnection connection = WorkbenchConnection.open(pairing, reverse -> { }, Duration.ofSeconds(1))) {
+			var request = threads.submit(() -> connection.request(new ReadFacts()));
+
+			ExecutionException lost = assertThrows(ExecutionException.class, () -> request.get(20, TimeUnit.SECONDS));
+			assertEquals("Lost workbench 'bench': the workbench fell silent", lost.getCause().getMessage());
+		}
+	}
+
 	private Void endWhileRequesting() throws Exception {
 		try (WorkbenchConnection connection = WorkbenchConnection.open(pairing, reverse -> { })) {
 			CountDownLatch requesting = new CountDownLatch(REQUESTERS);
@@ -137,13 +154,13 @@ class WorkbenchConnectionIntegrationTest {
 	 * Ends only the workbench's side of a connection. The engine can still send on it, so no request fails merely because
 	 * it cannot be sent.
 	 */
-	private static Void endOnRequest(SSLSocket engine) throws IOException {
+	private Void endOnRequest(SSLSocket engine) throws IOException {
 		try (engine) {
 			InputStream input = engine.getInputStream();
 			WireLines.read(MAPPER, input, ConnectionHeader.class);
 			WireLines.write(MAPPER, engine.getOutputStream(), new Accepted());
 			WireLines.read(MAPPER, input, Request.class);
-			engine.shutdownOutput();
+			if (!silent.get()) engine.shutdownOutput();
 			input.transferTo(OutputStream.nullOutputStream());
 
 			return null;

@@ -2,8 +2,8 @@ package me.whereareiam.anvil.environment.execution.docker.process;
 
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
-import me.whereareiam.anvil.environment.execution.docker.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.DockerContainerFactory;
+import me.whereareiam.anvil.environment.execution.docker.attachment.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,7 +26,7 @@ final class DockerProcess implements ProcessExecution {
 
 	DockerProcess(DockerContainerFactory containers, Container container) {
 		this.container = container;
-		this.attachment = containers.attach(container);
+		this.attachment = containers.attachConsole(container);
 	}
 
 	@Override

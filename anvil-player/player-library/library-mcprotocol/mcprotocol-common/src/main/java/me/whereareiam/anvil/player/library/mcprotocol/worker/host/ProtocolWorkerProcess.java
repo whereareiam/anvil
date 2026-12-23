@@ -47,6 +47,10 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 	private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(45);
 	private static final Duration SHUTDOWN_TIMEOUT = Duration.ofSeconds(5);
 	private static final int EVENT_LOOP_THREADS = 4;
+	/**
+	 * Java release the worker's own classes are compiled for, which a release that needs less does not lower.
+	 */
+	private static final int WORKER_JAVA = 21;
 
 	/**
 	 * The release this worker loaded, which every player it owns speaks.
@@ -146,7 +150,7 @@ public final class ProtocolWorkerProcess implements AutoCloseable {
 				.jvmArgument("-Dio.netty.eventLoopThreads=" + EVENT_LOOP_THREADS)
 				.argument(release.version().toString())
 				.argument(Integer.toString(release.protocolNumber()))
-				.javaVersion(release.javaVersion())
+				.javaVersion(Math.max(release.javaVersion(), WORKER_JAVA))
 				.build();
 
 		try {

@@ -20,6 +20,7 @@ dependencies {
 	implementation(libs.jackson.toml)
 
 	compileOnly(projects.anvilEngine)
+	compileOnly(projects.anvilEnvironment.execution.executionDocker)
 	compileOnly(projects.anvilWorkbench.workbenchRemote)
 
 	embedded(projects.anvilApi) { isTransitive = false }
@@ -51,6 +52,7 @@ dependencies {
 
 	testImplementation(projects.anvilEngine)
 	testImplementation(projects.anvilEnvironment.cache)
+	testImplementation(projects.anvilEnvironment.execution.executionDocker)
 	testImplementation(projects.anvilEnvironment.execution.executionLocal)
 	testImplementation(projects.anvilEnvironment.execution.executionManaged)
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningArtifact)
@@ -63,7 +65,8 @@ dependencies {
 testing {
 	suites {
 		// Starts containers on the machine's Docker engine through a workbench, so test and build need no Docker. The
-		// anvil.docker.containerTestImage property names the image, which CI caches under the same reference.
+		// anvil.docker.containerTestImage property names the container's image and anvil.docker.testImage the one workers
+		// run in, which CI caches under the same references.
 		register<JvmTestSuite>("dockerTest") {
 			useJUnitJupiter(libs.versions.junit)
 			dependencies {
@@ -78,9 +81,11 @@ testing {
 			targets.configureEach {
 				testTask.configure {
 					val containerImage = providers.gradleProperty("anvil.docker.containerTestImage")
+					val workerImage = providers.gradleProperty("anvil.docker.testImage")
 					inputs.property("containerImage", containerImage)
+					inputs.property("workerImage", workerImage)
 					jvmArgumentProviders.add(CommandLineArgumentProvider {
-						listOf("-Danvil.docker.containerTestImage=${containerImage.get()}")
+						listOf("-Danvil.docker.containerTestImage=${containerImage.get()}", "-Danvil.docker.testImage=${workerImage.get()}")
 					})
 				}
 			}

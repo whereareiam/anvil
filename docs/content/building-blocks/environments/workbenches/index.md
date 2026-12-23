@@ -116,14 +116,25 @@ reaches = ["*.mojang.com"]   # hosts processes may contact; "*" is every host
 downloads = "refresh"        # most it downloads: "refresh", "missing" or "none"
 processors = 8               # most a scenario may use; 0 is the machine's
 memoryMegabytes = 16384
+
+[images]                     # needed with "docker"
+"temurin:21" = "eclipse-temurin:21-jdk"
+"temurin:25" = "eclipse-temurin:25-jdk"
 ```
 
 - `execution` lists how processes may run. With `docker` alone, the default, every process runs in a container,
-  including the servers and proxies a scenario runs locally, so nothing a test starts touches the machine.
-  `local` runs them directly on the machine.
+  including the servers and proxies a scenario runs locally and the simulated players, so no program a test
+  starts runs directly on the machine. `local` runs them there.
+- `images` names the image whose JDK runs each Java version, by distribution and version. A server or proxy needs
+  the image of exactly its Java version. Simulated players use the oldest image from Java 21 on that fits their
+  release. Without a fitting image the scenario fails and names the version that is missing.
 - `reaches`, `processors` and `memoryMegabytes` are what the workbench offers scenarios; a scenario that
   [requires](../requirements/index.md) more is skipped there with the reason.
 - `downloads` [limits what the workbench downloads](#limit-its-downloads), whatever a run asks for.
+
+An engine reaches only the folders it shares with the workbench: the cache, the runs and the files it sent. A path
+outside them is refused, the workbench's own settings and keys included, and with `docker` alone the workbench runs no
+Java on its machine for an engine either.
 
 ### Limit its downloads
 
@@ -157,10 +168,17 @@ address. It works the same on a workbench on another machine, whose ports appear
   workbench's connection.
 - Files of your machine, such as plugin JARs and the platform agent, are sent once by the SHA-256 of their
   content; a JAR that did not change is not sent again.
-- Simulated players run on the workbench next to the processes they join.
+- Simulated players run on the workbench next to the processes they join. Under Docker they run in a container of
+  their own on the scenario's network and connect to each process there. They still announce the host a player outside
+  it would, but the port inside the network, which is 25565.
 - A session server on your machine's loopback, such as a test's Yggdrasil stand-in, is made reachable from the
   workbench's processes at the same port.
-- When your machine disconnects, the workbench stops everything it started for it.
+- Each run has a session of its own on the workbench. Several runs of one machine, such as one in the IDE and one in
+  Gradle, or of machines that share their pairings, use it at the same time without touching each other's processes.
+- When a run ends or its machine disconnects, the workbench stops everything it started for that run. A machine that
+  goes silent without disconnecting, because it fell asleep or lost its network, counts as gone after 30 seconds, and
+  so does a silent workbench for the run.
+- When the workbench itself is stopped, it stops everything it runs first.
 
 ## Limits
 
@@ -168,6 +186,8 @@ address. It works the same on a workbench on another machine, whose ports appear
   path on this machine. A workbench on another machine skips such a scenario with the reason.
 - Docker forwards ports through its own network, so a process does not see the address a player connected
   from. A test that joins players from different loopback addresses needs `local` execution.
+- Under Docker, a player cannot follow a server's transfer to an address on the workbench's loopback, join a remote
+  there, or use a session server there, because a container has a loopback of its own.
 - Execution providers you hand the engine yourself exist only in your JVM and serve only this machine.
 - If something on your machine already listens on a port a workbench's process got, that port cannot be
   mirrored and the process fails to prepare; running it again picks another port.

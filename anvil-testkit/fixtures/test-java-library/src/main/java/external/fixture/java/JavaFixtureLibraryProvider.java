@@ -5,6 +5,7 @@ import me.whereareiam.anvil.edition.java.protocol.JavaProtocol;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -45,7 +46,7 @@ public final class JavaFixtureLibraryProvider implements ProtocolLibraryProvider
 	}
 
 	@Override
-	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 		List<ProtocolRelease> releases = releases(context);
 		WorkerExtensions extensions = WorkerExtensions.discover(ID, Set.of());
 		return new ProtocolLibrary() {

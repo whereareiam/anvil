@@ -4,10 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
 import me.whereareiam.anvil.engine.config.EngineDefaults;
 import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
+import me.whereareiam.anvil.environment.execution.docker.execution.DockerExecutionProvider;
+import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.local.LocalWorkbench;
 import me.whereareiam.anvil.workbench.protocol.WireLines;
 import me.whereareiam.anvil.workbench.protocol.WireMapper;
+import me.whereareiam.anvil.workbench.protocol.WireProtocol;
 import me.whereareiam.anvil.workbench.protocol.connection.model.ConnectionHeader;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Control;
 import me.whereareiam.anvil.workbench.protocol.connection.model.EngineConnection;
@@ -15,14 +18,16 @@ import me.whereareiam.anvil.workbench.protocol.connection.model.Pair;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Paired;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Refused;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Reverse;
+import me.whereareiam.anvil.workbench.protocol.connection.model.SessionConnection;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Stderr;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Stdio;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Tunnel;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Upload;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
+import me.whereareiam.anvil.workbench.server.connection.ControlConnection;
 import me.whereareiam.anvil.workbench.server.connection.StreamConnections;
-import me.whereareiam.anvil.workbench.server.engine.EngineSession;
-import me.whereareiam.anvil.workbench.server.handle.Handles;
+import me.whereareiam.anvil.workbench.server.session.EngineSession;
+import me.whereareiam.anvil.workbench.server.session.EngineSessions;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -32,7 +37,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
@@ -42,6 +46,8 @@ import javax.net.ssl.SSLSocket;
  * connection, relays the standard streams of a process, receives an upload, or carries a tunnel.
  */
 public final class WorkbenchServer implements AutoCloseable {
+	private static final int CLOSE_SECONDS = 5;
+
 	private final @NotNull ServerIdentity identity;
 	private final @NotNull WorkbenchHost host;
 	private final @NotNull StreamConnections streams;
@@ -60,17 +66,16 @@ public final class WorkbenchServer implements AutoCloseable {
 		identity = ServerIdentity.open(data, mapper, settings.name());
 
 		LocalWorkbench workbench = new LocalWorkbench(EngineDefaults.resolve(EngineOptions.builder()
-				.cacheDirectory(data.resolve("cache"))
-				.workDirectory(data.resolve("work"))
+				.cacheDirectory(settings.cacheDirectory())
+				.workDirectory(settings.workDirectory())
 				.accountsDirectory(data.resolve("accounts"))
 				.build()), executions(settings));
 		host = WorkbenchHost.builder()
 				.mapper(mapper)
 				.workbench(workbench)
 				.settings(settings)
-				.handles(new Handles())
-				.uploads(new UploadStore(data.resolve("store")))
-				.waitingReverse(new ConcurrentHashMap<>())
+				.sessions(new EngineSessions())
+				.uploads(new UploadStore(settings.storeDirectory()))
 				.build();
 		streams = new StreamConnections(host);
 
@@ -140,6 +145,9 @@ public final class WorkbenchServer implements AutoCloseable {
 	private void route(SSLSocket socket) {
 		try {
 			socket.setTcpNoDelay(true);
+			socket.setSoTimeout((int) WireProtocol.SILENCE.toMillis());
+			// Closing waits this long for a write to an engine that is gone, instead of until the system gives up on it.
+			socket.setSoLinger(true, CLOSE_SECONDS);
 			ConnectionHeader header = WireLines.read(host.mapper(), socket.getInputStream(), ConnectionHeader.class);
 			switch (header) {
 				case null -> socket.close();
@@ -166,13 +174,25 @@ public final class WorkbenchServer implements AutoCloseable {
 		switch (connection) {
 			case Control ignored -> {
 				streams.accept(socket);
-				new EngineSession(socket, token, engine, host).serve();
+				new ControlConnection(socket, token, engine, host).serve();
 			}
-			case Stdio stdio -> streams.stdio(socket, token, stdio.handle());
-			case Stderr stderr -> streams.stderr(socket, token, stderr.handle());
-			case Upload upload -> streams.upload(socket, upload);
-			case Tunnel tunnel -> streams.tunnel(socket, tunnel.port());
-			case Reverse reverse -> streams.reverse(socket, reverse.id());
+			case SessionConnection stream -> serve(socket, stream);
+		}
+	}
+
+	private void serve(SSLSocket socket, SessionConnection connection) throws IOException {
+		EngineSession session = host.sessions().find(connection.session(), connection.token());
+		if (session == null) {
+			streams.refuse(socket, "The engine has no open session " + connection.session() + " on this workbench");
+			return;
+		}
+
+		switch (connection) {
+			case Stdio stdio -> streams.stdio(socket, session, stdio.handle());
+			case Stderr stderr -> streams.stderr(socket, session, stderr.handle());
+			case Upload upload -> streams.upload(socket, session, upload);
+			case Tunnel tunnel -> streams.tunnel(socket, session, tunnel.port());
+			case Reverse reverse -> streams.reverse(socket, session, reverse.id());
 		}
 	}
 
@@ -198,6 +218,9 @@ public final class WorkbenchServer implements AutoCloseable {
 		Map<String, ExecutionProvider> installed = new LinkedHashMap<>();
 		ServiceLoader.load(ExecutionProvider.class, WorkbenchServer.class.getClassLoader())
 				.forEach(provider -> installed.put(provider.id(), provider));
+		// The discovered Docker provider maps no images, and only the operator knows which ones this machine uses.
+		installed.put(ServerSettings.DOCKER, new DockerExecutionProvider(
+				DockerExecutionSettings.builder().images(settings.images()).build()));
 
 		Map<String, ExecutionProvider> allowed = new LinkedHashMap<>();
 		for (String id : settings.executions()) {
@@ -211,9 +234,12 @@ public final class WorkbenchServer implements AutoCloseable {
 		return allowed;
 	}
 
+	/**
+	 * Stops accepting engines, ends every engine's session with the processes it runs, and closes the machine side.
+	 */
 	@Override
 	public void close() throws IOException {
-		try (Workbench workbench = host.workbench()) {
+		try (Workbench workbench = host.workbench(); EngineSessions sessions = host.sessions()) {
 			listener.close();
 		}
 	}

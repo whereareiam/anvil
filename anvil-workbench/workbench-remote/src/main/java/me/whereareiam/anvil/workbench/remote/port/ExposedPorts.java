@@ -5,7 +5,7 @@ import me.whereareiam.anvil.workbench.protocol.connection.model.Reverse;
 import me.whereareiam.anvil.workbench.protocol.message.model.ReverseConnection;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.Expose;
 import me.whereareiam.anvil.workbench.remote.CleanupFailures;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -47,14 +47,22 @@ public final class ExposedPorts {
 	public void carryBack(@NotNull ReverseConnection reverse) {
 		Thread.ofVirtual().name("anvil-reverse").start(() -> {
 			try {
-				Socket local = new Socket();
-				local.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), reverse.port()), 5000);
-				Socket remote = connection.stream(token -> new Reverse(token, reverse.id()));
+				Socket remote = connection.stream((token, session) -> new Reverse(token, session, reverse.id()));
+				Socket local = CleanupFailures.undoing(remote::close, () -> connect(reverse.port()));
 				relay(local, remote);
 				relay(remote, local);
 			} catch (IOException unreachable) {
-				// The service on this machine is gone; the workbench's connection ends with the stream.
+				// The service on this machine is gone; closing the stream ended the process's connection.
 			}
+		});
+	}
+
+	private static Socket connect(int port) throws IOException {
+		Socket local = new Socket();
+		return CleanupFailures.undoing(local::close, () -> {
+			local.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 5000);
+
+			return local;
 		});
 	}
 

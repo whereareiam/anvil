@@ -17,7 +17,7 @@ artifacts will consume them.
 
 | Contract | Your implementation supplies |
 |---|---|
-| `ProtocolLibraryProvider` | Stable `id()`, release data through `releases(context)`, the run-scoped library through `create(context)`, and optional `authentication(accountsDirectory)` |
+| `ProtocolLibraryProvider` | Stable `id()`, release data through `releases(context)`, the library of one scenario through `create(context, workers)`, and optional `authentication(accountsDirectory)` |
 | `ProtocolLibrary` | Its `releases()`, initially disconnected players through `create(PlayerRequest)`, and cleanup of every client and worker in `close()` |
 | `ProtocolPlayer` | Name, client version, `libraryId()`, the selected `release()`, identity, an optional typed player channel, library services, and permanent destruction |
 
@@ -102,7 +102,8 @@ on the loading screen. The MCProtocol worker reports it as the `player.granted` 
 Players capability of no server or proxy finds a player whose library never reports a granted profile.
 Implement `grantedProfiles()` when the library keeps every profile granted at earlier logins; without
 it, a player is found only under the current one. Destroying a player releases its client resources,
-and `close()` attempts cleanup of all clients and owned workers even after a failure.
+and `close()`, which Anvil calls when the scenario finishes and before its processes stop, attempts cleanup of all
+clients and owned workers even after a failure.
 
 ## Understand library selection
 

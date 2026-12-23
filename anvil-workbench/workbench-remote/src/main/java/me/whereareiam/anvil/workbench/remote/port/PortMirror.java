@@ -3,7 +3,7 @@ package me.whereareiam.anvil.workbench.remote.port;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Tunnel;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.Closeable;
@@ -78,7 +78,7 @@ public final class PortMirror implements Closeable {
 
 	private void tunnel(Socket local, int port) {
 		try {
-			Socket remote = connection.stream(token -> new Tunnel(token, port));
+			Socket remote = connection.stream((token, session) -> new Tunnel(token, session, port));
 			relay(local.getInputStream(), remote.getOutputStream(), remote);
 			relay(remote.getInputStream(), local.getOutputStream(), local);
 		} catch (IOException unreachable) {

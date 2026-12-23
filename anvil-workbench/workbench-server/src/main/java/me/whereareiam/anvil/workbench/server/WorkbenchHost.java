@@ -5,16 +5,12 @@ import lombok.Builder;
 import lombok.Value;
 import me.whereareiam.anvil.workbench.local.LocalWorkbench;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
-import me.whereareiam.anvil.workbench.server.handle.Handles;
+import me.whereareiam.anvil.workbench.server.session.EngineSessions;
 import org.jetbrains.annotations.NotNull;
-
-import java.net.Socket;
-import java.util.Map;
 
 /**
  * What every connection of every engine shares on the workbench: the wire's mapper, the machine side, the
- * operator's settings, the objects engines hold, the files they stored and the connections waiting for their
- * reverse stream.
+ * operator's settings, the engines' sessions and the files they stored.
  */
 @Value
 @Builder
@@ -35,17 +31,12 @@ public class WorkbenchHost {
 	@NotNull ServerSettings settings;
 
 	/**
-	 * Objects the engines hold, by handle.
+	 * Sessions of the connected engines, each with what it holds.
 	 */
-	@NotNull Handles handles;
+	@NotNull EngineSessions sessions;
 
 	/**
 	 * Files the engines stored, by content.
 	 */
 	@NotNull UploadStore uploads;
-
-	/**
-	 * Connections to an exposed port, waiting for the engine's reverse stream, by ID.
-	 */
-	@NotNull Map<String, Socket> waitingReverse;
 }

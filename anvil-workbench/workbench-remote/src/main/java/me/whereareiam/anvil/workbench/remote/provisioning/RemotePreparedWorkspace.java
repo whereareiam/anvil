@@ -5,7 +5,7 @@ import me.whereareiam.anvil.environment.provisioning.workspace.api.PreparedWorks
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.FinishWorkspace;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.RefreshWorkspace;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;

@@ -28,6 +28,7 @@ import me.whereareiam.anvil.player.DefaultPlayerService;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
+import me.whereareiam.anvil.player.model.PlayerEnvironment;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import me.whereareiam.anvil.testkit.support.TestExtensionLoader;
 import org.jetbrains.annotations.NotNull;
@@ -76,12 +77,11 @@ class ExternalProviderDiscoveryIntegrationTest {
 					ProtocolLibraryRegistry.discover(),
 					options(),
 					options().cacheDirectory(),
-					artifacts(),
-					launch -> { throw new AssertionError("No worker starts before a player connects"); }
+					artifacts()
 			)) {
 				AnvilScenario scenario = scenario();
 				players.prepare(scenario);
-				PlayerManager manager = players.open(scenario, new Processes(), composer(composed), true);
+				PlayerManager manager = players.open(scenario, new Processes(), composer(composed), environment());
 
 				var tie = assertThrows(ScenarioValidationException.class, () -> manager.create("Undeclared"));
 				assertTrue(tie.getMessage().contains("[mcprotocol, fixture]"), tie.getMessage());
@@ -93,18 +93,17 @@ class ExternalProviderDiscoveryIntegrationTest {
 				assertTrue(unknown.getMessage().contains("Installed: [mcprotocol, fixture]"), unknown.getMessage());
 
 				PlayerManager scoped = players.open(scenario.toBuilder().protocolLibrary("fixture").build(), new Processes(),
-						composer(composed), true);
+						composer(composed), environment());
 				scoped.create("ScenarioChoice");
 			}
 
 			try (var players = new DefaultPlayerService(ProtocolLibraryRegistry.discover(),
-					options().toBuilder().protocolLibrary("fixture").build(), options().cacheDirectory(), artifacts(),
-					launch -> { throw new AssertionError("The fixture library starts no worker"); })) {
-				players.open(scenario(), new Processes(), composer(composed), true).create("EngineChoice");
+					options().toBuilder().protocolLibrary("fixture").build(), options().cacheDirectory(), artifacts())) {
+				players.open(scenario(), new Processes(), composer(composed), environment()).create("EngineChoice");
 			}
 
 			assertEquals(List.of("Declared:fixture", "ScenarioChoice:fixture", "EngineChoice:fixture"), composed);
-			assertEquals(List.of("created", "closed", "created", "closed"),
+			assertEquals(List.of("created", "created", "closed", "closed", "created", "closed"),
 					Files.readAllLines(temporary.resolve("cache/fixture.lifecycle")));
 		}
 	}
@@ -127,6 +126,15 @@ class ExternalProviderDiscoveryIntegrationTest {
 		try (var ignored = new TestExtensionLoader(FixtureArtifacts.extension(), false)) {
 			assertTrue(ProtocolLibraryRegistry.discover().require("fixture").authentication(temporary).isEmpty());
 		}
+	}
+
+	private static PlayerEnvironment environment() {
+		return PlayerEnvironment.builder()
+				.workers(launch -> { throw new AssertionError("No worker starts before a player connects"); })
+				.workerAddresses(name -> InetSocketAddress.createUnresolved("127.0.0.1", 25565))
+				.sourceAddressesPreserved(true)
+				.machineLoopbackShared(true)
+				.build();
 	}
 
 	private EngineOptions options() {

@@ -47,6 +47,7 @@ final class EngineServices {
 		JavaExecutionRuntime runtime = new JavaExecutionRuntime(java);
 		ExecutionServices services = ExecutionServices.builder()
 				.cacheDirectory(machine.cacheDirectory())
+				.workDirectory(machine.workDirectory())
 				.localRuntime(runtime)
 				.runtimeValidator(runtime)
 				.imageLocks(new CacheImageLocks(machine.cache()))
