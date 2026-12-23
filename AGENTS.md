@@ -336,6 +336,10 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   on the runtime class path and platform planning installs it into every process of those platforms. Host
   capabilities receive scoped request channels; launcher adapters bind them to connections obtained through
   `AgentDirectory`.
+- An `AgentOperation` declares how long its work may take (`timeout`, five seconds by default), and nothing else limits
+  a request: `PlatformAgent.call(operation, ...)` waits that long for the platform's thread, the host connection a little
+  longer for the agent's answer, and a host provider hands the limit on in its `ChannelOperation`. An operation that
+  generates, reads or saves chunks declares more; never put a limit of its own into an agent, a connection or a handler.
 - Every platform agent provides the core operations once: `ping`, `command` (`PlatformAgent.executeCommand`) and
   `player-events`, the players' joins and leaves, which the agent reports to `AgentServer.playerEvents()` (`PlayerEvents`).
   Keep that vocabulary small: only facts about players' connections and the console. Built-in capabilities use

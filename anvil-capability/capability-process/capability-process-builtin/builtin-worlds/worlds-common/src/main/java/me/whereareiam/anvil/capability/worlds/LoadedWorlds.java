@@ -133,7 +133,8 @@ final class LoadedWorlds {
 	 * Names an operation of the worlds agent extension on the process's request channel.
 	 */
 	static <Q, R> @NotNull ChannelOperation<Q, R> operation(@NotNull AgentOperation<Q, R> operation) {
-		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType());
+		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType(),
+				operation.timeout());
 	}
 
 	private static @NotNull WorldLocation location(@NotNull AgentLocation location) {

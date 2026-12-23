@@ -19,6 +19,7 @@ import java.net.ServerSocket;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -138,6 +139,20 @@ class PlatformAgentRequestDispatcherTest {
 			assertThrows(IllegalStateException.class, () -> retained.get().register(ECHO, (agent, request) -> request));
 			assertThrows(IllegalArgumentException.class, () -> new PlatformAgentRequestDispatcher(platform,
 					List.of(provider(registry -> { }), provider(registry -> { }))));
+		}
+
+		@Test
+		void namesTheOperationAndItsLimitWhenThePlatformDoesNotFinishInTime() {
+			var generate = AgentOperation.<Void, String>builder().name("external.sample.generate")
+					.requestType(Void.class).responseType(String.class).timeout(Duration.ofSeconds(42)).build();
+			var dispatcher = new PlatformAgentRequestDispatcher(new TestPlatformAgent(), List.of(provider(registry ->
+					registry.register(generate, (platform, request) -> {
+						throw new TimeoutException();
+					}))));
+
+			var failure = assertThrows(AgentException.class, () -> dispatcher.handle(generate.name(), json.nullNode()));
+
+			assertEquals("The platform did not finish 'external.sample.generate' within PT42S", failure.getMessage());
 		}
 
 		@Test

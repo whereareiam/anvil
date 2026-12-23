@@ -14,6 +14,9 @@ import org.jetbrains.annotations.NotNull;
  * External-style extension compiled against public agent and Bukkit APIs only.
  */
 public final class FixtureAgentOperations implements AgentOperationProvider {
+	private static final AgentOperation<String, String> ECHO = AgentOperation.<String, String>builder()
+			.name("anvil.testing.fixture.echo").requestType(String.class).responseType(String.class).build();
+
 	@Override
 	public @NotNull String id() {
 		return "anvil.testing.fixture";
@@ -26,8 +29,7 @@ public final class FixtureAgentOperations implements AgentOperationProvider {
 
 	@Override
 	public void install(@NotNull PlatformAgent platform, @NotNull AgentOperationRegistry registry) {
-		registry.register(AgentOperation.<String, String>builder().name("anvil.testing.fixture.echo")
-				.requestType(String.class).responseType(String.class).build(), (agent, request) -> agent.call(() -> {
+		registry.register(ECHO, (agent, request) -> agent.call(ECHO, () -> {
 			Server server = platform.requireService(Server.class);
 			if (!Bukkit.isPrimaryThread() || !server.getPluginManager().isPluginEnabled("AnvilSystemFixture"))
 				throw new IllegalStateException("External operation did not run with the expected platform services");

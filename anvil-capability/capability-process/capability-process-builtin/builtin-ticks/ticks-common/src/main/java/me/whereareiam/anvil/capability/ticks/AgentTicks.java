@@ -72,7 +72,8 @@ final class AgentTicks implements Ticks {
 	}
 
 	private static <Q, R> @NotNull ChannelOperation<Q, R> channel(@NotNull AgentOperation<Q, R> operation) {
-		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType());
+		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType(),
+				operation.timeout());
 	}
 
 	/**

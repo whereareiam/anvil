@@ -20,12 +20,19 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Synchronous authenticated JSON-lines connection to one platform agent.
  */
 final class JsonLineAgentConnection implements AgentConnection {
+	/**
+	 * How much longer than an operation may take the host waits, so the agent's own answer that the time is over
+	 * arrives and the connection stays usable.
+	 */
+	private static final Duration ANSWER_ALLOWANCE = Duration.ofSeconds(2);
+
 	private final String token;
 	private final BufferedReader reader;
 	private final BufferedWriter writer;
@@ -38,7 +45,6 @@ final class JsonLineAgentConnection implements AgentConnection {
 		this.token = token;
 		try {
 			socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 1000);
-			socket.setSoTimeout(5000);
 			reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
 			writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
 		} catch (IOException exception) {
@@ -64,6 +70,7 @@ final class JsonLineAgentConnection implements AgentConnection {
 		request.set("arguments", mapper.valueToTree(arguments));
 
 		try {
+			socket.setSoTimeout(Math.toIntExact(operation.timeout().plus(ANSWER_ALLOWANCE).toMillis()));
 			writer.write(mapper.writeValueAsString(request));
 			writer.newLine();
 			writer.flush();

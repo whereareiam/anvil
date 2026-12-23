@@ -74,7 +74,7 @@ implementation. Install handlers as workspace assets under `plugins/anvil-agent-
 
 Handlers access native services through `PlatformAgent.requireService(...)`. The bundled Bukkit
 agent exposes `org.bukkit.Server`; Velocity and BungeeCord agents expose their proxy APIs.
-Use `platform.call(...)` and follow the native API's threading rules.
+Use `platform.call(operation, ...)` and follow the native API's threading rules.
 
 If a request fails, check agent readiness, handler installation and service descriptors, matching
 operation contracts, and the target process's `anvil-console.log`.

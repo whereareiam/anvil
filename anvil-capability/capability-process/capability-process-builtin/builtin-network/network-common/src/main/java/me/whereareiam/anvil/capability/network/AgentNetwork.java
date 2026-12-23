@@ -22,7 +22,8 @@ final class AgentNetwork implements Network {
 	private static final ChannelOperation<Void, AgentChannelList> CHANNELS = new ChannelOperation<>(
 			NetworkOperations.CHANNELS.name(),
 			NetworkOperations.CHANNELS.requestType(),
-			NetworkOperations.CHANNELS.responseType()
+			NetworkOperations.CHANNELS.responseType(),
+			NetworkOperations.CHANNELS.timeout()
 	);
 
 	private final @NotNull RequestChannel channel;

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.agent.bukkit;
 
 import me.whereareiam.anvil.agent.api.model.AgentInfo;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.api.type.AgentRole;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
@@ -93,7 +94,7 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 	}
 
 	@Override
-	public <T> T call(@NotNull Supplier<T> supplier)
+	public <T> T call(@NotNull AgentOperation<?, ?> operation, @NotNull Supplier<T> supplier)
 			throws InterruptedException, ExecutionException, TimeoutException {
 		if (Bukkit.isPrimaryThread()) return supplier.get();
 		CompletableFuture<T> result = new CompletableFuture<>();
@@ -105,6 +106,6 @@ public final class AnvilBukkitAgent extends JavaPlugin implements PlatformAgent,
 			}
 		});
 
-		return result.get(5, TimeUnit.SECONDS);
+		return result.get(operation.timeout().toMillis(), TimeUnit.MILLISECONDS);
 	}
 }

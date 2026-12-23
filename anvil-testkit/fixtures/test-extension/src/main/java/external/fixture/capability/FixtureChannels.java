@@ -12,6 +12,7 @@ public final class FixtureChannels {
 	public static final ChannelOperation<Long, Void> HOLD = channel(FixtureOperations.HOLD);
 
 	private static <Q, R> @NotNull ChannelOperation<Q, R> channel(@NotNull AgentOperation<Q, R> operation) {
-		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType());
+		return new ChannelOperation<>(operation.name(), operation.requestType(), operation.responseType(),
+				operation.timeout());
 	}
 }

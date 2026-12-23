@@ -30,22 +30,24 @@ public abstract class WorldsAgentOperations implements AgentOperationProvider {
 		ServerWorlds worlds = open(platform, changes, events);
 
 		registry.register(WorldsOperations.WORLDS, (agent, ignored) ->
-				agent.call(() -> AgentWorldList.builder().worlds(worlds.worlds()).build()));
+				agent.call(WorldsOperations.WORLDS, () -> AgentWorldList.builder().worlds(worlds.worlds()).build()));
 		registry.register(WorldsOperations.PLACEMENTS, (agent, ignored) ->
-				agent.call(() -> AgentPlacements.builder().placements(worlds.placements()).build()));
+				agent.call(WorldsOperations.PLACEMENTS, () -> AgentPlacements.builder().placements(worlds.placements()).build()));
 		registry.register(WorldsOperations.SEND, (agent, transfer) ->
-				agent.call(() -> worlds.teleport(transfer.uniqueId(), transfer.location())));
+				agent.call(WorldsOperations.SEND, () -> worlds.teleport(transfer.uniqueId(), transfer.location())));
 		registry.register(WorldsOperations.CHANGES, (agent, request) -> changes.since(request));
 
 		registry.register(WorldsOperations.CREATE, (agent, creation) ->
-				agent.call(() -> outcome(() -> AgentWorldOutcome.builder().world(worlds.create(creation)).build())));
+				agent.call(WorldsOperations.CREATE, () -> outcome(() ->
+						AgentWorldOutcome.builder().world(worlds.create(creation)).build())));
 		registry.register(WorldsOperations.LOAD, (agent, load) ->
-				agent.call(() -> outcome(() -> AgentWorldOutcome.builder().world(worlds.load(load)).build())));
-		registry.register(WorldsOperations.UNLOAD, (agent, key) -> agent.call(() -> outcome(() -> {
+				agent.call(WorldsOperations.LOAD, () -> outcome(() ->
+						AgentWorldOutcome.builder().world(worlds.load(load)).build())));
+		registry.register(WorldsOperations.UNLOAD, (agent, key) -> agent.call(WorldsOperations.UNLOAD, () -> outcome(() -> {
 			worlds.unload(key);
 			return AgentWorldOutcome.builder().build();
 		})));
-		registry.register(WorldsOperations.DELETE, (agent, key) -> agent.call(() -> outcome(() -> {
+		registry.register(WorldsOperations.DELETE, (agent, key) -> agent.call(WorldsOperations.DELETE, () -> outcome(() -> {
 			worlds.delete(key);
 			return AgentWorldOutcome.builder().build();
 		})));

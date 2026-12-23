@@ -2,6 +2,7 @@ package me.whereareiam.anvil.agent.neoforge;
 
 import lombok.extern.slf4j.Slf4j;
 import me.whereareiam.anvil.agent.api.model.AgentInfo;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.api.model.AgentProfile;
 import me.whereareiam.anvil.agent.api.type.AgentRole;
 import me.whereareiam.anvil.agent.neoforge.api.PayloadRegistrations;
@@ -106,9 +107,9 @@ public final class AnvilNeoForgeAgent implements PlatformAgent {
 	}
 
 	@Override
-	public <T> T call(@NotNull Supplier<T> supplier)
+	public <T> T call(@NotNull AgentOperation<?, ?> operation, @NotNull Supplier<T> supplier)
 			throws InterruptedException, ExecutionException, TimeoutException {
 		if (server.isSameThread()) return supplier.get();
-		return server.submit(supplier).get(5, TimeUnit.SECONDS);
+		return server.submit(supplier).get(operation.timeout().toMillis(), TimeUnit.MILLISECONDS);
 	}
 }

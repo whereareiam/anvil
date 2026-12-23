@@ -24,7 +24,8 @@ final class OpenPaces {
 	private static final ChannelOperation<AgentTickPace, AgentTickPace> PACE = new ChannelOperation<>(
 			TicksOperations.PACE.name(),
 			TicksOperations.PACE.requestType(),
-			TicksOperations.PACE.responseType()
+			TicksOperations.PACE.responseType(),
+			TicksOperations.PACE.timeout()
 	);
 
 	private final @NotNull String process;
