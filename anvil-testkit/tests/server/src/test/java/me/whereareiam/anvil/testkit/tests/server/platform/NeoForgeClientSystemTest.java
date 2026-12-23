@@ -14,6 +14,7 @@ import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.network.Network;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
+import me.whereareiam.anvil.testkit.tests.server.fixture.LiveScenarios;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -42,7 +43,7 @@ class NeoForgeClientSystemTest {
 
 	private void verify(AnvilScenario scenario) {
 		EngineOptions options = EngineOptions.builder().eulaAccepted(true).build();
-		try (ScenarioEngine engine = AnvilLauncher.create(options); var context = engine.start(scenario)) {
+		try (ScenarioEngine engine = AnvilLauncher.create(options); var context = LiveScenarios.start(engine, scenario)) {
 			List<PayloadChannel> channels = context.processes().server("server").capability(Network.class).channels();
 			assertTrue(channels.stream().anyMatch(channel -> channel.id().equals("neoforge:frozen_registry_sync_completed")
 					&& channel.phase() == ChannelPhase.CONFIGURATION), "NeoForge's own channels: " + channels);

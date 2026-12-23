@@ -1,0 +1,92 @@
+name: Start a workbench
+description: >-
+  Start the workbench of this build on the runner and pair an engine with it. The engine runs in a network namespace
+  of its own, so it has its own loopback, as it would on another machine: on a shared one, the ports it mirrors would
+  be the ones the workbench publishes.
+
+inputs:
+  execution:
+    description: What the workbench's operator allows, docker or local.
+    required: true
+  version:
+    description: Version of the build outputs this run holds.
+    required: true
+
+outputs:
+  engine:
+    description: Path of a script that runs its arguments as the paired engine.
+    value: ${{ steps.engine.outputs.script }}
+
+runs:
+  using: composite
+  steps:
+    - name: Build the workbench
+      shell: bash
+      env:
+        ANVIL_VERSION: ${{ inputs.version }}
+      run: >-
+        ./gradlew --no-daemon :anvil-workbench:workbench-server:shadowJar -Panvil.intellij=false
+        -PanvilVersion="$ANVIL_VERSION"
+        -Dmaven.repo.local="$RUNNER_TEMP/anvil-maven"
+
+    - name: Give the engine a network of its own
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo ip netns add engine
+        sudo ip link add bench0 type veth peer name engine0 netns engine
+        sudo ip addr add 10.200.0.1/30 dev bench0
+        sudo ip link set bench0 up
+        sudo ip -n engine addr add 10.200.0.2/30 dev engine0
+        sudo ip -n engine link set engine0 up
+        sudo ip -n engine link set lo up
+        sudo ip -n engine route add default via 10.200.0.1
+        # Gradle downloads through the runner. Docker drops what it does not know, so the engine's traffic is let through.
+        sudo sysctl -qw net.ipv4.ip_forward=1
+        sudo iptables -t nat -A POSTROUTING -s 10.200.0.0/30 ! -o bench0 -j MASQUERADE
+        sudo iptables -I FORWARD -i bench0 -j ACCEPT
+        sudo iptables -I FORWARD -o bench0 -j ACCEPT
+        # The runner's own resolver listens on its loopback.
+        sudo mkdir -p /etc/netns/engine
+        sudo cp /run/systemd/resolve/resolv.conf /etc/netns/engine/resolv.conf
+
+    - name: Start the workbench and pair the engine
+      id: engine
+      shell: bash
+      env:
+        EXECUTION: ${{ inputs.execution }}
+      run: |
+        set -euo pipefail
+        case "$EXECUTION" in docker|local) ;; *) echo "execution must be docker or local" >&2; exit 1 ;; esac
+        data="$RUNNER_TEMP/workbench"
+        pairings="$RUNNER_TEMP/pairings"
+        jar="$(ls anvil-workbench/workbench-server/build/libs/anvil-workbench-*.jar | grep -vE -- '-(sources|javadoc)\.jar$')"
+        mkdir -p "$data"
+        {
+          echo 'name = "ci"'
+          echo 'bind = "10.200.0.1"'
+          echo '[policy]'
+          echo "execution = [\"$EXECUTION\"]"
+          echo '[images]'
+          echo "\"temurin:21\" = \"$(sed -n 's/^anvil\.docker\.testImage=//p' gradle.properties)\""
+          echo "\"temurin:25\" = \"$(sed -n 's/^anvil\.docker\.currentTestImage=//p' gradle.properties)\""
+        } > "$data/workbench.toml"
+
+        nohup java -jar "$jar" run --data "$data" > "$RUNNER_TEMP/workbench.log" 2>&1 &
+        for _ in $(seq 60); do
+          code="$(sed -nE 's/^ *java -jar .* add ci .*:7400 ([0-9A-F]+)$/\1/p' "$RUNNER_TEMP/workbench.log")"
+          [[ -n "$code" ]] && break
+          sleep 1
+        done
+        [[ -n "$code" ]] || { cat "$RUNNER_TEMP/workbench.log" >&2; exit 1; }
+        echo "::add-mask::$code"
+
+        script="$RUNNER_TEMP/engine"
+        cat > "$script" <<SCRIPT
+        #!/usr/bin/env bash
+        exec sudo ip netns exec engine sudo -E -u "$USER" env PATH="\$PATH" \\
+          ANVIL_WORKBENCHES="$pairings" ANVIL_WORKBENCH=ci "\$@"
+        SCRIPT
+        chmod +x "$script"
+        "$script" java -jar "$jar" add ci 10.200.0.1:7400 "$code"
+        echo "script=$script" >> "$GITHUB_OUTPUT"

@@ -12,6 +12,7 @@ import me.whereareiam.anvil.capability.dispatch.Dispatch;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import me.whereareiam.anvil.testkit.support.TestExtensionLoader;
+import me.whereareiam.anvil.testkit.tests.server.fixture.LiveScenarios;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -43,7 +44,7 @@ class NeoForgeBusyServerSystemTest {
 	private void verify(AnvilScenario release) throws Exception {
 		try (var fixture = new TestExtensionLoader(FixtureArtifacts.observationExtension(), false);
 			 ScenarioEngine engine = AnvilLauncher.create(options());
-			 var context = engine.start(withExtension(release, fixture.artifact()))) {
+			 var context = LiveScenarios.start(engine, withExtension(release, fixture.artifact()))) {
 			RunningProcess server = context.processes().server("server");
 			Dispatch dispatch = server.capability(Dispatch.class);
 			Class<? extends ProcessCapability> echoType = fixture.load("external.fixture.capability.echo.ProcessEcho")

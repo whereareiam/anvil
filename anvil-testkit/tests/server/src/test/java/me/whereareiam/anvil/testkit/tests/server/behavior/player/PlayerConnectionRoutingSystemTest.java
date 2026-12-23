@@ -7,11 +7,13 @@ import me.whereareiam.anvil.api.player.model.PlayerConnection;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
 import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.ScenarioRequirements;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
+import me.whereareiam.anvil.testkit.tests.server.fixture.LiveScenarios;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.junit.jupiter.api.Test;
 
@@ -39,11 +41,12 @@ class PlayerConnectionRoutingSystemTest {
 				.setting("enable-player-address-logging", "true")
 				.setting("forced-hosts.\"" + FORCED_HOST + "\"", "[\"game\"]")
 				.build();
-		AnvilScenario scenario = original.toBuilder().name("player-connection-routing").clearProxies().proxy(proxy).build();
+		AnvilScenario scenario = original.toBuilder().name("player-connection-routing").clearProxies().proxy(proxy)
+				.requirements(ScenarioRequirements.builder().loopback(true).build()).build();
 
 		try (var engine = AnvilLauncher.create(EngineOptions.builder().eulaAccepted(true)
 				.workDirectory(Path.of("build", "player-connection-live")).build());
-		     var context = engine.start(scenario)) {
+		     var context = LiveScenarios.start(engine, scenario)) {
 			boolean successful = false;
 			try {
 				ConsoleWatch console = context.processes().get("proxy").console().watch();

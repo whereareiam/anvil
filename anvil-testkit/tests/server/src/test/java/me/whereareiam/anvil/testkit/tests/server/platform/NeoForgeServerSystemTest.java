@@ -32,6 +32,7 @@ import me.whereareiam.anvil.player.api.text.model.SpanStyle;
 import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.api.text.model.TextColor;
 import me.whereareiam.anvil.player.api.text.model.TextSpan;
+import me.whereareiam.anvil.testkit.tests.server.fixture.LiveScenarios;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -63,7 +64,7 @@ class NeoForgeServerSystemTest {
 
 	private void verify(AnvilScenario scenario) {
 		EngineOptions options = EngineOptions.builder().eulaAccepted(true).build();
-		try (ScenarioEngine engine = AnvilLauncher.create(options); var context = engine.start(scenario)) {
+		try (ScenarioEngine engine = AnvilLauncher.create(options); var context = LiveScenarios.start(engine, scenario)) {
 			SimulatedPlayer alice = context.players().create("Alice");
 			Session session = alice.capability(Session.class);
 			Messages messages = alice.capability(Messages.class);

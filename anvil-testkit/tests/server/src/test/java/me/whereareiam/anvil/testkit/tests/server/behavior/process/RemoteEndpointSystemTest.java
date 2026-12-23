@@ -5,11 +5,13 @@ import me.whereareiam.anvil.api.player.SimulatedPlayer;
 import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
+import me.whereareiam.anvil.api.scenario.model.ScenarioRequirements;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.launcher.AnvilLauncher;
+import me.whereareiam.anvil.testkit.tests.server.fixture.LiveScenarios;
 import me.whereareiam.anvil.testkit.tests.server.scenario.CompatibilityScenarioFactory;
 import org.junit.jupiter.api.Test;
 
@@ -40,17 +42,19 @@ class RemoteEndpointSystemTest {
 				.setting("advanced.login-ratelimit", "0")
 				.setting("forced-hosts.\"" + announced + "\"", "[\"game\"]")
 				.build();
-		AnvilScenario network = original.toBuilder().name("remote-network").clearProxies().proxy(proxy).build();
+		AnvilScenario network = original.toBuilder().name("remote-network").clearProxies().proxy(proxy)
+				.requirements(ScenarioRequirements.builder().loopback(true).build()).build();
 
 		try (var engine = AnvilLauncher.create(EngineOptions.builder().eulaAccepted(true)
 				.workDirectory(Path.of("build", "remote-endpoint-live")).build());
-		     var running = engine.start(network)) {
+		     var running = LiveScenarios.start(engine, network)) {
 			boolean successful = false;
 			try {
 				InetSocketAddress listener = running.processes().get("proxy").address();
 				AnvilScenario visit = AnvilScenario.builder()
 						.name("remote-visit")
 						.entrypoint("network")
+						.requirements(ScenarioRequirements.builder().loopback(true).build())
 						.remote(RemoteEndpoint.builder()
 								.name("network")
 								.address(listener.getAddress().getHostAddress() + ":" + listener.getPort())
@@ -58,7 +62,7 @@ class RemoteEndpointSystemTest {
 								.build())
 						.build();
 
-				try (var visiting = engine.start(visit)) {
+				try (var visiting = LiveScenarios.start(engine, visit)) {
 					assertTrue(visiting.processes().all().isEmpty());
 					PlayerWatch game = running.processes().server("game").capability(Players.class).watch();
 					Players gateway = running.processes().proxy("proxy").capability(Players.class);

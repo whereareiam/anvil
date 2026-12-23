@@ -38,7 +38,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.net.InetSocketAddress;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -48,7 +47,6 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,16 +60,17 @@ class ExternalProviderDiscoveryIntegrationTest {
 
 	@Test
 	void installsSeveralLibrariesWithoutCreatingThem() throws Exception {
-		try (var ignored = new TestExtensionLoader(FixtureArtifacts.extension(), true);
-		     var ignored1 = AnvilLauncher.create(options())) {
-			assertEquals(List.of("mcprotocol", "fixture"), List.copyOf(ProtocolLibraryRegistry.discover().ids()));
+		try (var fixture = new TestExtensionLoader(FixtureArtifacts.extension(), true)) {
+			try (var ignored = AnvilLauncher.create(options())) {
+				assertEquals(List.of("mcprotocol", "fixture"), List.copyOf(ProtocolLibraryRegistry.discover().ids()));
+			}
+			assertEquals(List.of(), libraryLifecycle(fixture));
 		}
-		assertFalse(Files.exists(temporary.resolve("cache/fixture.lifecycle")));
 	}
 
 	@Test
 	void explicitPlayerScenarioAndEngineChoicesSelectALibraryWhileAnUndeclaredTieIsRefused() throws Exception {
-		try (var ignored = new TestExtensionLoader(FixtureArtifacts.extension(), true)) {
+		try (var fixture = new TestExtensionLoader(FixtureArtifacts.extension(), true)) {
 			List<String> composed = new ArrayList<>();
 			try (var players = new DefaultPlayerService(
 					ProtocolLibraryRegistry.discover(),
@@ -104,20 +103,20 @@ class ExternalProviderDiscoveryIntegrationTest {
 
 			assertEquals(List.of("Declared:fixture", "ScenarioChoice:fixture", "EngineChoice:fixture"), composed);
 			assertEquals(List.of("created", "created", "closed", "closed", "created", "closed"),
-					Files.readAllLines(temporary.resolve("cache/fixture.lifecycle")));
+					libraryLifecycle(fixture));
 		}
 	}
 
 	@Test
 	void reportsMissingCapabilitiesBeforeCreatingTheLibrary() throws Exception {
-		try (var ignored = new TestExtensionLoader(FixtureArtifacts.brokenExtension(), false);
+		try (var fixture = new TestExtensionLoader(FixtureArtifacts.brokenExtension(), false);
 		     var engine = AnvilLauncher.create(options().toBuilder().eulaAccepted(true).build())) {
 			var failure = assertThrows(
 					CapabilityException.class,
 					() -> engine.start(scenario().toBuilder().name("missing-capability").build())
 			);
 			assertTrue(failure.getMessage().contains("missing capabilities"));
-			assertFalse(Files.exists(temporary.resolve("cache/fixture-broken.lifecycle")));
+			assertEquals(List.of(), libraryLifecycle(fixture));
 		}
 	}
 
@@ -316,5 +315,12 @@ class ExternalProviderDiscoveryIntegrationTest {
 		public @NotNull ProcessConsole console() {
 			throw new UnsupportedOperationException();
 		}
+	}
+
+	/**
+	 * What happened to the fixture's protocol libraries, on whichever machine the scenarios ran.
+	 */
+	private static List<?> libraryLifecycle(TestExtensionLoader fixture) throws ReflectiveOperationException {
+		return (List<?>) fixture.load("external.fixture.protocol.FixtureLibraryProvider").getMethod("lifecycle").invoke(null);
 	}
 }
