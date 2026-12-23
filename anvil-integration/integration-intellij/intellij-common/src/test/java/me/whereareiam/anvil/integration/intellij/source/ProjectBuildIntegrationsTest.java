@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.integration.intellij.source;
 
-import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
@@ -9,6 +8,7 @@ import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.intellij.util.ui.UIUtil;
+import me.whereareiam.anvil.integration.intellij.SafeMode;
 import me.whereareiam.anvil.integration.intellij.source.model.ScenarioPreparation;
 import me.whereareiam.anvil.integration.intellij.source.model.ScenarioSource;
 import me.whereareiam.anvil.integration.intellij.source.model.SourceListing;
@@ -38,13 +38,10 @@ public class ProjectBuildIntegrationsTest extends BasePlatformTestCase {
 				List.of(provider(List.of(source))),
 				getTestRootDisposable());
 		var service = getProject().getService(BuildIntegrations.class);
-		TrustedProjects.setProjectTrusted(getProject(), false);
-		try {
+		try (SafeMode ignored = SafeMode.enter(getProject())) {
 			assertEquals(source, service.resolve("one"));
 			assertTrue(service.sync().isCompletedExceptionally());
 			assertThrows(IOException.class, () -> service.prepare(source));
-		} finally {
-			TrustedProjects.setProjectTrusted(getProject(), true);
 		}
 	}
 

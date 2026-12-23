@@ -1,6 +1,5 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.source;
 
-import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
@@ -9,6 +8,7 @@ import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import me.whereareiam.anvil.integration.intellij.ControlledToolingProcess;
+import me.whereareiam.anvil.integration.intellij.SafeMode;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.scenario.catalog.ScenarioCatalog;
@@ -204,16 +204,13 @@ public class SourceDiscoveryTest extends ScenarioPlatformTestCase {
 	public void testSafeModeDefersPostSyncRefreshUntilProjectIsTrusted() throws Exception {
 		discovery();
 		awaitLoaded(1);
-		TrustedProjects.setProjectTrusted(getProject(), false);
-		try {
+		try (SafeMode safeMode = SafeMode.enter(getProject())) {
 			provider.imported(2, 1);
 			applyLatestImport();
 			assertEquals(1, exports.size());
-			TrustedProjects.setProjectTrusted(getProject(), true);
+			safeMode.trust();
 			awaitLoaded(2);
 			assertEquals(2, getProject().getService(ScenarioCatalog.class).snapshot().getSource().getImportRevision());
-		} finally {
-			TrustedProjects.setProjectTrusted(getProject(), true);
 		}
 	}
 
