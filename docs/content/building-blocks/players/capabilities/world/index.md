@@ -213,8 +213,9 @@ cursor past the change it returns; `unread()` lists the changes after the cursor
 the area is refused.
 
 A `Block` has its `position`, the global ID of its `state` in the player's protocol and, through
-`identity()`, its name and properties, which Anvil reads from the block data it ships for every supported
-protocol. A state that is not vanilla's, such as a modded server's block, has no name: `name()` and the
+`identity()`, its name and properties, which Anvil reads from the block data it ships for the
+protocols of Minecraft up to 26.1.2. A state of Minecraft 26.2 or 26.3, whose block data is not published
+yet, or one that is not vanilla's, such as a modded server's block, has no name: `name()` and the
 queries by name, property or air then throw `UnknownBlockNameException`, while `BlockQuery.state(id)` and
 `BlockQuery.any()` still work. `loaded(chunk)` and `loadedChunks()` tell which chunk columns the client
 has, by `ChunkPosition`, and `ChunkPosition.containing(block)` names the column of a block.
