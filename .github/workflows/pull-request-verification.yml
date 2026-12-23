@@ -105,6 +105,7 @@ jobs:
       contents: read
       checks: write
       pull-requests: read
+      packages: read
     uses: ./.github/workflows/reusable-live.yml
     with:
       commit: ${{ needs.verify.outputs.commit }}
