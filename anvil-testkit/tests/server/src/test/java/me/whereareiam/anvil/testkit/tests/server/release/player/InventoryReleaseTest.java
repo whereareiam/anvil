@@ -15,7 +15,6 @@ import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.anvil.player.api.text.model.TextColor;
 import me.whereareiam.anvil.testkit.tests.server.fixture.FixtureServer;
 import me.whereareiam.anvil.testkit.tests.server.release.Release;
-import me.whereareiam.anvil.testkit.tests.server.release.TestedRelease;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -23,7 +22,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Sees containers the server opens, finds their items by what the player sees of them and clicks them.
@@ -62,7 +60,7 @@ class InventoryReleaseTest {
 		assertEquals(ItemNameSource.CUSTOM, item.display().nameSource());
 		assertEquals(List.of("Costs 64 coins", "Click to buy"), item.display().lore().stream().map(Text::plain).toList());
 		assertEquals(11, item.slot());
-		assertItemType("minecraft:emerald", item);
+		assertEquals(Key.minecraft("emerald"), item.type().identifier());
 		assertEquals(25, shop.items()
 				.matching("in the shop's own slots", own -> own.slot() < 27)
 				.matching("without a name", unnamed -> unnamed.display().name() == null)
@@ -76,18 +74,5 @@ class InventoryReleaseTest {
 		messages.received("anvil:shop:bought", TIMEOUT);
 		assertFalse(shop.open());
 		assertFalse(confirm.open());
-	}
-
-	/**
-	 * Checks an item's type where Anvil ships item data for the release's protocol; minecraft-data has none for
-	 * Minecraft 26.2 and 26.3 yet, whose items therefore carry no type.
-	 */
-	private static void assertItemType(String identifier, InventoryItem item) {
-		if (TestedRelease.isAtLeast("26.2")) {
-			assertNull(item.type().identifier());
-			return;
-		}
-
-		assertEquals(identifier, item.type().identifier());
 	}
 }
