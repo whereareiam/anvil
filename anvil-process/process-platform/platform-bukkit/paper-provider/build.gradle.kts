@@ -20,4 +20,5 @@ dependencies {
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)
 	testImplementation(testFixtures(projects.anvilProcess.processApi))
+	testImplementation(testFixtures(projects.anvilProcess.processPlatform.platformCommon))
 }

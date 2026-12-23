@@ -59,8 +59,8 @@ local or prepared Java installation; it does not merely toggle distribution down
   platform downloads, and it is not required merely to reuse a cache.
 
 Raising a pin needs no refresh. A pinned build is looked up on its own, so a build that came out after
-your cache was filled takes one download of its metadata and one of its executable. A build the platform
-does not publish fails the preparation with its version and number.
+your cache was filled is downloaded on its first use. A build the platform does not publish fails the
+preparation, and the message names the build.
 
 Offline and refresh cannot both be enabled; Anvil rejects that combination when creating the artifact
 store. Offline acquisition is not a firewall for plugins or game sessions. Gradle dependency resolution

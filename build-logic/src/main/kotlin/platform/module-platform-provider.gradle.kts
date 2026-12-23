@@ -7,7 +7,7 @@ plugins {
 }
 
 // The platform group only organizes: its providers stay in the process family, whose process-api they implement and
-// whose platform-common writes what every server platform reads.
+// whose platform-common holds what several of them share.
 extensions.configure<ArchitectureExtension> {
 	family = ":anvil-process"
 }

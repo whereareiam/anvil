@@ -8,10 +8,10 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
+import me.whereareiam.anvil.platform.ServerSettings;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
-import me.whereareiam.anvil.platform.server.ServerSettings;
 
 import java.io.IOException;
 

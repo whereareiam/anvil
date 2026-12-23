@@ -12,6 +12,7 @@ toolkitPublish {
 dependencies {
 	api(projects.anvilProcess.processApi)
 
+	implementation(projects.anvilProcess.processPlatform.platformCommon)
 	implementation(libs.jackson.databind)
 	implementation(libs.jackson.toml)
 
@@ -19,4 +20,5 @@ dependencies {
 
 	testImplementation(projects.anvilEnvironment.provisioning.provisioningWorkspace)
 	testImplementation(testFixtures(projects.anvilProcess.processApi))
+	testImplementation(testFixtures(projects.anvilProcess.processPlatform.platformCommon))
 }
