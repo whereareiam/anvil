@@ -56,7 +56,8 @@ local or prepared Java installation; it does not merely toggle distribution down
 - `anvil.offline=true` makes Anvil's acquisition services use retained artifacts and metadata.
 - `anvil.refresh=true` asks resolution to refresh moving metadata or selections, such as the build that
   `Distribution.latest(version)` found, which is kept otherwise. It does not replace an explicit build
-  number or checksum in your declaration.
+  number or checksum in your declaration. Anvil also looks for newer packages of the Java versions it
+  installed; with `anvil.java.download=false` it keeps using those installations.
 - `anvil.java.download=false` disables provisioning missing Java installations. It does not disable
   platform downloads, and it is not required merely to reuse a cache.
 
