@@ -4,8 +4,8 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.environment.cache.api.Cache;
 import me.whereareiam.anvil.environment.cache.api.CacheEntry;
 import me.whereareiam.anvil.environment.cache.api.exception.CacheException;
-import me.whereareiam.anvil.environment.provisioning.java.api.installatiion.JavaInstallationAccess;
-import me.whereareiam.anvil.environment.provisioning.java.api.installatiion.JavaInstallationStorage;
+import me.whereareiam.anvil.environment.provisioning.java.api.installation.JavaInstallationAccess;
+import me.whereareiam.anvil.environment.provisioning.java.api.installation.JavaInstallationStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
