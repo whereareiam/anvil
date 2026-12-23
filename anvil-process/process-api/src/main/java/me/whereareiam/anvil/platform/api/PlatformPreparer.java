@@ -14,13 +14,15 @@ import java.nio.file.Path;
  */
 public interface PlatformPreparer {
 	/**
-	 * Resolves the pinned executable into a prepared workspace. A local JAR is checked and handed to the workbench
-	 * here, for every platform alike, before the provider is asked what to launch.
+	 * Resolves the pinned executable into a prepared workspace. The distribution's JAR, downloaded or local, reaches the
+	 * workbench and is checked against its SHA-256 here, for every platform alike, before the provider is asked what
+	 * to launch.
 	 *
 	 * @param process validated process plan
 	 * @param request workspace and execution-selected endpoints
 	 * @return executable JAR on the workbench
-	 * @throws PlatformException when the local JAR does not exist or the provider cannot supply the distribution
+	 * @throws PlatformException when the local JAR does not exist, the JAR or its publisher contradicts the declared
+	 *         SHA-256, or the provider cannot locate the build
 	 * @throws IOException when acquisition or installation fails
 	 */
 	@NotNull Path resolve(@NotNull ProcessPlan process, @NotNull PlatformRequest request) throws IOException;

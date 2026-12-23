@@ -56,7 +56,7 @@ import me.whereareiam.anvil.launcher.adapter.provisioning.ProvisionedPlatformJav
 import me.whereareiam.anvil.launcher.assembly.process.ProcessLauncher;
 import me.whereareiam.anvil.launcher.assembly.process.RetainedProcessSet;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -306,8 +306,8 @@ class DefaultScenarioFactoryIntegrationTest {
 	void preservesProcessFailuresWithProcessNameAndCleansFailedLaunch() {
 		var provider = new TestPlatform() {
 			@Override
-			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-				return ResolvedDistribution.builder().jar(temporary.resolve("missing.jar")).description("missing").build();
+			public @NotNull Path executable(@NotNull MinecraftProcess process, @NotNull Path jar, @NotNull PlatformContext context) {
+				return temporary.resolve("missing.jar");
 			}
 		};
 		ProcessException failure = assertThrows(ProcessException.class,
@@ -327,9 +327,9 @@ class DefaultScenarioFactoryIntegrationTest {
 			}
 
 			@Override
-			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+			public @NotNull Path executable(@NotNull MinecraftProcess process, @NotNull Path jar, @NotNull PlatformContext context) {
 				resolves.incrementAndGet();
-				return super.resolve(process, context);
+				return jar;
 			}
 
 			@Override
@@ -340,7 +340,7 @@ class DefaultScenarioFactoryIntegrationTest {
 		var scenario = scenario(null).toBuilder()
 				.entrypoint("proxy")
 				.proxy(MinecraftProxy.builder().name("proxy").platform("test")
-						.distribution(Distribution.remote("1", "1")).server("server").defaultServer("server").build())
+						.distribution(Distribution.local(executable)).server("server").defaultServer("server").build())
 				.build();
 		try (var run = start(true, provider, scenario, this::library)) {
 			var processes = run.processes();
@@ -419,7 +419,7 @@ class DefaultScenarioFactoryIntegrationTest {
 		};
 		var scenario = scenario(null).toBuilder().entrypoint("proxy")
 				.proxy(MinecraftProxy.builder().name("proxy").platform("test")
-						.distribution(Distribution.remote("1", "1")).server("server").defaultServer("server").build())
+						.distribution(Distribution.local(executable)).server("server").defaultServer("server").build())
 				.build();
 		try (var run = start(true, provider, scenario, this::library, (port, token, timeout) -> {
 			int generation = connections.incrementAndGet();
@@ -474,7 +474,7 @@ class DefaultScenarioFactoryIntegrationTest {
 			}
 		};
 		var scenario = scenario(null).toBuilder().server(MinecraftServer.builder().name("second").platform("test")
-				.distribution(Distribution.remote("1.21.11", "1")).build()).build();
+				.distribution(Distribution.local(executable)).minecraftVersion("1.21.11").build()).build();
 		scenario = withWorkspace(scenario);
 		var run = start(true, provider, scenario, this::library, (port, token, timeout) -> {
 			int generation = connections.incrementAndGet();
@@ -522,10 +522,11 @@ class DefaultScenarioFactoryIntegrationTest {
 			}
 		};
 		var scenario = scenario(null).toBuilder()
-				.server(MinecraftServer.builder().name("second").platform("test").distribution(Distribution.remote("1.21.11", "1")).build())
-				.proxy(MinecraftProxy.builder().name("proxy").platform("test").distribution(Distribution.remote("1", "1"))
+				.server(MinecraftServer.builder().name("second").platform("test")
+						.distribution(Distribution.local(executable)).minecraftVersion("1.21.11").build())
+				.proxy(MinecraftProxy.builder().name("proxy").platform("test").distribution(Distribution.local(executable))
 						.server("server").defaultServer("server").build())
-				.proxy(MinecraftProxy.builder().name("other").platform("test").distribution(Distribution.remote("1", "1"))
+				.proxy(MinecraftProxy.builder().name("other").platform("test").distribution(Distribution.local(executable))
 						.server("second").defaultServer("second").build())
 				.build();
 		String previous;
@@ -716,8 +717,8 @@ class DefaultScenarioFactoryIntegrationTest {
 				.entrypoint("proxy")
 				.processTimeouts(ProcessTimeouts.builder().startup(Duration.ofSeconds(5)).build())
 				.server(MinecraftServer.builder().name("server").platform("test").lifetime(lifetime)
-						.distribution(Distribution.remote("1.21.11", "test")).build())
-				.proxy(MinecraftProxy.builder().name("proxy").platform("test").distribution(Distribution.remote("1", "1"))
+						.distribution(Distribution.local(executable)).minecraftVersion("1.21.11").build())
+				.proxy(MinecraftProxy.builder().name("proxy").platform("test").distribution(Distribution.local(executable))
 						.server("server").defaultServer("server").build())
 				.build();
 	}
@@ -924,7 +925,8 @@ class DefaultScenarioFactoryIntegrationTest {
 				.server(MinecraftServer.builder()
 						.name("server")
 						.platform("test")
-						.distribution(Distribution.remote("1.21.11", "test"))
+						.distribution(Distribution.local(executable))
+						.minecraftVersion("1.21.11")
 						.build())
 				.setupHook(hook)
 				.build();
@@ -1047,8 +1049,8 @@ class DefaultScenarioFactoryIntegrationTest {
 		}
 
 		@Override
-		public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-			return ResolvedDistribution.builder().jar(executable).description("local fixture").build();
+		public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+			throw new AssertionError("The fixture of '" + process.name() + "' is a local JAR");
 		}
 
 		@Override

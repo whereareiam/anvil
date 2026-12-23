@@ -11,7 +11,10 @@ The unit supplies the provider and its matching Velocity agent.
 
 Use `Distribution.remote("4.3.1", "45")` with `Platforms.VELOCITY` on a `MinecraftProxy`.
 The version names the Velocity release, while each backend independently declares its Minecraft version.
-The provider resolves the selected build through PaperMC Fill. Java follows the Velocity release, and
+Anvil finds the selected build through PaperMC Fill and checks the JAR against the SHA-256 that PaperMC
+publishes for it. You can also
+[pin the content yourself](../../../provisioning/platform/index.md#pin-the-content-of-the-jar).
+Java follows the Velocity release, and
 a qualifier such as `-SNAPSHOT` is ignored. Velocity 4 releases run Java 25. The Velocity agent needs Java 21, so
 releases that start on Java 17 also run Java 21; see
 [Java per platform version](../../../provisioning/java/index.md#java-per-platform-version). A local or

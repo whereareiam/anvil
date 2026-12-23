@@ -44,7 +44,10 @@ separate when building a proxy environment.
 An immutable build identifier selects an upstream build. A SHA-256 pin identifies the expected
 artifact bytes. Spigot's bundled GetBukkit provider uses `Distribution.pinned(version, sha256)` because
 its release URL is version-based. The [Spigot guide](../../../building-blocks/environments/platforms/servers/spigot/index.md)
-provides recorded hashes and explains what happens if the supplier's bytes change.
+provides recorded hashes and explains what happens if the supplier's bytes change. Every other way to
+select an executable can carry
+[a SHA-256 pin as well](../../../building-blocks/environments/provisioning/platform/index.md#pin-the-content-of-the-jar),
+and Anvil then refuses a JAR with other content.
 
 Use `Distribution.local(path)` when your application supplies an existing executable file. Use
 `Distribution.artifact("server-under-test")` when Gradle or the embedding application registers that

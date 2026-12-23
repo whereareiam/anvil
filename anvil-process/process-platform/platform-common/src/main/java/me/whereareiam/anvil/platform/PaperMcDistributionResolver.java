@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.type.BuildSelector;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.jetbrains.annotations.NotNull;
@@ -17,9 +17,9 @@ import java.net.URI;
 import java.nio.file.Path;
 
 /**
- * Resolves the builds of a project that PaperMC publishes, such as Paper or Velocity, from Fill, PaperMC's download
- * service, and verifies each against the checksum Fill names for it. The platform provider of the project keeps one
- * resolver, which also checks a declaration before anything starts.
+ * Finds the builds of a project that PaperMC publishes, such as Paper or Velocity, in Fill, PaperMC's download service,
+ * with the checksum Fill names for each. The platform provider of the project keeps one resolver, which also checks a
+ * declaration before anything starts.
  *
  * <pre>{@code
  * private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("paper", "Paper");
@@ -28,8 +28,8 @@ import java.nio.file.Path;
  *     distributions.validate(process.distribution());
  * }
  *
- * public ResolvedDistribution resolve(MinecraftProcess process, PlatformContext context) throws IOException {
- *     return distributions.resolve(process.distribution(), context);
+ * public RemoteDistribution locate(MinecraftProcess process, PlatformContext context) throws IOException {
+ *     return distributions.locate(process.distribution(), context);
  * }
  * }</pre>
  */
@@ -62,17 +62,17 @@ public final class PaperMcDistributionResolver {
 	}
 
 	/**
-	 * Resolves a remote distribution of the project. A pinned build is found whatever Anvil's cache holds of earlier
+	 * Locates a remote distribution of the project. A pinned build is found whatever Anvil's cache holds of earlier
 	 * builds; the build the latest-build selector finds is kept until a run refreshes it.
 	 *
 	 * @param distribution declared remote distribution
 	 * @param context prepared context of the process that runs it
-	 * @return the executable JAR and its description
+	 * @return where the build's JAR is, with the checksum Fill names for it
 	 * @throws PlatformException when the declaration names no version, no build or a pin that is no build number, or
 	 *         Fill does not have the build or cannot be asked for it
 	 * @throws IOException if Fill's answer is not JSON
 	 */
-	public @NotNull ResolvedDistribution resolve(@NotNull Distribution distribution, @NotNull PlatformContext context) throws IOException {
+	public @NotNull RemoteDistribution locate(@NotNull Distribution distribution, @NotNull PlatformContext context) throws IOException {
 		String version = required(distribution.version(), name + " version");
 		String selected = selected(distribution.build());
 
@@ -83,12 +83,12 @@ public final class PaperMcDistributionResolver {
 		if (!Path.of(file).getFileName().toString().equals(file))
 			throw new PlatformException("Invalid " + name + " artifact filename: " + file);
 
-		String checksum = required(download.path("checksums").path("sha256").asText(), "artifact SHA-256");
-		URI url = URI.create(required(download.path("url").asText(), "artifact URL"));
-		Path destination = context.cacheDirectory().resolve("distributions").resolve(project).resolve(version).resolve(id).resolve(file);
-		Path jar = context.artifactSource().obtain(url, destination, checksum);
-
-		return ResolvedDistribution.builder().jar(jar).description(name + " " + version + " build " + id).build();
+		return RemoteDistribution.builder()
+				.uri(URI.create(required(download.path("url").asText(), "artifact URL")))
+				.destination(context.cacheDirectory().resolve("distributions").resolve(project).resolve(version).resolve(id).resolve(file))
+				.sha256(required(download.path("checksums").path("sha256").asText(), "artifact SHA-256"))
+				.description(name + " " + version + " build " + id)
+				.build();
 	}
 
 	/**

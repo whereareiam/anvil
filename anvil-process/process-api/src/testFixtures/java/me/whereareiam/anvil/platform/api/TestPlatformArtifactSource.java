@@ -26,10 +26,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * <pre>{@code
  * TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
- *         .document(URI.create(installer + ".sha256"), checksum)
- *         .artifact(URI.create(installer), "installer");
- * provider.resolve(server, context(artifacts));
- * assertEquals(List.of(new TestPlatformArtifactSource.Read(URI.create(installer + ".sha256")), ...), artifacts.requests());
+ *         .document(URI.create(installer + ".sha256"), checksum);
+ * provider.locate(server, context(artifacts));
+ * assertEquals(List.of(new TestPlatformArtifactSource.Read(URI.create(installer + ".sha256"))), artifacts.requests());
  * }</pre>
  */
 public final class TestPlatformArtifactSource implements PlatformArtifactSource {

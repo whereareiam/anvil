@@ -7,19 +7,23 @@ import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +54,28 @@ class ProcessDeclarationValidatorTest {
 		};
 		assertDoesNotThrow(() -> validator.validate(scenario, Map.of("server", supplier)));
 		assertTrue(validated.get());
+	}
+
+	@ParameterizedTest
+	@MethodSource("selections")
+	void refusesAMalformedChecksumOfAnySelectionBeforeAskingThePlatform(Distribution selection) {
+		PlatformProvider provider = new StubProvider("server", MinecraftServer.class) {
+			@Override
+			public void validateDistribution(@NotNull MinecraftProcess process) {
+				throw new AssertionError("The checksum of '" + process.name() + "' is malformed for every platform");
+			}
+		};
+		AnvilScenario scenario = direct(selection.toBuilder().sha256("abc").build());
+
+		ScenarioValidationException refused = assertThrows(ScenarioValidationException.class,
+				() -> validator.validate(scenario, Map.of("server", provider)));
+
+		assertEquals("Invalid distribution for process 'server': a SHA-256 has 64 hexadecimal digits: abc", refused.getMessage());
+	}
+
+	private static Stream<Distribution> selections() {
+		return Stream.of(Distribution.remote("1.21.11", "1"), Distribution.builder().version("1.21.11").build(),
+				Distribution.local(Path.of("server.jar")), Distribution.artifact("custom-server"));
 	}
 
 	@Test
@@ -138,7 +164,7 @@ class ProcessDeclarationValidatorTest {
 		}
 
 		@Override
-		public @NotNull ResolvedDistribution resolve(@NonNull MinecraftProcess process, @NonNull PlatformContext context) {
+		public @NotNull RemoteDistribution locate(@NonNull MinecraftProcess process, @NonNull PlatformContext context) {
 			throw new UnsupportedOperationException();
 		}
 

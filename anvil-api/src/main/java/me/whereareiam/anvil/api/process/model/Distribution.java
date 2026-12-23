@@ -11,12 +11,14 @@ import java.nio.file.Path;
 /**
  * Selects the executable distribution for a Minecraft server or proxy.
  * A distribution is resolved from its version and build or content checksum, supplied as a local
- * JAR, or obtained from a named build-tool artifact mapping.
+ * JAR, or obtained from a named build-tool artifact mapping. Any of them can also name the SHA-256
+ * its JAR must have.
  *
  * <pre>{@code
  * Distribution.remote("1.21.11", "132");   // Paper build 132
  * Distribution.latest("1.21.11");          // the newest Paper build, manual scenarios only
  * Distribution.local(Path.of("server.jar"));
+ * Distribution.remote("1.21.11", "132").toBuilder().sha256(expected).build();
  * }</pre>
  */
 @Value
@@ -26,6 +28,11 @@ public class Distribution {
 	@Nullable BuildSelector build;
 	@Nullable Path localJar;
 	@Nullable String artifactReference;
+
+	/**
+	 * The SHA-256 the JAR must have, as 64 hexadecimal digits, or {@code null} when none is declared. Planning refuses
+	 * any other text, and preparation a JAR with other content, on every platform and for local JARs as well.
+	 */
 	@Nullable String sha256;
 
 	/**
@@ -54,7 +61,8 @@ public class Distribution {
 
 	/**
 	 * Selects a remote artifact pinned by its content instead of a supplier build identifier.
-	 * The selected platform provider must support checksum-based distribution selection.
+	 * The selected platform provider must support checksum-based distribution selection, as Spigot's does. To pin the
+	 * content of a build as well, add {@link #sha256()} to its selection.
 	 *
 	 * @param version exact platform or Minecraft version
 	 * @param sha256 expected SHA-256 of the executable artifact

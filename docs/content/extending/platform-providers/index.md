@@ -3,8 +3,8 @@ title: Overview
 description: Add provisioning and configuration for a server or proxy distribution.
 ---
 
-A platform provider turns a scenario's server or proxy declaration into a verified executable,
-platform configuration, and launch requirements. Both roles use the same `PlatformProvider` SPI.
+A platform provider tells Anvil where the JAR of a declared server or proxy build is, writes the
+platform's configuration, and names its launch requirements. Both roles use the same `PlatformProvider` SPI.
 Execution providers remain responsible for starting the process and supplying network endpoints.
 
 Create a library depending on `me.whereareiam.anvil:platform-api` at the consumer's Anvil version.
@@ -18,7 +18,7 @@ Implement `me.whereareiam.anvil.platform.api.PlatformProvider` and register its 
 | `id()` | Stable value used by the scenario's `platform` field |
 | `configurationType()` | Supported declaration type, such as `MinecraftServer` or `MinecraftProxy` |
 | `validateDistribution(process)` | Selector validation without downloads or process execution |
-| `resolve(process, context)` | Verified executable JAR of a remote build and a useful description |
+| `locate(process, context)` | Where a remote build's JAR is, its place in the cache, and the SHA-256 its publisher names |
 | `configure(process, context)` | Platform configuration using the allocated runtime values |
 | `readinessPattern()` | Log expression that marks the process ready for players |
 | `versionData()` | Location of the provider's `<platform>-versions.toml` resource |
@@ -27,8 +27,12 @@ A provider for a Minecraft server writes `server.properties` and `eula.txt` with
 `me.whereareiam.anvil:platform-common`, as Anvil's own providers do, and adds only the files its platform reads.
 
 Override `jvmArguments`, `programArguments`, `stopCommand`, and `defaultCaches` where the defaults do not fit your
-platform. Add `forwardingModes` and `platformAgent` when your platform supports those features. A provider runs
-[local JARs](./distributions/index.md#run-a-local-jar) without any code of its own.
+platform. Add `forwardingModes` and `platformAgent` when your platform supports those features, and `executable` when
+its JAR is [an installer](./distributions/index.md#install-the-server-with-an-installer) instead of the server itself.
+
+Anvil downloads the JAR that `locate` names and checks its content, and it runs
+[local JARs](./distributions/index.md#run-a-local-jar). A provider needs no code for either, nor for the SHA-256 that a
+declaration can name for its JAR.
 
 ## Declare Java and version data
 

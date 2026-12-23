@@ -2,17 +2,18 @@ package me.whereareiam.anvil.platform.neoforge;
 
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
-import me.whereareiam.anvil.api.process.type.BuildSelector;
 import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.distribution.model.PlatformInstallerCommand;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,8 +42,7 @@ class NeoForgePlatformProviderTest {
 
 	private final NeoForgePlatformProvider provider = new NeoForgePlatformProvider();
 	private final TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
-			.document(URI.create(INSTALLER + ".sha256"), CHECKSUM + "\n")
-			.artifact(INSTALLER, "installer");
+			.document(URI.create(INSTALLER + ".sha256"), CHECKSUM + "\n");
 
 	@ParameterizedTest(name = "NeoForge {1} is a release for Minecraft {0}")
 	@CsvSource({"1.21.1, 21.1.256", "1.21, 21.0.167", "1.21.11, 21.11.45", "26.1.2, 26.1.2.114", "26.1, 26.1.0.5-beta"})
@@ -57,40 +57,49 @@ class NeoForgePlatformProviderTest {
 		assertTrue(refusal(Distribution.latest("1.21.1")).startsWith("NeoForge requires an exact NeoForge release"));
 		assertTrue(refusal(Distribution.pinned("1.21.1", CHECKSUM)).startsWith("NeoForge requires an exact NeoForge release"));
 		assertEquals("NeoForge requires an exact numeric Minecraft version", refusal(Distribution.remote("latest", "21.1.256")));
-		assertEquals("NeoForge installer pin must be a 64-digit SHA-256",
-				refusal(Distribution.builder().version("1.21.1").build(BuildSelector.build("21.1.256")).sha256("abc").build()));
 	}
 
 	@Test
-	void resolvesTheInstalledServerOfAReleaseWithoutRunningItsInstallerAgain() throws IOException {
-		Path installation = installed("21.1.256");
+	void locatesTheInstallerOfAReleaseWithTheChecksumItsRepositoryNames() throws IOException {
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
 
-		var resolved = provider.resolve(server, context(server, ForwardingMode.NONE));
-
-		assertEquals(installation.resolve("server/server.jar"), resolved.jar());
-		assertEquals("NeoForge 21.1.256 for Minecraft 1.21.1", resolved.description());
-		assertEquals(List.of(
-				new TestPlatformArtifactSource.Read(URI.create(INSTALLER + ".sha256")),
-				new TestPlatformArtifactSource.Obtain(INSTALLER, installation.resolve("neoforge-21.1.256-installer.jar"), CHECKSUM),
-				new TestPlatformArtifactSource.Install(installation.resolve("server"), artifacts.installerCommands().getFirst())
-		), artifacts.requests());
+		assertEquals(installer(CHECKSUM), provider.locate(server, context(server, ForwardingMode.NONE)));
+		assertEquals(List.of(new TestPlatformArtifactSource.Read(URI.create(INSTALLER + ".sha256"))), artifacts.requests());
 	}
 
 	@Test
-	void describesItsInstallerToTheArtifactSource() throws IOException {
+	void asksTheRepositoryForNothingWhenTheDeclarationNamesTheChecksum() throws IOException {
+		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256").toBuilder().sha256(CHECKSUM).build());
+
+		assertEquals(installer(null), provider.locate(server, context(server, ForwardingMode.NONE)));
+		assertEquals(List.of(), artifacts.requests(), "An offline run has no kept answer to a request of its own");
+	}
+
+	private RemoteDistribution installer(@Nullable String sha256) {
+		return RemoteDistribution.builder()
+				.uri(INSTALLER)
+				.destination(temporary.resolve("cache/distributions/neoforge/21.1.256/neoforge-21.1.256-installer.jar"))
+				.sha256(sha256)
+				.description("NeoForge 21.1.256 for Minecraft 1.21.1")
+				.build();
+	}
+
+	@Test
+	void launchesTheServerThatTheInstallerOfAReleaseInstalls() throws IOException {
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
 		Path installation = temporary.resolve("cache/distributions/neoforge/21.1.256");
+		Path installer = installation.resolve("neoforge-21.1.256-installer.jar");
 
-		provider.resolve(server, context(server, ForwardingMode.NONE));
+		Path launched = provider.executable(server, installer, context(server, ForwardingMode.NONE));
 
-		assertEquals(List.of(PlatformInstallerCommand.builder()
+		assertEquals(installation.resolve("server/server.jar"), launched);
+		assertEquals(List.of(new TestPlatformArtifactSource.Install(installation.resolve("server"), PlatformInstallerCommand.builder()
 				.name("NeoForge installer")
-				.installer(installation.resolve("neoforge-21.1.256-installer.jar"))
+				.installer(installer)
 				.argument("--install-server").argument(PlatformInstallerCommand.STAGING)
 				.argument("--server-starter")
 				.product("server.jar")
-				.build()), artifacts.installerCommands());
+				.build())), artifacts.requests());
 	}
 
 	@Test
@@ -102,10 +111,10 @@ class NeoForgePlatformProviderTest {
 		MinecraftServer server = server(Distribution.local(declared));
 		PlatformContext context = context(server, ForwardingMode.NONE);
 
-		var resolved = provider.resolveLocal(server, handedOver, context);
+		Path launched = provider.executable(server, handedOver, context);
 		provider.configure(server, context);
 
-		assertEquals(installation.resolve("server/server.jar"), resolved.jar());
+		assertEquals(installation.resolve("server/server.jar"), launched);
 		assertEquals(List.of(handedOver), artifacts.installerCommands().stream().map(PlatformInstallerCommand::installer).toList());
 		assertEquals("library", Files.readString(context.workDirectory().resolve("libraries/net/neoforged/library.jar")));
 	}

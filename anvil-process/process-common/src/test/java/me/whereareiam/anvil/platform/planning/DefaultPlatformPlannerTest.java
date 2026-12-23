@@ -16,7 +16,7 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
@@ -65,14 +65,14 @@ class DefaultPlatformPlannerTest {
 			}
 
 			@Override
-			public @NotNull ResolvedDistribution resolveLocal(
+			public @NotNull Path executable(
 					@NotNull MinecraftProcess process,
 					@NotNull Path local,
 					@NotNull PlatformContext context
 			) {
-				calls.add("resolveLocal");
+				calls.add("executable");
 				contexts.add(context);
-				return ResolvedDistribution.builder().jar(local).description("test").build();
+				return local;
 			}
 
 			@Override
@@ -100,7 +100,7 @@ class DefaultPlatformPlannerTest {
 		assertEquals(jar, planner.resolve(process, request));
 		planner.configure(process, request);
 
-		assertEquals(List.of("validate", "resolveLocal", "configure"), calls);
+		assertEquals(List.of("validate", "executable", "configure"), calls);
 		for (PlatformContext context : contexts) {
 			assertSame(artifacts, context.artifactSource());
 			assertSame(process.forwarding(), context.forwarding());
@@ -127,30 +127,34 @@ class DefaultPlatformPlannerTest {
 	}
 
 	@Test
-	void namesTheProcessWhoseLocalJarDoesNotExist() {
-		Path jar = directory.resolve("missing.jar");
-		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource();
-
-		PlatformException refused = assertThrows(PlatformException.class,
-				() -> launched(Distribution.local(jar), new TestPlatform(), artifacts));
-
-		assertEquals("The JAR of process 'server' does not exist: " + jar, refused.getMessage());
-		assertEquals(List.of(), artifacts.requests(), "A JAR that does not exist is not handed over");
-	}
-
-	@Test
-	void asksThePlatformForARemoteBuild() throws Exception {
-		Path build = directory.resolve("cache/server.jar");
-		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource();
+	void downloadsTheBuildThePlatformLocates() throws Exception {
+		URI address = URI.create("https://example.org/builds/1/server.jar");
+		Path destination = directory.resolve("cache/1/server.jar");
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource().artifact(address, "fixture");
 		PlatformProvider provider = new TestPlatform() {
 			@Override
-			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-				return ResolvedDistribution.builder().jar(build).description("test").build();
+			public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+				return RemoteDistribution.builder().uri(address).destination(destination).description("test").build();
 			}
 		};
 
-		assertEquals(build, launched(Distribution.remote("1.21.11", "1"), provider, artifacts));
-		assertEquals(List.of(), artifacts.requests(), "A build the platform obtained is on the workbench already");
+		assertEquals(destination, launched(Distribution.remote("1.21.11", "1"), provider, artifacts));
+		assertEquals(List.of(new TestPlatformArtifactSource.Obtain(address, destination, null)), artifacts.requests());
+	}
+
+	@Test
+	void launchesWhatThePlatformMakesOfTheJar() throws Exception {
+		Path installer = Files.writeString(directory.resolve("installer.jar"), "fixture");
+		Path installed = directory.resolve("cache/server.jar");
+		PlatformProvider provider = new TestPlatform() {
+			@Override
+			public @NotNull Path executable(@NotNull MinecraftProcess process, @NotNull Path jar, @NotNull PlatformContext context) {
+				assertEquals(installer, jar);
+				return installed;
+			}
+		};
+
+		assertEquals(installed, launched(Distribution.local(installer), provider, new TestPlatformArtifactSource()));
 	}
 
 	@Test
@@ -296,7 +300,7 @@ class DefaultPlatformPlannerTest {
 		}
 
 		@Override
-		public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+		public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
 			throw new AssertionError("Unexpected request for a remote build of '" + process.name() + "'");
 		}
 

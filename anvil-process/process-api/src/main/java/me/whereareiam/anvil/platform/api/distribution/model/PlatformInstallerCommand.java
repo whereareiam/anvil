@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.PlatformProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -39,7 +40,7 @@ public class PlatformInstallerCommand {
 	@NotNull String name;
 
 	/**
-	 * The installer JAR, obtained through {@link PlatformArtifactSource#obtain} before.
+	 * The installer JAR on the workbench, as {@link PlatformProvider#executable} receives it.
 	 */
 	@NotNull Path installer;
 

@@ -85,9 +85,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-common`                | MCProtocolLib library provider, release data, worker host and segment selection, MCProtocolLib-free worker shell with its extension registry and typed transport, and private authentication store; the worker checks that each selected segment's classes link with Toolkit's linkage library |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-java`                | Source-free side folder exporting one client segment per MCProtocolLib release whose client code differs                                                                            |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-java/V*`             | Client segments `V1_16_5`, `V1_17_1`, `V1_18_2`, `V1_19_4`, `V1_20_6`, `V1_21_1`, `V1_21_11`, `V26_1_2` and `V26_3`, each implementing only `McProtocolClient` from its release key on through an adapter over its chain's `JavaClient` base; `V1_17_1` extends `V1_16_5`, `V1_19_4` extends `V1_18_2`, `V1_21_1` extends `V1_20_6`, `V1_21_11` extends `V1_21_1`, `V26_1_2` extends `V1_21_11` and `V26_3` extends `V26_1_2`, each replacing the base classes that changed |
-| `anvil-process/process-api`                                         | Platform-provider/planning SPI, version data contract, artifact sources, distribution validation, and configuration contracts                                                      |
-| `anvil-process/process-common`                                    | Platform declaration validation, version data reading, effective Java/topology requirements, forwarding negotiation, the split of a plan by process lifetime, artifact planning, the hand-over of local distribution JARs, and provider preparation/configuration      |
-| `anvil-process/process-platform/platform-common`                      | What several platform providers share: `ServerSettings`, the one way a server platform's provider writes `server.properties` and the EULA answer, so a provider writes only its own platform's files itself; `PaperMcDistributionResolver`, the one way a provider resolves a build that PaperMC publishes; `BuildNumber`, how a platform that numbers its builds writes them; and in its test fixtures the `TestPaperMcBuilds` that tests of such builds script. Declares `family = ":anvil-process"`, as `module-platform-provider` does for the providers, so they use it beside `process-api` |
+| `anvil-process/process-api`                                         | Platform-provider/planning SPI, version data contract, artifact sources, distribution validation, the form of a SHA-256 (`Sha256`), and configuration contracts |
+| `anvil-process/process-common`                                    | Platform declaration validation, version data reading, effective Java/topology requirements, forwarding negotiation, the split of a plan by process lifetime, artifact planning, the download, content check and hand-over of distribution JARs, and provider preparation/configuration |
+| `anvil-process/process-platform/platform-common`                      | What several platform providers share: `ServerSettings`, the one way a server platform's provider writes `server.properties` and the EULA answer, so a provider writes only its own platform's files itself; `PaperMcDistributionResolver`, the one way a provider locates a build that PaperMC publishes; `BuildNumber`, how a platform that numbers its builds writes them; and in its test fixtures the `TestPaperMcBuilds` that tests of such builds script. Declares `family = ":anvil-process"`, as `module-platform-provider` does for the providers, so they use it beside `process-api` |
 | `anvil-process/process-platform/platform-<name>`                      | One family per platform: its provider (`<name>-provider`) and, where it installs one, its platform agent assembly (`<name>-agent`); Paper and Spigot share `platform-bukkit`. Each agent brings Jackson, which the agent server and the capability channels it loads share, the way its platform loads a plugin's libraries: inside the agent's JAR on Bukkit, BungeeCord and Velocity, nested (jar-in-jar) on NeoForge, where NeoForge loads one Jackson for the agent and every mod |
 | `anvil-process/process-agent/agent-api`                                               | Shared operation descriptors, payloads, identities, types, and exceptions, and the payloads' JSON form both ends use (`AgentJson`); no client/server contracts or core dependency |
 | `anvil-process/process-agent/agent-client/client-api`                                 | Client side: agent clients, directories, connections, and artifact lookup; exports shared agent contracts without core or capability APIs                                                    |
@@ -367,10 +367,15 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   preparation stores every path asset and local distribution JAR, and layouts and caches are rooted at
   `Workbench.workDirectory()` and `cacheDirectory()`, never at the engine options' directories. The host never opens
   a workbench path.
-- A local distribution JAR has one owner for every platform, `DefaultPlatformPlanner.resolve`: it checks that the
-  file exists, stores it, and asks the provider's `resolveLocal` what to launch, by default the JAR as it is.
-  `PlatformProvider.resolve` is asked for remote builds only, so a provider never checks or stores a local JAR.
-  Only one whose local JAR is not the server itself overrides `resolveLocal`, as NeoForge's does for its installer.
+- The JAR of a distribution has one owner for every platform, `DefaultPlatformPlanner.resolve`. It downloads the
+  build that the provider's `locate` names, or checks that the local JAR exists and stores it, holds either to the
+  declared SHA-256, and asks the provider's `executable` what to launch, by default the JAR as it is. `locate` is asked
+  for remote builds only and names the publisher's SHA-256 with the address, so a declared one that differs is refused
+  before the download. A provider never downloads, stores or checks that JAR itself. Only one whose JAR is not the
+  server itself overrides `executable`, as NeoForge's does for its installer.
+- How the SHA-256 of a distribution is written has one owner, `Sha256` in `process-api`: planning refuses a malformed
+  declared one for every platform before it asks the provider. How a build number is written has one, `BuildNumber` in
+  `platform-common`. A provider writes no pattern of its own for either.
 - Protocol libraries start their worker JVMs through `ProtocolLibraryContext.workers()` (`ProtocolWorkerLauncher`),
   never with their own `ProcessBuilder`: the launcher binds it to `Workbench.launch`, which runs the worker where the
   scenario's processes run, so players' game traffic stays on the workbench. A `WorkerLaunch` keeps the library's
@@ -565,7 +570,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 
 - Validate scenarios, EULA, distribution selectors, native versions, capabilities, authentication,
   Java, and forwarding before launching processes.
-- Automated distributions pin a build or content checksum. `latest` is manual-only.
+- Automated distributions pin a build or content checksum. `latest` is manual-only. A SHA-256 can accompany any
+  selection, local JARs and named artifacts included, and holds on every platform;
+  `DeclaredChecksumIntegrationTest` checks each installed provider, so a new platform names one of its builds there.
   Spigot uses GetBukkit prebuilt JARs with `Distribution.pinned(version, sha256)`; do not restore
   BuildTools execution or silently replace a pin.
 - NeoForge selects `Distribution.remote(minecraftVersion, neoForgeRelease)`; the provider refuses a release of

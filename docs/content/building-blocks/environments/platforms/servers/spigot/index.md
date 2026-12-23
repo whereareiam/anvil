@@ -41,7 +41,7 @@ executable bytes; they are not an upstream signature or a selector that follows 
 | `1.21.11` | `6481503fca2838776b3da5a3f1c030e1328abc2fd77d9ea1bb4814889b540dcd` |
 | `26.1.2` | `95f871fd6d055ba10b5a058768ddad43b0be0286480c8eba435c835c95d5f19c` |
 
-The provider downloads `https://cdn.getbukkit.org/spigot/spigot-<version>.jar` and verifies SHA-256
+Anvil downloads `https://cdn.getbukkit.org/spigot/spigot-<version>.jar` and verifies its SHA-256
 before accepting it. If the supplier's bytes change, a fresh download fails until you deliberately
 verify and select different content. It does not silently change the pin or compile a replacement.
 

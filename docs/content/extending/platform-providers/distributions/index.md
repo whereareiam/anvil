@@ -1,9 +1,9 @@
 ---
 title: Distributions and configuration
-description: Resolve immutable executables and write configuration that preserves user assets.
+description: Locate immutable builds and write configuration that preserves user assets.
 ---
 
-Implement distribution resolution and configuration as focused collaborators within your provider
+Implement the search for a build and the configuration as focused collaborators within your provider
 artifact. The provider's public entry point delegates to them. This makes selector and file-format
 behavior testable without launching Minecraft.
 
@@ -13,8 +13,9 @@ behavior testable without launching Minecraft.
 provider-specific selectors here so an invalid declaration fails before startup. The default
 implementation accepts local and named artifacts and requires a build identifier for remote ones,
 whatever the identifier says. A provider whose builds are numbers checks them with
-`BuildNumber.parse("Example", id)` from `me.whereareiam.anvil:platform-common`, and a
-checksum-pinned provider must validate its checksum rules explicitly.
+`BuildNumber.parse("Example", id)` from `me.whereareiam.anvil:platform-common`, and a provider that selects a JAR by
+its content requires a SHA-256. How a SHA-256 is written needs no check: Anvil refuses one that does not have 64
+hexadecimal digits for every platform, before it asks the provider.
 
 Automated scenarios need an immutable build or content pin. For example, Spigot's provider uses
 GetBukkit JARs selected with `Distribution.pinned(version, sha256)`. Do not silently replace a pin or
@@ -23,12 +24,44 @@ whose selector is `BuildSelector.Latest`, is limited to manual scenarios.
 Local and named server artifacts also need their declared Minecraft version for native-client
 validation.
 
-## Resolve through the supplied context
+## Locate the JAR of a remote build
+
+`locate` says where the JAR of the declared build is and downloads nothing. This provider's builds have one address
+each, and its publisher names no SHA-256 for them:
+
+```java
+@Override
+public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+	if (!(process.distribution().build() instanceof BuildSelector.Build build))
+		throw new PlatformException("Example requires an exact build");
+
+	return RemoteDistribution.builder()
+			.uri(URI.create("https://example.org/builds/" + build.id() + "/example.jar"))
+			.destination(context.cacheDirectory().resolve("distributions/example").resolve(build.id()).resolve("example.jar"))
+			.description("Example build " + build.id())
+			.build();
+}
+```
+
+Give each build a `destination` of its own below the cache root, because later runs use the file that is there. Failures
+name the build by its `description`. When the publisher names a SHA-256 for the build, add it as `.sha256(...)`. Anvil
+then downloads the JAR, unless the cache holds it, and checks it:
+
+| The declaration names | The publisher names | What happens |
+|---|---|---|
+| nothing | nothing | The JAR is used without a check |
+| nothing | a SHA-256 | The JAR must have the published SHA-256 |
+| a SHA-256 | nothing, or the same one | The JAR must have the declared SHA-256 |
+| a SHA-256 | another one | Preparation fails before the download, and the message names both |
+
+If the publisher keeps the SHA-256 in a document of its own, read that document only when
+`process.distribution().sha256()` is `null`, as NeoForge's provider does. An offline run whose declaration names one
+then needs no kept copy of the document.
 
 `PlatformContext` provides a `PlatformArtifactSource`, cache root, the process's `files`, and
-scenario values. Obtain remote content through `artifactSource` so offline policy and integrity
-checks apply to distribution artifacts and catalog metadata. The source belongs to `platform-api`;
-the provider does not need an artifact-acquisition or cache API dependency.
+scenario values. Read the publisher's catalog through `artifactSource`, so offline policy and refreshes
+apply to it. The source belongs to `platform-api`; the provider does not need an artifact-acquisition or
+cache API dependency.
 
 `artifactSource.read(uri)` keeps a document until a run with `anvil.refresh=true`, whatever its age. Read a
 pinned build from a document of its own, such as the one PaperMC serves per build: a kept list of builds lacks
@@ -49,23 +82,33 @@ public void validateDistribution(@NotNull MinecraftProcess process) {
 }
 
 @Override
-public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
-	return distributions.resolve(process.distribution(), context);
+public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
+	return distributions.locate(process.distribution(), context);
 }
 ```
 
-A platform whose vendor ships an installer instead of a server JAR obtains the installer JAR and describes how to
-run it with a `PlatformInstallerCommand`, then installs through `artifactSource.install(destination, command)`. The
-provider does not start the installer itself:
+## Install the server with an installer
+
+A platform whose vendor ships an installer instead of a server JAR locates the installer, and overrides
+`executable(process, jar, context)`. It receives the JAR that Anvil checked, installs the server through
+`artifactSource.install(destination, command)`, and returns what to launch. A `PlatformInstallerCommand` describes how
+to run the installer; the provider does not start it itself. `serverDirectory` stands for your choice of a directory
+below the cache root, one for each build:
 
 ```java
-artifactSource.install(serverDirectory, PlatformInstallerCommand.builder()
-		.name("NeoForge installer")
-		.installer(installerJar)
-		.argument("--install-server").argument(PlatformInstallerCommand.STAGING)
-		.argument("--server-starter")
-		.product("server.jar")
-		.build());
+@Override
+public @NotNull Path executable(@NotNull MinecraftProcess process, @NotNull Path jar, @NotNull PlatformContext context) {
+	Path server = serverDirectory(process, context);
+	context.artifactSource().install(server, PlatformInstallerCommand.builder()
+			.name("NeoForge installer")
+			.installer(jar)
+			.argument("--install-server").argument(PlatformInstallerCommand.STAGING)
+			.argument("--server-starter")
+			.product("server.jar")
+			.build());
+
+	return server.resolve("server.jar");
+}
 ```
 
 The source runs `java -jar` on the installer in an empty staging directory, which `PlatformInstallerCommand.STAGING`
@@ -77,23 +120,22 @@ incomplete installation fails with the last 40 lines of that output, so the reas
 cache is discarded with the build. Offline, only an installation made before can be used. Installations run only on
 the workbench in the engine's own JVM. NeoForge's provider installs its server this way.
 
-Return `ResolvedDistribution` with the executable JAR and a description that identifies the selected
-distribution. Use exact artifact paths; do not guess another module's `build/libs` output. Write
-provider-generated files through the supplied `files`, with workspace-relative paths such as
-`config/paper-global.yml`: the workbench running the process may keep its workspace on another machine, so a
-provider never writes through a local path.
-
 ## Run a local JAR
 
-`resolve` is asked for remote builds only. For `Distribution.local(path)` and for a named artifact, Anvil checks
-that the file exists, hands it to the workbench that runs the process, and launches it as it is. A missing file
-fails with the same message on every platform, and it names the process.
+`locate` is asked for remote builds only. For `Distribution.local(path)` and for a named artifact, Anvil checks
+that the file exists and has the SHA-256 that the declaration names, if it names one. It then hands the file to the
+workbench that runs the process, and launches it as it is. Both failures read the same on every platform and name the
+process.
 
-Override `resolveLocal(process, jar, context)` only when such a JAR is not the server or proxy itself. It receives
-the JAR where the workbench keeps it and returns what to launch instead. NeoForge's provider passes the JAR to
-`artifactSource.install`, because a local NeoForge distribution is an installer, and returns the server it installs.
+`executable` receives such a JAR as well, where the workbench keeps it, so a platform with an installer installs a local
+one the same way. A local installer has no build to name its directory after: use its content,
+`Sha256.of(process.distribution().localJar())`, as NeoForge's provider does.
 
 ## Preserve unrelated configuration
+
+Write provider-generated files through the supplied `files`, with workspace-relative paths such as
+`config/paper-global.yml`: the workbench running the process may keep its workspace on another machine, so a
+provider never writes through a local path.
 
 The context supplies the allocated bind address and port, translated process addresses, EULA state,
 and negotiated forwarding configuration. These values own the runtime settings in generated files.

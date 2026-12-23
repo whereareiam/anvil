@@ -23,6 +23,30 @@ The platform pages provide actual pinned remote selections for [servers](../../p
 scenarios by providers that support it. Spigot requires its
 checksum pin even in manual mode. A version number alone does not identify a repeatable Spigot download.
 
+## Pin the content of the JAR
+
+A build number says which build you want. A SHA-256 says which bytes you expect, so it also notices a build that was
+published again with other content, or a local file that was replaced. Add one to any selection in the table, on every
+platform:
+
+```java
+Distribution pinned = Distribution.remote("1.21.11", "132").toBuilder()
+		.sha256("5ffef465eeeb5f2a3c23a24419d97c51afd7dbb4923ff42df9a3f58bba1ccfba")
+		.build();
+```
+
+A SHA-256 has 64 hexadecimal digits; a declaration with any other text fails before anything is downloaded. A process
+then starts only from a JAR with the declared SHA-256:
+
+- A remote build is checked after its download, and again whenever it comes from the cache. For NeoForge, that is the
+  installer.
+- PaperMC names a SHA-256 for every Paper and Velocity build, and GitHub does for the newest BungeeCord build. If the
+  declared one differs, preparation already fails before the download, and the message names both.
+- A local JAR or named artifact is checked every time a scenario prepares it.
+
+Without a declared SHA-256, a remote build is checked against the one its publisher names, if there is one. A local JAR
+runs as it is.
+
 ## Supply an executable from your build
 
 Register a file in your existing `build.gradle.kts`:
@@ -65,5 +89,5 @@ The selected JAR also needs a compatible [Java](../java/index.md) installation. 
 the executable in the shared cache; its location is independent of the process's working directory.
 
 [Cache](../cache/artifacts/index.md) explains acquired artifacts, resolution metadata, offline use, and refresh
-behavior. A checksum mismatch is a failed acquisition; inspect the expected source and bytes before
+behavior. When a JAR does not have the expected SHA-256, inspect its source and bytes before
 selecting a new pin. Do not replace a recorded checksum merely to bypass the mismatch.

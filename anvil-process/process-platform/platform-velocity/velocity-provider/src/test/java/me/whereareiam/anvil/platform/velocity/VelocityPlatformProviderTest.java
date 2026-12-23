@@ -11,9 +11,8 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.TestPaperMcBuilds;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -112,22 +111,19 @@ class VelocityPlatformProviderTest {
 		TestPaperMcBuilds builds = new TestPaperMcBuilds("velocity", "4.3.1");
 		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
 				.document(builds.list(), "[" + builds.document(44) + "]")
-				.document(builds.address("45"), builds.document(45))
-				.artifact(builds.jar(45), "jar");
+				.document(builds.address("45"), builds.document(45));
 		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
 				.distribution(Distribution.remote("1.21.11", "132")).build();
 		MinecraftProxy proxy = proxy(temporary.resolve("velocity.jar"), server.name()).toBuilder()
 				.distribution(Distribution.remote("4.3.1", "45")).build();
 		PlatformContext context = context(scenario(proxy, server), temporary.resolve("proxy")).toBuilder()
 				.artifactSource(artifacts).build();
-		Path destination = temporary.resolve("cache/distributions/velocity/4.3.1/45/velocity-4.3.1-45.jar");
 
-		ResolvedDistribution resolved = new VelocityPlatformProvider().resolve(proxy, context);
+		RemoteDistribution located = new VelocityPlatformProvider().locate(proxy, context);
 
-		assertEquals(destination, resolved.jar());
-		assertEquals("Velocity 4.3.1 build 45", resolved.description());
-		assertEquals(List.of(new Read(builds.address("45")),
-				new Obtain(builds.jar(45), destination, TestPaperMcBuilds.CHECKSUM)), artifacts.requests());
+		assertEquals(temporary.resolve("cache/distributions/velocity/4.3.1/45/velocity-4.3.1-45.jar"), located.destination());
+		assertEquals("Velocity 4.3.1 build 45", located.description());
+		assertEquals(List.of(new Read(builds.address("45"))), artifacts.requests());
 	}
 
 	@Test

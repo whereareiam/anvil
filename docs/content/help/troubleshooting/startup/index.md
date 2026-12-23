@@ -17,7 +17,10 @@ out, inspect its `anvil-console.log` before raising the readiness deadline.
 | A warning says a scenario cannot create players for a server | The server's default release cannot be launched yet; see [player creation](../players/index.md#check-the-protocol-library) |
 | Local or named server has no native version           | Set the server declaration's `minecraftVersion`                                               |
 | Mutable distribution rejected                         | Select an explicit provider build or content checksum for automated runs                      |
-| Checksum mismatch                                     | Check the chosen source and expected pin; do not replace the pin merely to silence validation |
+| `a SHA-256 has 64 hexadecimal digits: <text>`         | Declare the whole SHA-256 of the JAR, without a prefix such as `sha256:`                      |
+| `<build> is published with SHA-256 <a>, but process '<name>' declares <b>` | The declared SHA-256 is not the one of this build: compare the build with the one it was taken from |
+| `The JAR of process '<name>' has SHA-256 <a>, not the declared <b>` | The local or named JAR is not the declared one: check which file is registered, and whether it was rebuilt |
+| `SHA-256 mismatch for <address>`                      | Check the chosen source and expected pin; do not replace the pin merely to silence validation |
 | Artifact resolves to zero or multiple files           | Register the exact producer output and check the artifact's registration                  |
 | Two processes resolve to the same workspace directory | Choose distinct directory-safe names: `server/a` and `server?a` both become `server-a`        |
 | Offline artifact/metadata is missing                  | Prepare the exact inputs with downloads enabled, then retry offline                           |

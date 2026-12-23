@@ -31,15 +31,16 @@ version, such as `26.1.2.114`. A release of another version, a missing release, 
 refused before anything is downloaded.
 
 Anvil downloads the installer from the NeoForged Maven repository and verifies it against the
-SHA-256 that repository publishes for the release. To pin the installer yourself, add the checksum:
+SHA-256 that repository publishes for the release. To pin the installer yourself, add its checksum:
 
 ```java
-Distribution pinned = Distribution.builder()
-		.version("1.21.1")
-		.build(BuildSelector.build("21.1.256"))
+Distribution pinned = Distribution.remote("1.21.1", "21.1.256").toBuilder()
 		.sha256("<64-digit SHA-256 of neoforge-21.1.256-installer.jar>")
 		.build();
 ```
+
+Anvil then checks the installer against your SHA-256 and does not ask the repository for its own. See
+[Pin the content of the JAR](../../../provisioning/platform/index.md#pin-the-content-of-the-jar).
 
 ## How the server is installed
 
