@@ -738,6 +738,13 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   `eclipse-temurin:21-jdk` on the GitHub Container Registry, which `docker-test-image.yml` refreshes when `dev`
   changes the reference, weekly and on demand. CI pulls it with its `GITHUB_TOKEN`, never anonymously from Docker
   Hub or ECR, whose limits shared runners exhaust, and a test pulls it only when the engine lacks it.
+  `anvil.docker.currentTestImage` names the copy of `eclipse-temurin:25-jdk` that the live suites use on a workbench.
+- `reusable-live.yml` also runs live suites through a workbench, one that allows only Docker and one with local
+  execution. `.github/actions/workbench` starts it and gives the engine a network namespace of its own, because on a
+  shared loopback the ports an engine mirrors are the ones its workbench publishes. The release suite keeps its server
+  between scenarios, which Docker refuses, so it runs only on the local one.
+- A live test that starts an engine of its own starts scenarios that some workbenches cannot run through
+  `LiveScenarios.start`, which skips the test with the workbench's reasons as `@AnvilTest` does.
 - `anvil-testkit/tests/runtime/src/test`: cross-module discovery/composition without live Minecraft.
 - `anvil-testkit/tests/server/src/test`: real servers in three suites, one package with subjects below it and one task each, all requiring
   `-Panvil.testMode=full`. `release` runs one test class per capability, annotated `@Release`, against the direct

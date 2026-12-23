@@ -1,7 +1,7 @@
 name: Docker test image
 run-name: "Docker test image from ${{ github.ref_name }}"
 
-# Copies the image the Docker execution provider maps temurin:21 to, and the Redis image the container tests run, onto
+# Copies the JDK images the Docker tests and the live suites run in, and the Redis image the container tests run, onto
 # the GitHub Container Registry, where the Docker engine tests pull them in CI. It runs when dev changes the reference, weekly and on demand. Only this workflow
 # pulls from Docker Hub, about once a week, so its anonymous limit is never reached; if Docker Hub refuses it anyway,
 # the copy stays as it is and the next run updates it.
@@ -28,6 +28,7 @@ permissions:
 
 env:
   SOURCE: docker.io/library/eclipse-temurin:21-jdk
+  CURRENT_SOURCE: docker.io/library/eclipse-temurin:25-jdk
   CONTAINER_SOURCE: docker.io/library/redis:7.2-alpine
 
 jobs:
@@ -53,6 +54,11 @@ jobs:
         run: |
           target="$(sed -n 's/^anvil\.docker\.testImage=//p' gradle.properties)"
           docker buildx imagetools create --tag "$target" "$SOURCE"
+
+      - name: Copy the image of the current Java
+        run: |
+          target="$(sed -n 's/^anvil\.docker\.currentTestImage=//p' gradle.properties)"
+          docker buildx imagetools create --tag "$target" "$CURRENT_SOURCE"
 
       - name: Copy the container image
         run: |

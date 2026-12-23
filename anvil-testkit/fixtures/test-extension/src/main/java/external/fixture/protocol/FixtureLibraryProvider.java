@@ -12,21 +12,32 @@ import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Deterministic in-process transport fixture. It tests extension contracts, not Minecraft packets.
  * Its single release verifies Minecraft 1.21.11, so it ties with any other library verifying that
  * version unless a declaration selects one.
+ *
+ * <p>What happened to its libraries is kept in the engine's JVM, because the cache a library is given belongs to the
+ * workbench, which can be another machine.</p>
  */
 public class FixtureLibraryProvider implements ProtocolLibraryProvider {
+	private static final List<String> LIFECYCLE = new CopyOnWriteArrayList<>();
+
+	/**
+	 * Returns what happened to the libraries of this fixture since its extension was loaded.
+	 *
+	 * @return {@code created} and {@code closed}, in order
+	 */
+	public static @NotNull List<String> lifecycle() {
+		return List.copyOf(LIFECYCLE);
+	}
+
 	@Override
 	public @NotNull String id() {
 		return "fixture";
@@ -41,8 +52,7 @@ public class FixtureLibraryProvider implements ProtocolLibraryProvider {
 
 	@Override
 	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
-		Path trace = context.cacheDirectory().resolve(id() + ".lifecycle");
-		trace(trace, "created");
+		LIFECYCLE.add("created");
 		List<ProtocolRelease> releases = releases(context);
 		return new ProtocolLibrary() {
 			@Override
@@ -66,7 +76,7 @@ public class FixtureLibraryProvider implements ProtocolLibraryProvider {
 
 			@Override
 			public void close() {
-				trace(trace, "closed");
+				LIFECYCLE.add("closed");
 			}
 		};
 	}
@@ -124,15 +134,6 @@ public class FixtureLibraryProvider implements ProtocolLibraryProvider {
 				connection.disconnect();
 			}
 		};
-	}
-
-	private void trace(Path file, String event) {
-		try {
-			Files.createDirectories(file.getParent());
-			Files.writeString(file, event + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-		} catch (IOException exception) {
-			throw new IllegalStateException(exception);
-		}
 	}
 
 	private static final class MemoryConnection implements FixtureConnection {

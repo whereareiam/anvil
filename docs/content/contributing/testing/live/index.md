@@ -111,6 +111,11 @@ The live workflow reads the Paper rows of `live-matrix.toml` and runs one job pe
 own job without a workflow change. Three jobs run the platform suite, for Spigot and NeoForge, for Velocity and for
 BungeeCord, and one job runs the behaviour suite. All of them run at once.
 
+Two more jobs run through a [workbench](../../../building-blocks/environments/workbenches/index.md) of the same build:
+one that allows only Docker, with the platform and behaviour suites, and one with local execution, with the behaviour
+suite and one release. The engine runs in a network namespace of its own, so it has its own loopback as on another
+machine. The release suite needs local execution, because Docker refuses the server it keeps between scenarios.
+
 ## Inspect framework environments in the IDE
 
 Open the Anvil repository with the [IntelliJ plugin](../../../integrations/intellij/installation/index.md)

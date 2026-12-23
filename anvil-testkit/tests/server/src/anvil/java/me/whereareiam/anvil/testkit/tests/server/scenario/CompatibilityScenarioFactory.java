@@ -29,6 +29,11 @@ import java.util.List;
  */
 public final class CompatibilityScenarioFactory {
 	private static final LiveMatrix MATRIX = LiveMatrix.read();
+	/**
+	 * Lets players reconnect at once: servers throttle every client that does not come from loopback, as a player in a
+	 * container does not.
+	 */
+	private static final String NO_CONNECTION_THROTTLE = "settings:\n  connection-throttle: -1\n";
 
 	private CompatibilityScenarioFactory() {
 	}
@@ -226,6 +231,7 @@ public final class CompatibilityScenarioFactory {
 				.platform(platform)
 				.distribution(distribution)
 				.javaSelection(java(java))
+				.setting("sync-chunk-writes", "false")
 				.workspace(WorkspacePlan.builder()
 						.asset(WorkspaceAsset.builder()
 								.group("fixture")
@@ -236,6 +242,11 @@ public final class CompatibilityScenarioFactory {
 								.group("fixture-agent-extension")
 								.source(AssetSource.path(fixture))
 								.target(Path.of("plugins", "anvil-agent-extensions", "fixture.jar"))
+								.build())
+						.asset(WorkspaceAsset.builder()
+								.group("reconnects")
+								.source(AssetSource.text(NO_CONNECTION_THROTTLE))
+								.target(Path.of("bukkit.yml"))
 								.build())
 						.build())
 				.memoryMegabytes(768)

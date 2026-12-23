@@ -48,7 +48,7 @@ jobs:
           docker pull "$(sed -n 's/^anvil\.docker\.containerTestImage=//p' gradle.properties)"
 
       - name: Run the Docker engine tests
-        run: ./gradlew --no-daemon :anvil-environment:execution:execution-docker:dockerTest -Panvil.intellij=false
+        run: ./gradlew --no-daemon dockerTest -Panvil.intellij=false
 
       - uses: whereareiam/devops/primitive/report/junit/publish@v3
         if: always()

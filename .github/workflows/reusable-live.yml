@@ -105,6 +105,77 @@ jobs:
           name: Live test results (${{ matrix.name }})
           artifact-name: test-results-live-${{ matrix.shard }}
 
+  workbench:
+    name: Workbench · ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      checks: write
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Docker refuses the server the release suite keeps between scenarios, so that suite runs on the local one.
+        include:
+          - name: Docker only
+            shard: workbench-docker
+            execution: docker
+            tasks: ":anvil-testkit:tests:server:platformTest :anvil-testkit:tests:server:behaviorTest"
+          - name: Local execution
+            shard: workbench-local
+            execution: local
+            tasks: ":anvil-testkit:tests:server:releaseTest-1.21.11 :anvil-testkit:tests:server:behaviorTest"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-shard: ${{ matrix.shard }}
+          cache: ${{ inputs.cache }}
+
+      - uses: ./.github/actions/build-outputs
+        with:
+          mode: restore
+
+      - name: Log in to the GitHub Container Registry
+        if: matrix.execution == 'docker'
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+
+      - uses: ./.github/actions/workbench
+        id: workbench
+        with:
+          execution: ${{ matrix.execution }}
+          version: ${{ inputs.version }}
+
+      - name: Run live tests through the workbench
+        env:
+          ANVIL_VERSION: ${{ inputs.version }}
+          ENGINE: ${{ steps.workbench.outputs.engine }}
+          TASKS: ${{ matrix.tasks }}
+        run: >-
+          "$ENGINE" ./gradlew --no-daemon --max-workers=1 --continue $TASKS
+          -Panvil.testMode=full -Panvil.intellij=false
+          -PanvilPlatforms=spigot,velocity,bungeecord
+          -PanvilVersion="$ANVIL_VERSION"
+          -Dmaven.repo.local="$RUNNER_TEMP/anvil-maven"
+
+      - name: Show the workbench's log
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP/workbench.log"
+
+      - uses: whereareiam/devops/primitive/report/junit/publish@v3
+        if: always()
+        with:
+          name: Live test results (Workbench, ${{ matrix.name }})
+          artifact-name: test-results-live-${{ matrix.shard }}
+
   consumer:
     name: Example consumer
     runs-on: ubuntu-latest

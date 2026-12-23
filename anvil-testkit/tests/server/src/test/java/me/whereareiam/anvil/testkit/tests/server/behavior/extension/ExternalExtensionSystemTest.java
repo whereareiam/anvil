@@ -23,7 +23,6 @@ import me.whereareiam.anvil.testkit.tests.server.scenario.Paper12111SystemScenar
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -64,22 +63,21 @@ class ExternalExtensionSystemTest {
 			}
 			assertTrue(player.state().destroyed());
 			assertFalse(session.state().connected());
-			assertEquals(List.of("created", "closed"), Files.readAllLines(temporary.resolve("cache/fixture.lifecycle")));
+			assertEquals(List.of("created", "closed"), libraryLifecycle(fixture));
 		}
 	}
 
 	@Test
 	void composesAPlayerWithoutASessionAdapter() throws Exception {
-		try (var fixture = new TestExtensionLoader(FixtureArtifacts.observationExtension(), false);
-			 var engine = AnvilLauncher.create(options())) {
-			try (var context = engine.start(scenario(fixture.artifact()))) {
+		try (var fixture = new TestExtensionLoader(FixtureArtifacts.observationExtension(), false)) {
+			try (var engine = AnvilLauncher.create(options()); var context = engine.start(scenario(fixture.artifact()))) {
 				var player = context.players().create("Observer");
 				assertEquals("Observer@1.21.11", probe(fixture, player, "label"));
 				assertFalse(player.hasCapability(Session.class));
 				assertEquals("Observer", player.requestedProfile().username());
 			}
+			assertEquals(List.of("created", "closed"), libraryLifecycle(fixture));
 		}
-		assertEquals(List.of("created", "closed"), Files.readAllLines(temporary.resolve("cache/fixture-observer.lifecycle")));
 	}
 
 	private EngineOptions options() {
@@ -139,5 +137,12 @@ class ExternalExtensionSystemTest {
 		Class<? extends PlayerCapability> type = fixture.load("external.fixture.capability.FixtureProbeProvider$Probe")
 				.asSubclass(PlayerCapability.class);
 		return type.getMethod(method).invoke(player.capability(type));
+	}
+
+	/**
+	 * What happened to the fixture's protocol libraries, on whichever machine the scenarios ran.
+	 */
+	private static List<?> libraryLifecycle(TestExtensionLoader fixture) throws ReflectiveOperationException {
+		return (List<?>) fixture.load("external.fixture.protocol.FixtureLibraryProvider").getMethod("lifecycle").invoke(null);
 	}
 }

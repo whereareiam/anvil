@@ -77,7 +77,8 @@ It is a copy of `eclipse-temurin:21-jdk` on the GitHub Container Registry, which
 refreshes when `dev` changes the reference, weekly and on demand. A test pulls the image when the engine does not
 have it; the package is public, so that needs no login, and CI pulls it with its `GITHUB_TOKEN`. To test against
 another image for a run, pass `-Panvil.docker.testImage=<image>`; to change it for everyone, change the property,
-and the workflow copies the new image once the change reaches `dev`.
+and the workflow copies the new image once the change reaches `dev`. `anvil.docker.currentTestImage` names a copy of
+`eclipse-temurin:25-jdk` in the same way, which the live suites in CI run the newest servers in.
 
 ## Test a worker extension
 

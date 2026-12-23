@@ -98,7 +98,7 @@ Two workflows start by themselves on a pull request:
 |---|---|
 | **Pull request · Metadata** | The `Area: Title` title and the release label |
 | **Pull request · Checks** | `./gradlew build -Panvil.intellij=false`: architecture, segment linkage, unit and runtime tests, and the live matrix data |
-| **Pull request · Checks**, Docker engine tests | `./gradlew :anvil-environment:execution:execution-docker:dockerTest`, with the test image pulled from the GitHub Container Registry |
+| **Pull request · Checks**, Docker engine tests | `./gradlew dockerTest -Panvil.intellij=false`, with the test images pulled from the GitHub Container Registry |
 | **Pull request · Checks**, IntelliJ | The IntelliJ integration's build and tests, and the code standard with its modules in the build, in a run of its own |
 
 The checks start no server and do not verify the IntelliJ plugin distribution. The Docker engine tests run in
@@ -125,7 +125,8 @@ gh workflow run pull-request-verification.yml -f pull-request=<number>
 The workflow resolves the merge commit at dispatch time and verifies that immutable revision. It
 repeats the build, verifies the IntelliJ plugin, builds the fixtures and the example against the
 published artifacts, and runs direct-server and proxy compatibility, player capabilities,
-session/extension behavior, and the example's journeys. Live groups use separate runners and reuse
+session/extension behavior, and the example's journeys. Two groups run through a workbench, one that allows only
+Docker and one with local execution, whose engine has a network of its own. Live groups use separate runners and reuse
 the build job's published artifacts and task cache.
 
 A run keeps as artifacts only what someone downloads: the IntelliJ plugin, and the JUnit results of a
