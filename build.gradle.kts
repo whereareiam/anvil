@@ -106,7 +106,7 @@ shipshape {
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.runner.session.CleanupFailures",
 		"The runner session's cleanup owner: a scenario is abandoned and why recorded whatever failed, or the session reports a dead environment as running")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.local.CleanupFailures",
-		"The local workbench's cleanup owner: artifact acquisition is closed when a later service fails to assemble, or its executor leaks")
+		"The local workbench's cleanup owner: the download transport is closed when a later service fails to assemble, or its threads leak")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.remote.CleanupFailures",
 		"The remote workbench's cleanup owner: connections, streams and mirrored ports are closed when work fails in any way, or they outlive the failure")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.remote.execution.RemoteProcessExecution",

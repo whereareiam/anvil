@@ -10,6 +10,7 @@ import me.whereareiam.anvil.environment.cache.filesystem.FileCache;
 import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactInstallerCommand;
 import me.whereareiam.anvil.testkit.support.FixtureArtifacts;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -44,8 +45,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HttpArtifactAcquirerTest {
 	private static final Predicate<String> FOUND = body -> !body.equals("[]");
 
+	private final HttpDownloads downloads = new HttpDownloads(4);
+
 	@TempDir
 	Path temporary;
+
+	@AfterEach
+	void closeDownloads() {
+		downloads.close();
+	}
+
+	@Test
+	void refusesToStayOfflineAndRefreshAtOnce() {
+		assertThrows(IllegalArgumentException.class, () -> acquirer(true, true));
+	}
 
 	@Test
 	void downloadsAtomicallyAndChecksSha256() throws Exception {
@@ -57,7 +70,8 @@ class HttpArtifactAcquirerTest {
 			exchange.close();
 		});
 		server.start();
-		try (var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), false, false, 4)) {
+		try {
+			var artifacts = acquirer(false, false);
 			var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/artifact");
 			Path destination = temporary.resolve("cache/artifact.jar");
 			String sha = "eca6f2c7063ef1bf0c7a3ee5beab0e50fb58b13e205106677b8a2470ad8e00ab";
@@ -88,16 +102,18 @@ class HttpArtifactAcquirerTest {
 		});
 		server.start();
 		URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/metadata");
-		FileCache cache = new FileCache(temporary);
+		var storage = new TestArtifactStorage(new FileCache(temporary));
 		try {
-			try (var cached = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), false, false, 1)) {
+			try (var transport = new HttpDownloads(1)) {
+				var cached = new HttpArtifactAcquirer(temporary, storage, transport, false, false);
 				assertEquals("first metadata", cached.read(uri));
 				body.set("refreshed metadata");
 				assertEquals("first metadata", cached.read(uri));
 				assertEquals(1, requests.get());
 			}
 
-			try (var refreshing = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), false, true, 1)) {
+			try (var transport = new HttpDownloads(1)) {
+				var refreshing = new HttpArtifactAcquirer(temporary, storage, transport, false, true);
 				assertEquals("refreshed metadata", refreshing.read(uri));
 				assertEquals(2, requests.get());
 				Set<Path> beforeFailedRefresh = paths();
@@ -107,10 +123,8 @@ class HttpArtifactAcquirerTest {
 				assertEquals(beforeFailedRefresh, paths(), "A failed refresh must clean its staged download");
 			}
 
-			try (var offline = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), true, false, 1)) {
-				assertEquals("refreshed metadata", offline.read(uri));
-				assertEquals(3, requests.get());
-			}
+			assertEquals("refreshed metadata", acquirer(true, false).read(uri));
+			assertEquals(3, requests.get());
 		} finally {
 			server.stop(0);
 		}
@@ -122,14 +136,14 @@ class HttpArtifactAcquirerTest {
 		Files.writeString(destination, "immutable artifact");
 		URI uri = URI.create("https://example.invalid/artifact.jar");
 		String sha = "ECA6F2C7063EF1BF0C7A3EE5BEAB0E50FB58B13E205106677B8A2470AD8E00AB";
-		try (var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), true, false, 1)) {
-			assertEquals(destination, artifacts.obtain(uri, destination, sha));
-			Files.writeString(destination, "damaged artifact");
-			ProvisioningException failure = assertThrows(ProvisioningException.class,
-					() -> artifacts.obtain(uri, destination, sha));
-			assertTrue(failure.getMessage().contains("unavailable offline"));
-			assertEquals("damaged artifact", Files.readString(destination));
-		}
+		var artifacts = acquirer(true, false);
+		assertEquals(destination, artifacts.obtain(uri, destination, sha));
+
+		Files.writeString(destination, "damaged artifact");
+		ProvisioningException failure = assertThrows(ProvisioningException.class,
+				() -> artifacts.obtain(uri, destination, sha));
+		assertTrue(failure.getMessage().contains("unavailable offline"));
+		assertEquals("damaged artifact", Files.readString(destination));
 	}
 
 	@Test
@@ -140,9 +154,7 @@ class HttpArtifactAcquirerTest {
 		Files.createDirectories(metadata.getParent());
 		Files.writeString(metadata, "existing metadata");
 
-		try (var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), true, false, 1)) {
-			assertEquals("existing metadata", artifacts.read(uri));
-		}
+		assertEquals("existing metadata", acquirer(true, false).read(uri));
 	}
 
 	@Test
@@ -161,16 +173,15 @@ class HttpArtifactAcquirerTest {
 			}
 		};
 		URI uri = URI.create("https://example.invalid/artifact.jar");
-		try (var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(unavailable), true, false, 1)) {
-			ProvisioningException acquisition = assertThrows(ProvisioningException.class,
-					() -> artifacts.obtain(uri, temporary.resolve("artifact.jar"), null));
-			assertSame(storageFailure, acquisition.getCause().getCause());
-			assertTrue(acquisition.getMessage().contains(uri.toString()));
+		var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(unavailable), downloads, true, false);
+		ProvisioningException acquisition = assertThrows(ProvisioningException.class,
+				() -> artifacts.obtain(uri, temporary.resolve("artifact.jar"), null));
+		assertSame(storageFailure, acquisition.getCause().getCause());
+		assertTrue(acquisition.getMessage().contains(uri.toString()));
 
-			ProvisioningException metadata = assertThrows(ProvisioningException.class, () -> artifacts.read(uri));
-			assertSame(storageFailure, metadata.getCause().getCause());
-			assertTrue(metadata.getMessage().contains(uri.toString()));
-		}
+		ProvisioningException metadata = assertThrows(ProvisioningException.class, () -> artifacts.read(uri));
+		assertSame(storageFailure, metadata.getCause().getCause());
+		assertTrue(metadata.getMessage().contains(uri.toString()));
 	}
 
 	@Test
@@ -181,7 +192,8 @@ class HttpArtifactAcquirerTest {
 		URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/metadata");
 		FileCache cache = new FileCache(temporary);
 		Path metadata = cache.path(CacheKey.builder().namespace("metadata").value(uri.toString()).suffix(".json").build());
-		try (var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), false, false, 1)) {
+		try {
+			var artifacts = acquirer(false, false);
 			ProvisioningException empty = assertThrows(ProvisioningException.class, () -> artifacts.read(uri, FOUND));
 			assertTrue(empty.getMessage().contains("no usable answer"));
 			assertFalse(Files.exists(metadata), "An unusable answer must not be cached");
@@ -206,20 +218,24 @@ class HttpArtifactAcquirerTest {
 		Files.createDirectories(metadata.getParent());
 		Files.writeString(metadata, "[]");
 		try {
-			try (var offline = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), true, false, 1)) {
-				ProvisioningException failure = assertThrows(ProvisioningException.class, () -> offline.read(uri, FOUND));
-				assertTrue(failure.getMessage().contains("unavailable offline"));
-				assertEquals("[]", offline.read(uri), "Callers without a check still read what is cached");
-			}
+			var offline = acquirer(true, false);
+			ProvisioningException failure = assertThrows(ProvisioningException.class, () -> offline.read(uri, FOUND));
+			assertTrue(failure.getMessage().contains("unavailable offline"));
+			assertEquals("[]", offline.read(uri), "Callers without a check still read what is cached");
 
-			try (var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(cache), false, false, 1)) {
-				assertEquals("[package]", artifacts.read(uri, FOUND));
-				assertEquals("[package]", Files.readString(metadata));
-				assertEquals(1, requests.get());
-			}
+			assertEquals("[package]", acquirer(false, false).read(uri, FOUND));
+			assertEquals("[package]", Files.readString(metadata));
+			assertEquals(1, requests.get());
 		} finally {
 			server.stop(0);
 		}
+	}
+
+	/**
+	 * An acquirer over the test's cache directory with a cache of its own, as each engine on a machine has one.
+	 */
+	private HttpArtifactAcquirer acquirer(boolean offline, boolean refresh) {
+		return new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), downloads, offline, refresh);
 	}
 
 	private static HttpServer metadataServer(AtomicReference<String> body, AtomicInteger requests) throws Exception {
@@ -258,9 +274,9 @@ class HttpArtifactAcquirerTest {
 			server.start();
 			URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/artifact");
 			Path target = temporary.resolve("artifact.jar");
-			try (var first = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), false, false, 2);
-			     var second = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), false, false, 2);
-			     var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
+			try (var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
+				var first = acquirer(false, false);
+				var second = acquirer(false, false);
 				var futures = IntStream.range(0, 12).mapToObj(index -> tasks.submit(() ->
 						(index % 2 == 0 ? first : second).obtain(uri, target, null))).toList();
 				for (var future : futures) assertEquals(target, future.get(5, TimeUnit.SECONDS));
@@ -270,11 +286,10 @@ class HttpArtifactAcquirerTest {
 				server.stop(0);
 			}
 
-			try (var offline = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), true, false, 2)) {
-				assertEquals("immutable", offline.read(uri));
-				assertEquals(target, offline.obtain(uri, target, null));
-				assertThrows(ProvisioningException.class, () -> offline.obtain(uri, temporary.resolve("missing"), null));
-			}
+			var offline = acquirer(true, false);
+			assertEquals("immutable", offline.read(uri));
+			assertEquals(target, offline.obtain(uri, target, null));
+			assertThrows(ProvisioningException.class, () -> offline.obtain(uri, temporary.resolve("missing"), null));
 		}
 
 		@Test
@@ -282,8 +297,8 @@ class HttpArtifactAcquirerTest {
 			CountDownLatch entered = new CountDownLatch(2);
 			HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
 			try (var handlers = Executors.newVirtualThreadPerTaskExecutor();
-			     var tasks = Executors.newVirtualThreadPerTaskExecutor();
-			     var artifacts = new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), false, false, 2)) {
+			     var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
+				var artifacts = acquirer(false, false);
 				server.setExecutor(handlers);
 				server.createContext("/", exchange -> {
 					entered.countDown();
@@ -328,9 +343,9 @@ class HttpArtifactAcquirerTest {
 			CountDownLatch start = new CountDownLatch(1);
 			CountDownLatch preparing = new CountDownLatch(8);
 
-			try (var first = acquirer(false);
-			     var second = acquirer(false);
-			     var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
+			try (var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
+				var first = acquirer(false, false);
+				var second = acquirer(false, false);
 				var installs = IntStream.range(0, 8).mapToObj(index -> tasks.submit(() -> {
 					start.await();
 					preparing.countDown();
@@ -354,19 +369,17 @@ class HttpArtifactAcquirerTest {
 		void reportsTheEndOfAFailedInstallersOutputLeavesNothingAndRunsTheNextOne() throws Exception {
 			Path target = temporary.resolve("distributions/neoforge/21.1.252/server");
 
-			try (var artifacts = acquirer(false)) {
-				ProvisioningException failure = assertThrows(ProvisioningException.class, () -> artifacts.install(target,
-						ArtifactInstallerCommand.builder().name("Test installer").installer(FixtureArtifacts.installer())
-								.argument("--fail").product("server.jar").build()));
+			var artifacts = acquirer(false, false);
+			ProvisioningException failure = assertThrows(ProvisioningException.class, () -> artifacts.install(target,
+					ArtifactInstallerCommand.builder().name("Test installer").installer(FixtureArtifacts.installer())
+							.argument("--fail").product("server.jar").build()));
 
-				assertEquals("Test installer failed with exit code 1; last 1 of 1 lines of " + log(target)
-						+ ":\nFAILED: the test installer stopped on purpose", failure.getMessage());
-				assertFalse(Files.exists(target));
-				assertEquals(Set.of(log(target)), siblings(target), "A failed installation leaves only its log");
+			assertEquals("Test installer failed with exit code 1; last 1 of 1 lines of " + log(target)
+					+ ":\nFAILED: the test installer stopped on purpose", failure.getMessage());
+			assertFalse(Files.exists(target));
+			assertEquals(Set.of(log(target)), siblings(target), "A failed installation leaves only its log");
 
-				artifacts.install(target, installer().build());
-			}
-
+			artifacts.install(target, installer().build());
 			assertEquals("starter", Files.readString(target.resolve("server.jar")));
 		}
 
@@ -374,14 +387,12 @@ class HttpArtifactAcquirerTest {
 		void refusesAnInstallationWithoutItsProduct() throws Exception {
 			Path target = temporary.resolve("distributions/neoforge/21.1.252/server");
 
-			try (var artifacts = acquirer(false)) {
-				ProvisioningException failure = assertThrows(ProvisioningException.class,
-						() -> artifacts.install(target, installer().product("missing.jar").build()));
+			ProvisioningException failure = assertThrows(ProvisioningException.class,
+					() -> acquirer(false, false).install(target, installer().product("missing.jar").build()));
 
-				assertTrue(failure.getMessage().startsWith("Test installer produced no missing.jar; last 1 of 1 lines of "
-						+ log(target) + ":\nInstalled into "), failure.getMessage());
-				assertFalse(Files.exists(target));
-			}
+			assertTrue(failure.getMessage().startsWith("Test installer produced no missing.jar; last 1 of 1 lines of "
+					+ log(target) + ":\nInstalled into "), failure.getMessage());
+			assertFalse(Files.exists(target));
 		}
 
 		@Test
@@ -390,18 +401,13 @@ class HttpArtifactAcquirerTest {
 			Path runs = temporary.resolve("runs.txt");
 			ArtifactInstallerCommand command = installer().argument("--record").argument(runs.toString()).build();
 
-			try (var offline = acquirer(true)) {
-				assertEquals(installed, offline.install(installed, command));
-				ProvisioningException failure = assertThrows(ProvisioningException.class,
-						() -> offline.install(temporary.resolve("missing"), command));
-				assertTrue(failure.getMessage().startsWith("Installation is unavailable offline"), failure.getMessage());
-			}
+			var offline = acquirer(true, false);
+			assertEquals(installed, offline.install(installed, command));
+			ProvisioningException failure = assertThrows(ProvisioningException.class,
+					() -> offline.install(temporary.resolve("missing"), command));
 
+			assertTrue(failure.getMessage().startsWith("Installation is unavailable offline"), failure.getMessage());
 			assertFalse(Files.exists(runs), "Offline, no installer runs");
-		}
-
-		private HttpArtifactAcquirer acquirer(boolean offline) {
-			return new HttpArtifactAcquirer(temporary, new TestArtifactStorage(new FileCache(temporary)), offline, false, 2);
 		}
 
 		/**

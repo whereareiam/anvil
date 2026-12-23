@@ -20,6 +20,7 @@ import me.whereareiam.anvil.environment.provisioning.workspace.api.model.AssetRe
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRefresh;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.model.WorkspaceRequest;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
+import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
@@ -60,6 +61,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 @Tag("integration")
 class WorkbenchServerIntegrationTest {
+	private static final DownloadPolicy DOWNLOADS = DownloadPolicy.builder().build();
+
 	@TempDir
 	Path temporary;
 
@@ -87,14 +90,14 @@ class WorkbenchServerIntegrationTest {
 		assertThrows(IOException.class, () -> WorkbenchConnection.pair("bench", "127.0.0.1:" + server.port(), "WRONGCODE00", "intruder"));
 
 		Pairing forged = pairing.toBuilder().fingerprint("0".repeat(64)).build();
-		assertThrows(WorkbenchException.class, () -> RemoteWorkbench.connect(forged));
+		assertThrows(WorkbenchException.class, () -> RemoteWorkbench.connect(forged, DOWNLOADS));
 		Pairing stolen = pairing.toBuilder().token("f".repeat(64)).build();
-		assertThrows(WorkbenchException.class, () -> RemoteWorkbench.connect(stolen));
+		assertThrows(WorkbenchException.class, () -> RemoteWorkbench.connect(stolen, DOWNLOADS));
 	}
 
 	@Test
 	void reportsItsFactsAndRootsAndStoresEngineFilesOnce() throws Exception {
-		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing)) {
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
 			WorkbenchFacts facts = workbench.facts();
 			assertEquals("bench", facts.workbenchName());
 			assertTrue(facts.executions().contains("local"));
@@ -115,7 +118,7 @@ class WorkbenchServerIntegrationTest {
 
 	@Test
 	void installsAPluginRebuiltOnTheEnginesMachineInTheNextGeneration() throws Exception {
-		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing)) {
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
 			Path plugin = Files.writeString(temporary.resolve("plugin.jar"), "built");
 			WorkspaceAsset asset = WorkspaceAsset.builder()
 					.source(AssetSource.path(plugin))
@@ -162,7 +165,7 @@ class WorkbenchServerIntegrationTest {
 
 	@Test
 	void readsAndWritesAProcessWorkspaceOnTheWorkbench() throws Exception {
-		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing)) {
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
 			ProcessFiles files = workbench.workspaces().files(workbench.workDirectory().resolve("run/lobby"));
 			files.write("config/server.properties", "motd=Anvil\n");
 
@@ -176,7 +179,7 @@ class WorkbenchServerIntegrationTest {
 
 	@Test
 	void launchesAJvmOnTheWorkbenchAndCarriesItsStreams() throws Exception {
-		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing)) {
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS)) {
 			Process process = workbench.launch(JavaMainLaunch.builder()
 					.classpathEntry(workbench.store(testClasses()))
 					.mainClass(EchoWorker.class.getName())
@@ -210,7 +213,7 @@ class WorkbenchServerIntegrationTest {
 				: InetAddress.getByName("::1");
 		assumeTrue(bindable(mirror), "This machine's loopback offers no second address to mirror ports at");
 
-		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, mirror);
+		try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DOWNLOADS, mirror);
 		     ExecutionSession session = workbench.executions().get("local").open(ExecutionContext.builder().build())) {
 			ProcessTarget target = session.prepare(ProcessRequest.builder()
 					.name("listener")

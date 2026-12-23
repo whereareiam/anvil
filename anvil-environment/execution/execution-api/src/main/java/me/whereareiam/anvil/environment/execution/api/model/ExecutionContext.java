@@ -7,8 +7,8 @@ import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * What the engine decides about a scenario's execution sessions: its priority, download policy and network
- * policy. It holds no service of a machine, so it travels unchanged to a workbench on another machine, whose own
+ * What the engine decides about a scenario's execution sessions: its priority and network policy. It holds no service
+ * of a machine, so it travels unchanged to a workbench on another machine, whose own
  * {@link me.whereareiam.anvil.environment.execution.api.ExecutionServices services} its sessions open with.
  */
 @Value
@@ -21,8 +21,6 @@ public class ExecutionContext {
 	@NotNull
 	@Builder.Default
 	ProcessPriority processPriority = ProcessPriority.NORMAL;
-	boolean offline;
-	boolean refresh;
 
 	@NotNull
 	@Builder.Default

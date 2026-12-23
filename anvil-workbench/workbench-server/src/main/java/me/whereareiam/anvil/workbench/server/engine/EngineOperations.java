@@ -2,6 +2,7 @@ package me.whereareiam.anvil.workbench.server.engine;
 
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.workbench.api.Workbench;
+import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.WireProtocol;
 import me.whereareiam.anvil.workbench.protocol.artifact.model.ArtifactRequest;
 import me.whereareiam.anvil.workbench.protocol.execution.model.ExecutionRequest;
@@ -34,23 +35,60 @@ import org.jetbrains.annotations.NotNull;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Carries out one engine's requests on the workbench, each subject exhaustively: the compiler reports a request a
- * subject does not answer. Objects that outlive one request are held as handles for the engine.
+ * Carries out one engine's requests on the workbench under the engine's download policy, each subject exhaustively:
+ * the compiler reports a request a subject does not answer. Objects that outlive one request are held as handles for
+ * the engine.
  */
 final class EngineOperations {
 	private final @NotNull WorkbenchHost host;
+	private final @NotNull Workbench workbench;
 	private final @NotNull String owner;
 	private final @NotNull Exposures exposures;
 	private final @NotNull ProvisioningOperations provisioning;
 	private final @NotNull ExecutionOperations executions;
 
-	EngineOperations(@NotNull WorkbenchHost host, @NotNull String owner, @NotNull Exposures exposures) {
+	private EngineOperations(
+			@NotNull WorkbenchHost host,
+			@NotNull Workbench workbench,
+			@NotNull String owner,
+			@NotNull Exposures exposures
+	) {
 		this.host = host;
+		this.workbench = workbench;
 		this.owner = owner;
 		this.exposures = exposures;
 
-		this.provisioning = new ProvisioningOperations(host.workbench(), host.handles(), owner);
-		this.executions = new ExecutionOperations(host.workbench(), host.handles(), owner);
+		this.provisioning = new ProvisioningOperations(workbench, host.handles(), owner);
+		this.executions = new ExecutionOperations(workbench, host.handles(), owner);
+	}
+
+	/**
+	 * Admits an engine by its first request, which must greet the workbench: nothing is downloaded for an engine before
+	 * its greeting told what may be.
+	 *
+	 * @param host what every engine connection shares
+	 * @param owner token of the engine
+	 * @param exposures the engine's services reachable from the workbench
+	 * @param first the engine's first request
+	 * @return what carries out the engine's requests, its greeting included
+	 * @throws WorkbenchException when the engine does not greet, speaks another protocol version or asks for downloads
+	 *         the operator forbids
+	 */
+	static @NotNull EngineOperations admit(
+			@NotNull WorkbenchHost host,
+			@NotNull String owner,
+			@NotNull Exposures exposures,
+			@NotNull WorkbenchRequest<?> first
+	) {
+		if (!(first instanceof Hello hello))
+			throw new WorkbenchException("An engine must greet the workbench before it sends " + first.getClass().getSimpleName());
+		if (hello.version() != WireProtocol.VERSION)
+			throw new WorkbenchException("This workbench speaks protocol " + WireProtocol.VERSION + ", but the engine speaks "
+					+ hello.version() + "; run the same Anvil version on both");
+
+		Workbench workbench = host.workbench().under(host.settings().restrict(hello.downloads()));
+
+		return new EngineOperations(host, workbench, owner, exposures);
 	}
 
 	/**
@@ -76,8 +114,8 @@ final class EngineOperations {
 
 	private WorkbenchAnswer setup(WorkbenchSetupRequest<?> request) throws Exception {
 		return switch (request) {
-			case Hello hello -> greet(hello);
-			case ReadFacts ignored -> new ReportedFacts(host.settings().restrict(host.workbench().facts()));
+			case Hello ignored -> greeting();
+			case ReadFacts ignored -> new ReportedFacts(host.settings().restrict(workbench.facts()));
 			case Expose expose -> {
 				exposures.expose(expose.port());
 				yield new Done();
@@ -85,13 +123,7 @@ final class EngineOperations {
 		};
 	}
 
-	private Greeting greet(Hello hello) {
-		if (hello.version() != WireProtocol.VERSION)
-			throw new IllegalStateException("This workbench speaks protocol " + WireProtocol.VERSION + ", but the engine speaks "
-					+ hello.version() + "; run the same Anvil version on both");
-
-		Workbench workbench = host.workbench();
-
+	private Greeting greeting() {
 		return new Greeting(host.settings().name(), workbench.workDirectory(), workbench.cacheDirectory(),
 				workbench.executions().entrySet().stream().map(entry -> offered(entry.getKey(), entry.getValue())).toList());
 	}
@@ -113,7 +145,7 @@ final class EngineOperations {
 	private WorkbenchAnswer launch(LaunchRequest<?> request) throws Exception {
 		return switch (request) {
 			case Launch launch -> {
-				Process process = host.workbench().launch(launch.launch());
+				Process process = workbench.launch(launch.launch());
 				yield new Handle(host.handles().register(owner, HandleKind.LAUNCHED, process, process::destroyForcibly));
 			}
 			case AwaitLaunched await -> {

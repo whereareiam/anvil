@@ -14,9 +14,10 @@ import java.io.OutputStream;
 import java.net.Socket;
 
 /**
- * One engine's control connection: requests arrive one per line and run each on a virtual thread of its own, so a
- * long one, such as waiting for a process, never holds up the others; answers carry the request's number. When the
- * connection ends, everything the engine still holds on the workbench is released.
+ * One engine's control connection: requests arrive one per line and, once the first one greeted the workbench, run
+ * each on a virtual thread of its own, so a long one, such as waiting for a process, never holds up the others;
+ * answers carry the request's number. When the connection ends, everything the engine still holds on the workbench is
+ * released.
  */
 public final class EngineSession {
 	private final @NotNull Socket socket;
@@ -24,7 +25,6 @@ public final class EngineSession {
 	private final @NotNull String owner;
 	private final @NotNull String engine;
 	private final @NotNull Exposures exposures;
-	private final @NotNull EngineOperations operations;
 	private final @NotNull OutputStream output;
 
 	/**
@@ -49,7 +49,6 @@ public final class EngineSession {
 
 		this.output = socket.getOutputStream();
 		this.exposures = new Exposures(this::send, host.waitingReverse());
-		this.operations = new EngineOperations(host, owner, exposures);
 	}
 
 	/**
@@ -59,21 +58,42 @@ public final class EngineSession {
 		System.out.println("Engine '" + engine + "' connected from " + socket.getRemoteSocketAddress());
 		try (socket; exposures) {
 			InputStream input = socket.getInputStream();
-			Request request;
-			while ((request = WireLines.read(host.mapper(), input, Request.class)) != null) {
-				Request current = request;
-				Thread.ofVirtual().name("anvil-engine-" + engine).start(() -> answer(current));
-			}
+			Request first = WireLines.read(host.mapper(), input, Request.class);
+			if (first != null) serve(first, input);
 		} catch (IOException ended) {
-			// The engine went away; its objects are released below.
+			// The engine went away; its objects are released already.
 		} finally {
-			host.handles().releaseAll(owner).forEach(failure ->
-					System.err.println("Could not release an object of engine '" + engine + "': " + failure));
 			System.out.println("Engine '" + engine + "' disconnected");
 		}
 	}
 
-	private void answer(Request request) {
+	/**
+	 * Serves an engine the workbench admits by its first request. One it refuses is told why and holds nothing, so
+	 * nothing is released for it.
+	 */
+	private void serve(Request first, InputStream input) throws IOException {
+		EngineOperations operations;
+		try {
+			operations = EngineOperations.admit(host, owner, exposures, first.request());
+		} catch (RuntimeException refused) {
+			send(new Response(first.id(), null, WireErrors.describe(refused)));
+			return;
+		}
+
+		try {
+			answer(first, operations);
+			Request request;
+			while ((request = WireLines.read(host.mapper(), input, Request.class)) != null) {
+				Request current = request;
+				Thread.ofVirtual().name("anvil-engine-" + engine).start(() -> answer(current, operations));
+			}
+		} finally {
+			host.handles().releaseAll(owner).forEach(failure ->
+					System.err.println("Could not release an object of engine '" + engine + "': " + failure));
+		}
+	}
+
+	private void answer(Request request, EngineOperations operations) {
 		try {
 			send(new Response(request.id(), host.mapper().valueToTree(operations.handle(request.request())), null));
 		} catch (Throwable failure) {

@@ -195,7 +195,13 @@ class LocalExecutionSessionTest {
 			throw new AssertionError("Local execution must not access images");
 		};
 
-		return new ExecutionServices(directory, runtime, noImageInspection, noImageAccess, ports);
+		return ExecutionServices.builder()
+				.cacheDirectory(directory)
+				.localRuntime(runtime)
+				.runtimeValidator(noImageInspection)
+				.imageLocks(noImageAccess)
+				.ports(ports)
+				.build();
 	}
 
 	private ProcessRequest request(String name, JavaRequirement requirement, JavaSource source) {

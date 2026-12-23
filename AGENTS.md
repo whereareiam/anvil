@@ -33,7 +33,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-environment/environment-paths`                                 | `PathConfinement`, the one check whether a path stays inside a root (`confines`, `below`, `encloses`), which every environment module that resolves a given path below a directory of its own uses through `architecture.sharedApis`; no Anvil project dependency |
 | `anvil-environment/environment-output`                                | `OutputTail`, the one way a process run to completion, such as a vendor installer or a Java inspection, reports why it failed: the last 40 lines of the file its output went to, in the failure's message; used through `architecture.sharedApis`; no Anvil project dependency |
 | `anvil-environment/provisioning/provisioning-artifact/artifact-api`   | Independently consumable artifact resolution, acquisition, and storage contracts; no anvil-api or cache-api dependency                                                              |
-| `anvil-environment/provisioning/provisioning-artifact`                | Bounded HTTP acquisition, metadata refresh, and artifact checksum verification                                                                                                      |
+| `anvil-environment/provisioning/provisioning-artifact`                | HTTP acquisition over the machine's one bounded transport, `HttpDownloads`, metadata refresh, and artifact checksum verification                                                    |
 | `anvil-environment/provisioning/provisioning-java/java-api`           | Java installation, validation, package acquisition, and installation-storage contracts                                                                                              |
 | `anvil-environment/provisioning/provisioning-java`                    | Local JDK inspection, Foojay resolution, and user archive installation                                                                                                              |
 | `anvil-environment/provisioning/provisioning-workspace/workspace-api` | Immutable workspace layouts, preparation/finalization, and snapshot storage contracts                                                                                               |
@@ -43,7 +43,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-environment/execution/execution-local`                         | Host process execution and local endpoints                                                                                                                                          |
 | `anvil-environment/execution/execution-docker`                        | Typed Docker Engine execution, images, networks, and container endpoints                                                                                                            |
 | `anvil-environment/yggdrasil-mock`                                    | Optional test-only Yggdrasil session server and profile lookup; one possible target of the session-server declarations, depends only on anvil-api                                   |
-| `anvil-workbench/workbench-api`                                       | The workbench contract: its bound execution providers, provisioning, and `WorkbenchFacts`; carries the environment APIs it hands out |
+| `anvil-workbench/workbench-api`                                       | The workbench contract: its bound execution providers, provisioning, `WorkbenchFacts`, and the `DownloadPolicy` an engine opens it under; carries the environment APIs it hands out |
 | `anvil-workbench/workbench-common`                                    | `RequirementCheck`, which refuses a scenario whose declared and implied requirements a workbench's facts cannot meet, and the machine's capacity                          |
 | `anvil-workbench`                                                     | The local workbench: the filesystem cache, artifact, Java and workspace provisioning, ports, image locks and execution providers assembled in the engine's JVM; assembly only |
 | `anvil-workbench/workbench-protocol`                                  | The protocol between an engine and a workbench on another machine: typed requests, answers and connection headers as JSON lines over TLS, the mapper for Anvil's models, `WireFailure` error translation and certificate pinning; an API that carries behaviour by design, like the worker kits |
@@ -382,10 +382,19 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   `REVERSE` streams. A workbench on another machine reports `local = false`, and `RequirementCheck` then refuses
   NeoForge and Java installations named by an engine path. Every remote handle is released when its engine's
   control connection ends.
-- An `ExecutionContext` is a scenario's data only (priority, offline, refresh, network policy); the machine's
-  services (cache, runtimes, image locks, ports) are `ExecutionServices`, which a workbench binds to each
-  `ExecutionProvider` and hands out as a `BoundExecutionProvider`, so a context crosses the wire and services never
-  do.
+- An `ExecutionContext` is a scenario's data only (priority, network policy); the machine's services (cache,
+  runtimes, image locks, ports) and what its sessions may download are `ExecutionServices`, which a workbench binds to
+  each `ExecutionProvider` and hands out as a `BoundExecutionProvider`, so a context crosses the wire and services
+  never do.
+- What a workbench may download for an engine is one `DownloadPolicy` (`anvil.offline`, `anvil.refresh`,
+  `anvil.java.download`), which the launcher takes from the engine's options when it opens the workbench. A workbench
+  on another machine receives it in `Hello`, the engine's first request: `ServerSettings.restrict` narrows it to the
+  operator's `[policy] downloads`, and `LocalWorkbench.under` opens that engine's view, whose artifacts, Java and
+  execution services follow it, over the cache, ports and `HttpDownloads` every engine on the machine shares. No other
+  request, context or provider carries these settings, so nothing that downloads can miss them. `Hello` stays readable
+  for every `WireProtocol.VERSION`, so an engine of another version is refused with the reason.
+- `ArtifactResolver` holds what a cache on any machine can do. `ArtifactAcquirer.read(uri, usable)`, whose condition is
+  the caller's own code, belongs to the machine with the cache, such as its Java provisioning.
 - Every request of the workbench protocol is a `WorkbenchRequest<R>` model under `protocol.<subject>.model` naming
   its answer type; each subject is a sealed interface listed in `WireMapper`, and the server dispatches each with an
   exhaustive switch (`EngineOperations`, `ProvisioningOperations`, `ExecutionOperations`), never on strings.

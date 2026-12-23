@@ -3,7 +3,7 @@ package me.whereareiam.anvil.workbench.server;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Builder;
 import lombok.Value;
-import me.whereareiam.anvil.workbench.api.Workbench;
+import me.whereareiam.anvil.workbench.local.LocalWorkbench;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 import me.whereareiam.anvil.workbench.server.handle.Handles;
 import org.jetbrains.annotations.NotNull;
@@ -25,9 +25,9 @@ public class WorkbenchHost {
 	@NotNull ObjectMapper mapper;
 
 	/**
-	 * The workbench's machine side.
+	 * The workbench's machine side, which each engine uses under its own download policy.
 	 */
-	@NotNull Workbench workbench;
+	@NotNull LocalWorkbench workbench;
 
 	/**
 	 * Operator's settings.

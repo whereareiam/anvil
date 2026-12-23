@@ -13,7 +13,7 @@ public final class WireProtocol {
 	/**
 	 * Version both ends must speak; a workbench refuses an engine of another version.
 	 */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 
 	/**
 	 * Port a workbench listens on unless its operator chooses another.

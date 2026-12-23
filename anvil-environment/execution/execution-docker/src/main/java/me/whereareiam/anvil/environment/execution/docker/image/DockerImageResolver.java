@@ -6,7 +6,6 @@ import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLease;
-import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +21,6 @@ import java.util.UUID;
  */
 @RequiredArgsConstructor
 public final class DockerImageResolver {
-	private final @NotNull ExecutionContext context;
 	private final @NotNull ExecutionServices services;
 	private final @NotNull DockerImageClient docker;
 	private final @NotNull DockerExecutionSettings settings;
@@ -42,7 +40,7 @@ public final class DockerImageResolver {
 
 		try (ImageLease ignored = services.imageLocks().acquire(directory)) {
 			Path lock = directory.resolve("image");
-			String reference = !context.refresh() && Files.isRegularFile(lock)
+			String reference = !services.refresh() && Files.isRegularFile(lock)
 					? Files.readString(lock)
 					: requested;
 
@@ -98,12 +96,12 @@ public final class DockerImageResolver {
 	}
 
 	private DockerImageClient.DockerImageMetadata obtain(String reference) {
-		if (context.refresh() && !reference.startsWith("sha256:")) docker.pull(reference);
+		if (services.refresh() && !reference.startsWith("sha256:")) docker.pull(reference);
 
 		try {
 			return docker.inspectMetadata(reference);
 		} catch (ProvisioningException missing) {
-			if (context.offline()) throw new ProvisioningException("Docker image is unavailable offline: " + reference, missing);
+			if (services.offline()) throw new ProvisioningException("Docker image is unavailable offline: " + reference, missing);
 			docker.pull(reference);
 			return docker.inspectMetadata(reference);
 		}
