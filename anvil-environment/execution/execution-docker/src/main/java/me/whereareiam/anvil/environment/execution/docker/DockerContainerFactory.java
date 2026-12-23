@@ -63,11 +63,13 @@ public final class DockerContainerFactory {
 
 	/**
 	 * Begins a container whose standard input stays open. Docker gives any other container an empty one, so its
-	 * process could take no console command, its stop command included.
+	 * process could take no console command, its stop command included. Its label tells it apart from the containers
+	 * of others.
 	 */
 	private CreateContainerCmd containerWithConsole(String image, List<ExposedPort> exposed) {
 		return client.createContainerCmd(image)
 				.withStdinOpen(true)
+				.withLabels(Map.of("me.whereareiam.anvil", "true"))
 				.withExposedPorts(exposed);
 	}
 
@@ -132,7 +134,6 @@ public final class DockerContainerFactory {
 
 		var create = containerWithConsole(configuration.image(), exposed)
 				.withName(configuration.name())
-				.withLabels(Map.of("me.whereareiam.anvil", "true"))
 				.withHostConfig(hostConfig(configuration.network(), bindings, configuration.cpuShares()))
 				.withAliases(configuration.alias())
 				.withEnv(environment(configuration.environment()));
@@ -160,7 +161,6 @@ public final class DockerContainerFactory {
 
 		String id = containerWithConsole(configuration.image(), List.of())
 				.withName(configuration.name())
-				.withLabels(Map.of("me.whereareiam.anvil", "true"))
 				.withHostConfig(hostConfig(placement.network(), new Ports(), placement.cpuShares()).withMounts(mounts))
 				.withAliases(placement.alias())
 				.withEntrypoint("java")
