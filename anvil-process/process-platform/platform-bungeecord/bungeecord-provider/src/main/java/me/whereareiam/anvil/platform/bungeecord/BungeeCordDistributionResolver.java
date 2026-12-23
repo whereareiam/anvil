@@ -6,16 +6,15 @@ import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.type.BuildSelector;
 import me.whereareiam.anvil.platform.BuildNumber;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Path;
 
 /**
- * Resolves BungeeCord builds from the releases SpigotMC publishes on GitHub.
+ * Finds BungeeCord builds among the releases SpigotMC publishes on GitHub.
  *
  * <p>Every build from {@value #FIRST_RELEASED_BUILD} on is a GitHub release tagged {@code build/b<number>} whose
  * {@code BungeeCord.jar} carries its modules, such as {@code cmd_list}. Earlier builds lived only on md-5's Jenkins,
@@ -42,18 +41,19 @@ final class BungeeCordDistributionResolver {
 		if (selector instanceof BuildSelector.Build pinned) released(pinned.id());
 	}
 
-	ResolvedDistribution resolve(MinecraftProxy proxy, PlatformContext context) throws IOException {
-		var distribution = proxy.distribution();
-		Release release = switch (selector(distribution)) {
+	RemoteDistribution locate(MinecraftProxy proxy, PlatformContext context) throws IOException {
+		Release release = switch (selector(proxy.distribution())) {
 			case BuildSelector.Latest latest -> latest(context);
-			case BuildSelector.Build pinned -> pinned(released(pinned.id()));
+			case BuildSelector.Build pinned -> new Release(released(pinned.id()), null);
 		};
-		String checksum = distribution.sha256() != null ? distribution.sha256() : release.sha256();
-		Path destination = context.cacheDirectory().resolve("distributions/bungeecord")
-				.resolve(Integer.toString(release.build())).resolve(JAR);
-		Path jar = context.artifactSource().obtain(release.uri(), destination, checksum);
 
-		return ResolvedDistribution.builder().jar(jar).description("BungeeCord build " + release.build()).build();
+		return RemoteDistribution.builder()
+				.uri(URI.create(RELEASES + release.build() + "/" + JAR))
+				.destination(context.cacheDirectory().resolve("distributions/bungeecord")
+						.resolve(Integer.toString(release.build())).resolve(JAR))
+				.sha256(release.sha256())
+				.description("BungeeCord build " + release.build())
+				.build();
 	}
 
 	private BuildSelector selector(Distribution distribution) {
@@ -61,10 +61,6 @@ final class BungeeCordDistributionResolver {
 		if (selector == null) throw new PlatformException("BungeeCord build is required for a remote distribution");
 
 		return selector;
-	}
-
-	private Release pinned(int build) {
-		return new Release(build, URI.create(RELEASES + build + "/" + JAR), null);
 	}
 
 	private Release latest(PlatformContext context) throws IOException {
@@ -78,7 +74,7 @@ final class BungeeCordDistributionResolver {
 
 			String digest = asset.path("digest").asText();
 			String sha256 = digest.startsWith(DIGEST) ? digest.substring(DIGEST.length()) : null;
-			return new Release(build, URI.create(RELEASES + build + "/" + JAR), sha256);
+			return new Release(build, sha256);
 		}
 		throw new PlatformException("BungeeCord release " + tag + " has no " + JAR);
 	}
@@ -97,8 +93,8 @@ final class BungeeCordDistributionResolver {
 	}
 
 	/**
-	 * One published build: its number, where its JAR is and the checksum GitHub reports for it, when it was read.
+	 * One published build: its number, and the checksum GitHub reports for its JAR, when it was read.
 	 */
-	private record Release(int build, URI uri, String sha256) {
+	private record Release(int build, String sha256) {
 	}
 }

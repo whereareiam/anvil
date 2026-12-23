@@ -5,7 +5,7 @@ import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.platform.ServerSettings;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -47,17 +47,17 @@ public final class NeoForgePlatformProvider implements PlatformProvider {
 	}
 
 	@Override
-	public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
-		return distributions.resolve((MinecraftServer) process, context);
+	public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
+		return distributions.locate((MinecraftServer) process, context);
 	}
 
 	@Override
-	public @NotNull ResolvedDistribution resolveLocal(
+	public @NotNull Path executable(
 			@NotNull MinecraftProcess process,
 			@NotNull Path jar,
 			@NotNull PlatformContext context
 	) throws IOException {
-		return distributions.resolveLocal((MinecraftServer) process, jar, context);
+		return distributions.executable((MinecraftServer) process, jar, context);
 	}
 
 	@Override

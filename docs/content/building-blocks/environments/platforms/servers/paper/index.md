@@ -29,8 +29,10 @@ Register `server` on the scenario and select its name as the entrypoint for a di
 Install the plugin under test using its [registered workspace artifact](../../../workspaces/index.md).
 The [first test](../../../../../getting-started/first-test/index.mdx) shows this complete workflow.
 
-The provider resolves the selected version and build through PaperMC Fill and verifies the supplied
-artifact checksum. Use [the compatibility table](../../versions/index.md) when choosing another pinned
+Anvil finds the selected version and build through PaperMC Fill and checks the JAR against the SHA-256
+that PaperMC publishes for it. You can also
+[pin the content yourself](../../../provisioning/platform/index.md#pin-the-content-of-the-jar).
+Use [the compatibility table](../../versions/index.md) when choosing another pinned
 server/client version. Local and named Paper executable artifacts are also supported with an explicit
 `minecraftVersion`.
 

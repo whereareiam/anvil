@@ -5,6 +5,7 @@ import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
+import me.whereareiam.anvil.platform.api.distribution.model.Sha256;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import org.jetbrains.annotations.NotNull;
 
@@ -45,11 +46,11 @@ public final class ProcessDeclarationValidator {
 			throw new ScenarioValidationException("Remote distribution for process '" + process.name()
 					+ "' requires a version");
 
+		validateChecksum(process);
 		try {
 			provider.validateDistribution(process);
 		} catch (PlatformException failure) {
-			throw new ScenarioValidationException("Invalid distribution for process '" + process.name() + "': "
-					+ failure.getMessage(), failure);
+			throw invalidDistribution(process, failure);
 		}
 
 		if (process instanceof MinecraftServer server
@@ -67,6 +68,25 @@ public final class ProcessDeclarationValidator {
 			throw new ScenarioValidationException("Process '" + process.name() + "' must allocate at least 256 MiB");
 
 		processes.put(process.name(), process);
+	}
+
+	/**
+	 * Checks how a declared SHA-256 is written, which is the same for every platform and for a local JAR.
+	 */
+	private void validateChecksum(MinecraftProcess process) {
+		String sha256 = process.distribution().sha256();
+		if (sha256 == null) return;
+
+		try {
+			Sha256.parse(sha256);
+		} catch (IllegalArgumentException malformed) {
+			throw invalidDistribution(process, malformed);
+		}
+	}
+
+	private ScenarioValidationException invalidDistribution(MinecraftProcess process, RuntimeException failure) {
+		return new ScenarioValidationException("Invalid distribution for process '" + process.name() + "': "
+				+ failure.getMessage(), failure);
 	}
 
 	private boolean blank(String value) {

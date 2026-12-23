@@ -20,9 +20,10 @@ distribution with these builder fragments:
 ```
 
 `BungeeCord` names the project and `2119` is the build number, the pinned build used in Anvil's compatibility
-definitions. To also pin the JAR's content, set the distribution's `sha256`; Anvil verifies the download against
-it. `Distribution.latest("BungeeCord")` selects the newest release in manual scenarios and verifies it against the
-checksum GitHub publishes.
+definitions. Anvil knows no checksum for such a build, so
+[pin the JAR's content](../../../provisioning/platform/index.md#pin-the-content-of-the-jar) if you want the download
+checked. `Distribution.latest("BungeeCord")` selects the newest release in manual scenarios, and Anvil checks it
+against the SHA-256 GitHub publishes.
 
 Builds start at `2112`, the first SpigotMC released on GitHub. Earlier builds existed only on md-5's Jenkins,
 which refuses automated downloads, and fetched their command and reconnect modules from it as the proxy started,

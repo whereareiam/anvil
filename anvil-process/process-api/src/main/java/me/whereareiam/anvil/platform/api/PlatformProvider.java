@@ -6,7 +6,7 @@ import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.type.CachePolicy;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -43,8 +43,8 @@ public interface PlatformProvider {
 	 * Validates provider-owned distribution selectors before any process is launched.
 	 * This method performs no downloads or process execution. The default requires a remote build
 	 * identifier, whatever it says. Providers whose builds are named in a form of their own, such as a
-	 * number, override it to check that form, and providers using content-pinned artifacts to validate
-	 * their checksum.
+	 * number, override it to check that form, and providers that select a JAR by its content to require
+	 * a SHA-256. How a declared SHA-256 is written is checked before, for every platform alike.
 	 *
 	 * @param process server or proxy declaration with a distribution
 	 * @throws PlatformException when the selected distribution is invalid for this provider
@@ -67,36 +67,39 @@ public interface PlatformProvider {
 	}
 
 	/**
-	 * Resolves or builds the process executable JAR of a remote distribution. Preparation asks for remote builds only;
-	 * a local JAR goes to {@link #resolveLocal(MinecraftProcess, Path, PlatformContext)}.
+	 * Locates the JAR of a remote build. Preparation asks for remote builds only. It downloads the JAR, unless the
+	 * cache holds it, and checks it against the SHA-256 the declaration names, or else the publisher's, so a provider
+	 * neither downloads the JAR nor reads the declared SHA-256 to compare it.
 	 *
 	 * @param process server or proxy declaration that selects a remote build
-	 * @param context provisioning context
-	 * @return resolved distribution
-	 * @throws IOException when the artifact cannot be prepared
+	 * @param context provisioning context, whose artifact source reads the publisher's catalog
+	 * @return where the JAR is, and where the cache keeps it
+	 * @throws PlatformException when the publisher does not have the build or cannot be asked for it
+	 * @throws IOException when the publisher's answer cannot be read
 	 */
-	@NotNull ResolvedDistribution resolve(
+	@NotNull RemoteDistribution locate(
 			@NotNull MinecraftProcess process,
 			@NotNull PlatformContext context
 	) throws IOException;
 
 	/**
-	 * Returns what to launch for a local JAR, which the declaration names by its path or as an artifact. Preparation has
-	 * checked that the file exists and handed it to the workbench that runs the process. The default launches the JAR
-	 * as it is. Override it when the JAR is not the server or proxy itself, such as a vendor's installer.
+	 * Returns what to launch for the JAR of a distribution, whether it was downloaded or the declaration names a local
+	 * one, by its path or as an artifact. Preparation has checked the JAR, and the workbench that runs the process holds
+	 * it. The default launches the JAR as it is. Override it when the JAR is not the server or proxy itself, such as a
+	 * vendor's installer.
 	 *
 	 * @param process server or proxy declaration
-	 * @param jar the declared JAR on the workbench
+	 * @param jar the distribution's JAR on the workbench
 	 * @param context provisioning context
-	 * @return resolved distribution
+	 * @return the executable JAR on the workbench
 	 * @throws IOException when the executable cannot be prepared from the JAR
 	 */
-	default @NotNull ResolvedDistribution resolveLocal(
+	default @NotNull Path executable(
 			@NotNull MinecraftProcess process,
 			@NotNull Path jar,
 			@NotNull PlatformContext context
 	) throws IOException {
-		return ResolvedDistribution.builder().jar(jar).description("local JAR " + jar.getFileName()).build();
+		return jar;
 	}
 
 	/**

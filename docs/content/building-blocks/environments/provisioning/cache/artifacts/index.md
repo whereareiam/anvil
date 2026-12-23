@@ -9,8 +9,8 @@ an environment offline.
 
 ## What is retained
 
-The acquisition cache stores downloaded artifact files and resolution metadata. A platform provider
-can first read cached build metadata, then locate and verify the selected executable. Java provisioning
+The acquisition cache stores downloaded artifact files and resolution metadata. Anvil first reads the
+build metadata, which locates the selected executable, and then the executable itself. Java provisioning
 also retains downloaded archives and prepared installations. The MCProtocolLib library keeps the
 runtime JARs of each release its players use under `protocol/mcprotocol/<release>` in the cache root,
 checked against the release's pins.

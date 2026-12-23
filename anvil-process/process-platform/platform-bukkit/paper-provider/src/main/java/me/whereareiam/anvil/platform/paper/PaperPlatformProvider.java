@@ -8,7 +8,7 @@ import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.platform.PaperMcDistributionResolver;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -54,8 +54,8 @@ public final class PaperPlatformProvider implements PlatformProvider {
 	}
 
 	@Override
-	public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
-		return distributions.resolve(process.distribution(), context);
+	public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
+		return distributions.locate(process.distribution(), context);
 	}
 
 	@Override

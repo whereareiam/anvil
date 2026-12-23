@@ -12,9 +12,8 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.TestPaperMcBuilds;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -109,21 +108,18 @@ class PaperPlatformProviderTest {
 		TestPaperMcBuilds builds = new TestPaperMcBuilds("paper", "1.21.11");
 		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
 				.document(builds.list(), "[" + builds.document(132) + "]")
-				.document(builds.address("133"), builds.document(133))
-				.artifact(builds.jar(133), "jar");
+				.document(builds.address("133"), builds.document(133));
 		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
 				.distribution(Distribution.remote("1.21.11", "133")).build();
 		AnvilScenario scenario = AnvilScenario.builder().name("pinned").entrypoint("server").server(server).build();
 		PlatformContext context = context(scenario, temporary.resolve("server"), Map.of()).toBuilder()
 				.artifactSource(artifacts).build();
-		Path destination = temporary.resolve("cache/distributions/paper/1.21.11/133/paper-1.21.11-133.jar");
 
-		ResolvedDistribution resolved = new PaperPlatformProvider().resolve(server, context);
+		RemoteDistribution located = new PaperPlatformProvider().locate(server, context);
 
-		assertEquals(destination, resolved.jar());
-		assertEquals("Paper 1.21.11 build 133", resolved.description());
-		assertEquals(List.of(new Read(builds.address("133")),
-				new Obtain(builds.jar(133), destination, TestPaperMcBuilds.CHECKSUM)), artifacts.requests());
+		assertEquals(temporary.resolve("cache/distributions/paper/1.21.11/133/paper-1.21.11-133.jar"), located.destination());
+		assertEquals("Paper 1.21.11 build 133", located.description());
+		assertEquals(List.of(new Read(builds.address("133"))), artifacts.requests());
 	}
 
 	@Test

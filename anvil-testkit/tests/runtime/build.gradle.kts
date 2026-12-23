@@ -15,8 +15,10 @@ dependencies {
 	testImplementation(projects.anvilPlayer.playerCommon)
 	testImplementation(projects.anvilProcess.processApi)
 	testImplementation(testFixtures(projects.anvilProcess.processApi))
+	testImplementation(testFixtures(projects.anvilProcess.processPlatform.platformCommon))
 
-	// The launcher's shaded JAR carries the planner at runtime; tests only compile against it.
+	// The launcher's shaded JAR carries the planner and the workspace files at runtime; tests only compile against them.
+	testCompileOnly(projects.anvilEnvironment.provisioning.provisioningWorkspace)
 	testCompileOnly(projects.anvilProcess.processCommon)
 
 	testRuntimeOnly(projects.anvilEdition.editionJava.javaProtocol.protocolWorker)

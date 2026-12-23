@@ -10,6 +10,8 @@ import java.nio.file.Path;
 /**
  * Obtains platform distribution artifacts and the metadata used to select them.
  * Providers own vendor selection and destination layout; acquisition policy is supplied externally.
+ * Preparation obtains the JAR that a provider {@linkplain PlatformProvider#locate locates}, so a provider obtains only
+ * what its platform needs besides it.
  *
  * <p>Paths it accepts as destinations and returns are the workbench's: they name files on the machine that runs
  * the process, below {@link me.whereareiam.anvil.platform.api.model.PlatformContext#cacheDirectory()}. A file of

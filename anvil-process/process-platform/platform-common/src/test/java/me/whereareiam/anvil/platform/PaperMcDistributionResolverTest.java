@@ -9,9 +9,8 @@ import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.junit.jupiter.api.Test;
@@ -38,26 +37,27 @@ class PaperMcDistributionResolverTest {
 	Path temporary;
 
 	@Test
-	void readsAPinnedBuildFromItsOwnAddressAndVerifiesItsChecksum() throws IOException {
-		artifacts.document(builds.address("133"), builds.document(133)).artifact(builds.jar(133), "jar");
-		Path destination = temporary.resolve("cache/distributions/paper/1.21.11/133/paper-1.21.11-133.jar");
+	void readsAPinnedBuildFromItsOwnAddress() throws IOException {
+		artifacts.document(builds.address("133"), builds.document(133));
 
-		ResolvedDistribution resolved = resolve(Distribution.remote("1.21.11", "133"));
-
-		assertEquals(destination, resolved.jar());
-		assertEquals("Paper 1.21.11 build 133", resolved.description());
-		assertEquals(List.of(new Read(builds.address("133")),
-				new Obtain(builds.jar(133), destination, TestPaperMcBuilds.CHECKSUM)), artifacts.requests());
+		assertEquals(build133(), locate(Distribution.remote("1.21.11", "133")));
+		assertEquals(List.of(new Read(builds.address("133"))), artifacts.requests());
 	}
 
 	@Test
 	void keepsTheLatestBuildUnderItsNumber() throws IOException {
-		artifacts.document(builds.address("latest"), builds.document(133)).artifact(builds.jar(133), "jar");
+		artifacts.document(builds.address("latest"), builds.document(133));
 
-		ResolvedDistribution resolved = resolve(Distribution.latest("1.21.11"));
+		assertEquals(build133(), locate(Distribution.latest("1.21.11")));
+	}
 
-		assertEquals(temporary.resolve("cache/distributions/paper/1.21.11/133/paper-1.21.11-133.jar"), resolved.jar());
-		assertEquals("Paper 1.21.11 build 133", resolved.description());
+	private RemoteDistribution build133() {
+		return RemoteDistribution.builder()
+				.uri(builds.jar(133))
+				.destination(temporary.resolve("cache/distributions/paper/1.21.11/133/paper-1.21.11-133.jar"))
+				.sha256(TestPaperMcBuilds.CHECKSUM)
+				.description("Paper 1.21.11 build 133")
+				.build();
 	}
 
 	@ParameterizedTest
@@ -65,7 +65,7 @@ class PaperMcDistributionResolverTest {
 	void namesABuildThatDoesNotExistOrIsNotKeptOffline(String reason) {
 		artifacts.failure(builds.address("999999"), new ProvisioningException(reason));
 
-		PlatformException failure = assertThrows(PlatformException.class, () -> resolve(Distribution.remote("1.21.11", "999999")));
+		PlatformException failure = assertThrows(PlatformException.class, () -> locate(Distribution.remote("1.21.11", "999999")));
 
 		assertEquals("Could not read Paper 1.21.11 build 999999 from PaperMC: " + reason, failure.getMessage());
 	}
@@ -76,10 +76,10 @@ class PaperMcDistributionResolverTest {
 		Distribution distribution = Distribution.remote("1.21.11", pin);
 
 		PlatformException declared = assertThrows(PlatformException.class, () -> distributions.validate(distribution));
-		PlatformException resolved = assertThrows(PlatformException.class, () -> resolve(distribution));
+		PlatformException located = assertThrows(PlatformException.class, () -> locate(distribution));
 
 		assertEquals("Paper build must be a positive build number: " + pin, declared.getMessage());
-		assertEquals(declared.getMessage(), resolved.getMessage());
+		assertEquals(declared.getMessage(), located.getMessage());
 		assertEquals(List.of(), artifacts.requests());
 	}
 
@@ -97,7 +97,7 @@ class PaperMcDistributionResolverTest {
 
 	@ParameterizedTest
 	@MethodSource("selections")
-	void acceptsEveryWayToSelectAJarBeforeItIsResolved(Distribution distribution) {
+	void acceptsEveryWayToSelectAJar(Distribution distribution) {
 		assertDoesNotThrow(() -> distributions.validate(distribution));
 	}
 
@@ -110,16 +110,16 @@ class PaperMcDistributionResolverTest {
 	void refusesAFileNameThatLeavesTheFolderOfTheBuild() {
 		artifacts.document(builds.address("133"), builds.document(133).replace("paper-1.21.11-133.jar", "../paper.jar"));
 
-		PlatformException failure = assertThrows(PlatformException.class, () -> resolve(Distribution.remote("1.21.11", "133")));
+		PlatformException failure = assertThrows(PlatformException.class, () -> locate(Distribution.remote("1.21.11", "133")));
 
 		assertEquals("Invalid Paper artifact filename: ../paper.jar", failure.getMessage());
 	}
 
-	private ResolvedDistribution resolve(Distribution distribution) throws IOException {
+	private RemoteDistribution locate(Distribution distribution) throws IOException {
 		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER).distribution(distribution).build();
 		Path work = temporary.resolve("server");
 
-		return distributions.resolve(distribution, PlatformContext.builder()
+		return distributions.locate(distribution, PlatformContext.builder()
 				.scenario(AnvilScenario.builder().name("distribution").entrypoint(server.name()).server(server).build())
 				.cacheDirectory(temporary.resolve("cache"))
 				.workDirectory(work)

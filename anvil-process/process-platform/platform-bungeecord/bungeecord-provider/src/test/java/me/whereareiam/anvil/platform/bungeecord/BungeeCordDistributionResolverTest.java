@@ -7,11 +7,11 @@ import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
-import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,42 +37,33 @@ class BungeeCordDistributionResolverTest {
 	Path temporary;
 
 	@Test
-	void downloadsAPinnedBuildFromItsReleaseWithoutReadingTheApi() throws Exception {
-		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource().artifact(JAR_2119, "jar");
-		Path destination = temporary.resolve("cache/distributions/bungeecord/2119/BungeeCord.jar");
+	void locatesAPinnedBuildInItsReleaseWithoutReadingTheApi() throws Exception {
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 
-		ResolvedDistribution resolved = resolve(Distribution.remote("BungeeCord", "2119"), artifacts);
-
-		assertEquals(destination, resolved.jar());
-		assertEquals("BungeeCord build 2119", resolved.description());
-		assertEquals(List.of(new Obtain(JAR_2119, destination, null)), artifacts.requests());
+		assertEquals(build2119(null), locate(Distribution.remote("BungeeCord", "2119"), artifacts));
+		assertEquals(List.of(), artifacts.requests());
 	}
 
 	@Test
-	void verifiesAPinnedBuildAgainstTheChecksumTheScenarioPins() throws Exception {
-		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource().artifact(JAR_2119, "jar");
-		Path destination = temporary.resolve("cache/distributions/bungeecord/2119/BungeeCord.jar");
-
-		resolve(Distribution.remote("BungeeCord", "2119").toBuilder().sha256(CHECKSUM).build(), artifacts);
-
-		assertEquals(List.of(new Obtain(JAR_2119, destination, CHECKSUM)), artifacts.requests());
-	}
-
-	@Test
-	void resolvesLatestThroughTheLatestReleaseAndVerifiesItsDigest() throws Exception {
+	void locatesLatestThroughTheLatestReleaseWithItsDigest() throws Exception {
 		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
 				.document(LATEST, """
 						{"tag_name": "build/b2119", "assets": [
 						  {"name": "BungeeCord.jar", "digest": "sha256:%s"}
 						]}
-						""".formatted(CHECKSUM))
-				.artifact(JAR_2119, "jar");
-		Path destination = temporary.resolve("cache/distributions/bungeecord/2119/BungeeCord.jar");
+						""".formatted(CHECKSUM));
 
-		ResolvedDistribution resolved = resolve(Distribution.latest("BungeeCord"), artifacts);
+		assertEquals(build2119(CHECKSUM), locate(Distribution.latest("BungeeCord"), artifacts));
+		assertEquals(List.of(new Read(LATEST)), artifacts.requests());
+	}
 
-		assertEquals(destination, resolved.jar());
-		assertEquals(List.of(new Read(LATEST), new Obtain(JAR_2119, destination, CHECKSUM)), artifacts.requests());
+	private RemoteDistribution build2119(@Nullable String sha256) {
+		return RemoteDistribution.builder()
+				.uri(JAR_2119)
+				.destination(temporary.resolve("cache/distributions/bungeecord/2119/BungeeCord.jar"))
+				.sha256(sha256)
+				.description("BungeeCord build 2119")
+				.build();
 	}
 
 	@Test
@@ -80,7 +71,7 @@ class BungeeCordDistributionResolverTest {
 		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 
 		PlatformException refused = assertThrows(PlatformException.class,
-				() -> resolve(Distribution.remote("BungeeCord", "2085"), artifacts));
+				() -> locate(Distribution.remote("BungeeCord", "2085"), artifacts));
 
 		assertTrue(refused.getMessage().contains("2112"), refused.getMessage());
 		assertEquals(List.of(), artifacts.requests());
@@ -93,11 +84,11 @@ class BungeeCordDistributionResolverTest {
 
 		PlatformException declared = assertThrows(PlatformException.class,
 				() -> new BungeeCordDistributionResolver().validate(proxy(distribution)));
-		PlatformException resolved = assertThrows(PlatformException.class,
-				() -> resolve(distribution, new TestPlatformArtifactSource()));
+		PlatformException located = assertThrows(PlatformException.class,
+				() -> locate(distribution, new TestPlatformArtifactSource()));
 
 		assertEquals("BungeeCord build must be a positive build number: " + build, declared.getMessage());
-		assertEquals(declared.getMessage(), resolved.getMessage());
+		assertEquals(declared.getMessage(), located.getMessage());
 	}
 
 	@Test
@@ -111,7 +102,7 @@ class BungeeCordDistributionResolverTest {
 
 	@ParameterizedTest
 	@MethodSource("selections")
-	void acceptsEveryWayToSelectAJarBeforeItIsResolved(Distribution distribution) {
+	void acceptsEveryWayToSelectAJar(Distribution distribution) {
 		assertDoesNotThrow(() -> new BungeeCordDistributionResolver().validate(proxy(distribution)));
 	}
 
@@ -125,10 +116,10 @@ class BungeeCordDistributionResolverTest {
 		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
 				.document(LATEST, "{\"tag_name\": \"build/b2120\", \"assets\": []}");
 
-		assertThrows(PlatformException.class, () -> resolve(Distribution.latest("BungeeCord"), artifacts));
+		assertThrows(PlatformException.class, () -> locate(Distribution.latest("BungeeCord"), artifacts));
 	}
 
-	private ResolvedDistribution resolve(Distribution distribution, TestPlatformArtifactSource artifacts) throws Exception {
+	private RemoteDistribution locate(Distribution distribution, TestPlatformArtifactSource artifacts) throws Exception {
 		MinecraftProxy proxy = proxy(distribution);
 		Path work = temporary.resolve("proxy");
 		PlatformContext context = PlatformContext.builder()
@@ -142,7 +133,7 @@ class BungeeCordDistributionResolverTest {
 				.artifactSource(artifacts)
 				.build();
 
-		return new BungeeCordDistributionResolver().resolve(proxy, context);
+		return new BungeeCordDistributionResolver().locate(proxy, context);
 	}
 
 	private MinecraftProxy proxy(Distribution distribution) {

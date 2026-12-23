@@ -11,7 +11,6 @@ import me.whereareiam.anvil.platform.api.PlatformJavaSource;
 import me.whereareiam.anvil.platform.api.PlatformPlanner;
 import me.whereareiam.anvil.platform.api.PlatformPreparer;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
@@ -26,7 +25,6 @@ import me.whereareiam.anvil.platform.planning.topology.ProcessTopology;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -44,6 +42,7 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 	private final JavaRequirementPlanner javaPlanner;
 	private final Map<String, PlatformProvider> providers;
 	private final PlatformArtifactSource downloads;
+	private final DistributionJars jars;
 	private final ScenarioArtifactResolver artifacts;
 
 	public DefaultPlatformPlanner(
@@ -57,6 +56,7 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 		this.javaPlanner = new JavaRequirementPlanner(options, providers, javaSources, System.err);
 		this.providers = Map.copyOf(providers);
 		this.downloads = downloads;
+		this.jars = new DistributionJars(downloads);
 		this.artifacts = new ScenarioArtifactResolver(options.artifacts(), agents);
 	}
 
@@ -118,20 +118,11 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 		PlatformProvider provider = provider(process);
 		MinecraftProcess declaration = process.declaration();
 		PlatformContext context = context(process, request);
-		if (!declaration.distribution().isLocal()) return provider.resolve(declaration, context).jar();
+		Path jar = declaration.distribution().isLocal()
+				? jars.stored(declaration)
+				: jars.downloaded(declaration, provider.locate(declaration, context));
 
-		return provider.resolveLocal(declaration, stored(declaration), context).jar();
-	}
-
-	/**
-	 * Hands a process's local JAR to the workbench. This is the only place that does so, whatever the platform.
-	 */
-	private Path stored(MinecraftProcess declaration) {
-		Path jar = declaration.distribution().localJar().toAbsolutePath().normalize();
-		if (!Files.isRegularFile(jar))
-			throw new PlatformException("The JAR of process '" + declaration.name() + "' does not exist: " + jar);
-
-		return downloads.store(jar);
+		return provider.executable(declaration, jar, context);
 	}
 
 	@Override

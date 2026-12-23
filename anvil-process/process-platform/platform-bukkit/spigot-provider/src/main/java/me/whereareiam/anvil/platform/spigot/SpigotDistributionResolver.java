@@ -1,18 +1,16 @@
 package me.whereareiam.anvil.platform.spigot;
 
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.Sha256;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Path;
-import java.util.Locale;
 
 /**
- * Resolves content-pinned prebuilt Spigot JARs supplied by GetBukkit.
+ * Finds content-pinned prebuilt Spigot JARs supplied by GetBukkit.
  */
 final class SpigotDistributionResolver {
 	void validate(@NotNull MinecraftServer server) {
@@ -24,23 +22,25 @@ final class SpigotDistributionResolver {
 		if (distribution.build() != null)
 			throw new PlatformException("GetBukkit does not use BuildTools build IDs; use Distribution.pinned(version, sha256)");
 
-		String checksum = distribution.sha256();
-		if (checksum == null || !checksum.matches("[a-fA-F0-9]{64}"))
-			throw new PlatformException("GetBukkit Spigot requires a 64-digit SHA-256 pin");
+		if (distribution.sha256() == null) throw new PlatformException("GetBukkit Spigot requires a 64-digit SHA-256 pin");
 	}
 
-	@NotNull ResolvedDistribution resolve(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
+	/**
+	 * Locates the JAR of a version. GetBukkit's address names only the version and it publishes no checksum, so the
+	 * cache keeps each content that a declaration names apart.
+	 */
+	@NotNull RemoteDistribution locate(@NotNull MinecraftServer server, @NotNull PlatformContext context) {
 		validate(server);
 
 		var distribution = server.distribution();
 		String version = distribution.version();
-		String checksum = distribution.sha256().toLowerCase(Locale.ROOT);
-		URI source = URI.create("https://cdn.getbukkit.org/spigot/spigot-" + version + ".jar");
-		Path destination = context.cacheDirectory().resolve("distributions/getbukkit/spigot")
-				.resolve(version).resolve(checksum).resolve("spigot-" + version + ".jar");
-		// The obtained JAR lies on the workbench, which verified it against the pin.
-		Path jar = context.artifactSource().obtain(source, destination, checksum);
+		String file = "spigot-" + version + ".jar";
 
-		return ResolvedDistribution.builder().jar(jar).description("GetBukkit Spigot " + version + " (SHA-256 " + checksum + ")").build();
+		return RemoteDistribution.builder()
+				.uri(URI.create("https://cdn.getbukkit.org/spigot/" + file))
+				.destination(context.cacheDirectory().resolve("distributions/getbukkit/spigot")
+						.resolve(version).resolve(Sha256.parse(distribution.sha256()).toString()).resolve(file))
+				.description("GetBukkit Spigot " + version)
+				.build();
 	}
 }

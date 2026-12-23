@@ -33,7 +33,7 @@ import me.whereareiam.anvil.launcher.adapter.execution.ExecutionPlanMapper;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ArtifactPlatformSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ProvisionedPlatformJavaSource;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
-import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.planning.DefaultPlatformPlanner;
@@ -77,7 +77,8 @@ class ProcessLauncherIntegrationTest {
 		Path asset = directory.resolve("source.txt");
 		Files.writeString(asset, "first");
 		var declaration = MinecraftServer.builder().name("server").platform("test")
-				.distribution(Distribution.remote("1.21.11", "1"))
+				.distribution(Distribution.local(executable))
+				.minecraftVersion("1.21.11")
 				.workspace(WorkspacePlan.builder().asset(WorkspaceAsset.builder()
 						.source(AssetSource.path(asset)).target(Path.of("installed.txt")).build()).build())
 				.build();
@@ -100,14 +101,19 @@ class ProcessLauncherIntegrationTest {
 			@Override
 			public @NotNull Class<? extends MinecraftProcess> configurationType() { return MinecraftServer.class; }
 			@Override
-			public @NotNull ResolvedDistribution resolve(
+			public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+				throw new AssertionError("The fixture of '" + process.name() + "' is a local JAR");
+			}
+			@Override
+			public @NotNull Path executable(
 					@NotNull MinecraftProcess process,
+					@NotNull Path jar,
 					@NotNull PlatformContext context
 			) throws IOException {
 				assertEquals("first", Files.readString(context.workDirectory().resolve("installed.txt")));
-				preparation.add("resolve");
+				preparation.add("executable");
 				resolutions.incrementAndGet();
-				return ResolvedDistribution.builder().jar(executable).description("fixture").build();
+				return jar;
 			}
 			@Override
 			public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
@@ -145,7 +151,7 @@ class ProcessLauncherIntegrationTest {
 			);
 			var agents = new ScenarioAgentDirectory();
 			try (var group = launcher.prepare(platforms.plan(scenario), agents, null, null, Map.of())) {
-				assertEquals(List.of("resolve"), preparation);
+				assertEquals(List.of("executable"), preparation);
 				assertTrue(tokens.isEmpty());
 				assertTrue(group.all().isEmpty());
 				group.startAll();
@@ -167,14 +173,15 @@ class ProcessLauncherIntegrationTest {
 			}
 		}
 		assertEquals(List.of("1:before", "1:close", "2:after", "2:close"), calls);
-		assertEquals(List.of("resolve", "configure", "configure"), preparation);
+		assertEquals(List.of("executable", "configure", "configure"), preparation);
 	}
 
 	@Test
 	void fillsTheAddressOfAProcessListenerIntoTextAssets() throws Exception {
 		Path executable = FixtureArtifacts.process();
 		var declaration = MinecraftServer.builder().name("server").platform("test")
-				.distribution(Distribution.remote("1.21.11", "1"))
+				.distribution(Distribution.local(executable))
+				.minecraftVersion("1.21.11")
 				.listener("link")
 				.workspace(WorkspacePlan.builder().asset(WorkspaceAsset.builder()
 						.source(AssetSource.text("${anvil.process.server.host}:${anvil.process.server.listener.link}"))
@@ -184,7 +191,7 @@ class ProcessLauncherIntegrationTest {
 		var options = EngineDefaults.resolve(EngineOptions.builder().workDirectory(directory.resolve("work"))
 				.cacheDirectory(directory.resolve("cache")).eulaAccepted(true).build());
 		try (var workbench = new LocalWorkbench(options, Map.of("local", new LocalExecutionProvider()))) {
-			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider(executable)),
+			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider()),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
 			var launcher = new ProcessLauncher(
@@ -209,12 +216,12 @@ class ProcessLauncherIntegrationTest {
 	void acceptsADebuggerOnTheDebugListenerOfADebuggedProcess() throws Exception {
 		Path executable = FixtureArtifacts.process();
 		var declaration = MinecraftServer.builder().name("server").platform("test")
-				.distribution(Distribution.remote("1.21.11", "1")).build();
+				.distribution(Distribution.local(executable)).minecraftVersion("1.21.11").build();
 		var scenario = AnvilScenario.builder().name("test").entrypoint("server").server(declaration).build();
 		var options = EngineDefaults.resolve(EngineOptions.builder().workDirectory(directory.resolve("work"))
 				.cacheDirectory(directory.resolve("cache")).eulaAccepted(true).debugProcess("server").build());
 		try (var workbench = new LocalWorkbench(options, Map.of("local", new LocalExecutionProvider()))) {
-			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider(executable)),
+			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider()),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
 			var launcher = new ProcessLauncher(
@@ -241,7 +248,8 @@ class ProcessLauncherIntegrationTest {
 	void runsAContainerWithItsProviderBeforeTheServerAndNamesEachToTheOther() throws Exception {
 		Path executable = FixtureArtifacts.process();
 		var declaration = MinecraftServer.builder().name("server").platform("test")
-				.distribution(Distribution.remote("1.21.11", "1"))
+				.distribution(Distribution.local(executable))
+				.minecraftVersion("1.21.11")
 				.workspace(WorkspacePlan.builder().asset(WorkspaceAsset.builder()
 						.source(AssetSource.text("${anvil.process.redis.host}:${anvil.process.redis.port}"))
 						.target(Path.of("redis.txt")).build()).build())
@@ -256,7 +264,7 @@ class ProcessLauncherIntegrationTest {
 				.cacheDirectory(directory.resolve("cache")).eulaAccepted(true).build());
 		var images = new ShellImages();
 		try (var workbench = new LocalWorkbench(options, Map.of("local", new LocalExecutionProvider(), "images", images))) {
-			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider(executable)),
+			var platforms = new DefaultPlatformPlanner(options, Map.of("test", fixtureProvider()),
 					new ArtifactPlatformSource(workbench), descriptor -> executable,
 					new ProvisionedPlatformJavaSource(workbench.java()));
 			var launcher = new ProcessLauncher(
@@ -344,15 +352,15 @@ class ProcessLauncherIntegrationTest {
 		}
 	}
 
-	private static PlatformProvider fixtureProvider(Path executable) {
+	private static PlatformProvider fixtureProvider() {
 		return new PlatformProvider() {
 			@Override
 			public @NotNull String id() { return "test"; }
 			@Override
 			public @NotNull Class<? extends MinecraftProcess> configurationType() { return MinecraftServer.class; }
 			@Override
-			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-				return ResolvedDistribution.builder().jar(executable).description("fixture").build();
+			public @NotNull RemoteDistribution locate(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+				throw new AssertionError("The fixture of '" + process.name() + "' is a local JAR");
 			}
 			@Override
 			public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
