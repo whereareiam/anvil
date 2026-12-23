@@ -11,13 +11,13 @@ freefair = "9.8.3"
 toolkit = "0.5.0-dev.30+7d2b03d"
 
 # compile time processing
-lombok = "1.18.42"
+lombok = "1.18.48"
 annotations = "26.1.0"
 
 # general
 compress = "1.28.0"
 dockerJava = "3.7.1"
-jackson = "2.23.0"
+jackson = "2.23.1"
 # Jackson's annotations, versioned by Jackson's minor release alone since 2.20: the one jackson-databind 2.23.0 asks for
 jackson-annotations = "2.23"
 slf4j = "2.0.20"
@@ -54,7 +54,7 @@ netty = "4.2.22.Final"
 minecraft-auth = "5.0.2"
 
 # testing
-awaitility = "4.4.0"
+awaitility = "4.4.1"
 junit4 = "4.13.2"
 junit = "6.1.3"
 threeten-extra = "1.11.0"
