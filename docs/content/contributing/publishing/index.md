@@ -117,6 +117,8 @@ Live verification is maintainer-requested, because it starts every verified plat
 
 1. Open GitHub **Actions** and select **Pull request · Full verification**.
 2. Run the workflow from the default branch and supply the open pull request number.
+   A pull request that changes these workflows is run from its own branch instead (`--ref <branch>`), because GitHub
+   takes the called workflows from the branch the run starts on.
 
 ```shell
 gh workflow run pull-request-verification.yml -f pull-request=<number>
