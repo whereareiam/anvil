@@ -116,7 +116,7 @@ class WorldsReleaseTest {
 		DimensionType overworld = TestedRelease.isAtLeast(CAVES_AND_CLIFFS)
 				? new DimensionType(Key.minecraft("overworld"), Environment.OVERWORLD, -64, 384)
 				: new DimensionType(Key.minecraft("overworld"), Environment.OVERWORLD, 0, 256);
-		assertEquals(new Level(Key.minecraft("overworld"), overworld, LevelGeneration.NORMAL), world.level().orElseThrow());
+		assertEquals(new Level(Key.minecraft("overworld"), overworld, LevelGeneration.FLAT), world.level().orElseThrow());
 		List<Key> levels = world.server().orElseThrow().levels();
 		assertEquals(Key.minecraft("overworld"), levels.get(0));
 		assertEquals(Set.of(Key.minecraft("overworld"), Key.minecraft("the_nether"), Key.minecraft("the_end")),

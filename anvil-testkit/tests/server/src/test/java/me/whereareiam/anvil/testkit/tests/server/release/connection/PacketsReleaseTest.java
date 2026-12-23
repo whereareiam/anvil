@@ -9,6 +9,7 @@ import me.whereareiam.anvil.capability.packets.model.PacketMask;
 import me.whereareiam.anvil.capability.packets.model.PacketSelection;
 import me.whereareiam.anvil.capability.packets.model.RecordedPackets;
 import me.whereareiam.anvil.capability.packets.model.TappedPacket;
+import me.whereareiam.anvil.capability.worlds.Worlds;
 import me.whereareiam.anvil.edition.java.protocol.packet.ClientboundFrame;
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundBlockUpdate;
 import me.whereareiam.anvil.edition.java.protocol.world.chunk.ClientboundLevelChunkWithLight;
@@ -29,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Taps and records the packets the server sends the player: the console moves the player high above a far column, whose
- * chunk a tap waits for, places a block below it and removes it again, which every release sends as a block update among
+ * Taps and records the packets the server sends the player: the console moves the player to a far column, whose
+ * chunk a tap waits for, places a block beside it and removes it again, which every release sends as a block update among
  * the many the world's own activity sends.
  * A recording made meanwhile keeps the chunk columns as their bytes alone, while the chunk tap gets their values.
  */
@@ -38,11 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PacketsReleaseTest {
 	private static final Duration TIMEOUT = Duration.ofSeconds(10);
 	/**
-	 * The height of the placed block, high above the terrain of every release's world and below its build limit.
-	 */
-	private static final int HEIGHT = 200;
-	/**
-	 * The coordinate, east and south, of the column the player moves above, which no chunk it joined with holds.
+	 * The coordinate, east and south, of the column the player moves to, which no chunk it joined with holds.
 	 */
 	private static final int FAR = 1600;
 
@@ -52,7 +49,7 @@ class PacketsReleaseTest {
 		SimulatedPlayer player = server.join();
 		Packets packets = player.capability(Packets.class);
 
-		BlockPosition block = loadedBlock(server, player);
+		BlockPosition block = loadedBlock(anvil, server, player);
 		try (PacketTap tap = packets.tap(PacketSelection.of(ClientboundBlockUpdate.class))) {
 			server.console(setblock(block, "minecraft:glass"));
 			ClientboundBlockUpdate placed = tap.received(ClientboundBlockUpdate.class, at(block), TIMEOUT);
@@ -73,7 +70,7 @@ class PacketsReleaseTest {
 
 		RecordedPackets recorded;
 		try (PacketRecording recording = packets.record(); PacketTap tap = packets.tap(PacketSelection.every())) {
-			BlockPosition block = loadedBlock(server, player);
+			BlockPosition block = loadedBlock(anvil, server, player);
 			server.console(setblock(block, "minecraft:glass"));
 			tap.received(ClientboundBlockUpdate.class, at(block), TIMEOUT);
 			recorded = recording.stop();
@@ -100,18 +97,21 @@ class PacketsReleaseTest {
 	}
 
 	/**
-	 * Moves the player above a column far from where it joined and waits for the chunk of that column, which a tap
-	 * sees arrive, so the server sends the client the updates of a block in it, which lies below the player.
+	 * Moves the player along the flat ground to a column far from where it joined and waits for the chunk of that
+	 * column, which a tap sees arrive, so the server sends the client the updates of a block in it, which lies above the
+	 * ground beside the player.
 	 */
-	private static BlockPosition loadedBlock(FixtureServer server, SimulatedPlayer player) {
+	private static BlockPosition loadedBlock(ScenarioContext anvil, FixtureServer server, SimulatedPlayer player) {
+		Worlds worlds = anvil.processes().server("server").capability(Worlds.class);
+		int ground = (int) worlds.location(player).orElseThrow().y();
 		Packets packets = player.capability(Packets.class);
 		try (PacketTap chunks = packets.tap(PacketSelection.of(ClientboundLevelChunkWithLight.class))) {
-			server.console("tp " + player.name() + " " + FAR + " " + HEIGHT + " " + FAR);
+			server.console("tp " + player.name() + " " + FAR + " " + ground + " " + FAR);
 			chunks.received(ClientboundLevelChunkWithLight.class, chunk -> chunk.position().x() == FAR / 16
 					&& chunk.position().z() == FAR / 16, TIMEOUT);
 		}
 
-		return BlockPosition.builder().x(FAR + 1).y(HEIGHT - 10).z(FAR + 1).build();
+		return BlockPosition.builder().x(FAR + 1).y(ground + 1).z(FAR + 1).build();
 	}
 
 	private static String setblock(BlockPosition block, String state) {
