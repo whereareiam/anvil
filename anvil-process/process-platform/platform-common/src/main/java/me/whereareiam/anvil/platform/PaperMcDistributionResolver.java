@@ -14,13 +14,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Resolves the distributions of a project that PaperMC publishes, such as Paper or Velocity: a local JAR, or a build
- * from Fill, PaperMC's download service, verified against the checksum Fill names for it. The platform provider of the
- * project keeps one resolver, which also checks a declaration before anything starts.
+ * Resolves the builds of a project that PaperMC publishes, such as Paper or Velocity, from Fill, PaperMC's download
+ * service, and verifies each against the checksum Fill names for it. The platform provider of the project keeps one
+ * resolver, which also checks a declaration before anything starts.
  *
  * <pre>{@code
  * private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("paper", "Paper");
@@ -63,19 +62,17 @@ public final class PaperMcDistributionResolver {
 	}
 
 	/**
-	 * Resolves a distribution of the project. A pinned build is found whatever Anvil's cache holds of earlier builds;
-	 * the build the latest-build selector finds is kept until a run refreshes it.
+	 * Resolves a remote distribution of the project. A pinned build is found whatever Anvil's cache holds of earlier
+	 * builds; the build the latest-build selector finds is kept until a run refreshes it.
 	 *
-	 * @param distribution declared distribution, local or remote
+	 * @param distribution declared remote distribution
 	 * @param context prepared context of the process that runs it
 	 * @return the executable JAR and its description
-	 * @throws PlatformException when the local JAR does not exist, the declaration names no build or a pin that is no
-	 *         build number, or Fill does not have the build or cannot be asked for it
+	 * @throws PlatformException when the declaration names no version, no build or a pin that is no build number, or
+	 *         Fill does not have the build or cannot be asked for it
 	 * @throws IOException if Fill's answer is not JSON
 	 */
 	public @NotNull ResolvedDistribution resolve(@NotNull Distribution distribution, @NotNull PlatformContext context) throws IOException {
-		if (distribution.isLocal()) return local(distribution.localJar(), context);
-
 		String version = required(distribution.version(), name + " version");
 		String selected = selected(distribution.build());
 
@@ -92,13 +89,6 @@ public final class PaperMcDistributionResolver {
 		Path jar = context.artifactSource().obtain(url, destination, checksum);
 
 		return ResolvedDistribution.builder().jar(jar).description(name + " " + version + " build " + id).build();
-	}
-
-	private ResolvedDistribution local(Path declared, PlatformContext context) {
-		Path jar = declared.toAbsolutePath().normalize();
-		if (!Files.isRegularFile(jar)) throw new PlatformException(name + " JAR does not exist: " + jar);
-
-		return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local " + name).build();
 	}
 
 	/**

@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URL;
@@ -56,17 +57,7 @@ class DefaultPlatformPlannerTest {
 		Path jar = Files.writeString(directory.resolve("server.jar"), "fixture");
 		List<String> calls = new ArrayList<>();
 		List<PlatformContext> contexts = new ArrayList<>();
-		PlatformProvider provider = new PlatformProvider() {
-			@Override
-			public @NotNull String id() {
-				return "test";
-			}
-
-			@Override
-			public @NotNull Class<? extends MinecraftProcess> configurationType() {
-				return MinecraftServer.class;
-			}
-
+		PlatformProvider provider = new TestPlatform() {
 			@Override
 			public void validateDistribution(@NotNull MinecraftProcess process) {
 				assertEquals(jar, process.distribution().localJar());
@@ -74,10 +65,14 @@ class DefaultPlatformPlannerTest {
 			}
 
 			@Override
-			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-				calls.add("resolve");
+			public @NotNull ResolvedDistribution resolveLocal(
+					@NotNull MinecraftProcess process,
+					@NotNull Path local,
+					@NotNull PlatformContext context
+			) {
+				calls.add("resolveLocal");
 				contexts.add(context);
-				return ResolvedDistribution.builder().jar(jar).description("test").build();
+				return ResolvedDistribution.builder().jar(local).description("test").build();
 			}
 
 			@Override
@@ -85,22 +80,11 @@ class DefaultPlatformPlannerTest {
 				calls.add("configure");
 				contexts.add(context);
 			}
-
-			@Override
-			public @NotNull Pattern readinessPattern() {
-				return Pattern.compile("READY");
-			}
-
-			@Override
-			public @NotNull URL versionData() {
-				return VERSION_DATA;
-			}
 		};
 		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
 		EngineOptions options = EngineOptions.builder().cacheDirectory(directory.resolve("cache"))
 				.eulaAccepted(true).artifact("server", jar).build();
-		DefaultPlatformPlanner planner = new DefaultPlatformPlanner(options, Map.of("test", provider), artifacts,
-				entrypoint -> { throw new AssertionError("No agent is requested"); }, source -> OptionalInt.empty());
+		DefaultPlatformPlanner planner = planner(options, provider, artifacts);
 		MinecraftServer server = MinecraftServer.builder().name("server").platform("test")
 				.distribution(Distribution.artifact("server")).minecraftVersion("1.21.11").build();
 		AnvilScenario scenario = AnvilScenario.builder().name("test").entrypoint("server").server(server).build();
@@ -111,17 +95,12 @@ class DefaultPlatformPlannerTest {
 		assertTrue(server.distribution().isArtifact(), "Planning must preserve the caller's declarations");
 		ProcessPlan process = plan.processes().get("server");
 		assertEquals(jar, process.declaration().distribution().localJar());
-		PlatformRequest request = PlatformRequest.builder().scenario(plan.scenario())
-				.workDirectory(directory.resolve("work/server")).workspaceGroupDirectory(directory.resolve("work"))
-				.files(new WorkspaceProcessFiles(directory.resolve("work/server"), new WorkspaceFiles()))
-				.cacheDirectory(directory.resolve("cache"))
-				.bindAddress("0.0.0.0").port(25565)
-				.processAddress("server", InetSocketAddress.createUnresolved("server-container", 25565)).build();
+		PlatformRequest request = request(plan);
 
 		assertEquals(jar, planner.resolve(process, request));
 		planner.configure(process, request);
 
-		assertEquals(List.of("validate", "resolve", "configure"), calls);
+		assertEquals(List.of("validate", "resolveLocal", "configure"), calls);
 		for (PlatformContext context : contexts) {
 			assertSame(artifacts, context.artifactSource());
 			assertSame(process.forwarding(), context.forwarding());
@@ -134,6 +113,46 @@ class DefaultPlatformPlannerTest {
 			assertTrue(context.eulaAccepted());
 		}
 	}
+
+	@Test
+	void launchesTheWorkbenchCopyOfALocalJar() throws Exception {
+		Path jar = Files.writeString(directory.resolve("server.jar"), "fixture");
+		Path copy = directory.resolve("workbench/server.jar");
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource().stored(jar, copy);
+
+		Path launched = launched(Distribution.local(directory.resolve("build/../server.jar")), new TestPlatform(), artifacts);
+
+		assertEquals(copy, launched);
+		assertEquals(List.of(new TestPlatformArtifactSource.Store(jar)), artifacts.requests());
+	}
+
+	@Test
+	void namesTheProcessWhoseLocalJarDoesNotExist() {
+		Path jar = directory.resolve("missing.jar");
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource();
+
+		PlatformException refused = assertThrows(PlatformException.class,
+				() -> launched(Distribution.local(jar), new TestPlatform(), artifacts));
+
+		assertEquals("The JAR of process 'server' does not exist: " + jar, refused.getMessage());
+		assertEquals(List.of(), artifacts.requests(), "A JAR that does not exist is not handed over");
+	}
+
+	@Test
+	void asksThePlatformForARemoteBuild() throws Exception {
+		Path build = directory.resolve("cache/server.jar");
+		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource();
+		PlatformProvider provider = new TestPlatform() {
+			@Override
+			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+				return ResolvedDistribution.builder().jar(build).description("test").build();
+			}
+		};
+
+		assertEquals(build, launched(Distribution.remote("1.21.11", "1"), provider, artifacts));
+		assertEquals(List.of(), artifacts.requests(), "A build the platform obtained is on the workbench already");
+	}
+
 	@Test
 	void resolvesJavaPrecedenceAndProcessTopologyBeforeExecution() {
 		var engineJava = JavaRequirement.builder().featureVersion(21).build();
@@ -230,32 +249,70 @@ class DefaultPlatformPlannerTest {
 	}
 
 	private DefaultPlatformPlanner policyPlanner(EngineOptions options) {
-		PlatformProvider provider = new PlatformProvider() {
-			@Override
-			public @NotNull String id() { return "test"; }
+		return planner(options, new TestPlatform(), new TestPlatformArtifactSource());
+	}
 
-			@Override
-			public @NotNull Class<? extends MinecraftProcess> configurationType() { return MinecraftProcess.class; }
-
-			@Override
-			public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-				throw new AssertionError("Planning must not resolve distributions");
-			}
-
-			@Override
-			public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-				throw new AssertionError("Planning must not configure processes");
-			}
-
-			@Override
-			public @NotNull Pattern readinessPattern() { return Pattern.compile("READY"); }
-
-			@Override
-			public @NotNull URL versionData() { return VERSION_DATA; }
-		};
-		PlatformArtifactSource artifacts = new TestPlatformArtifactSource();
+	private DefaultPlatformPlanner planner(EngineOptions options, PlatformProvider provider, PlatformArtifactSource artifacts) {
 		return new DefaultPlatformPlanner(options, Map.of("test", provider), artifacts,
 				entrypoint -> { throw new AssertionError("No agent is requested"); }, source -> OptionalInt.empty());
 	}
 
+	/**
+	 * Plans a server of this distribution and returns the JAR its preparation launches.
+	 */
+	private Path launched(Distribution distribution, PlatformProvider provider, PlatformArtifactSource artifacts) throws IOException {
+		MinecraftServer server = MinecraftServer.builder().name("server").platform("test")
+				.distribution(distribution).minecraftVersion("1.21.11").build();
+		AnvilScenario scenario = AnvilScenario.builder().name("test").entrypoint("server").server(server).build();
+		DefaultPlatformPlanner planner = planner(EngineOptions.builder().build(), provider, artifacts);
+		PlatformPlan plan = planner.plan(scenario);
+
+		return planner.resolve(plan.processes().get("server"), request(plan));
+	}
+
+	private PlatformRequest request(PlatformPlan plan) {
+		Path work = directory.resolve("work/server");
+
+		return PlatformRequest.builder().scenario(plan.scenario())
+				.workDirectory(work).workspaceGroupDirectory(work.getParent())
+				.files(new WorkspaceProcessFiles(work, new WorkspaceFiles()))
+				.cacheDirectory(directory.resolve("cache"))
+				.bindAddress("0.0.0.0").port(25565)
+				.processAddress("server", InetSocketAddress.createUnresolved("server-container", 25565)).build();
+	}
+
+	/**
+	 * A platform that fails the test when it is asked to provision anything; a test overrides what it expects.
+	 */
+	private static class TestPlatform implements PlatformProvider {
+		@Override
+		public @NotNull String id() {
+			return "test";
+		}
+
+		@Override
+		public @NotNull Class<? extends MinecraftProcess> configurationType() {
+			return MinecraftProcess.class;
+		}
+
+		@Override
+		public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+			throw new AssertionError("Unexpected request for a remote build of '" + process.name() + "'");
+		}
+
+		@Override
+		public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
+			throw new AssertionError("Unexpected configuration of '" + process.name() + "'");
+		}
+
+		@Override
+		public @NotNull Pattern readinessPattern() {
+			return Pattern.compile("READY");
+		}
+
+		@Override
+		public @NotNull URL versionData() {
+			return VERSION_DATA;
+		}
+	}
 }

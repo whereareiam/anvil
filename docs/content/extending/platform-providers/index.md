@@ -18,7 +18,7 @@ Implement `me.whereareiam.anvil.platform.api.PlatformProvider` and register its 
 | `id()` | Stable value used by the scenario's `platform` field |
 | `configurationType()` | Supported declaration type, such as `MinecraftServer` or `MinecraftProxy` |
 | `validateDistribution(process)` | Selector validation without downloads or process execution |
-| `resolve(process, context)` | Verified executable JAR and a useful description |
+| `resolve(process, context)` | Verified executable JAR of a remote build and a useful description |
 | `configure(process, context)` | Platform configuration using the allocated runtime values |
 | `readinessPattern()` | Log expression that marks the process ready for players |
 | `versionData()` | Location of the provider's `<platform>-versions.toml` resource |
@@ -27,7 +27,8 @@ A provider for a Minecraft server writes `server.properties` and `eula.txt` with
 `me.whereareiam.anvil:platform-common`, as Anvil's own providers do, and adds only the files its platform reads.
 
 Override `jvmArguments`, `programArguments`, `stopCommand`, and `defaultCaches` where the defaults do not fit your
-platform. Add `forwardingModes` and `platformAgent` when your platform supports those features.
+platform. Add `forwardingModes` and `platformAgent` when your platform supports those features. A provider runs
+[local JARs](./distributions/index.md#run-a-local-jar) without any code of its own.
 
 ## Declare Java and version data
 

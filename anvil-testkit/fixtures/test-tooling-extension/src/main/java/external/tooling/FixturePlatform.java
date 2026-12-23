@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,7 +21,7 @@ public final class FixturePlatform implements PlatformProvider {
 	@Override public @NotNull String id() { return "fixture-tooling"; }
 	@Override public @NotNull Class<? extends MinecraftProcess> configurationType() { return MinecraftServer.class; }
 	@Override public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) {
-		return ResolvedDistribution.builder().jar(process.distribution().localJar()).description("Gradle-built process fixture").build();
+		throw new PlatformException("fixture-tooling has no remote builds; declare the Gradle-built process fixture as an artifact");
 	}
 	@Override public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) { }
 	@Override public @NotNull Pattern readinessPattern() { return Pattern.compile("READY"); }

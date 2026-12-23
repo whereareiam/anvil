@@ -43,7 +43,6 @@ class VelocityPlatformProviderTest {
 
 	@Test
 	void generatesModernForwardingAndProtectsRuntimeSettings() throws Exception {
-		Path jar = Files.writeString(temporary.resolve("velocity.jar"), "jar");
 		Path run = Files.createDirectory(temporary.resolve("run"));
 		Path work = Files.createDirectory(run.resolve("proxy"));
 		Files.writeString(work.resolve("velocity.toml"), "custom = 'retained'\n[advanced]\nexisting = true\n");
@@ -52,7 +51,7 @@ class VelocityPlatformProviderTest {
 				.platform(Platforms.PAPER)
 				.distribution(Distribution.remote("1.21.11", "132"))
 				.build();
-		MinecraftProxy proxy = proxy(jar, server.name()).toBuilder()
+		MinecraftProxy proxy = proxy(temporary.resolve("velocity.jar"), server.name()).toBuilder()
 				.setting("advanced.compression-threshold", "128")
 				.setting("custom-list", "[1, 2, 3]")
 				.setting("custom-string", "'value with \"quotes\"'")
@@ -64,7 +63,6 @@ class VelocityPlatformProviderTest {
 		assertTrue(provider.jvmArguments(proxy, false).isEmpty(), "Ordinary engine runs retain native console defaults");
 		assertEquals(List.of("-Dterminal.ansi=true", "-Dterminal.jline=false"),
 				provider.jvmArguments(proxy, true));
-		assertEquals(jar.toAbsolutePath(), provider.resolve(proxy, context).jar());
 		provider.configure(proxy, context);
 		var config = new TomlMapper().readTree(work.resolve("velocity.toml").toFile());
 		assertEquals("modern", config.path("player-info-forwarding-mode").asText());

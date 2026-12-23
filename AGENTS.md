@@ -86,7 +86,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-java`                | Source-free side folder exporting one client segment per MCProtocolLib release whose client code differs                                                                            |
 | `anvil-player/player-library/library-mcprotocol/mcprotocol-java/V*`             | Client segments `V1_16_5`, `V1_17_1`, `V1_18_2`, `V1_19_4`, `V1_20_6`, `V1_21_1`, `V1_21_11`, `V26_1_2` and `V26_3`, each implementing only `McProtocolClient` from its release key on through an adapter over its chain's `JavaClient` base; `V1_17_1` extends `V1_16_5`, `V1_19_4` extends `V1_18_2`, `V1_21_1` extends `V1_20_6`, `V1_21_11` extends `V1_21_1`, `V26_1_2` extends `V1_21_11` and `V26_3` extends `V26_1_2`, each replacing the base classes that changed |
 | `anvil-process/process-api`                                         | Platform-provider/planning SPI, version data contract, artifact sources, distribution validation, and configuration contracts                                                      |
-| `anvil-process/process-common`                                    | Platform declaration validation, version data reading, effective Java/topology requirements, forwarding negotiation, the split of a plan by process lifetime, artifact planning, and provider preparation/configuration      |
+| `anvil-process/process-common`                                    | Platform declaration validation, version data reading, effective Java/topology requirements, forwarding negotiation, the split of a plan by process lifetime, artifact planning, the hand-over of local distribution JARs, and provider preparation/configuration      |
 | `anvil-process/process-platform/platform-common`                      | What several platform providers share: `ServerSettings`, the one way a server platform's provider writes `server.properties` and the EULA answer, so a provider writes only its own platform's files itself; `PaperMcDistributionResolver`, the one way a provider resolves a build that PaperMC publishes; and in its test fixtures the `TestPaperMcBuilds` that tests of such builds script. Declares `family = ":anvil-process"`, as `module-platform-provider` does for the providers, so they use it beside `process-api` |
 | `anvil-process/process-platform/platform-<name>`                      | One family per platform: its provider (`<name>-provider`) and, where it installs one, its platform agent assembly (`<name>-agent`); Paper and Spigot share `platform-bukkit`. Each agent brings Jackson, which the agent server and the capability channels it loads share, the way its platform loads a plugin's libraries: inside the agent's JAR on Bukkit, BungeeCord and Velocity, nested (jar-in-jar) on NeoForge, where NeoForge loads one Jackson for the agent and every mod |
 | `anvil-process/process-agent/agent-api`                                               | Shared operation descriptors, payloads, identities, types, and exceptions, and the payloads' JSON form both ends use (`AgentJson`); no client/server contracts or core dependency |
@@ -360,9 +360,13 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - Every path a machine-side contract takes or returns (execution, provisioning, `PlatformArtifactSource`,
   `PlatformContext.cacheDirectory`, `JavaCommand.jar`, workspace assets) is the workbench's. A file of the engine's
   machine reaches it only through `Workbench.store` (`PlatformArtifactSource.store` for providers): the scenario's
-  preparation stores every path asset, providers store local distribution JARs, and layouts and caches are rooted
-  at `Workbench.workDirectory()` and `cacheDirectory()`, never at the engine options' directories. The host never
-  opens a workbench path.
+  preparation stores every path asset and local distribution JAR, and layouts and caches are rooted at
+  `Workbench.workDirectory()` and `cacheDirectory()`, never at the engine options' directories. The host never opens
+  a workbench path.
+- A local distribution JAR has one owner for every platform, `DefaultPlatformPlanner.resolve`: it checks that the
+  file exists, stores it, and asks the provider's `resolveLocal` what to launch, by default the JAR as it is.
+  `PlatformProvider.resolve` is asked for remote builds only, so a provider never checks or stores a local JAR.
+  Only one whose local JAR is not the server itself overrides `resolveLocal`, as NeoForge's does for its installer.
 - Protocol libraries start their worker JVMs through `ProtocolLibraryContext.workers()` (`ProtocolWorkerLauncher`),
   never with their own `ProcessBuilder`: the launcher binds it to `Workbench.launch`, which runs the worker where the
   scenario's processes run, so players' game traffic stays on the workbench. A `WorkerLaunch` keeps the library's
@@ -679,9 +683,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   waits; a provider's tests create it in `capability-player-api`'s `TestProtocolPlayerCapabilityContext`, which hands
   it that channel and the capabilities the test offers as its dependencies. A client segment's tests take what its
   sessions report through `mcprotocol-api`'s `TestClientListener`. A platform provider's or planner's tests hand it
-  `process-api`'s `TestPlatformArtifactSource`, which serves the documents, artifacts and installations the test
-  scripts, refuses any other request, and records every request and installer command; what PaperMC answers for a
-  build comes from `platform-common`'s `TestPaperMcBuilds`. No test implements a contract that has a
+  `process-api`'s `TestPlatformArtifactSource`, which serves the documents, artifacts, installations and workbench
+  copies the test scripts, refuses any other request, and records every request and installer command; what PaperMC
+  answers for a build comes from `platform-common`'s `TestPaperMcBuilds`. No test implements a contract that has a
   shared test double itself; `checkSharedTestDoubles` of `module-defaults`, part of every module's `check`, fails a
   test class that does and names the fixture to use. Only the modules that own a contract or its fixture, which the
   fixture cannot serve, test it with an implementation of their own. A module shares test fixtures through the `module-test-fixtures` convention, which keeps

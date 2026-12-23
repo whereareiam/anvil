@@ -51,33 +51,49 @@ final class NeoForgeDistributionResolver {
 	@NotNull ResolvedDistribution resolve(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
 		validate(server);
 
-		NeoForgeInstallation installation = installation(server, context);
-		Path installer = installer(server, context);
-		installation.install(installer, context.artifactSource());
-
 		Distribution distribution = server.distribution();
-		String description = distribution.isLocal()
-				? "local NeoForge installer"
-				: "NeoForge " + release(distribution) + " for Minecraft " + distribution.version();
+		String description = "NeoForge " + release(distribution) + " for Minecraft " + distribution.version();
+
+		return installed(server, installer(server, context), description, context);
+	}
+
+	/**
+	 * Installs the server of a local installer that the workbench holds.
+	 */
+	@NotNull ResolvedDistribution resolveLocal(
+			@NotNull MinecraftServer server,
+			@NotNull Path installer,
+			@NotNull PlatformContext context
+	) throws IOException {
+		return installed(server, installer, "local NeoForge installer", context);
+	}
+
+	private ResolvedDistribution installed(
+			MinecraftServer server,
+			Path installer,
+			String description,
+			PlatformContext context
+	) throws IOException {
+		NeoForgeInstallation installation = installation(server, context);
+		installation.install(installer, context.artifactSource());
 
 		return ResolvedDistribution.builder().jar(installation.serverJar()).description(description).build();
 	}
 
 	/**
-	 * Returns where the server of this distribution is, or will be, installed in the cache.
+	 * Returns where the server of this distribution is, or will be, installed in the cache: by its release, or by the
+	 * content of its local installer.
 	 */
 	@NotNull NeoForgeInstallation installation(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
 		Distribution distribution = server.distribution();
 		Path root = context.cacheDirectory().resolve("distributions/neoforge");
-		if (distribution.isLocal()) return new NeoForgeInstallation(root.resolve("local").resolve(sha256(localInstaller(distribution))));
+		if (distribution.isLocal()) return new NeoForgeInstallation(root.resolve("local").resolve(sha256(distribution.localJar())));
 
 		return new NeoForgeInstallation(root.resolve(release(distribution)));
 	}
 
 	private Path installer(MinecraftServer server, PlatformContext context) throws IOException {
 		Distribution distribution = server.distribution();
-		if (distribution.isLocal()) return localInstaller(distribution);
-
 		String release = release(distribution);
 		URI source = URI.create(REPOSITORY + release + "/neoforge-" + release + "-installer.jar");
 		String checksum = distribution.sha256();
@@ -95,13 +111,6 @@ final class NeoForgeDistributionResolver {
 
 		throw new PlatformException("NeoForge requires an exact NeoForge release as its build, "
 				+ "such as Distribution.remote(\"1.21.11\", \"21.11.45\")");
-	}
-
-	private Path localInstaller(Distribution distribution) {
-		Path installer = distribution.localJar().toAbsolutePath().normalize();
-		if (!Files.isRegularFile(installer)) throw new PlatformException("NeoForge installer does not exist: " + installer);
-
-		return installer;
 	}
 
 	/**

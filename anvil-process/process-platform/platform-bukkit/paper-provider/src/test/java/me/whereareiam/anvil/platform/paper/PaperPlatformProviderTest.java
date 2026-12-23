@@ -46,8 +46,7 @@ class PaperPlatformProviderTest {
 	Path temporary;
 
 	@Test
-	void resolvesLocalArtifactAndAppliesRuntimeValuesAfterOverlay() throws Exception {
-		Path localJar = Files.writeString(temporary.resolve("paper.jar"), "jar");
+	void appliesRuntimeValuesAfterOverlay() throws Exception {
 		Path run = Files.createDirectory(temporary.resolve("run"));
 		Path work = Files.createDirectory(run.resolve("server"));
 		Files.writeString(work.resolve("server.properties"), "server-port=1\noverlay-value=present\n");
@@ -58,8 +57,7 @@ class PaperPlatformProviderTest {
 		MinecraftServer server = MinecraftServer.builder()
 				.name("server")
 				.platform(Platforms.PAPER)
-				.minecraftVersion("1.21.11")
-				.distribution(Distribution.local(localJar))
+				.distribution(Distribution.remote("1.21.11", "132"))
 				.setting("server-port", "2")
 				.setting("declared-value", "present")
 				.build();
@@ -83,7 +81,6 @@ class PaperPlatformProviderTest {
 		assertTrue(provider.jvmArguments(server, false).isEmpty(), "Ordinary engine runs retain native console defaults");
 		assertEquals(List.of("-Dterminal.ansi=true", "-Dterminal.jline=false"),
 				provider.jvmArguments(server, true));
-		assertEquals(localJar.toAbsolutePath(), provider.resolve(server, context).jar());
 		provider.configure(server, context);
 
 		Properties properties = new Properties();

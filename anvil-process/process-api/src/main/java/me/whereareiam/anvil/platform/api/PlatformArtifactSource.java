@@ -13,7 +13,7 @@ import java.nio.file.Path;
  *
  * <p>Paths it accepts as destinations and returns are the workbench's: they name files on the machine that runs
  * the process, below {@link me.whereareiam.anvil.platform.api.model.PlatformContext#cacheDirectory()}. A file of
- * the engine's own machine, such as a local distribution JAR, reaches the workbench through {@link #store(Path)}.</p>
+ * the engine's own machine reaches the workbench through {@link #store(Path)}.</p>
  */
 public interface PlatformArtifactSource {
 	/**
@@ -54,8 +54,9 @@ public interface PlatformArtifactSource {
 	@NotNull String read(@NotNull URI uri);
 
 	/**
-	 * Makes a file or directory of the engine's machine available to the process, such as a local distribution
-	 * JAR, and returns where the workbench keeps it. The default keeps it where it is, which is right when the
+	 * Makes a file or directory of the engine's machine available to the process and returns where the workbench
+	 * keeps it. Preparation stores a local distribution JAR before it asks the provider what to launch, so a provider
+	 * stores only what else it takes from that machine. The default keeps it where it is, which is right when the
 	 * process runs on the engine's machine.
 	 *
 	 * @param file existing file or directory on the engine's machine

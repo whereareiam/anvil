@@ -11,7 +11,6 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
-import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Store;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
@@ -22,7 +21,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -115,26 +113,6 @@ class PaperMcDistributionResolverTest {
 		PlatformException failure = assertThrows(PlatformException.class, () -> resolve(Distribution.remote("1.21.11", "133")));
 
 		assertEquals("Invalid Paper artifact filename: ../paper.jar", failure.getMessage());
-	}
-
-	@Test
-	void storesALocalJar() throws IOException {
-		Path jar = Files.writeString(temporary.resolve("paper.jar"), "jar");
-
-		ResolvedDistribution resolved = resolve(Distribution.local(jar));
-
-		assertEquals(jar, resolved.jar());
-		assertEquals("local Paper", resolved.description());
-		assertEquals(List.of(new Store(jar)), artifacts.requests());
-	}
-
-	@Test
-	void namesALocalJarThatDoesNotExist() {
-		Path jar = temporary.resolve("missing.jar");
-
-		PlatformException failure = assertThrows(PlatformException.class, () -> resolve(Distribution.local(jar)));
-
-		assertEquals("Paper JAR does not exist: " + jar, failure.getMessage());
 	}
 
 	private ResolvedDistribution resolve(Distribution distribution) throws IOException {

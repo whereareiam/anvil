@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -66,9 +67,10 @@ public interface PlatformProvider {
 	}
 
 	/**
-	 * Resolves or builds the process executable JAR.
+	 * Resolves or builds the process executable JAR of a remote distribution. Preparation asks for remote builds only;
+	 * a local JAR goes to {@link #resolveLocal(MinecraftProcess, Path, PlatformContext)}.
 	 *
-	 * @param process server or proxy declaration
+	 * @param process server or proxy declaration that selects a remote build
 	 * @param context provisioning context
 	 * @return resolved distribution
 	 * @throws IOException when the artifact cannot be prepared
@@ -77,6 +79,25 @@ public interface PlatformProvider {
 			@NotNull MinecraftProcess process,
 			@NotNull PlatformContext context
 	) throws IOException;
+
+	/**
+	 * Returns what to launch for a local JAR, which the declaration names by its path or as an artifact. Preparation has
+	 * checked that the file exists and handed it to the workbench that runs the process. The default launches the JAR
+	 * as it is. Override it when the JAR is not the server or proxy itself, such as a vendor's installer.
+	 *
+	 * @param process server or proxy declaration
+	 * @param jar the declared JAR on the workbench
+	 * @param context provisioning context
+	 * @return resolved distribution
+	 * @throws IOException when the executable cannot be prepared from the JAR
+	 */
+	default @NotNull ResolvedDistribution resolveLocal(
+			@NotNull MinecraftProcess process,
+			@NotNull Path jar,
+			@NotNull PlatformContext context
+	) throws IOException {
+		return ResolvedDistribution.builder().jar(jar).description("local JAR " + jar.getFileName()).build();
+	}
 
 	/**
 	 * Applies runtime settings to the prepared workspace before each process start, including restarts.

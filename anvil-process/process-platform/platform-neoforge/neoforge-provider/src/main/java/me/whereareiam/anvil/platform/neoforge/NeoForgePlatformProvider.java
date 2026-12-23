@@ -52,6 +52,15 @@ public final class NeoForgePlatformProvider implements PlatformProvider {
 	}
 
 	@Override
+	public @NotNull ResolvedDistribution resolveLocal(
+			@NotNull MinecraftProcess process,
+			@NotNull Path jar,
+			@NotNull PlatformContext context
+	) throws IOException {
+		return distributions.resolveLocal((MinecraftServer) process, jar, context);
+	}
+
+	@Override
 	public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
 		if (context.forwarding().mode() != ForwardingMode.NONE)
 			throw new PlatformException("NeoForge does not support identity forwarding");

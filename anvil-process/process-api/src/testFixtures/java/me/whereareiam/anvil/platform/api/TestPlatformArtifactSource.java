@@ -22,7 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * destination, and an install answers the destination when the test scripted it, without creating it. A URI scripted
  * to fail throws its failure instead. Any other request fails the test with an {@link AssertionError} that names it, so
  * a source nothing is scripted on asserts that the code under test needs no artifacts. A store keeps the file where it
- * is, as for a process on the engine's machine.
+ * is, as for a process on the engine's machine, unless the test scripted the workbench's copy of it.
  *
  * <pre>{@code
  * TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
@@ -37,6 +37,7 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	private final Map<URI, String> artifacts = new ConcurrentHashMap<>();
 	private final Map<URI, RuntimeException> failures = new ConcurrentHashMap<>();
 	private final Set<Path> installations = ConcurrentHashMap.newKeySet();
+	private final Map<Path, Path> copies = new ConcurrentHashMap<>();
 	private final List<Request> requests = new CopyOnWriteArrayList<>();
 
 	/**
@@ -85,6 +86,18 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	 */
 	public @NotNull TestPlatformArtifactSource installation(@NotNull Path destination) {
 		installations.add(destination);
+		return this;
+	}
+
+	/**
+	 * Makes storing a file answer a copy of it, as a workbench on another machine does; the source creates no copy.
+	 *
+	 * @param file the file on the engine's machine
+	 * @param copy where the workbench keeps it
+	 * @return this source
+	 */
+	public @NotNull TestPlatformArtifactSource stored(@NotNull Path file, @NotNull Path copy) {
+		copies.put(file, copy);
 		return this;
 	}
 
@@ -145,7 +158,7 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	@Override
 	public @NotNull Path store(@NotNull Path file) {
 		requests.add(new Store(file));
-		return file;
+		return copies.getOrDefault(file, file);
 	}
 
 	private void throwScripted(URI uri) {
