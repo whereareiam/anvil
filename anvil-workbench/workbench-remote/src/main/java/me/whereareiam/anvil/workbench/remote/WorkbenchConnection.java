@@ -153,12 +153,13 @@ public final class WorkbenchConnection implements AutoCloseable {
 	 * @throws IOException when the request failed with one, or the connection failed
 	 */
 	public <R extends WorkbenchAnswer> @NotNull R request(@NotNull WorkbenchRequest<R> request) throws IOException {
-		if (closed) throw new WorkbenchException("The connection to workbench '" + pairing.name() + "' is closed");
-
 		long id = ids.incrementAndGet();
 		CompletableFuture<Response> answer = new CompletableFuture<>();
 		pending.put(id, answer);
 		try {
+			// Checked only after registering: an ending connection first closes, then fails the registered answers, so none is missed.
+			if (closed) throw new WorkbenchException("The connection to workbench '" + pairing.name() + "' is closed");
+
 			WireLines.write(mapper, control.getOutputStream(), new Request(id, request));
 			Response response = answer.get();
 			if (response.failure() == null) return mapper.treeToValue(response.result(), request.responseType());
