@@ -1,12 +1,12 @@
 package me.whereareiam.anvil.integration.intellij.scenario.catalog.view;
 
-import com.intellij.ide.trustedProjects.TrustedProjects;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.ExtensionTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.util.ui.UIUtil;
+import me.whereareiam.anvil.integration.intellij.SafeMode;
 import me.whereareiam.anvil.integration.intellij.ScenarioPlatformTestCase;
 import me.whereareiam.anvil.integration.intellij.SwingTestSupport;
 import me.whereareiam.anvil.integration.intellij.source.BuildIntegration;
@@ -140,8 +140,7 @@ public class CatalogControllerTest extends ScenarioPlatformTestCase {
 	public void testSafeModeDoesNotExecuteCachedProjectAndTrustResumesLoading() throws Exception {
 		SyncProvider provider = new SyncProvider();
 		provider.discovery = importedProject();
-		TrustedProjects.setProjectTrusted(getProject(), false);
-		try {
+		try (SafeMode safeMode = SafeMode.enter(getProject())) {
 			CatalogPanel panel = panel(provider);
 			SwingTestSupport.await(() -> hasText(panel, "Project is in Safe Mode"));
 			assertFalse(SwingTestSupport.actionEnabled(panel, "Sync Project"));
@@ -149,10 +148,8 @@ public class CatalogControllerTest extends ScenarioPlatformTestCase {
 			assertFalse(SwingTestSupport.find(panel, JComboBox.class).isEnabled());
 			assertEquals(0, provider.preparations.get());
 			assertEquals(0, provider.syncs.get());
-			TrustedProjects.setProjectTrusted(getProject(), true);
+			safeMode.trust();
 			SwingTestSupport.await(() -> provider.preparations.get() == 1);
-		} finally {
-			TrustedProjects.setProjectTrusted(getProject(), true);
 		}
 	}
 

@@ -696,6 +696,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   composition tests belong to the `integration-intellij` root. Share fixtures that several modules use,
   such as `SwingTestSupport` and `ControlledToolingProcess`, through `intellij-common/src/testFixtures`,
   never through production artifacts or another module's whole test tree.
+  A test puts its project in safe mode through the `SafeMode` fixture, never through `TrustedProjects`: the IDE trusts
+  every project while it runs tests.
 - A worker extension's tests bind it to the kits' test players, never to a fake of their own: `TestJavaPlayer`
   (`protocol-worker` test fixtures) speaks the real `JavaPacketDispatcher`, so the test delivers packets, reads
   what the player sent and connects and disconnects it as a worker does, and `TestOperations` calls what the extension
