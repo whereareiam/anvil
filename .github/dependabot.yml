@@ -1,7 +1,14 @@
 version: 2
+registries:
+  # Dependabot reaches only the hosts on GitHub's list and those declared here. This one needs no login.
+  whereareiam:
+    type: maven-repository
+    url: https://registry.whereareiam.me/maven/packages
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
+    registries:
+      - whereareiam
     schedule:
       interval: "weekly"
     commit-message:
