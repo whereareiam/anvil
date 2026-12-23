@@ -5,7 +5,11 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.capability.messages.MessageWatch;
 import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.messages.model.ChatLines;
+import me.whereareiam.anvil.capability.world.DimensionWatch;
+import me.whereareiam.anvil.capability.world.World;
 import me.whereareiam.anvil.capability.worlds.Worlds;
+import me.whereareiam.anvil.capability.worlds.model.WorldLocation;
+import me.whereareiam.anvil.player.api.model.Key;
 import me.whereareiam.anvil.player.api.text.click.model.RunCommandClick;
 import me.whereareiam.anvil.player.api.text.content.model.TranslatedContent;
 import me.whereareiam.anvil.player.api.text.model.SpanStyle;
@@ -90,14 +94,19 @@ class MessagesReleaseTest {
 		SimulatedPlayer player = server.join();
 		Messages messages = player.capability(Messages.class);
 		MessageWatch chat = messages.watch();
-		double ground = anvil.processes().server("server").capability(Worlds.class).location(player).orElseThrow().y();
+		DimensionWatch dimensions = player.capability(World.class).dimensions();
+		Worlds worlds = anvil.processes().server("server").capability(Worlds.class);
+		WorldLocation home = worlds.location(player).orElseThrow();
 
-		server.console("execute in minecraft:the_nether run tp " + player.name() + " 0 120 0");
+		// The server refuses commands while it moves the player, so each one is sent after its move finished.
+		worlds.send(player, WorldLocation.builder().world("minecraft:the_nether").x(0).y(120).z(0).build());
+		dimensions.entered(Key.minecraft("the_nether"), Duration.ofSeconds(10));
 		messages.command("anvil-fixture dialog-echo nether");
 		chat.received("anvil:dialog-echo:nether", Duration.ofSeconds(10));
-		server.console("execute in minecraft:overworld run tp " + player.name() + " 0 " + ground + " 0");
-		messages.command("anvil-fixture dialog-echo overworld");
 
+		worlds.send(player, home);
+		dimensions.entered(Key.minecraft("overworld"), Duration.ofSeconds(10));
+		messages.command("anvil-fixture dialog-echo overworld");
 		chat.received("anvil:dialog-echo:overworld", Duration.ofSeconds(10));
 	}
 
