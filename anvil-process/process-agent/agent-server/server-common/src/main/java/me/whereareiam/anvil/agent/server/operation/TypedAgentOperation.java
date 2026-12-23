@@ -3,10 +3,13 @@ package me.whereareiam.anvil.agent.server.operation;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.agent.api.exception.AgentException;
 import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import me.whereareiam.anvil.agent.server.api.PlatformAgent;
 import me.whereareiam.anvil.agent.server.api.operation.AgentOperationHandler;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.TimeoutException;
 
 /**
  * Converts transport values at the boundary of an external typed operation.
@@ -27,6 +30,10 @@ public final class TypedAgentOperation<Q, R> {
 		if (request == null && operation.requestType() != Void.class)
 			throw new IllegalArgumentException("Missing request for agent operation '" + wireName() + "'");
 
-		return mapper.valueToTree(handler.execute(platform, request));
+		try {
+			return mapper.valueToTree(handler.execute(platform, request));
+		} catch (TimeoutException exception) {
+			throw new AgentException("The platform did not finish '" + wireName() + "' within " + operation.timeout(), exception);
+		}
 	}
 }

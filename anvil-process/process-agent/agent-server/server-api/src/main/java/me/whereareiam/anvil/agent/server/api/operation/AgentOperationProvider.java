@@ -40,7 +40,7 @@ public interface AgentOperationProvider {
 	 * <pre>{@code
 	 * public void install(PlatformAgent platform, AgentOperationRegistry registry) {
 	 *     Server server = platform.requireService(Server.class);
-	 *     registry.register(PLAYERS, (agent, request) -> agent.call(() -> server.getOnlinePlayers().size()));
+	 *     registry.register(PLAYERS, (agent, request) -> agent.call(PLAYERS, () -> server.getOnlinePlayers().size()));
 	 * }
 	 * }</pre>
 	 *

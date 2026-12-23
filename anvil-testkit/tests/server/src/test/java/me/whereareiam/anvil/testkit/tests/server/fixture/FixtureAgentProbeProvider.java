@@ -7,12 +7,14 @@ import me.whereareiam.anvil.capability.api.model.CapabilityDescriptor;
 import me.whereareiam.anvil.capability.api.process.model.ChannelOperation;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
+
 /**
  * Consumer-shaped process capability using its process's typed agent request channel.
  */
 public final class FixtureAgentProbeProvider implements AgentProcessCapabilityProvider<FixtureAgentProbeProvider.Probe> {
 	private static final ChannelOperation<String, String> ECHO = new ChannelOperation<>(
-			"anvil.testing.fixture.echo", String.class, String.class
+			"anvil.testing.fixture.echo", String.class, String.class, Duration.ofSeconds(5)
 	);
 
 	@Override

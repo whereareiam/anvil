@@ -25,7 +25,7 @@ public abstract class TicksAgentOperations implements AgentOperationProvider {
 
 		registry.register(TicksOperations.COUNT, (agent, ignored) -> clock.count());
 		registry.register(TicksOperations.NEXT, (agent, wait) -> clock.next(wait));
-		registry.register(TicksOperations.PACE, (agent, pace) -> agent.call(() -> {
+		registry.register(TicksOperations.PACE, (agent, pace) -> agent.call(TicksOperations.PACE, () -> {
 			AgentTickPace previous = ticks.pace();
 			ticks.pace(pace);
 			return previous;

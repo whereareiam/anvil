@@ -2,10 +2,12 @@ package me.whereareiam.anvil.agent.server.api;
 
 import me.whereareiam.anvil.agent.api.exception.AgentException;
 import me.whereareiam.anvil.agent.api.model.AgentInfo;
+import me.whereareiam.anvil.agent.api.model.AgentOperation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 /**
@@ -59,15 +61,18 @@ public interface PlatformAgent {
 	}
 
 	/**
-	 * Executes work using this platform's threading rules and waits for the result.
-	 * Platforms without a dedicated API thread execute it on the request thread.
+	 * Executes an operation's work using this platform's threading rules and waits for the result, no longer than the
+	 * operation's {@link AgentOperation#timeout()}. Platforms without a dedicated API thread execute it on the
+	 * request thread, without a limit. Work the platform has taken still runs to its end after the wait is over.
 	 *
+	 * @param operation operation the work belongs to
 	 * @param action platform work
 	 * @param <T> result type
 	 * @return action result, which may be {@code null}
+	 * @throws TimeoutException when the platform's thread has not finished the work in time
 	 * @throws Exception when scheduling or execution fails
 	 */
-	default <T> @Nullable T call(@NotNull Supplier<T> action) throws Exception {
+	default <T> @Nullable T call(@NotNull AgentOperation<?, ?> operation, @NotNull Supplier<T> action) throws Exception {
 		return action.get();
 	}
 }

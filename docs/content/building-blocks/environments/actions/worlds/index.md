@@ -104,6 +104,9 @@ workspace, so creating the same key again starts a new world. It refuses what `u
 fails with `IllegalStateException` when the server unloaded the world but its folder could not be
 deleted.
 
+The server does this work on its own thread, which can take a while on a busy machine or for a large world, so
+creating, loading, unloading and deleting a world and sending a player to one may each take up to 60 seconds.
+
 ## Load a prepared map
 
 `load(world)` loads a world from the folder the server keeps for it: a prepared map the scenario copies

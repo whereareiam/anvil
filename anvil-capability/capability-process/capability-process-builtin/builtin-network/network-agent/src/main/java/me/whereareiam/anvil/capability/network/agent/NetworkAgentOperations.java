@@ -22,7 +22,7 @@ public abstract class NetworkAgentOperations implements AgentOperationProvider {
 	@Override
 	public final void install(@NotNull PlatformAgent platform, @NotNull AgentOperationRegistry registry) {
 		registry.register(NetworkOperations.CHANNELS, (agent, ignored) ->
-				agent.call(() -> AgentChannelList.builder().channels(channels(platform)).build()));
+				agent.call(NetworkOperations.CHANNELS, () -> AgentChannelList.builder().channels(channels(platform)).build()));
 	}
 
 	/**

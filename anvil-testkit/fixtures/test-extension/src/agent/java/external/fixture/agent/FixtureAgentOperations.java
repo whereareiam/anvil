@@ -20,7 +20,8 @@ public final class FixtureAgentOperations implements AgentOperationProvider {
 	@Override
 	public void install(@NotNull PlatformAgent platform, @NotNull AgentOperationRegistry registry) {
 		var prefix = new AtomicReference<>("fixture");
-		registry.register(FixtureOperations.ECHO, (agent, request) -> agent.call(() -> prefix.get() + ":" + request));
+		registry.register(FixtureOperations.ECHO, (agent, request) ->
+				agent.call(FixtureOperations.ECHO, () -> prefix.get() + ":" + request));
 		registry.register(FixtureOperations.SET_PREFIX, (agent, request) -> {
 			prefix.set(request);
 			return null;

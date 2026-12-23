@@ -36,6 +36,7 @@ public final class AgentRequestChannel implements RequestChannel {
 				.name(operation.id())
 				.requestType(operation.requestType())
 				.responseType(operation.responseType())
+				.timeout(operation.timeout())
 				.build();
 	}
 }

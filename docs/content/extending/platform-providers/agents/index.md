@@ -45,7 +45,8 @@ class the agent loads needs newer Java than declared.
 ## Define scheduling behavior
 
 Implement `PlatformAgent.call` according to your native API's threading rules. The bundled Bukkit
-agent schedules work onto Bukkit's main thread and waits for the result. The default implementation
+agent schedules work onto Bukkit's main thread and waits for the result as long as the operation's `timeout`
+allows; let `call` throw a `TimeoutException` when that has passed. The default implementation
 runs on the request thread, which is only suitable where the platform allows it.
 
 Document which native services your agent exposes and any additional constraints operation authors

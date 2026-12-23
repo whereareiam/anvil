@@ -27,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,6 +62,16 @@ class WorldsAgentOperationsTest {
 				"me.whereareiam.anvil.worlds.send", "me.whereareiam.anvil.worlds.changes", "me.whereareiam.anvil.worlds.create",
 				"me.whereareiam.anvil.worlds.load", "me.whereareiam.anvil.worlds.unload", "me.whereareiam.anvil.worlds.delete",
 				"me.whereareiam.anvil.worlds.events"), List.copyOf(registry.handlers.keySet()));
+	}
+
+	@Test
+	void givesTheServerLongerForWorkOnAWorldsChunksThanForReadingItsState() {
+		for (AgentOperation<?, ?> work : List.of(WorldsOperations.SEND, WorldsOperations.CREATE, WorldsOperations.LOAD,
+				WorldsOperations.UNLOAD, WorldsOperations.DELETE))
+			assertEquals(Duration.ofSeconds(60), work.timeout(), work.name());
+		for (AgentOperation<?, ?> read : List.of(WorldsOperations.WORLDS, WorldsOperations.PLACEMENTS,
+				WorldsOperations.CHANGES, WorldsOperations.EVENTS))
+			assertEquals(AgentOperation.DEFAULT_TIMEOUT, read.timeout(), read.name());
 	}
 
 	@Test
@@ -287,7 +298,7 @@ class WorldsAgentOperationsTest {
 		}
 
 		@Override
-		public <T> @Nullable T call(@NotNull Supplier<T> action) {
+		public <T> @Nullable T call(@NotNull AgentOperation<?, ?> operation, @NotNull Supplier<T> action) {
 			calls++;
 			return action.get();
 		}

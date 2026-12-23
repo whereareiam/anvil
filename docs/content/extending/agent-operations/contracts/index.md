@@ -48,6 +48,12 @@ its fields whichever accessors it has. A test that checks a payload's JSON can u
 `AgentJson.configure(new ObjectMapper())`; immutable custom models can use Lombok
 `@Builder` with `@Jacksonized`. Keep platform types out of serialized models.
 
+An operation may take five seconds unless it declares another `timeout`. Declare more for lasting work on the
+server's thread, such as `.timeout(Duration.ofSeconds(60))` for generating a world. Both ends follow the
+descriptor: the agent fails the request once the time has passed, naming the operation and its limit, and the host
+waits for that answer. Work the server has already taken still runs to its end. A process answers one request at a
+time, so a long operation delays the requests sent after it.
+
 ## Register a handler
 
 Place this in `echo-agent/src/main/java/com/example/echo/agent/EchoAgentOperations.java`:
@@ -73,7 +79,7 @@ public final class EchoAgentOperations implements AgentOperationProvider {
 	@Override
 	public void install(@NotNull PlatformAgent platform, @NotNull AgentOperationRegistry registry) {
 		registry.register(EchoOperations.ECHO,
-				(agent, request) -> agent.call(() -> "echo:" + request));
+				(agent, request) -> agent.call(EchoOperations.ECHO, () -> "echo:" + request));
 	}
 }
 ```
@@ -96,7 +102,7 @@ A native handler can resolve a service with `platform.requireService(...)`. For 
 agent exposes `org.bukkit.Server` and itself as the `org.bukkit.plugin.Plugin`, and the Velocity agent the
 `ProxyServer` and itself as the plugin instance. `install` receives the same platform, so a provider can
 resolve them once and register a native listener there, before the platform's players join. Execute native
-work through `platform.call(...)` and obey any additional threading rules of the API you invoke. Compile platform SDKs as `compileOnly` dependencies.
+work through `platform.call(operation, ...)`, whose first argument is the operation it belongs to, and obey any additional threading rules of the API you invoke. Compile platform SDKs as `compileOnly` dependencies.
 
 The handler runs in the server's or proxy's own JVM. `agent-api` and `agent-server-api` target Java
 11, the Java of the oldest supported servers, Paper and Spigot `1.16.5`. Compile `echo-operations` and

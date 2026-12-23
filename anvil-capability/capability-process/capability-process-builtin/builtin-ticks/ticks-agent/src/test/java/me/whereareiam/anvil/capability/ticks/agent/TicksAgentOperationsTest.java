@@ -117,7 +117,7 @@ class TicksAgentOperationsTest {
 		}
 
 		@Override
-		public <T> @Nullable T call(@NotNull Supplier<T> action) {
+		public <T> @Nullable T call(@NotNull AgentOperation<?, ?> operation, @NotNull Supplier<T> action) {
 			calls++;
 			return action.get();
 		}
