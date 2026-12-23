@@ -132,6 +132,17 @@ class VelocityPlatformProviderTest {
 				new Obtain(builds.jar(45), destination, TestPaperMcBuilds.CHECKSUM)), artifacts.requests());
 	}
 
+	@Test
+	void refusesAPinThatIsNoBuildNumberWhenTheDeclarationIsValidated() {
+		MinecraftProxy proxy = proxy(Path.of("velocity.jar"), "server").toBuilder()
+				.distribution(Distribution.remote("4.3.1", "latest")).build();
+
+		PlatformException failure = assertThrows(PlatformException.class,
+				() -> new VelocityPlatformProvider().validateDistribution(proxy));
+
+		assertEquals("Velocity build must be a positive build number: latest", failure.getMessage());
+	}
+
 	@ParameterizedTest
 	@CsvSource({
 			"3.3.0,          3.3.0",

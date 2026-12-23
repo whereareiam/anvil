@@ -41,7 +41,9 @@ public interface PlatformProvider {
 	/**
 	 * Validates provider-owned distribution selectors before any process is launched.
 	 * This method performs no downloads or process execution. The default requires a remote build
-	 * identifier; providers using content-pinned artifacts override it to validate their checksum.
+	 * identifier, whatever it says. Providers whose builds are named in a form of their own, such as a
+	 * number, override it to check that form, and providers using content-pinned artifacts to validate
+	 * their checksum.
 	 *
 	 * @param process server or proxy declaration with a distribution
 	 * @throws PlatformException when the selected distribution is invalid for this provider

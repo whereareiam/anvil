@@ -15,6 +15,7 @@ import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
+import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
@@ -36,6 +37,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaperPlatformProviderTest {
@@ -125,6 +127,17 @@ class PaperPlatformProviderTest {
 		assertEquals("Paper 1.21.11 build 133", resolved.description());
 		assertEquals(List.of(new Read(builds.address("133")),
 				new Obtain(builds.jar(133), destination, TestPaperMcBuilds.CHECKSUM)), artifacts.requests());
+	}
+
+	@Test
+	void refusesAPinThatIsNoBuildNumberWhenTheDeclarationIsValidated() {
+		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
+				.distribution(Distribution.remote("1.21.11", "latest")).build();
+
+		PlatformException failure = assertThrows(PlatformException.class,
+				() -> new PaperPlatformProvider().validateDistribution(server));
+
+		assertEquals("Paper build must be a positive build number: latest", failure.getMessage());
 	}
 
 	@ParameterizedTest

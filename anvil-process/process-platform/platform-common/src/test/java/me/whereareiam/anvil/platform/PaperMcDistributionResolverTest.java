@@ -3,6 +3,7 @@ package me.whereareiam.anvil.platform;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.BuildSelector;
 import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
@@ -17,13 +18,16 @@ import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -71,10 +75,37 @@ class PaperMcDistributionResolverTest {
 	@ParameterizedTest
 	@ValueSource(strings = {"latest", "0133", "133/.."})
 	void refusesAPinThatIsNoBuildNumberWithoutAskingPaperMc(String pin) {
-		PlatformException failure = assertThrows(PlatformException.class, () -> resolve(Distribution.remote("1.21.11", pin)));
+		Distribution distribution = Distribution.remote("1.21.11", pin);
 
-		assertEquals("Paper build must be a positive build number: " + pin, failure.getMessage());
+		PlatformException declared = assertThrows(PlatformException.class, () -> distributions.validate(distribution));
+		PlatformException resolved = assertThrows(PlatformException.class, () -> resolve(distribution));
+
+		assertEquals("Paper build must be a positive build number: " + pin, declared.getMessage());
+		assertEquals(declared.getMessage(), resolved.getMessage());
 		assertEquals(List.of(), artifacts.requests());
+	}
+
+	@Test
+	void requiresAVersionAndABuildOfARemoteDeclaration() {
+		Distribution build = Distribution.builder().build(BuildSelector.build("133")).build();
+		Distribution version = Distribution.builder().version("1.21.11").build();
+
+		PlatformException versionless = assertThrows(PlatformException.class, () -> distributions.validate(build));
+		PlatformException buildless = assertThrows(PlatformException.class, () -> distributions.validate(version));
+
+		assertEquals("Paper version is required for a remote distribution", versionless.getMessage());
+		assertEquals("Paper build is required for a remote distribution", buildless.getMessage());
+	}
+
+	@ParameterizedTest
+	@MethodSource("selections")
+	void acceptsEveryWayToSelectAJarBeforeItIsResolved(Distribution distribution) {
+		assertDoesNotThrow(() -> distributions.validate(distribution));
+	}
+
+	private static Stream<Distribution> selections() {
+		return Stream.of(Distribution.remote("1.21.11", "133"), Distribution.latest("1.21.11"),
+				Distribution.local(Path.of("paper.jar")), Distribution.artifact("paper"));
 	}
 
 	@Test

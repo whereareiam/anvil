@@ -2,6 +2,7 @@ package me.whereareiam.anvil.platform.bungeecord;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.type.BuildSelector;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
@@ -32,6 +33,14 @@ final class BungeeCordDistributionResolver {
 
 	private final ObjectMapper mapper = new ObjectMapper();
 
+	void validate(MinecraftProxy proxy) {
+		var distribution = proxy.distribution();
+		if (distribution.isLocal() || distribution.isArtifact()) return;
+
+		BuildSelector selector = selector(distribution);
+		if (selector instanceof BuildSelector.Build pinned) released(pinned.id());
+	}
+
 	ResolvedDistribution resolve(MinecraftProxy proxy, PlatformContext context) throws IOException {
 		var distribution = proxy.distribution();
 		if (distribution.isLocal()) {
@@ -40,12 +49,10 @@ final class BungeeCordDistributionResolver {
 
 			return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local BungeeCord").build();
 		}
-		BuildSelector build = distribution.build();
-		if (build == null) throw new PlatformException("BungeeCord build is required for a remote distribution");
 
-		Release release = switch (build) {
+		Release release = switch (selector(distribution)) {
 			case BuildSelector.Latest latest -> latest(context);
-			case BuildSelector.Build pinned -> pinned(number(pinned.id()));
+			case BuildSelector.Build pinned -> pinned(released(pinned.id()));
 		};
 		String checksum = distribution.sha256() != null ? distribution.sha256() : release.sha256();
 		Path destination = context.cacheDirectory().resolve("distributions/bungeecord")
@@ -55,12 +62,14 @@ final class BungeeCordDistributionResolver {
 		return ResolvedDistribution.builder().jar(jar).description("BungeeCord build " + release.build()).build();
 	}
 
-	private Release pinned(int build) {
-		if (build < FIRST_RELEASED_BUILD)
-			throw new PlatformException("BungeeCord build " + build + " predates the GitHub releases, which begin at build "
-					+ FIRST_RELEASED_BUILD + "; earlier builds download their modules from md-5's Jenkins, which refuses "
-					+ "automated clients. Select build " + FIRST_RELEASED_BUILD + " or later");
+	private BuildSelector selector(Distribution distribution) {
+		BuildSelector selector = distribution.build();
+		if (selector == null) throw new PlatformException("BungeeCord build is required for a remote distribution");
 
+		return selector;
+	}
+
+	private Release pinned(int build) {
 		return new Release(build, URI.create(RELEASES + build + "/" + JAR), null);
 	}
 
@@ -78,6 +87,19 @@ final class BungeeCordDistributionResolver {
 			return new Release(build, URI.create(RELEASES + build + "/" + JAR), sha256);
 		}
 		throw new PlatformException("BungeeCord release " + tag + " has no " + JAR);
+	}
+
+	/**
+	 * Returns the number of a pinned build that has a GitHub release.
+	 */
+	private int released(String id) {
+		int build = number(id);
+		if (build < FIRST_RELEASED_BUILD)
+			throw new PlatformException("BungeeCord build " + build + " predates the GitHub releases, which begin at build "
+					+ FIRST_RELEASED_BUILD + "; earlier builds download their modules from md-5's Jenkins, which refuses "
+					+ "automated clients. Select build " + FIRST_RELEASED_BUILD + " or later");
+
+		return build;
 	}
 
 	private int number(String id) {
