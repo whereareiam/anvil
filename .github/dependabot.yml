@@ -30,6 +30,9 @@ updates:
       # The shared translator must also work with MCProtocolLib releases that load Adventure 4.
       - dependency-name: "net.kyori:adventure-api"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      # The Velocity agent builds for Java 21 and loads on Velocity 3 and 4 alike; the API needs Java 25 since 4.
+      - dependency-name: "com.velocitypowered:velocity-api"
+        update-types: ["version-update:semver-major"]
     groups:
       # The exception: our own libraries share one pull request, major updates included.
       own-libraries:
