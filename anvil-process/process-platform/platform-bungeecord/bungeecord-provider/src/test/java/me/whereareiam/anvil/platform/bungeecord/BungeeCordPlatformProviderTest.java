@@ -33,8 +33,7 @@ class BungeeCordPlatformProviderTest {
 	Path temporary;
 
 	@Test
-	void resolvesLocalArtifactAndGeneratesLegacyNetwork() throws Exception {
-		Path jar = Files.writeString(temporary.resolve("bungee.jar"), "jar");
+	void generatesLegacyNetwork() throws Exception {
 		Path work = Files.createDirectory(temporary.resolve("proxy"));
 		Files.writeString(work.resolve("config.yml"), "custom: retained\nservers:\n  stale: {address: 'localhost:1'}\n");
 		MinecraftServer server = MinecraftServer.builder()
@@ -45,7 +44,7 @@ class BungeeCordPlatformProviderTest {
 		MinecraftProxy proxy = MinecraftProxy.builder()
 				.name("proxy's \"quoted\" name")
 				.platform(Platforms.BUNGEECORD)
-				.distribution(Distribution.local(jar))
+				.distribution(Distribution.remote("BungeeCord", "2119"))
 				.server(server.name())
 				.defaultServer(server.name())
 				.build();
@@ -75,7 +74,6 @@ class BungeeCordPlatformProviderTest {
 		assertTrue(provider.jvmArguments(proxy, false).isEmpty(), "Ordinary engine runs retain native console defaults");
 		assertEquals(List.of("-Dorg.jline.terminal.dumb.color=true"),
 				provider.jvmArguments(proxy, true));
-		assertEquals(jar.toAbsolutePath(), provider.resolve(proxy, context).jar());
 		provider.configure(proxy, context);
 
 		var config = new YAMLMapper().readTree(work.resolve("config.yml").toFile());

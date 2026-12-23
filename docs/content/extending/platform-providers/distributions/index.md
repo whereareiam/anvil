@@ -36,8 +36,8 @@ kept copy of, fails with a `ProvisioningException`. Report it as a `PlatformExce
 build of the declaration.
 
 For a project that PaperMC publishes, `PaperMcDistributionResolver` from `me.whereareiam.anvil:platform-common` does
-all of this and accepts local JARs, as in Anvil's Paper and Velocity providers. Give it PaperMC's identifier of the
-project and the name its messages use, and let it check the declaration as well:
+all of this, as in Anvil's Paper and Velocity providers. Give it PaperMC's identifier of the project and the name its
+messages use, and let it check the declaration as well:
 
 ```java
 private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("folia", "Folia");
@@ -81,6 +81,16 @@ distribution. Use exact artifact paths; do not guess another module's `build/lib
 provider-generated files through the supplied `files`, with workspace-relative paths such as
 `config/paper-global.yml`: the workbench running the process may keep its workspace on another machine, so a
 provider never writes through a local path.
+
+## Run a local JAR
+
+`resolve` is asked for remote builds only. For `Distribution.local(path)` and for a named artifact, Anvil checks
+that the file exists, hands it to the workbench that runs the process, and launches it as it is. A missing file
+fails with the same message on every platform, and it names the process.
+
+Override `resolveLocal(process, jar, context)` only when such a JAR is not the server or proxy itself. It receives
+the JAR where the workbench keeps it and returns what to launch instead. NeoForge's provider passes the JAR to
+`artifactSource.install`, because a local NeoForge distribution is an installer, and returns the server it installs.
 
 ## Preserve unrelated configuration
 

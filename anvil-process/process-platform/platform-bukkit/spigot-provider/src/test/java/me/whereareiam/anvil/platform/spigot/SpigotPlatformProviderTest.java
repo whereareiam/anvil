@@ -31,14 +31,12 @@ class SpigotPlatformProviderTest {
 
 	@Test
 	void configuresLegacyForwardingForProxy() throws Exception {
-		Path jar = Files.writeString(temporary.resolve("spigot.jar"), "jar");
 		Path work = Files.createDirectory(temporary.resolve("server"));
 		Files.writeString(work.resolve("spigot.yml"), "settings:\n  bungeecord: false\n  sample: retained\n");
 		MinecraftServer server = MinecraftServer.builder()
 				.name("server")
 				.platform(Platforms.SPIGOT)
-				.minecraftVersion("1.21.11")
-				.distribution(Distribution.local(jar))
+				.distribution(Distribution.pinned("1.21.11", "a".repeat(64)))
 				.build();
 		MinecraftProxy proxy = MinecraftProxy.builder()
 				.name("proxy")
@@ -73,7 +71,6 @@ class SpigotPlatformProviderTest {
 		assertTrue(provider.jvmArguments(server, false).isEmpty(), "Ordinary engine runs retain native console defaults");
 		assertEquals(List.of("-Dorg.jline.terminal.dumb.color=true"),
 				provider.jvmArguments(server, true));
-		assertEquals(jar.toAbsolutePath(), provider.resolve(server, context).jar());
 		provider.configure(server, context);
 
 		assertTrue(Files.readString(work.resolve("spigot.yml")).contains("bungeecord: true"));

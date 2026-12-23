@@ -11,11 +11,10 @@ import me.whereareiam.anvil.platform.api.model.PlatformContext;
 
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Resolves a local BungeeCord JAR or a BungeeCord build from the releases SpigotMC publishes on GitHub.
+ * Resolves BungeeCord builds from the releases SpigotMC publishes on GitHub.
  *
  * <p>Every build from {@value #FIRST_RELEASED_BUILD} on is a GitHub release tagged {@code build/b<number>} whose
  * {@code BungeeCord.jar} carries its modules, such as {@code cmd_list}. Earlier builds lived only on md-5's Jenkins,
@@ -43,13 +42,6 @@ final class BungeeCordDistributionResolver {
 
 	ResolvedDistribution resolve(MinecraftProxy proxy, PlatformContext context) throws IOException {
 		var distribution = proxy.distribution();
-		if (distribution.isLocal()) {
-			Path jar = distribution.localJar().toAbsolutePath().normalize();
-			if (!Files.isRegularFile(jar)) throw new PlatformException("BungeeCord JAR does not exist: " + jar);
-
-			return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local BungeeCord").build();
-		}
-
 		Release release = switch (selector(distribution)) {
 			case BuildSelector.Latest latest -> latest(context);
 			case BuildSelector.Build pinned -> pinned(released(pinned.id()));

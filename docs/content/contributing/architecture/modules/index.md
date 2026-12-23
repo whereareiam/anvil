@@ -17,7 +17,7 @@ a family's API describes its services and extension points. The launcher binds t
 | `anvil-workbench/workbench-api`                 | The workbench a scenario's processes run on: its execution providers, provisioning, execution context, and facts    |
 | `anvil-workbench/workbench-common`              | Checking a scenario's declared and implied requirements against a workbench's facts, and the machine's capacity     |
 | `anvil-workbench`                               | The local workbench: cache, provisioning, and execution providers assembled in the engine's own JVM                 |
-| `anvil-process/process-common`              | Distribution validation, effective Java/topology requirements, forwarding, and provider preparation/configuration                             |
+| `anvil-process/process-common`              | Distribution validation, effective Java/topology requirements, forwarding, the hand-over of local JARs, and provider preparation/configuration |
 | `anvil-process/process-api`                     | Platform-provider contracts, version data, artifact sources, and configuration contracts                            |
 | `anvil-process/process-platform/platform-common` | What platform providers share: `ServerSettings`, which writes the `server.properties` and EULA answer of every server platform, and `PaperMcDistributionResolver`, which resolves the builds PaperMC publishes |
 | `anvil-process/process-platform/platform-<name>` | One family per platform: its provider and, where it installs one, its platform agent assembly                |

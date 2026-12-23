@@ -8,12 +8,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 
 /**
- * Resolves local Spigot artifacts or content-pinned prebuilt JARs supplied by GetBukkit.
+ * Resolves content-pinned prebuilt Spigot JARs supplied by GetBukkit.
  */
 final class SpigotDistributionResolver {
 	void validate(@NotNull MinecraftServer server) {
@@ -32,13 +31,8 @@ final class SpigotDistributionResolver {
 
 	@NotNull ResolvedDistribution resolve(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
 		validate(server);
-		var distribution = server.distribution();
-		if (distribution.isLocal()) {
-			Path jar = distribution.localJar().toAbsolutePath().normalize();
-			if (!Files.isRegularFile(jar)) throw new PlatformException("Expected Spigot artifact does not exist: " + jar);
-			return ResolvedDistribution.builder().jar(context.artifactSource().store(jar)).description("local Spigot").build();
-		}
 
+		var distribution = server.distribution();
 		String version = distribution.version();
 		String checksum = distribution.sha256().toLowerCase(Locale.ROOT);
 		URI source = URI.create("https://cdn.getbukkit.org/spigot/spigot-" + version + ".jar");

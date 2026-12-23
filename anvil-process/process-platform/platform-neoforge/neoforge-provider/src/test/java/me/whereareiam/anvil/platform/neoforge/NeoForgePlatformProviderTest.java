@@ -94,6 +94,23 @@ class NeoForgePlatformProviderTest {
 	}
 
 	@Test
+	void installsALocalInstallerByItsContentAndLinksThatServer() throws IOException {
+		Path declared = Files.writeString(temporary.resolve("installer.jar"), "installer");
+		Path handedOver = temporary.resolve("workbench/installer.jar");
+		Path installation = installed("local/9c0d294c05fc1d88d698034609bb81c0c69196327594e4c69d2915c80fd9850c");
+		artifacts.installation(installation.resolve("server"));
+		MinecraftServer server = server(Distribution.local(declared));
+		PlatformContext context = context(server, ForwardingMode.NONE);
+
+		var resolved = provider.resolveLocal(server, handedOver, context);
+		provider.configure(server, context);
+
+		assertEquals(installation.resolve("server/server.jar"), resolved.jar());
+		assertEquals(List.of(handedOver), artifacts.installerCommands().stream().map(PlatformInstallerCommand::installer).toList());
+		assertEquals("library", Files.readString(context.workDirectory().resolve("libraries/net/neoforged/library.jar")));
+	}
+
+	@Test
 	void linksTheInstalledServerIntoTheWorkspaceAndKeepsUnrelatedProperties() throws IOException {
 		installed("21.1.256");
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
