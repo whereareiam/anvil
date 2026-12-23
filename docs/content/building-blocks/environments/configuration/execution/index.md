@@ -108,6 +108,9 @@ each backend and each proxy. Loopback host binding restricts host exposure, and 
 processes from other programs on the same machine. Docker agents bind inside their containers and
 are published to host loopback with per-run authentication.
 
+A server's or proxy's container runs as the user who owns its workspace, not as root, so Anvil and you can read and
+delete the files it writes. On an engine that maps users itself, such as rootless Docker, it keeps the image's user.
+
 Simulated players run in a container of their own on the scenario's network and join each process there. Their
 container uses the oldest mapped image from Java 21 on that fits their protocol library's release, so map at least
 one. A remote on the machine's loopback cannot be joined from there and is refused.
