@@ -6,6 +6,7 @@ import me.whereareiam.anvil.player.api.library.ProtocolAuthentication;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import org.junit.jupiter.api.Test;
@@ -163,7 +164,7 @@ class ProtocolAccountManagerTest {
 		}
 
 		@Override
-		public ProtocolLibrary create(ProtocolLibraryContext context) {
+		public ProtocolLibrary create(ProtocolLibraryContext context, ProtocolWorkerLauncher workers) {
 			throw new UnsupportedOperationException();
 		}
 
@@ -198,7 +199,7 @@ class ProtocolAccountManagerTest {
 		}
 
 		@Override
-		public ProtocolLibrary create(ProtocolLibraryContext context) {
+		public ProtocolLibrary create(ProtocolLibraryContext context, ProtocolWorkerLauncher workers) {
 			throw new UnsupportedOperationException();
 		}
 	}

@@ -9,32 +9,27 @@ import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
-import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -124,79 +119,6 @@ class LocalWorkbenchTest {
 	}
 
 	@Test
-	void refusesToLaunchAJvmThatNeedsANewerJavaThanItsOwn() {
-		int current = Runtime.version().feature();
-		var launch = JavaMainLaunch.builder().mainClass("example.Worker").javaVersion(current + 4).build();
-
-		try (var workbench = new LocalWorkbench(options(), Map.of())) {
-			IllegalStateException failure = assertThrows(IllegalStateException.class, () -> workbench.launch(launch));
-			assertEquals("example.Worker requires Java " + (current + 4) + ", but the local workbench runs Java " + current,
-					failure.getMessage());
-		}
-	}
-
-	@Test
-	void launchesAWorkerWithAnOrderedClasspathLongerThanTheWindowsCommandLineLimit() throws Exception {
-		List<Path> entries = new ArrayList<>();
-		for (int index = 0; index < 512; index++)
-			entries.add(temporary.resolve("player's test #1").resolve("protocol-dependencies/netty\\transport-" + index + ".jar"));
-		if (File.separatorChar == '/') entries.add(temporary.resolve("a\"b\nc\rd\te\ff"));
-		entries.add(Path.of(ClasspathWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
-
-		String expected = String.join(File.pathSeparator, entries.stream().map(Path::toString).toList());
-		assertTrue(expected.length() > 32_767);
-
-		Path report = temporary.resolve("class path.txt");
-		var launch = JavaMainLaunch.builder()
-				.classpath(entries)
-				.jvmArgument("-Dworker.name=Test player")
-				.mainClass(ClasspathWorker.class.getName())
-				.argument(report.toString())
-				.build();
-		var options = options().toBuilder().workDirectory(temporary.resolve("work #1")).build();
-		try (var workbench = new LocalWorkbench(options, Map.of())) {
-			Process worker = workbench.launch(launch);
-			try {
-				assertEquals(1, workFiles(workbench).size());
-				worker.getOutputStream().close();
-				assertTrue(worker.waitFor(10, TimeUnit.SECONDS));
-				assertEquals(0, worker.exitValue(), () -> worker.errorReader().lines().collect(Collectors.joining("\n")));
-				assertEquals("Test player", worker.inputReader().readLine());
-				assertEquals(expected, Files.readString(report));
-			} finally {
-				if (worker.isAlive()) worker.destroyForcibly().waitFor();
-			}
-			await().until(() -> workFiles(workbench).isEmpty());
-		}
-	}
-
-	@Test
-	void removesTheClasspathFileWhenTheWorkerCannotStart() throws IOException {
-		var launch = JavaMainLaunch.builder().mainClass("example.Worker").argument("invalid\0argument").build();
-		try (var workbench = new LocalWorkbench(options(), Map.of())) {
-			assertThrows(IOException.class, () -> workbench.launch(launch));
-			assertTrue(workFiles(workbench).isEmpty());
-		}
-	}
-
-	private static List<Path> workFiles(LocalWorkbench workbench) throws IOException {
-		try (var files = Files.list(workbench.workDirectory())) {
-			return files.toList();
-		}
-	}
-
-	/**
-	 * Stays alive until its caller closes stdin, then reports what the Java launcher supplied.
-	 */
-	public static class ClasspathWorker {
-		public static void main(String[] args) throws IOException {
-			System.in.read();
-			Files.writeString(Path.of(args[0]), System.getProperty("java.class.path"));
-			System.out.println(System.getProperty("worker.name"));
-		}
-	}
-
-	@Test
 	void keepsTheEnginesFilesWhereTheyAre() {
 		try (var workbench = new LocalWorkbench(options(), Map.of())) {
 			assertEquals(temporary.resolve("plugin.jar"), workbench.store(temporary.resolve("build/../plugin.jar")));
@@ -234,6 +156,9 @@ class LocalWorkbenchTest {
 			return new ExecutionSession() {
 				public @NotNull ProcessTarget prepare(@NotNull ProcessRequest request) {
 					throw new AssertionError("No process is prepared");
+				}
+				public @NotNull Process launch(@NotNull JavaMainLaunch launch) {
+					throw new AssertionError("No worker is launched");
 				}
 				public void close() { }
 			};

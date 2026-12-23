@@ -21,6 +21,11 @@ public class ExecutionServices {
 	 * Cache root of the machine.
 	 */
 	@NotNull Path cacheDirectory;
+
+	/**
+	 * Work directory of the machine, for files a session needs only while it is open.
+	 */
+	@NotNull Path workDirectory;
 	@NotNull LocalRuntimePreparation localRuntime;
 	@NotNull RuntimeValidator runtimeValidator;
 	@NotNull ImageLocks imageLocks;

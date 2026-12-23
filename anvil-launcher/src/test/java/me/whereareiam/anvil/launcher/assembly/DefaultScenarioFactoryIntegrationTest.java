@@ -50,7 +50,6 @@ import me.whereareiam.anvil.environment.execution.local.LocalExecutionProvider;
 import me.whereareiam.anvil.environment.execution.managed.ManagedProcessService;
 import me.whereareiam.anvil.launcher.adapter.execution.ExecutionPlanMapper;
 import me.whereareiam.anvil.launcher.adapter.player.WorkbenchProtocolArtifacts;
-import me.whereareiam.anvil.launcher.adapter.player.WorkbenchWorkerLauncher;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ArtifactPlatformSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ProvisionedPlatformJavaSource;
 import me.whereareiam.anvil.launcher.assembly.process.ProcessLauncher;
@@ -68,6 +67,7 @@ import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -848,7 +848,7 @@ class DefaultScenarioFactoryIntegrationTest {
 			}
 
 			@Override
-			public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+			public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 				return library.get();
 			}
 		};
@@ -904,7 +904,7 @@ class DefaultScenarioFactoryIntegrationTest {
 				new ExecutionPlanMapper(options, workbench)
 		);
 		var players = new DefaultPlayerService(new ProtocolLibraryRegistry(libraries), options, workbench.cacheDirectory(),
-				new WorkbenchProtocolArtifacts(workbench), new WorkbenchWorkerLauncher(workbench));
+				new WorkbenchProtocolArtifacts(workbench));
 		var retained = new RetainedProcesses<RetainedIdentity, RetainedProcessSet>();
 		var factory = new DefaultScenarioFactory(workbench, options.executionProviderId(), platforms, processes, players, retained);
 		var engine = new AnvilEngineBuilder(factory).options(options).extension(registration -> {
@@ -970,7 +970,7 @@ class DefaultScenarioFactoryIntegrationTest {
 			}
 
 			@Override
-			public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+			public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 				throw new AssertionError("No player is created");
 			}
 		};

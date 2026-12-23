@@ -3,13 +3,14 @@ package me.whereareiam.anvil.workbench.server;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ContainerImage;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
 import me.whereareiam.anvil.workbench.server.config.ServerSettings;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -39,7 +41,8 @@ class RemoteContainerIntegrationTest {
 	@Test
 	void runsAContainerOnTheWorkbenchsDockerAndMirrorsItsPort() throws Exception {
 		ServerSettings settings = ServerSettings.read(temporary.resolve("workbench")).toBuilder()
-				.name("bench").bindAddress("127.0.0.1").port(0).build();
+				.name("bench").bindAddress("127.0.0.1").port(0)
+				.image("temurin:21", System.getProperty("anvil.docker.testImage")).build();
 		try (WorkbenchServer server = new WorkbenchServer(settings)) {
 			server.start();
 			Pairing pairing = WorkbenchConnection.pair("bench", "127.0.0.1:" + server.port(), server.newPairingCode(), "docker-test");
@@ -75,11 +78,39 @@ class RemoteContainerIntegrationTest {
 								new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.US_ASCII)).readLine()
 						);
 					}
+
+					List<ProcessHandle> before = ProcessHandle.current().children().toList();
+					Path classes = Path.of(PeerWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+					Process worker = session.launch(JavaMainLaunch.builder()
+							.classpathEntry(workbench.store(classes))
+							.mainClass(PeerWorker.class.getName())
+							.argument(target.peerAddress().getHostString())
+							.argument(Integer.toString(target.peerAddress().getPort()))
+							.javaVersion(21)
+							.build());
+					worker.getOutputStream().write("PING\n".getBytes(StandardCharsets.US_ASCII));
+					worker.getOutputStream().flush();
+					assertEquals("+PONG", worker.inputReader().readLine(), () -> worker.errorReader().lines().toList().toString());
+					assertEquals(before, ProcessHandle.current().children().toList(), "The worker is no program of the machine");
+					assertEquals(0, worker.waitFor());
 				} finally {
 					redis.terminate(true);
 					redis.await(Duration.ofSeconds(30));
 					target.close();
 				}
+			}
+		}
+	}
+
+	/**
+	 * Hands the line it reads to a peer on its network and prints the peer's answer.
+	 */
+	public static class PeerWorker {
+		public static void main(String[] args) throws Exception {
+			String line = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.US_ASCII)).readLine();
+			try (Socket peer = new Socket(args[0], Integer.parseInt(args[1]))) {
+				peer.getOutputStream().write((line + "\r\n").getBytes(StandardCharsets.US_ASCII));
+				System.out.println(new BufferedReader(new InputStreamReader(peer.getInputStream(), StandardCharsets.US_ASCII)).readLine());
 			}
 		}
 	}

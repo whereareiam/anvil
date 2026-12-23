@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -35,6 +36,9 @@ import java.util.stream.Collectors;
  * downloads = "refresh"           # "refresh", "missing" or "none": the most the workbench downloads
  * processors = 8                  # most one engine's scenario may use; 0 is the machine's
  * memoryMegabytes = 16384
+ *
+ * [images]                        # image per Java version that containers run Java processes in
+ * "temurin:21" = "eclipse-temurin:21-jdk"
  * }</pre>
  */
 @Value
@@ -86,6 +90,13 @@ public class ServerSettings {
 	int memoryMegabytes;
 
 	/**
+	 * Docker images that run Java processes, keyed by {@code <distribution>:<feature>}, such as {@code temurin:21}.
+	 */
+	@NotNull
+	@Singular("image")
+	Map<String, String> images;
+
+	/**
 	 * Reads the settings of a data directory, which need not hold a {@code workbench.toml}.
 	 *
 	 * @param dataDirectory workbench data directory
@@ -105,6 +116,8 @@ public class ServerSettings {
 				.port(root.path("port").asInt(WireProtocol.DEFAULT_PORT))
 				.processors(policy.path("processors").asInt(0))
 				.memoryMegabytes(policy.path("memoryMegabytes").asInt(0));
+		root.path("images").fields().forEachRemaining(image -> settings.image(image.getKey(), image.getValue().asText()));
+
 		List<String> executions = strings(policy.path("execution"));
 		settings.executions(executions.isEmpty() ? List.of(DOCKER) : executions);
 		List<String> reaches = strings(policy.path("reaches"));
@@ -112,6 +125,33 @@ public class ServerSettings {
 		if (policy.has("downloads")) settings.downloads(limit(policy.path("downloads").asText()));
 
 		return settings.build();
+	}
+
+	/**
+	 * Returns where the workbench caches what it downloads.
+	 *
+	 * @return cache directory
+	 */
+	public @NotNull Path cacheDirectory() {
+		return dataDirectory.resolve("cache");
+	}
+
+	/**
+	 * Returns where engines lay out their runs.
+	 *
+	 * @return work directory
+	 */
+	public @NotNull Path workDirectory() {
+		return dataDirectory.resolve("work");
+	}
+
+	/**
+	 * Returns where the workbench keeps the files engines stored.
+	 *
+	 * @return directory of stored files
+	 */
+	public @NotNull Path storeDirectory() {
+		return dataDirectory.resolve("store");
 	}
 
 	/**

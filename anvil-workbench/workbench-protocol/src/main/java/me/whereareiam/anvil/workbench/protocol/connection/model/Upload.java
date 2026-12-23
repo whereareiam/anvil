@@ -7,11 +7,16 @@ import org.jetbrains.annotations.NotNull;
  * Uploads a file, or a zipped directory, of the engine's machine.
  */
 @Value
-public class Upload implements EngineConnection {
+public class Upload implements SessionConnection {
 	/**
 	 * The engine's token.
 	 */
 	@NotNull String token;
+
+	/**
+	 * The engine's session.
+	 */
+	@NotNull String session;
 
 	/**
 	 * SHA-256 of the content.

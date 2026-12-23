@@ -40,8 +40,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 | `anvil-environment/provisioning/provisioning-workspace`               | Run and process directory layout, workspace validation and preparation, snapshot storage, retention policy, and confined cleanup                                                    |
 | `anvil-environment/execution/execution-api`                           | Execution plans, providers, endpoints, processes, prepared input/launch lifetimes, runtime preparation, and image coordination                                                      |
 | `anvil-environment/execution/execution-managed`                       | Complete topology allocation, prepared-input handoff, readiness, consoles, generation replacement, and ordered finalization; no foreign scoped APIs                                 |
-| `anvil-environment/execution/execution-local`                         | Host process execution and local endpoints                                                                                                                                          |
-| `anvil-environment/execution/execution-docker`                        | Typed Docker Engine execution, images, networks, and container endpoints                                                                                                            |
+| `anvil-environment/execution/execution-local`                         | Host process execution, local endpoints, and the JVMs that join a scenario on the host (`JavaMainLauncher`)                                                                                                                                          |
+| `anvil-environment/execution/execution-docker`                        | Typed Docker Engine execution, images, networks, container endpoints, and the workers that join a scenario's network                                                                                                            |
 | `anvil-environment/yggdrasil-mock`                                    | Optional test-only Yggdrasil session server and profile lookup; one possible target of the session-server declarations, depends only on anvil-api                                   |
 | `anvil-workbench/workbench-api`                                       | The workbench contract: its bound execution providers, provisioning, `WorkbenchFacts`, and the `DownloadPolicy` an engine opens it under; carries the environment APIs it hands out |
 | `anvil-workbench/workbench-common`                                    | `RequirementCheck`, which refuses a scenario whose declared and implied requirements a workbench's facts cannot meet, and the machine's capacity                          |
@@ -367,6 +367,10 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   preparation stores every path asset and local distribution JAR, and layouts and caches are rooted at
   `Workbench.workDirectory()` and `cacheDirectory()`, never at the engine options' directories. The host never opens
   a workbench path.
+- A workbench on another machine trusts no path an engine names: `EnginePaths` confines each to the work, cache or
+  store directory, symbolic links included, before anything touches it, and refuses every request that would run Java
+  on the machine unless the operator allows `local`. A request that gains a path is checked there in the same change
+  (`EnginePathsIntegrationTest`). The Docker images of a workbench come from its operator's `[images]`.
 - The JAR of a distribution has one owner for every platform, `DefaultPlatformPlanner.resolve`. It downloads the
   build that the provider's `locate` names, or checks that the local JAR exists and stores it, holds either to the
   declared SHA-256, and asks the provider's `executable` what to launch, by default the JAR as it is. `locate` is asked
@@ -376,11 +380,21 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - How the SHA-256 of a distribution is written has one owner, `Sha256` in `process-api`: planning refuses a malformed
   declared one for every platform before it asks the provider. How a build number is written has one, `BuildNumber` in
   `platform-common`. A provider writes no pattern of its own for either.
-- Protocol libraries start their worker JVMs through `ProtocolLibraryContext.workers()` (`ProtocolWorkerLauncher`),
-  never with their own `ProcessBuilder`: the launcher binds it to `Workbench.launch`, which runs the worker where the
-  scenario's processes run, so players' game traffic stays on the workbench. A `WorkerLaunch` keeps the library's
-  closure, resolved through the context's artifacts on the workbench, apart from the engine's own class path
-  entries, which the launcher stores first. The local workbench runs workers on the engine's own Java runtime.
+- Protocol libraries start their worker JVMs through the `ProtocolWorkerLauncher` their scenario hands
+  `ProtocolLibraryProvider.create`, never with their own `ProcessBuilder`. The launcher binds it to the scenario's
+  `ManagedProcessGroup.launch`, which runs the worker through `ExecutionSession.launch` in the session of the
+  scenario's own execution provider: on the machine under local execution, in a container on the scenario's network
+  under Docker (`DockerWorker`, on the oldest mapped image that is recent enough). So players' game traffic stays on
+  the workbench, and a workbench that allows only Docker starts no engine program on its machine. A `WorkerLaunch`
+  keeps the library's closure, resolved through the context's artifacts on the workbench, apart from the engine's own
+  class path entries, which the launcher stores first. Local execution runs workers on the engine's own Java runtime.
+- A protocol library and its workers belong to one scenario (`ScenarioLibraries`): its players' manager creates each
+  library on first use and closes it after the players and before the processes and sessions end. Release data is
+  read once per engine (`ProtocolLibraries`), without a library.
+- A worker connects to `GameConnection.workerTarget()`, where it reaches a process from its own environment
+  (`ManagedProcessGroup.workerAddress`), and announces `announcedHost()`, the host outside it, so a server sees the
+  same host under every execution provider. `PlayerEnvironment` carries this to `player-common`, which refuses a
+  remote on loopback when the players' loopback is not the machine's.
 - A process's addresses mean the same on the engine's machine and on its workbench: a workbench on another machine
   makes every address it hands out reachable at the same host and port on the engine's loopback, so agent
   connections, readiness probes and tests connect as they do locally.
@@ -389,8 +403,11 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   each loopback address of a remote target in `RemoteProcessTarget` and carries connections through `TUNNEL`
   streams; `Workbench.expose` carries a workbench process's connections to an engine service back through
   `REVERSE` streams. A workbench on another machine reports `local = false`, and `RequirementCheck` then refuses
-  NeoForge and Java installations named by an engine path. Every remote handle is released when its engine's
-  control connection ends.
+  NeoForge and Java installations named by an engine path. What a run holds
+  on the workbench belongs to its `EngineSession`, never to the engine's token, which only authenticates: the greeting
+  opens the session and names its ID, every further connection is a `SessionConnection` carrying it, and it releases
+  its `Handles` newest first when its `ControlConnection` ends or the server closes. Both ends of a control connection
+  send a `Heartbeat` every `WireProtocol.HEARTBEAT` and hold the other for gone after `WireProtocol.SILENCE`.
 - An `ExecutionContext` is a scenario's data only (priority, network policy); the machine's services (cache,
   runtimes, image locks, ports) and what its sessions may download are `ExecutionServices`, which a workbench binds to
   each `ExecutionProvider` and hands out as a `BoundExecutionProvider`, so a context crosses the wire and services
@@ -411,7 +428,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   requires; a request answered with another family's value answers with a protocol value carrying it, such as
   `ReportedFacts` (`WorkbenchFacts`) and `LaidOutWorkspaces` (`WorkspaceLayout`), which cross the wire as that value
   alone. Every line a connection carries implements `WireLine`: the sealed `ConnectionHeader`, `ConnectionAnswer` and
-  `ServerMessage`, and the engine's `Request`. `WorkbenchAnswer` and `WireLine` are plain interfaces, not sealed,
+  `ServerMessage` and `EngineMessage`. `WorkbenchAnswer` and `WireLine` are plain interfaces, not sealed,
   because their members span the subjects' packages in modules without a module descriptor; each subject below them
   is sealed. A failure crosses as a `WireFailure` kind with structured members, never as a class name. Files the workbench keeps (pairings, server identity) are
   typed models, never maps.

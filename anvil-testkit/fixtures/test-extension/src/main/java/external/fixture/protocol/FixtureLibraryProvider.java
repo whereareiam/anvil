@@ -5,6 +5,7 @@ import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -39,7 +40,7 @@ public class FixtureLibraryProvider implements ProtocolLibraryProvider {
 	}
 
 	@Override
-	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 		Path trace = context.cacheDirectory().resolve(id() + ".lifecycle");
 		trace(trace, "created");
 		List<ProtocolRelease> releases = releases(context);

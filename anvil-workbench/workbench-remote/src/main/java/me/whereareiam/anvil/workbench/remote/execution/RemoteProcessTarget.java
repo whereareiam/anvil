@@ -7,7 +7,7 @@ import me.whereareiam.anvil.workbench.protocol.execution.model.CloseTarget;
 import me.whereareiam.anvil.workbench.protocol.execution.model.PreparedTarget;
 import me.whereareiam.anvil.workbench.protocol.execution.model.StartProcess;
 import me.whereareiam.anvil.workbench.remote.CleanupFailures;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.port.PortMirror;
 import org.jetbrains.annotations.NotNull;
 

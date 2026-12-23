@@ -6,22 +6,27 @@ import me.whereareiam.anvil.api.process.ScenarioProcesses;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPreparation;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import me.whereareiam.anvil.environment.execution.managed.slot.ProcessGenerations;
 import me.whereareiam.anvil.environment.execution.managed.slot.ProcessSlot;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 /**
  * Owns a plan's processes from acquisition through finalization: their execution targets, through
- * {@link ExecutionTargets}, and their prepared inputs and generations, through its {@link ProcessRegistry}.
+ * {@link ExecutionTargets}, and their prepared inputs and generations, through its {@link ProcessRegistry}. JVMs that
+ * join the processes, such as player workers, start through it and end with it.
  */
-final class ManagedProcessGroup implements ProcessGroup {
+public final class ManagedProcessGroup implements ProcessGroup {
 	private final ExecutionPlan plan;
 	private final ExecutionTargets targets;
 	private final ExecutionPreparation preparation;
@@ -63,6 +68,29 @@ final class ManagedProcessGroup implements ProcessGroup {
 		ProcessGenerations generations = new ProcessGenerations(process, target, plan.processTimeouts(), observer);
 
 		return new ProcessSlot(process, target, preparation, peers, targets.addressesOf(process, peers), generations);
+	}
+
+	/**
+	 * Starts a JVM beside the plan's servers and proxies, in the environment they run in.
+	 *
+	 * @param launch class path, main class, arguments and minimum Java version
+	 * @return the started JVM, which ends with this group at the latest
+	 * @throws IOException when it cannot be started
+	 * @throws IllegalStateException when the environment runs an older Java than the launch needs, or is closed
+	 */
+	public @NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
+		return targets.launch(launch);
+	}
+
+	/**
+	 * Returns where a JVM of {@link #launch} reaches a process's game listener.
+	 *
+	 * @param name name of a process of the plan or of a running peer it was given
+	 * @return address inside the environment both share, or else the process's host address
+	 * @throws NoSuchElementException when there is no such process
+	 */
+	public @NotNull InetSocketAddress workerAddress(@NotNull String name) {
+		return targets.workerAddress(name);
 	}
 
 	@Override

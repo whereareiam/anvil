@@ -5,6 +5,7 @@ import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -29,7 +30,7 @@ public final class FixtureLibrary implements ProtocolLibraryProvider {
 				.verifiedVersion(version).protocolNumber(774).javaVersion(21).build());
 	}
 
-	@Override public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+	@Override public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 		List<ProtocolRelease> releases = releases(context);
 		return new ProtocolLibrary() {
 			@Override public @NotNull String id() { return ID; }

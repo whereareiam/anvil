@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Owns one Docker container and exposes its process lifecycle to Anvil.
@@ -126,14 +127,20 @@ public final class Container {
 	/**
 	 * Follows this started container to its end, however long it runs.
 	 *
-	 * @return completes when the container has ended, or exceptionally with a {@link ProvisioningException} when
+	 * @return completes with the exit code when the container has ended, or exceptionally with a {@link ProvisioningException} when
 	 *         Docker stops reporting on it
 	 * @throws ProvisioningException when Docker cannot follow it
 	 */
-	public @NotNull CompletableFuture<Void> onExit() {
+	public @NotNull CompletableFuture<Integer> onExit() {
 		String attempted = "Could not wait for Docker container " + id;
-		CompletableFuture<Void> exit = new CompletableFuture<>();
+		CompletableFuture<Integer> exit = new CompletableFuture<>();
+		AtomicInteger exitCode = new AtomicInteger();
 		DockerCalls.run(attempted, () -> client.waitContainerCmd(id).exec(new ResultCallback.Adapter<WaitResponse>() {
+			@Override
+			public void onNext(WaitResponse response) {
+				exitCode.set(response.getStatusCode());
+			}
+
 			@Override
 			public void onError(Throwable failure) {
 				super.onError(failure);
@@ -143,7 +150,7 @@ public final class Container {
 			@Override
 			public void onComplete() {
 				super.onComplete();
-				exit.complete(null);
+				exit.complete(exitCode.get());
 			}
 		}));
 

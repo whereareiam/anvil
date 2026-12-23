@@ -50,7 +50,7 @@ public final class ManagedProcessService {
 	 * @param observer optional borrowed-generation observer
 	 * @return owned prepared process group
 	 */
-	public @NotNull ProcessGroup prepare(
+	public @NotNull ManagedProcessGroup prepare(
 			@NotNull ExecutionPlan plan,
 			@NotNull ExecutionPreparation preparation,
 			@Nullable ScenarioObserver observer

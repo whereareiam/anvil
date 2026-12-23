@@ -75,9 +75,9 @@ final class RemoteProtocolPlayer implements ProtocolPlayer {
 				.language(request.language())
 				.client(WorkerClient.of(request.client()))
 				.connection(WorkerConnection.builder()
-						.host(connection.address().getHostString())
-						.port(connection.address().getPort())
-						.virtualHost(connection.virtualHost())
+						.host(connection.workerTarget().getHostString())
+						.port(connection.workerTarget().getPort())
+						.virtualHost(connection.announcedHost())
 						.sourceAddress(connection.sourceAddress() == null ? null : connection.sourceAddress().getHostAddress())
 						.build())
 				.build();

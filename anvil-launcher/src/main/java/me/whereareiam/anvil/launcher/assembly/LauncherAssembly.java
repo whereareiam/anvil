@@ -12,7 +12,6 @@ import me.whereareiam.anvil.environment.execution.api.ExecutionProvider;
 import me.whereareiam.anvil.environment.execution.managed.ManagedProcessService;
 import me.whereareiam.anvil.launcher.adapter.execution.ExecutionPlanMapper;
 import me.whereareiam.anvil.launcher.adapter.player.WorkbenchProtocolArtifacts;
-import me.whereareiam.anvil.launcher.adapter.player.WorkbenchWorkerLauncher;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ArtifactPlatformSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ClasspathPlatformAgentSource;
 import me.whereareiam.anvil.launcher.adapter.provisioning.ProvisionedPlatformJavaSource;
@@ -59,7 +58,7 @@ public final class LauncherAssembly implements AutoCloseable {
 		ProviderDiscovery discovery = new ProviderDiscovery();
 		workbench = workbench(options, discovery.executions(executions));
 		players = CleanupFailures.undoing(workbench::close, () -> new DefaultPlayerService(ProtocolLibraryRegistry.discover(),
-				options, workbench.cacheDirectory(), new WorkbenchProtocolArtifacts(workbench), new WorkbenchWorkerLauncher(workbench)));
+				options, workbench.cacheDirectory(), new WorkbenchProtocolArtifacts(workbench)));
 		scenarioFactory = CleanupFailures.undoing(workbench::close, () -> assemble(options, discovery));
 	}
 

@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server.handle;
+package me.whereareiam.anvil.workbench.server.session;
 
 import lombok.AccessLevel;
 import lombok.Getter;

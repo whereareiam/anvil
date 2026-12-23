@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.workbench.server.engine;
+package me.whereareiam.anvil.workbench.server.request;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.process.ProcessFiles;
@@ -41,8 +41,8 @@ import me.whereareiam.anvil.workbench.protocol.workspace.model.PreparedWorkspace
 import me.whereareiam.anvil.workbench.protocol.workspace.model.RecreateRunDirectory;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.RefreshWorkspace;
 import me.whereareiam.anvil.workbench.protocol.workspace.model.WorkspaceProvisioningRequest;
-import me.whereareiam.anvil.workbench.server.handle.HandleKind;
-import me.whereareiam.anvil.workbench.server.handle.Handles;
+import me.whereareiam.anvil.workbench.server.session.HandleKind;
+import me.whereareiam.anvil.workbench.server.session.Handles;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -55,20 +55,23 @@ import java.nio.file.Path;
 final class ProvisioningOperations {
 	private final @NotNull Workbench workbench;
 	private final @NotNull Handles handles;
-	private final @NotNull String owner;
+	private final @NotNull EnginePaths paths;
 
 	@NotNull WorkbenchAnswer artifact(@NotNull ArtifactRequest<?> request) {
 		return switch (request) {
-			case ObtainArtifact obtain -> new ObtainedArtifact(workbench.artifacts().obtain(obtain.uri(), obtain.destination(),
-					obtain.sha256()));
+			case ObtainArtifact obtain -> new ObtainedArtifact(workbench.artifacts().obtain(obtain.uri(),
+					paths.cached(obtain.destination()), obtain.sha256()));
 			case ReadArtifact read -> new ArtifactDocument(workbench.artifacts().read(read.uri()));
 		};
 	}
 
 	@NotNull WorkbenchAnswer java(@NotNull JavaRequest<?> request) {
 		return switch (request) {
-			case ResolveJava resolve -> new ResolvedJava(workbench.java().resolve(resolve.requirement(), resolve.source()));
-			case InspectJavaSource inspect -> new InspectedJava(workbench.java().inspect(inspect.source()).orElse(null));
+			case ResolveJava resolve -> {
+				paths.requireLocalExecution();
+				yield new ResolvedJava(workbench.java().resolve(resolve.requirement(), paths.java(resolve.source())));
+			}
+			case InspectJavaSource inspect -> new InspectedJava(workbench.java().inspect(paths.java(inspect.source())).orElse(null));
 			case InspectJava inspect -> new InspectedJava(workbench.java().inspect(inspect.properties(), inspect.executable()));
 			case ValidateJava validate -> {
 				workbench.java().validate(validate.installation(), validate.requirement());
@@ -83,37 +86,40 @@ final class ProvisioningOperations {
 	@NotNull WorkbenchAnswer workspace(@NotNull WorkspaceProvisioningRequest<?> request) {
 		var workspaces = workbench.workspaces();
 		return switch (request) {
-			case LayoutWorkspaces layout -> new LaidOutWorkspaces(workspaces.layout(layout.root(), layout.scenario()));
+			case LayoutWorkspaces layout -> new LaidOutWorkspaces(workspaces.layout(paths.work(layout.root()), layout.scenario()));
 			case PrepareWorkspace prepare -> {
+				prepare.plan().assets().forEach(asset -> paths.source(asset.source()));
 				PreparedWorkspace prepared = workspaces.prepare(WorkspaceRequest.builder()
-						.root(prepare.root())
-						.directory(prepare.directory())
+						.root(paths.work(prepare.root()))
+						.directory(paths.work(prepare.directory()))
 						.process(prepare.process())
 						.plan(prepare.plan())
 						.providerDefaults(prepare.providerDefaults())
 						.build());
-				String handle = handles.register(owner, HandleKind.WORKSPACE, prepared, () -> prepared.finish(false));
+				String handle = handles.register(HandleKind.WORKSPACE, prepared, () -> prepared.finish(false));
 				yield new PreparedWorkspaceHandle(handle, prepared.workspace());
 			}
 			case RefreshWorkspace refresh -> {
-				handles.get(owner, refresh.handle(), HandleKind.WORKSPACE).refresh(refresh.refresh());
+				refresh.refresh().assets().forEach(asset -> paths.source(asset.source()));
+				handles.get(refresh.handle(), HandleKind.WORKSPACE).refresh(refresh.refresh());
 				yield new Done();
 			}
 			case FinishWorkspace finish -> {
-				PreparedWorkspace prepared = handles.remove(owner, finish.handle(), HandleKind.WORKSPACE);
+				PreparedWorkspace prepared = handles.remove(finish.handle(), HandleKind.WORKSPACE);
 				if (prepared != null) prepared.finish(finish.successful());
 				yield new Done();
 			}
 			case RecreateRunDirectory recreate -> {
-				workspaces.recreateRunDirectory(recreate.root(), recreate.directory());
+				workspaces.recreateRunDirectory(paths.work(recreate.root()), paths.work(recreate.directory()));
 				yield new Done();
 			}
 			case FinishRunDirectory finish -> {
-				workspaces.finishRunDirectory(finish.root(), finish.directory(), finish.successful(), finish.keepFailed());
+				workspaces.finishRunDirectory(paths.work(finish.root()), paths.work(finish.directory()),
+						finish.successful(), finish.keepFailed());
 				yield new Done();
 			}
 			case DeleteRunDirectory delete -> {
-				workspaces.deleteRunDirectory(delete.root(), delete.directory());
+				workspaces.deleteRunDirectory(paths.work(delete.root()), paths.work(delete.directory()));
 				yield new Done();
 			}
 		};
@@ -134,6 +140,6 @@ final class ProvisioningOperations {
 	}
 
 	private ProcessFiles files(Path workspace) {
-		return workbench.workspaces().files(workspace);
+		return workbench.workspaces().files(paths.work(workspace));
 	}
 }

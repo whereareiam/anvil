@@ -12,6 +12,7 @@ import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
 import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPreparation;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedLaunch;
@@ -141,6 +142,12 @@ public final class ExecutionFixture {
 					Target target = new Target(request.name(), targets.size());
 					targets.put(request.name(), target);
 					return target;
+				}
+
+				@Override
+				public @NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
+					calls.add("launch:" + id);
+					throw new IOException("The fixture starts no worker");
 				}
 
 				@Override

@@ -10,15 +10,19 @@ import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
 import me.whereareiam.anvil.environment.execution.local.config.LocalExecutionSettings;
+import me.whereareiam.anvil.environment.execution.local.process.JavaMainLauncher;
 import me.whereareiam.anvil.environment.execution.local.process.LocalProcessTarget;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,6 +43,8 @@ final class LocalExecutionSession implements ExecutionSession {
 	private final @NotNull LocalExecutionSettings settings;
 	private final @NotNull LocalRuntimePreparation runtime;
 	private final Set<Integer> ports = new HashSet<>();
+	private final List<Process> launched = new ArrayList<>();
+	private boolean closed;
 
 	@Override
 	public @NotNull ProcessTarget prepare(@NotNull ProcessRequest request) {
@@ -72,10 +78,27 @@ final class LocalExecutionSession implements ExecutionSession {
 	}
 
 	/**
-	 * Releases the ports of this scenario's processes, whose generations their scenario has stopped.
+	 * Runs the JVM on the host with the Java that runs Anvil, where it reaches every process at its host address.
+	 */
+	@Override
+	public synchronized @NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
+		if (closed) throw new IllegalStateException("The local execution session is closed");
+
+		Process process = new JavaMainLauncher(services.workDirectory()).start(launch);
+		launched.add(process);
+
+		return process;
+	}
+
+	/**
+	 * Ends the JVMs that still run and releases the ports of this scenario's processes, whose generations their
+	 * scenario has stopped.
 	 */
 	@Override
 	public synchronized void close() {
+		closed = true;
+		launched.forEach(Process::destroyForcibly);
+		launched.clear();
 		ports.forEach(services.ports()::release);
 		ports.clear();
 	}

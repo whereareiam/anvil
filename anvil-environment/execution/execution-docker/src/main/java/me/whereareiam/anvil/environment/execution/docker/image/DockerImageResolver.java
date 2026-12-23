@@ -6,7 +6,6 @@ import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLease;
-import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,15 +25,25 @@ public final class DockerImageResolver {
 	private final @NotNull DockerExecutionSettings settings;
 
 	/**
-	 * Selects the image a Java process runs in, pulling it when needed, and checks the Java it ships against the
-	 * process's requirement. The image's immutable reference and Java properties are kept in the cache.
+	 * Resolves the oldest mapped image whose Java is recent enough, for a JVM that runs on any such Java.
 	 *
-	 * @param request the Java process
+	 * @param featureVersion lowest Java feature version
+	 * @return validated image identity
+	 */
+	public @NotNull String resolveAtLeast(int featureVersion) {
+		return resolve(settings.atLeast(featureVersion));
+	}
+
+	/**
+	 * Selects the image a Java process runs in, pulling it when needed, and checks the Java it ships against the
+	 * requirement. The image's immutable reference and Java properties are kept in the cache.
+	 *
+	 * @param requirement the Java the process needs, with an exact feature version
 	 * @return the identifier of the image to run
 	 * @throws ProvisioningException when the image is unavailable or ships another Java
 	 */
-	public @NotNull String resolve(@NotNull ProcessRequest request) {
-		String requested = settings.image(request.javaSelection().requirement());
+	public @NotNull String resolve(@NotNull JavaRequirement requirement) {
+		String requested = settings.image(requirement);
 		String key = UUID.nameUUIDFromBytes(requested.getBytes(StandardCharsets.UTF_8)).toString();
 		Path directory = services.cacheDirectory().resolve("docker-images").resolve(key);
 
@@ -53,7 +62,7 @@ public final class DockerImageResolver {
 					? Files.readString(properties)
 					: docker.probeJavaRuntime(id);
 
-			validate(details, request, requested);
+			validate(details, requirement, requested);
 			Files.writeString(properties, details);
 
 			String immutable = image.repoDigests().isEmpty()
@@ -73,11 +82,10 @@ public final class DockerImageResolver {
 	 * ships another Java feature version names the mapping to change rather than local Java sources; any other
 	 * failure, such as probe output that cannot be read, is reported unchanged.
 	 */
-	void validate(String details, ProcessRequest request, String image) {
+	void validate(String details, JavaRequirement requirement, String image) {
 		try {
-			services.runtimeValidator().validate(details, request);
+			services.runtimeValidator().validate(details, requirement);
 		} catch (JavaVersionMismatchException mismatch) {
-			JavaRequirement requirement = request.javaSelection().requirement();
 			String key = settings.key(requirement);
 			throw new ProvisioningException(mismatch.getMessage() + "; the Docker execution settings map " + key
 					+ " to image " + image + ", so map " + key + " to an image that ships Java "

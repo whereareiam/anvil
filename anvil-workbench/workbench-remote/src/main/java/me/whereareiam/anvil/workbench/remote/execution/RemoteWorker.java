@@ -1,10 +1,11 @@
-package me.whereareiam.anvil.workbench.remote;
+package me.whereareiam.anvil.workbench.remote.execution;
 
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Stderr;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Stdio;
 import me.whereareiam.anvil.workbench.protocol.launch.model.AwaitLaunched;
 import me.whereareiam.anvil.workbench.protocol.launch.model.DestroyLaunched;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -15,10 +16,10 @@ import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLSocket;
 
 /**
- * A JVM a workbench on another machine started outside managed execution, such as a player worker. Its standard
+ * A JVM that joined the processes of an execution session on another machine, such as a player worker. Its standard
  * output and input share one stream connection and its standard error has its own.
  */
-final class RemoteProcess extends Process {
+final class RemoteWorker extends Process {
 	private static final long WAIT_SLICE_MILLIS = TimeUnit.MINUTES.toMillis(5);
 
 	private final @NotNull WorkbenchConnection connection;
@@ -27,12 +28,12 @@ final class RemoteProcess extends Process {
 	private final @NotNull SSLSocket stderr;
 	private volatile Integer exitCode;
 
-	RemoteProcess(@NotNull WorkbenchConnection connection, @NotNull String handle) throws IOException {
+	RemoteWorker(@NotNull WorkbenchConnection connection, @NotNull String handle) throws IOException {
 		this.connection = connection;
 		this.handle = handle;
-		this.stdio = connection.stream(token -> new Stdio(token, handle));
+		this.stdio = connection.stream((token, session) -> new Stdio(token, session, handle));
 		try {
-			this.stderr = connection.stream(token -> new Stderr(token, handle));
+			this.stderr = connection.stream((token, session) -> new Stderr(token, session, handle));
 		} catch (IOException failure) {
 			stdio.close();
 			throw failure;

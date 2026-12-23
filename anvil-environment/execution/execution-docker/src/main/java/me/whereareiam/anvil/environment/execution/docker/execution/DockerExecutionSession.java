@@ -7,6 +7,7 @@ import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ContainerImage;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
@@ -19,6 +20,7 @@ import me.whereareiam.anvil.environment.execution.docker.model.ContainerPlacemen
 import me.whereareiam.anvil.environment.execution.docker.model.JavaContainerEndpoints;
 import me.whereareiam.anvil.environment.execution.docker.process.DockerImageTarget;
 import me.whereareiam.anvil.environment.execution.docker.process.DockerProcessTarget;
+import me.whereareiam.anvil.environment.execution.docker.process.DockerWorker;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.InetSocketAddress;
@@ -31,7 +33,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Owns a private container network and every prepared target, including partial startup.
+ * Owns a private container network, every prepared target, including partial startup, and the workers that join them.
  */
 final class DockerExecutionSession implements ExecutionSession {
 	/** Listeners bind from here inside their container, after the game port 25565 and the agent's 25566. */
@@ -46,6 +48,7 @@ final class DockerExecutionSession implements ExecutionSession {
 	private final ReservedPorts ports;
 
 	private final List<ProcessTarget> targets = new ArrayList<>();
+	private final List<DockerWorker> workers = new ArrayList<>();
 	private boolean closed;
 
 	DockerExecutionSession(ExecutionContext context, ExecutionServices services, DockerEngine docker, DockerExecutionSettings settings) {
@@ -76,7 +79,7 @@ final class DockerExecutionSession implements ExecutionSession {
 					"Docker execution does not support explicit host Java sources; configure a Docker image instead"
 			);
 
-		String image = images.resolve(request);
+		String image = images.resolve(request.javaSelection().requirement());
 		String alias = alias(request);
 		synchronized (this) {
 			if (closed) throw new IllegalStateException("Docker environment is closed");
@@ -123,6 +126,21 @@ final class DockerExecutionSession implements ExecutionSession {
 		}
 	}
 
+	/**
+	 * Runs the JVM in a container on the scenario's network, from the oldest mapped image whose Java is recent enough.
+	 */
+	@Override
+	public @NotNull Process launch(@NotNull JavaMainLaunch launch) {
+		String image = images.resolveAtLeast(launch.javaVersion());
+		synchronized (this) {
+			if (closed) throw new IllegalStateException("Docker environment is closed");
+
+			DockerWorker worker = new DockerWorker(docker.containers(), image, placement("w-" + UUID.randomUUID()), launch);
+			workers.add(worker);
+			return worker;
+		}
+	}
+
 	private ContainerPlacement placement(String alias) {
 		return ContainerPlacement.builder()
 				.network(dockerNetwork.id())
@@ -141,6 +159,8 @@ final class DockerExecutionSession implements ExecutionSession {
 		closed = true;
 
 		Throwable failure = null;
+		for (DockerWorker worker : workers.reversed())
+			failure = CleanupFailures.attempt(worker::close, failure);
 		for (ProcessTarget target : targets.reversed())
 			failure = CleanupFailures.attempt(target::close, failure);
 

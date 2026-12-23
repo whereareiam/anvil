@@ -4,7 +4,7 @@ import me.whereareiam.anvil.workbench.protocol.model.WorkbenchAnswer;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
 
 /**
- * Requests about JVMs the workbench starts outside managed execution, such as player workers.
+ * Requests about JVMs that join the processes of an execution session, such as player workers.
  *
  * @param <R> type of the workbench's answer
  */

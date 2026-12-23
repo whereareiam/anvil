@@ -14,6 +14,8 @@ import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
 import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;
 import me.whereareiam.anvil.engine.scenario.RunningScenario;
+import me.whereareiam.anvil.environment.execution.managed.ManagedProcessGroup;
+import me.whereareiam.anvil.launcher.adapter.player.WorkbenchWorkerLauncher;
 import me.whereareiam.anvil.launcher.adapter.process.ScenarioPlatforms;
 import me.whereareiam.anvil.launcher.assembly.process.ProcessComposition;
 import me.whereareiam.anvil.launcher.assembly.process.ProcessLauncher;
@@ -24,6 +26,7 @@ import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import me.whereareiam.anvil.player.DefaultPlayerService;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
+import me.whereareiam.anvil.player.model.PlayerEnvironment;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.requirement.RequirementCheck;
 import org.jetbrains.annotations.NotNull;
@@ -96,14 +99,20 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 				() -> ProcessComposition.discover(own, agents, platforms));
 		ProtocolPlayerComposer composer = CleanupFailures.undoing(releaseLease,
 				() -> PlayerComposition.create(players.scenarioLibraries(plan.scenario())));
-		ProcessGroup prepared = CleanupFailures.undoing(releaseLease,
-				() -> lease.join(execution.prepare(own, agents, capabilities, observer, lease.addresses())));
+		ManagedProcessGroup started = CleanupFailures.undoing(releaseLease,
+				() -> execution.prepare(own, agents, capabilities, observer, lease.addresses()));
+		ProcessGroup prepared = lease.join(started);
 
 		ProcessGroup processes = CleanupFailures.undoing(() -> prepared.finish(false), () -> capabilities.bind(prepared));
 
 		return CleanupFailures.undoing(() -> processes.finish(false), () -> {
 			lease.announce(observer);
-			var manager = players.open(plan.scenario(), processes, composer, execution.preservesClientAddress(plan));
+			var manager = players.open(plan.scenario(), processes, composer, PlayerEnvironment.builder()
+					.workers(new WorkbenchWorkerLauncher(workbench, started))
+					.workerAddresses(started::workerAddress)
+					.sourceAddressesPreserved(execution.preservesClientAddress(plan))
+					.machineLoopbackShared(execution.connectsEnvironments(plan))
+					.build());
 
 			return new RunningScenario(plan.scenario(), processes, manager);
 		});

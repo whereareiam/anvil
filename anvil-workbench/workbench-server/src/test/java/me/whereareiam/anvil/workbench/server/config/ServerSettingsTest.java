@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -63,6 +64,20 @@ class ServerSettingsTest {
 		assertEquals(OFFLINE, settings.restrict(OFFLINE));
 		assertEquals("Workbench 'workstation' refreshes no downloads: its operator set downloads = \"none\". Run without anvil.refresh.",
 				assertThrows(WorkbenchException.class, () -> settings.restrict(REFRESHING)).getMessage());
+	}
+
+	@Test
+	void readsTheImageOfEachJavaVersion() throws IOException {
+		assertEquals(Map.of(), ServerSettings.read(directory).images());
+
+		ServerSettings settings = read("""
+				execution = ["docker"]
+
+				[images]
+				"temurin:21" = "example/jdk:21"
+				"temurin:25" = "example/jdk:25"
+				""");
+		assertEquals(Map.of("temurin:21", "example/jdk:21", "temurin:25", "example/jdk:25"), settings.images());
 	}
 
 	private ServerSettings read(String policy) throws IOException {

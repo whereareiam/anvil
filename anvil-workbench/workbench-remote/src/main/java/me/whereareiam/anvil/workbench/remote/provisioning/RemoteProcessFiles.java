@@ -8,7 +8,7 @@ import me.whereareiam.anvil.workbench.protocol.file.model.ListFiles;
 import me.whereareiam.anvil.workbench.protocol.file.model.ReadFile;
 import me.whereareiam.anvil.workbench.protocol.file.model.ReadFileBytes;
 import me.whereareiam.anvil.workbench.protocol.file.model.WriteFile;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;

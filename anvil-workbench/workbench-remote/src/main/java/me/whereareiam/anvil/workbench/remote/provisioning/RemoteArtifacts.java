@@ -5,7 +5,7 @@ import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactInstal
 import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactResolver;
 import me.whereareiam.anvil.workbench.protocol.artifact.model.ObtainArtifact;
 import me.whereareiam.anvil.workbench.protocol.artifact.model.ReadArtifact;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

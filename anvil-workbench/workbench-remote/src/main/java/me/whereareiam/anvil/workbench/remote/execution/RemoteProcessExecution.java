@@ -11,7 +11,7 @@ import me.whereareiam.anvil.workbench.protocol.execution.model.ExecuteInProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.FreezeProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.TerminateProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.ThawProcess;
-import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
+import me.whereareiam.anvil.workbench.remote.connection.WorkbenchConnection;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -50,7 +50,7 @@ final class RemoteProcessExecution implements ProcessExecution {
 	 */
 	static @NotNull RemoteProcessExecution attach(@NotNull WorkbenchConnection connection, @NotNull String handle) {
 		try {
-			return new RemoteProcessExecution(connection, handle, connection.stream(token -> new Stdio(token, handle)));
+			return new RemoteProcessExecution(connection, handle, connection.stream((token, session) -> new Stdio(token, session, handle)));
 		} catch (IOException failure) {
 			connection.call(new TerminateProcess(handle, true));
 			throw new WorkbenchException("Could not attach to a process on workbench '" + connection.pairing().name() + "'", failure);

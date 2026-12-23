@@ -1,11 +1,17 @@
-package me.whereareiam.anvil.workbench.server.engine;
+package me.whereareiam.anvil.workbench.server.connection;
 
+import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.protocol.WireErrors;
 import me.whereareiam.anvil.workbench.protocol.WireLines;
+import me.whereareiam.anvil.workbench.protocol.WireProtocol;
+import me.whereareiam.anvil.workbench.protocol.message.model.EngineMessage;
+import me.whereareiam.anvil.workbench.protocol.message.model.Heartbeat;
 import me.whereareiam.anvil.workbench.protocol.message.model.Request;
 import me.whereareiam.anvil.workbench.protocol.message.model.Response;
 import me.whereareiam.anvil.workbench.protocol.message.model.ServerMessage;
 import me.whereareiam.anvil.workbench.server.WorkbenchHost;
+import me.whereareiam.anvil.workbench.server.request.EngineOperations;
+import me.whereareiam.anvil.workbench.server.session.EngineSession;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -16,80 +22,92 @@ import java.net.Socket;
 /**
  * One engine's control connection: requests arrive one per line and, once the first one greeted the workbench, run
  * each on a virtual thread of its own, so a long one, such as waiting for a process, never holds up the others;
- * answers carry the request's number. When the connection ends, everything the engine still holds on the workbench is
- * released.
+ * answers carry the request's number. The greeting opens the engine's {@link EngineSession}, which ends with the
+ * connection: when the engine closes it, when it breaks, or when the engine stays silent for longer than the socket's
+ * read timeout although it sends heartbeats.
  */
-public final class EngineSession {
+public final class ControlConnection {
 	private final @NotNull Socket socket;
-	private final @NotNull WorkbenchHost host;
-	private final @NotNull String owner;
+	private final @NotNull String token;
 	private final @NotNull String engine;
-	private final @NotNull Exposures exposures;
+	private final @NotNull WorkbenchHost host;
 	private final @NotNull OutputStream output;
 
 	/**
 	 * Takes over an engine's accepted control connection.
 	 *
-	 * @param socket the control connection
-	 * @param owner token of the engine, which owns what it holds on the workbench
+	 * @param socket the control connection, whose read timeout is how long the engine may stay silent
+	 * @param token token of the engine
 	 * @param engine name the engine paired with
 	 * @param host what every engine connection shares
 	 * @throws IOException when the connection's output cannot be opened
 	 */
-	public EngineSession(
+	public ControlConnection(
 			@NotNull Socket socket,
-			@NotNull String owner,
+			@NotNull String token,
 			@NotNull String engine,
 			@NotNull WorkbenchHost host
 	) throws IOException {
 		this.socket = socket;
-		this.host = host;
-		this.owner = owner;
+		this.token = token;
 		this.engine = engine;
+		this.host = host;
 
 		this.output = socket.getOutputStream();
-		this.exposures = new Exposures(this::send, host.waitingReverse());
 	}
 
 	/**
-	 * Serves the engine until its connection ends, then releases what it still holds.
+	 * Serves the engine until its connection ends, then ends its session.
 	 */
 	public void serve() {
 		System.out.println("Engine '" + engine + "' connected from " + socket.getRemoteSocketAddress());
-		try (socket; exposures) {
+		try (socket) {
 			InputStream input = socket.getInputStream();
-			Request first = WireLines.read(host.mapper(), input, Request.class);
-			if (first != null) serve(first, input);
+			if (WireLines.read(host.mapper(), input, EngineMessage.class) instanceof Request first) serve(first, input);
 		} catch (IOException ended) {
-			// The engine went away; its objects are released already.
+			// The engine went away; its session has ended already.
 		} finally {
 			System.out.println("Engine '" + engine + "' disconnected");
 		}
 	}
 
 	/**
-	 * Serves an engine the workbench admits by its first request. One it refuses is told why and holds nothing, so
-	 * nothing is released for it.
+	 * Serves an engine the workbench admits by its first request. One it refuses is told why and gets no session.
 	 */
 	private void serve(Request first, InputStream input) throws IOException {
-		EngineOperations operations;
+		Workbench workbench;
+		EngineSession session;
 		try {
-			operations = EngineOperations.admit(host, owner, exposures, first.request());
+			workbench = EngineOperations.admit(host, first.request());
+			session = host.sessions().open(token, engine, this::send);
 		} catch (RuntimeException refused) {
 			send(new Response(first.id(), null, WireErrors.describe(refused)));
 			return;
 		}
 
+		Thread heartbeat = Thread.ofVirtual().name("anvil-heartbeat-" + engine).start(this::beat);
 		try {
+			session.attach(socket);
+			EngineOperations operations = new EngineOperations(host, workbench, session);
 			answer(first, operations);
-			Request request;
-			while ((request = WireLines.read(host.mapper(), input, Request.class)) != null) {
-				Request current = request;
-				Thread.ofVirtual().name("anvil-engine-" + engine).start(() -> answer(current, operations));
-			}
+			EngineMessage message;
+			while ((message = WireLines.read(host.mapper(), input, EngineMessage.class)) != null)
+				if (message instanceof Request request)
+					Thread.ofVirtual().name("anvil-engine-" + engine).start(() -> answer(request, operations));
 		} finally {
-			host.handles().releaseAll(owner).forEach(failure ->
-					System.err.println("Could not release an object of engine '" + engine + "': " + failure));
+			heartbeat.interrupt();
+			host.sessions().end(session);
+		}
+	}
+
+	private void beat() {
+		try {
+			while (!socket.isClosed()) {
+				Thread.sleep(WireProtocol.HEARTBEAT);
+				send(new Heartbeat());
+			}
+		} catch (InterruptedException ended) {
+			Thread.currentThread().interrupt();
 		}
 	}
 

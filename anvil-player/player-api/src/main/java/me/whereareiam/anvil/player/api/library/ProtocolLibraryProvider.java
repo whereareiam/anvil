@@ -25,7 +25,9 @@ import java.util.Set;
  * public final class ExampleLibraryProvider implements ProtocolLibraryProvider {
  *     public String id() { return "example"; }
  *     public List<ProtocolRelease> releases(ProtocolLibraryContext context) { return ExampleReleases.all(); }
- *     public ProtocolLibrary create(ProtocolLibraryContext context) { return new ExampleLibrary(context); }
+ *     public ProtocolLibrary create(ProtocolLibraryContext context, ProtocolWorkerLauncher workers) {
+ *         return new ExampleLibrary(context, workers);
+ *     }
  * }
  * }</pre>
  */
@@ -48,13 +50,15 @@ public interface ProtocolLibraryProvider {
 	@NotNull List<ProtocolRelease> releases(@NotNull ProtocolLibraryContext context);
 
 	/**
-	 * Creates the run-scoped library that owns this library's clients and worker processes.
-	 * The engine creates it lazily when the first player selects this library.
+	 * Creates the scenario-scoped library that owns the clients and worker processes of one scenario's players.
+	 * The engine creates it lazily when the scenario's first player selects this library, and scenarios that run at
+	 * once each have their own, so what is costly to read is best kept by the provider.
 	 *
 	 * @param context engine-scoped directories, artifact resolution, and optional additional release data
-	 * @return library instance closed by the engine
+	 * @param workers starts the library's worker JVMs where the scenario's processes run
+	 * @return library instance closed when the scenario finishes, before its processes stop
 	 */
-	@NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context);
+	@NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers);
 
 	/**
 	 * Returns the edition protocols this library's players speak to worker extensions, such as {@code JavaProtocol}

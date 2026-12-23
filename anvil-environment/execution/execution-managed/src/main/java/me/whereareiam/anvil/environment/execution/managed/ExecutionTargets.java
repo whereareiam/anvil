@@ -4,14 +4,17 @@ import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionPlan;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessSpec;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -36,11 +39,13 @@ final class ExecutionTargets {
 	}
 
 	/**
-	 * Opens the session of every execution provider the plan's processes use, then allocates every process's target.
+	 * Opens the session of the plan's own execution provider, which runs its servers and proxies and the workers that
+	 * join them, and of every other one its processes use, then allocates every process's target.
 	 *
 	 * @param tasks bounds the concurrent allocations
 	 */
 	void allocate(@NotNull ProcessScheduler tasks) {
+		sessions.put(plan.executionProviderId(), executions.get(plan.executionProviderId()).open(plan.context()));
 		for (ProcessSpec process : plan.processes())
 			sessions.computeIfAbsent(executionOf(process), id -> executions.get(id).open(plan.context()));
 
@@ -52,6 +57,29 @@ final class ExecutionTargets {
 
 	@NotNull ProcessTarget target(@NotNull String name) {
 		return targets.get(name);
+	}
+
+	/**
+	 * Starts a JVM in the session of the plan's own execution provider.
+	 */
+	@NotNull Process launch(@NotNull JavaMainLaunch launch) throws IOException {
+		return sessions.get(plan.executionProviderId()).launch(launch);
+	}
+
+	/**
+	 * Returns where a JVM of {@link #launch} reaches a process: inside their environment when the plan's own execution
+	 * provider runs it, else at its host address, together with the running peers outside the plan.
+	 */
+	@NotNull InetSocketAddress workerAddress(@NotNull String name) {
+		InetSocketAddress peer = plan.peers().get(name);
+		if (peer != null) return peer;
+
+		ProcessSpec process = plan.processes().stream()
+				.filter(planned -> planned.request().name().equals(name)).findFirst()
+				.orElseThrow(() -> new NoSuchElementException("No process '" + name + "' in this group"));
+		ProcessTarget target = targets.get(name);
+
+		return executionOf(process).equals(plan.executionProviderId()) ? target.peerAddress() : target.address();
 	}
 
 	/**

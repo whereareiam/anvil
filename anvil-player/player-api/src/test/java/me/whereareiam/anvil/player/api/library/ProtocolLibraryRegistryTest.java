@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.player.api.library;
 
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -52,7 +53,7 @@ class ProtocolLibraryRegistryTest {
 		}
 
 		@Override
-		public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+		public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 			return new ProtocolLibrary() {
 				public @NotNull String id() { return id; }
 				public @NotNull List<ProtocolRelease> releases() { return List.of(); }

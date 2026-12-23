@@ -10,9 +10,12 @@ import me.whereareiam.anvil.api.player.config.PlayerOptions;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
 import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.player.CleanupFailures;
 import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.connection.GameConnectionResolver;
+import me.whereareiam.anvil.player.library.ScenarioLibraries;
 import me.whereareiam.anvil.player.manager.model.PlayerEngine;
+import me.whereareiam.anvil.player.model.PlayerEnvironment;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -27,6 +30,7 @@ import java.util.Collection;
  */
 public final class RunningPlayerManager implements PlayerManager, AccountManager {
 	private final @NotNull PlayerEngine engine;
+	private final @NotNull ScenarioLibraries libraries;
 	private final @NotNull OnlinePlayers online;
 	private final @NotNull PlayerCreation creation;
 
@@ -36,26 +40,27 @@ public final class RunningPlayerManager implements PlayerManager, AccountManager
 	 * @param scenario prepared scenario
 	 * @param processes scenario processes resolved at player creation
 	 * @param composer scenario-bound player composition
-	 * @param sourceAddressesPreserved whether the scenario's processes see a game connection's own source address
+	 * @param environment where the scenario's workers run and reach its processes
 	 * @param engine what every scenario's manager of the engine shares
 	 */
 	public RunningPlayerManager(
 			@NotNull AnvilScenario scenario,
 			@NotNull ScenarioProcesses processes,
 			@NotNull ProtocolPlayerComposer composer,
-			boolean sourceAddressesPreserved,
+			@NotNull PlayerEnvironment environment,
 			@NotNull PlayerEngine engine
 	) {
 		this.engine = engine;
+		this.libraries = engine.libraries().apply(environment.workers());
 		this.online = new OnlinePlayers(scenario.name(), engine.reservations());
 		this.creation = new PlayerCreation(
 				scenario,
 				engine,
-				processes,
+				libraries,
 				composer,
 				new PlayerTargets(scenario),
 				new PlayerOptionsValidator(engine.accounts()),
-				new GameConnectionResolver(engine.remoteAddresses(), sourceAddressesPreserved),
+				new GameConnectionResolver(engine.remoteAddresses(), processes, environment),
 				online
 		);
 	}
@@ -112,16 +117,15 @@ public final class RunningPlayerManager implements PlayerManager, AccountManager
 	}
 
 	/**
-	 * Prevents further creation and destroys every remaining player.
+	 * Prevents further creation, destroys every remaining player and closes the libraries they used.
 	 */
 	@Override
 	public synchronized void close() {
 		if (!online.close()) return;
 
-		try {
-			destroyAll();
-		} finally {
-			engine.onClosed().accept(this);
-		}
+		Throwable failure = CleanupFailures.attempt(this::destroyAll, null);
+		failure = CleanupFailures.attempt(libraries::close, failure);
+		failure = CleanupFailures.attempt(() -> engine.onClosed().accept(this), failure);
+		CleanupFailures.rethrow(failure);
 	}
 }

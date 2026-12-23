@@ -14,10 +14,12 @@ import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryProvider;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.manager.StubScenarioProcesses;
+import me.whereareiam.anvil.player.manager.TestPlayerEnvironment;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -51,7 +53,7 @@ class DefaultPlayerServiceTest {
 		AnvilScenario scenario = scenario();
 
 		service.prepare(scenario);
-		PlayerManager manager = service.open(scenario, new StubScenarioProcesses("server", directory), composer(), true);
+		PlayerManager manager = open(service, scenario);
 		assertEquals(0, first.created + second.created, "Preparation must not create libraries");
 
 		create(manager, "Alice", "first");
@@ -70,7 +72,26 @@ class DefaultPlayerServiceTest {
 		assertEquals(1, second.closed);
 		assertThrows(IllegalStateException.class, () -> service.prepare(scenario));
 		assertThrows(IllegalStateException.class,
-				() -> service.open(scenario, new StubScenarioProcesses("server", directory), composer(), true));
+				() -> open(service, scenario));
+	}
+
+	@Test
+	void givesEveryScenarioItsOwnLibraryAndClosesItWithTheScenario() {
+		StubProvider provider = new StubProvider("test");
+		DefaultPlayerService service = service(options(), provider);
+		PlayerManager first = open(service, scenario());
+		PlayerManager second = open(service, scenario());
+		create(first, "Alice", null);
+		create(second, "Bob", null);
+		assertEquals(2, provider.created);
+
+		first.close();
+		assertEquals(1, provider.closed, "A scenario's workers end with it");
+		create(second, "Carol", null);
+		assertEquals(2, provider.created);
+
+		service.close();
+		assertEquals(2, provider.closed);
 	}
 
 	@Test
@@ -97,7 +118,7 @@ class DefaultPlayerServiceTest {
 	void closingWhilePlayerCreationHoldsItsManagerNeitherDeadlocksNorLeaksTheLibrary() throws Exception {
 		StubProvider provider = new StubProvider("test");
 		DefaultPlayerService service = service(options(), provider);
-		PlayerManager manager = service.open(scenario(), new StubScenarioProcesses("server", directory), composer(), true);
+		PlayerManager manager = open(service, scenario());
 		AtomicReference<Thread> closer = new AtomicReference<>();
 		CountDownLatch selecting = new CountDownLatch(1);
 		// Release selection runs while creation holds the manager lock; it waits until close() holds the
@@ -142,7 +163,7 @@ class DefaultPlayerServiceTest {
 		IllegalStateException failure = new IllegalStateException("library cleanup failed");
 		provider.onClose = () -> { throw failure; };
 		DefaultPlayerService service = service(options(), provider);
-		PlayerManager manager = service.open(scenario(), new StubScenarioProcesses("server", directory), composer(), true);
+		PlayerManager manager = open(service, scenario());
 		create(manager, "Alice", null);
 
 		assertSame(failure, assertThrows(IllegalStateException.class, service::close));
@@ -175,7 +196,7 @@ class DefaultPlayerServiceTest {
 		Path releases = directory.resolve("releases.toml");
 		StubProvider provider = new StubProvider("test");
 		DefaultPlayerService service = service(options().toBuilder().protocolRelease("test", releases).build(), provider);
-		PlayerManager manager = service.open(scenario(), new StubScenarioProcesses("server", directory), composer(), true);
+		PlayerManager manager = open(service, scenario());
 
 		create(manager, "Alice", null);
 
@@ -206,9 +227,12 @@ class DefaultPlayerServiceTest {
 		assertEquals("stub library creates no players", failure.getMessage());
 	}
 
+	private PlayerManager open(DefaultPlayerService service, AnvilScenario scenario) {
+		return service.open(scenario, new StubScenarioProcesses("server", directory), composer(), TestPlayerEnvironment.machine());
+	}
+
 	private DefaultPlayerService service(EngineOptions options, StubProvider... providers) {
-		return new DefaultPlayerService(new ProtocolLibraryRegistry(List.of(providers)), options, directory, artifacts(),
-				launch -> { throw new AssertionError("Stub libraries start no worker"); });
+		return new DefaultPlayerService(new ProtocolLibraryRegistry(List.of(providers)), options, directory, artifacts());
 	}
 
 	private EngineOptions options() {
@@ -267,7 +291,7 @@ class DefaultPlayerServiceTest {
 		}
 
 		@Override
-		public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context) {
+		public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 			created++;
 			this.context = context;
 			return new ProtocolLibrary() {

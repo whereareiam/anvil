@@ -31,9 +31,11 @@ import me.whereareiam.anvil.player.api.ProtocolPlayerComposer;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.library.type.ProtocolFeature;
+import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import me.whereareiam.anvil.player.connection.RemoteAddressResolver;
 import me.whereareiam.anvil.player.library.ProtocolLibrarySelector;
+import me.whereareiam.anvil.player.library.ScenarioLibraries;
 import me.whereareiam.anvil.player.manager.model.PlayerEngine;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
@@ -207,10 +210,10 @@ class RunningPlayerManagerTest {
 	void aSourceAddressIsRefusedWhenTheExecutionTranslatesConnections() {
 		StubLibrary library = new StubLibrary();
 		RunningPlayerManager manager = new RunningPlayerManager(scenario(),
-				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), false,
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), TestPlayerEnvironment.containers(),
 				PlayerEngine.builder()
+						.libraries(workers -> new ScenarioLibraries(ignored -> library))
 						.selector(selector(library))
-						.libraries(ignored -> library)
 						.onClosed(ignored -> { })
 						.accounts(List::of)
 						.reservations(new AccountReservations())
@@ -223,6 +226,44 @@ class RunningPlayerManagerTest {
 		assertTrue(refused.getMessage().startsWith("Player 'alice' declares the source address 127.0.0.2, but the "
 				+ "scenario's execution provider translates game connections"), refused.getMessage());
 		assertNull(library.lastRequest);
+	}
+
+	@Test
+	void aPlayerInAContainerNetworkGetsTheProcesssAddressThereAndStillAnnouncesTheHostOutside() {
+		StubLibrary library = new StubLibrary();
+		containerManager(scenario(), library).create("alice");
+
+		GameConnection connection = library.lastRequest.connection();
+		assertEquals(InetSocketAddress.createUnresolved("p-server", 25565), connection.workerTarget());
+		assertEquals(connection.address().getHostString(), connection.announcedHost());
+	}
+
+	@Test
+	void aPlayerInAContainerNetworkCannotJoinARemoteOnTheMachinesLoopback() {
+		StubLibrary library = new StubLibrary();
+		lookup.addresses.put("127.0.0.1", InetAddress.getLoopbackAddress());
+		AnvilScenario scenario = remoteScenario("127.0.0.1:25570");
+
+		var refused = assertThrows(ScenarioValidationException.class, () -> containerManager(scenario, library).create("alice"));
+		assertTrue(refused.getMessage().startsWith("Player 'alice' cannot join the remote 'network'"), refused.getMessage());
+		assertNull(library.lastRequest);
+
+		manager(scenario, library, new StubScenarioProcesses("server", temporary.resolve("server")), composer(), ignored -> { })
+				.create("bob");
+		assertEquals("bob", library.lastRequest.name());
+	}
+
+	private RunningPlayerManager containerManager(AnvilScenario scenario, StubLibrary library) {
+		return new RunningPlayerManager(scenario,
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), TestPlayerEnvironment.containers(),
+				PlayerEngine.builder()
+						.libraries(workers -> new ScenarioLibraries(ignored -> library))
+						.selector(selector(library))
+						.onClosed(ignored -> { })
+						.accounts(List::of)
+						.reservations(new AccountReservations())
+						.remoteAddresses(remoteAddresses())
+						.build());
 	}
 
 	@Test
@@ -388,10 +429,10 @@ class RunningPlayerManagerTest {
 		StubLibrary library = new StubLibrary();
 		AuthenticationAccount account = new AuthenticationAccount("alice", "test", "Alice", null);
 		RunningPlayerManager manager = new RunningPlayerManager(scenario(),
-				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), true,
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), TestPlayerEnvironment.machine(),
 				PlayerEngine.builder()
+						.libraries(workers -> new ScenarioLibraries(ignored -> library))
 						.selector(selector(library))
-						.libraries(ignored -> library)
 						.onClosed(ignored -> { })
 						.accounts(() -> List.of(account))
 						.reservations(new AccountReservations())
@@ -593,10 +634,10 @@ class RunningPlayerManagerTest {
 		lookup.addresses.put("example.test", InetAddress.getByAddress("example.test", new byte[]{(byte) 203, 0, 113, 7}));
 		AuthenticationAccount account = new AuthenticationAccount("alice", "test", "Alice", null);
 		RunningPlayerManager manager = new RunningPlayerManager(remoteScenario("example.test"),
-				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), true,
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), TestPlayerEnvironment.machine(),
 				PlayerEngine.builder()
+						.libraries(workers -> new ScenarioLibraries(ignored -> library))
 						.selector(selector(library))
-						.libraries(ignored -> library)
 						.onClosed(ignored -> { })
 						.accounts(() -> List.of(account))
 						.reservations(new AccountReservations())
@@ -664,13 +705,13 @@ class RunningPlayerManagerTest {
 		AnvilScenario scenario = AnvilScenario.builder().name("online").entrypoint("server").server(server).build();
 
 		return new RunningPlayerManager(scenario,
-				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), true,
+				new StubScenarioProcesses("server", temporary.resolve("server")), composer(), TestPlayerEnvironment.machine(),
 				PlayerEngine.builder()
-						.selector(selector)
-						.libraries(selected -> {
+						.libraries(workers -> new ScenarioLibraries(selected -> {
 							library.lastSelectedId = selected;
 							return library;
-						})
+						}))
+						.selector(selector)
 						.onClosed(ignored -> { })
 						.accounts(() -> List.of(accounts))
 						.reservations(reservations)
@@ -696,10 +737,10 @@ class RunningPlayerManagerTest {
 			ProtocolPlayerComposer composer,
 			Consumer<PlayerManager> onClosed
 	) {
-		return new RunningPlayerManager(scenario, processes, composer, true,
+		return new RunningPlayerManager(scenario, processes, composer, TestPlayerEnvironment.machine(),
 				PlayerEngine.builder()
+						.libraries(workers -> new ScenarioLibraries(ignored -> library))
 						.selector(selector(library))
-						.libraries(ignored -> library)
 						.onClosed(onClosed)
 						.accounts(List::of)
 						.reservations(new AccountReservations())

@@ -8,10 +8,8 @@ import com.sun.net.httpserver.HttpServer;
 import me.whereareiam.anvil.api.exception.JavaVersionMismatchException;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.java.model.JavaRequirement;
-import me.whereareiam.anvil.api.java.model.JavaSelection;
 import me.whereareiam.anvil.environment.execution.api.ExecutionServices;
 import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
-import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
 import me.whereareiam.anvil.environment.execution.api.runtime.LocalRuntimePreparation;
 import me.whereareiam.anvil.environment.execution.api.runtime.RuntimeValidator;
 import me.whereareiam.anvil.environment.execution.docker.execution.config.DockerExecutionSettings;
@@ -54,7 +52,7 @@ class DockerImageResolverTest {
 				"Java at java is Java 17.0.12, but the process requires exactly Java 21");
 
 		var failure = assertThrows(ProvisioningException.class,
-				() -> resolver(mismatch).validate("java.version = 17.0.12", request(), "eclipse-temurin:17-jdk"));
+				() -> resolver(mismatch).validate("java.version = 17.0.12", java21(), "eclipse-temurin:17-jdk"));
 
 		assertEquals(mismatch.getMessage() + "; the Docker execution settings map temurin:21 to image eclipse-temurin:17-jdk, "
 				+ "so map temurin:21 to an image that ships Java 21", failure.getMessage());
@@ -67,7 +65,7 @@ class DockerImageResolverTest {
 				new ProvisioningException("Java inspection did not report java.version"),
 				new ProvisioningException("Java release mismatch: requested 21.0.4+7"))) {
 			var failure = assertThrows(ProvisioningException.class,
-					() -> resolver(other).validate("unreadable", request(), "eclipse-temurin:21-jdk"));
+					() -> resolver(other).validate("unreadable", java21(), "eclipse-temurin:21-jdk"));
 
 			assertSame(other, failure);
 		}
@@ -114,6 +112,7 @@ class DockerImageResolverTest {
 
 		return ExecutionServices.builder()
 				.cacheDirectory(directory)
+				.workDirectory(directory)
 				.localRuntime(noLocalJava)
 				.runtimeValidator(validator)
 				.imageLocks(noImageLock)
@@ -124,10 +123,8 @@ class DockerImageResolverTest {
 		return (properties, request) -> { };
 	}
 
-	private ProcessRequest request() {
-		return ProcessRequest.builder().name("server").workspace(directory.resolve("server"))
-				.javaSelection(JavaSelection.builder().requirement(JavaRequirement.builder().featureVersion(21).build()).build())
-				.build();
+	private static JavaRequirement java21() {
+		return JavaRequirement.builder().featureVersion(21).build();
 	}
 
 	private static DockerClient client(String host) {

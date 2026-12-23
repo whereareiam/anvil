@@ -8,6 +8,7 @@ import me.whereareiam.anvil.environment.execution.api.image.ImageLocks;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
+import me.whereareiam.anvil.environment.execution.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ContainerImage;
@@ -40,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.UnaryOperator;
@@ -99,10 +101,10 @@ class DockerEngineTest {
 	void coordinatesAndValidatesTheImageThenRunsThePreparedCommand() throws Exception {
 		ReentrantLock metadata = new ReentrantLock();
 		AtomicBoolean validated = new AtomicBoolean();
-		RuntimeValidator validationUnderLock = (properties, request) -> {
+		RuntimeValidator validationUnderLock = (properties, requirement) -> {
 			assertTrue(metadata.isHeldByCurrentThread());
 			assertTrue(properties.contains("java.specification.version = 21"));
-			assertEquals(21, request.javaSelection().requirement().featureVersion());
+			assertEquals(21, requirement.featureVersion());
 			validated.set(true);
 		};
 		ImageLocks metadataLock = path -> {
@@ -112,6 +114,7 @@ class DockerEngineTest {
 		};
 		ExecutionServices services = ExecutionServices.builder()
 				.cacheDirectory(directory)
+				.workDirectory(directory)
 				.localRuntime(noHostJava())
 				.runtimeValidator(validationUnderLock)
 				.imageLocks(metadataLock)
@@ -284,12 +287,73 @@ class DockerEngineTest {
 		}
 	}
 
+	@Test
+	@Timeout(120)
+	void aWorkerJoinsTheScenariosNetworkAndEndsWithItsSession() throws Exception {
+		String redis = System.getProperty("anvil.docker.containerTestImage", "redis:7.2-alpine");
+		Path classes = Path.of(PeerWorker.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+		Process lingering;
+		try (var docker = new DockerEngine();
+		     DockerExecutionSession session = new DockerExecutionSession(ExecutionContext.builder().build(), plainServices(), docker,
+				     DockerExecutionSettings.builder().image("temurin:21", IMAGE).build())) {
+			var request = ProcessRequest.builder().name("redis").workspace(directory.resolve("redis"))
+					.image(ContainerImage.builder().image(redis).port(6379).build()).build();
+			try (var target = session.prepare(request)) {
+				var process = target.start(ImageLaunch.builder().build());
+				try {
+					var output = new BufferedReader(new InputStreamReader(process.output(), StandardCharsets.UTF_8));
+					String line;
+					while ((line = output.readLine()) != null && !line.contains("Ready to accept connections")) {
+						// Redis answers the worker only once it is ready.
+					}
+					var launch = JavaMainLaunch.builder()
+							.classpathEntry(directory.resolve("missing.jar"))
+							.classpathEntry(classes)
+							.mainClass(PeerWorker.class.getName())
+							.argument(target.peerAddress().getHostString())
+							.argument(Integer.toString(target.peerAddress().getPort()))
+							.javaVersion(21)
+							.build();
+					Process worker = session.launch(launch);
+					lingering = session.launch(launch);
+
+					worker.getOutputStream().write("PING\n".getBytes(StandardCharsets.UTF_8));
+					worker.getOutputStream().flush();
+					assertEquals("+PONG", worker.inputReader().readLine());
+					assertEquals("asked a peer", worker.errorReader().readLine());
+					assertEquals(3, worker.waitFor());
+					assertTrue(lingering.isAlive());
+				} finally {
+					process.terminate(true);
+				}
+			}
+		}
+
+		assertTrue(lingering.waitFor(10, TimeUnit.SECONDS), "the worker outlived its session");
+	}
+
+	/**
+	 * Sends the line it reads to a peer on its network and prints the peer's answer.
+	 */
+	public static class PeerWorker {
+		public static void main(String[] args) throws Exception {
+			String line = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)).readLine();
+			try (Socket peer = new Socket(args[0], Integer.parseInt(args[1]))) {
+				peer.getOutputStream().write((line + "\r\n").getBytes(StandardCharsets.UTF_8));
+				System.out.println(new BufferedReader(new InputStreamReader(peer.getInputStream(), StandardCharsets.UTF_8)).readLine());
+				System.err.println("asked a peer");
+				System.exit(3);
+			}
+		}
+	}
+
 	private ExecutionServices plainServices() {
 		RuntimeValidator acceptAnyRuntime = (properties, request) -> { };
 		ImageLocks noCoordination = path -> () -> { };
 
 		return ExecutionServices.builder()
 				.cacheDirectory(directory)
+				.workDirectory(directory)
 				.localRuntime(noHostJava())
 				.runtimeValidator(acceptAnyRuntime)
 				.imageLocks(noCoordination)

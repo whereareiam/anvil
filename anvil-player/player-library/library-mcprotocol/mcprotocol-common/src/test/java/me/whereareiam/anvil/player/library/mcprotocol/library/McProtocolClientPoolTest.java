@@ -2,6 +2,7 @@ package me.whereareiam.anvil.player.library.mcprotocol.library;
 
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
+import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
 import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
@@ -45,7 +46,7 @@ class McProtocolClientPoolTest {
 				sha256 = ""
 				""");
 
-		try (ProtocolLibrary library = new McProtocolLibraryProvider().create(context(releases))) {
+		try (ProtocolLibrary library = new McProtocolLibraryProvider().create(context(releases), NO_WORKERS)) {
 			IllegalStateException failure = assertThrows(IllegalStateException.class, () -> library.create(request("9.9.9")));
 
 			assertEquals("MCProtocolLib release 9.9.9-test has no pinned checksum for demo:protocol:9.9.9-test; "
@@ -77,7 +78,7 @@ class McProtocolClientPoolTest {
 				sha256 = "%1$s"
 				""".formatted(PINNED));
 
-		try (ProtocolLibrary library = new McProtocolLibraryProvider().create(context(releases))) {
+		try (ProtocolLibrary library = new McProtocolLibraryProvider().create(context(releases), NO_WORKERS)) {
 			IllegalStateException stopped = assertThrows(IllegalStateException.class, () -> library.create(request("9.9.9")));
 
 			assertEquals("stopped before launch", stopped.getMessage());
@@ -91,7 +92,7 @@ class McProtocolClientPoolTest {
 
 	@Test
 	void refusesNewPlayersAfterShutdownAndVersionsNoReleaseSpeaks() {
-		ProtocolLibrary library = new McProtocolLibraryProvider().create(context(null));
+		ProtocolLibrary library = new McProtocolLibraryProvider().create(context(null), NO_WORKERS);
 		PlayerRequest request = request("26.1.2");
 
 		IllegalArgumentException version = assertThrows(IllegalArgumentException.class, () -> library.create(request("1.20.4")));
@@ -101,11 +102,12 @@ class McProtocolClientPoolTest {
 		assertThrows(IllegalStateException.class, () -> library.create(request));
 	}
 
+	private static final ProtocolWorkerLauncher NO_WORKERS = launch -> {
+		throw new IllegalStateException("stopped before launch");
+	};
+
 	private ProtocolLibraryContext context(Path additionalReleases) {
 		return ProtocolLibraryContext.builder()
-				.workers(launch -> {
-					throw new IllegalStateException("stopped before launch");
-				})
 				.cacheDirectory(temporary.resolve("cache"))
 				.accountsDirectory(temporary.resolve("accounts"))
 				.artifacts((URI artifact, Path destination, String sha256) -> {

@@ -115,7 +115,7 @@ shipshape {
 		"The workbench server's cleanup owner: every object a disconnected engine held is released, and the server's resources when startup fails, whatever failed")
 	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.server.WorkbenchServer",
 		"Per-connection router on its own virtual thread: a connection is closed whatever failed in its header or service, or the socket leaks and the failure goes unreported")
-	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.server.engine.EngineSession",
+	exempt(LanguageRules.CATCHES_EVERYTHING, "me.whereareiam.anvil.workbench.server.connection.ControlConnection",
 		"Request handler: every engine request is answered on the wire with its result or its WireFailure, or the engine waits forever")
 }
 

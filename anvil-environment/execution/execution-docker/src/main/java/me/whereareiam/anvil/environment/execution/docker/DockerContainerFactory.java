@@ -1,40 +1,37 @@
 package me.whereareiam.anvil.environment.execution.docker;
 
 import com.github.dockerjava.api.DockerClient;
-import com.github.dockerjava.api.async.ResultCallback;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.model.Bind;
 import com.github.dockerjava.api.model.ExposedPort;
-import com.github.dockerjava.api.model.Frame;
 import com.github.dockerjava.api.model.HostConfig;
+import com.github.dockerjava.api.model.Mount;
+import com.github.dockerjava.api.model.MountType;
 import com.github.dockerjava.api.model.Ports;
 import com.github.dockerjava.api.model.Volume;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
+import me.whereareiam.anvil.environment.execution.docker.attachment.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
 import me.whereareiam.anvil.environment.execution.docker.model.ContainerConfiguration;
+import me.whereareiam.anvil.environment.execution.docker.model.ContainerPlacement;
 import me.whereareiam.anvil.environment.execution.docker.model.ImageContainerConfiguration;
 import me.whereareiam.anvil.environment.execution.docker.model.PortBindings;
+import me.whereareiam.anvil.environment.execution.docker.model.WorkerContainerConfiguration;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.net.InetSocketAddress;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Creates container handles from Anvil-owned immutable container specifications.
  */
 @RequiredArgsConstructor
 public final class DockerContainerFactory {
-	private static final Duration ATTACH_TIMEOUT = Duration.ofSeconds(30);
 	private static final int GAME_PORT = 25565;
 	private static final int AGENT_PORT = 25566;
 
@@ -145,75 +142,54 @@ public final class DockerContainerFactory {
 	}
 
 	/**
-	 * Attaches process streams to a container, starts it and starts its exit watcher. When attaching fails, the
-	 * attachment's streams are closed again.
+	 * Creates a stopped container that runs a JVM beside the scenario's processes, with stdin open.
 	 *
-	 * @param container the created container, which this starts
+	 * @param configuration the container's image, command and mounts
+	 * @return the created container
+	 */
+	public @NotNull Container createWorker(@NotNull WorkerContainerConfiguration configuration) {
+		// Unlike a bind, a mount refuses a missing source instead of creating it on the host.
+		List<Mount> mounts = configuration.mounts().entrySet().stream()
+				.map(mount -> new Mount()
+						.withType(MountType.BIND)
+						.withSource(mount.getValue().toString())
+						.withTarget(mount.getKey())
+						.withReadOnly(true))
+				.toList();
+		ContainerPlacement placement = configuration.placement();
+
+		String id = containerWithConsole(configuration.image(), List.of())
+				.withName(configuration.name())
+				.withLabels(Map.of("me.whereareiam.anvil", "true"))
+				.withHostConfig(hostConfig(placement.network(), new Ports(), placement.cpuShares()).withMounts(mounts))
+				.withAliases(placement.alias())
+				.withEntrypoint("java")
+				.withCmd(configuration.command())
+				.exec()
+				.getId();
+
+		return new Container(client, id);
+	}
+
+	/**
+	 * Attaches to a container as its console, whose output and error output are one stream, and starts it.
+	 *
+	 * @param container the created container
 	 * @return the attachment, whose streams carry the container's console
 	 * @throws ProvisioningException when Docker cannot attach to or start the container, or the wait is interrupted
 	 */
-	public @NotNull ContainerAttachment attach(@NotNull Container container) {
-		PipedInputStream output = new PipedInputStream(64 * 1024);
-		PipedOutputStream outputWriter = connected(output);
-		PipedInputStream input = new PipedInputStream(8 * 1024);
-		PipedOutputStream inputWriter = connected(input);
-
-		ResultCallback.Adapter<Frame> callback = new ResultCallback.Adapter<>() {
-			@Override
-			public void onNext(Frame frame) {
-				try {
-					outputWriter.write(frame.getPayload());
-					outputWriter.flush();
-				} catch (IOException failure) {
-					throw new ProvisioningException("Could not forward Docker output", failure);
-				}
-			}
-		};
-
-		ContainerAttachment attachment = new ContainerAttachment(output, outputWriter, input, inputWriter, callback);
-		try {
-			CleanupFailures.undoing(attachment::close, () -> connect(container, attachment, input, callback));
-		} catch (InterruptedException failure) {
-			Thread.currentThread().interrupt();
-			throw new ProvisioningException("Interrupted while attaching to a Docker container", failure);
-		}
-
-		return attachment;
+	public @NotNull ContainerAttachment attachConsole(@NotNull Container container) {
+		return ContainerAttachment.console(client, container);
 	}
 
-	private static PipedOutputStream connected(PipedInputStream reader) {
-		try {
-			return new PipedOutputStream(reader);
-		} catch (IOException failure) {
-			throw new ProvisioningException("Could not create a Docker container stream", failure);
-		}
-	}
-
-	private void connect(
-			Container container,
-			ContainerAttachment attachment,
-			PipedInputStream input,
-			ResultCallback.Adapter<Frame> callback
-	) throws InterruptedException {
-		// The attach is asynchronous. A container that prints its ready line at once, such as Redis, would print
-		// it before the stream is connected, and the line would be lost. So the stream also replays what the
-		// container printed since it started, and the container starts only once the stream is connected.
-		DockerCalls.run("Could not attach Docker container " + container.id(), () -> client.attachContainerCmd(container.id())
-				.withStdOut(true)
-				.withStdErr(true)
-				.withStdIn(input)
-				.withLogs(true)
-				.withFollowStream(true)
-				.exec(callback));
-		if (!callback.awaitStarted(ATTACH_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS))
-			throw new ProvisioningException("Docker did not connect to the output of container " + container.id()
-					+ " within " + ATTACH_TIMEOUT);
-
-		container.start();
-		container.onExit().whenComplete((ignored, failure) -> {
-			if (failure == null) attachment.exited().complete(null);
-			else attachment.exited().completeExceptionally(failure);
-			attachment.close();
-		});
+	/**
+	 * Attaches to a container with its error output as a stream of its own, and starts it.
+	 *
+	 * @param container the created container
+	 * @return the attachment, whose streams are the container's
+	 * @throws ProvisioningException when Docker cannot attach to or start the container, or the wait is interrupted
+	 */
+	public @NotNull ContainerAttachment attachStreams(@NotNull Container container) {
+		return ContainerAttachment.streams(client, container);
 	}
 }
