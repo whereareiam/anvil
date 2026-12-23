@@ -484,6 +484,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   reaches another inside their environment when one session runs both, else at the other's host address.
 - Execution providers own network topology and endpoint translation. A local loopback bind is host exposure
   control, not process isolation; strict proxy-only isolation is rejected unless the provider can enforce it.
+- A Docker container that writes into a mounted workspace runs as the workspace's owner (`WorkspaceUser`), because what
+  root writes on a Linux engine the workbench cannot delete. Docker Desktop and OrbStack hide that, so a test of it
+  counts only on a Linux engine, such as CI's.
 - Execution sessions reserve host listener ports through the engine's `PortReservations` and release them when
   they close, the ports of a process's declared listeners included; a target names where peers reach each
   listener (`peerListeners`) at the host of its `peerAddress`, and `ProcessAddresses` fills the

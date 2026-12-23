@@ -9,7 +9,6 @@ import com.github.dockerjava.api.model.Mount;
 import com.github.dockerjava.api.model.MountType;
 import com.github.dockerjava.api.model.Ports;
 import com.github.dockerjava.api.model.Volume;
-import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.environment.execution.docker.attachment.ContainerAttachment;
 import me.whereareiam.anvil.environment.execution.docker.model.Container;
@@ -30,15 +29,31 @@ import java.util.Map;
 /**
  * Creates container handles from Anvil-owned immutable container specifications.
  */
-@RequiredArgsConstructor
 public final class DockerContainerFactory {
 	private static final int GAME_PORT = 25565;
 	private static final int AGENT_PORT = 25566;
 
-	private final @NotNull DockerClient client;
+	/**
+	 * Where a container user without an account in the image keeps its home, which only the container sees.
+	 */
+	private static final String HOME = "/tmp";
+
+	private final DockerClient client;
+	private final WorkspaceUser users;
 
 	/**
-	 * Creates a stopped container and returns its lifecycle handle.
+	 * Creates containers on one engine.
+	 *
+	 * @param client connection to the engine
+	 */
+	public DockerContainerFactory(@NotNull DockerClient client) {
+		this.client = client;
+		this.users = new WorkspaceUser(client);
+	}
+
+	/**
+	 * Creates a stopped container and returns its lifecycle handle. It runs as the owner of its workspace, so what it
+	 * writes there can be read and deleted like the workspace's other files.
 	 *
 	 * @param configuration the container's image, command, mounts and ports
 	 * @return the created container
@@ -47,18 +62,23 @@ public final class DockerContainerFactory {
 		Ports bindings = new Ports();
 		List<ExposedPort> exposed = exposedPorts(published(configuration.ports()), bindings);
 
-		String id = containerWithConsole(configuration.image(), exposed)
+		CreateContainerCmd create = containerWithConsole(configuration.image(), exposed)
 				.withName(configuration.name())
 				.withHostConfig(javaHostConfig(configuration, bindings))
 				.withAliases(configuration.alias())
 				.withWorkingDir("/workspace")
 				.withEntrypoint("java")
-				.withEnv(environment(configuration.environment()))
-				.withCmd(configuration.command())
-				.exec()
-				.getId();
+				.withCmd(configuration.command());
 
-		return new Container(client, id);
+		Map<String, String> variables = new LinkedHashMap<>();
+		String user = users.of(configuration.workspace());
+		if (user != null) {
+			create.withUser(user);
+			variables.put("HOME", HOME);
+		}
+		variables.putAll(configuration.environment());
+
+		return new Container(client, create.withEnv(environment(variables)).exec().getId());
 	}
 
 	/**

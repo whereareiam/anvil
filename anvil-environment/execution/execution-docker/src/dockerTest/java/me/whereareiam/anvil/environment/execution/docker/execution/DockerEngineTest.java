@@ -146,6 +146,20 @@ class DockerEngineTest {
 	}
 
 	/**
+	 * Cleaning up after the test deletes the folder too, which fails on a Linux engine when it belongs to root.
+	 */
+	@Test
+	void whatAServerWritesBelongsToTheOwnerOfItsWorkspace() throws Exception {
+		run(plainServices(), process -> {
+			assertEquals(0, process.execute(Duration.ofSeconds(30), "sh", "-c", "mkdir world && touch world/level.dat").exitCode());
+
+			Path workspace = directory.resolve("work");
+			assertEquals(Files.getOwner(workspace), Files.getOwner(workspace.resolve("world")));
+			assertEquals(Files.getOwner(workspace), Files.getOwner(workspace.resolve("world/level.dat")));
+		});
+	}
+
+	/**
 	 * A container can end between Anvil's look at it and its request, so Docker's refusal means the work is done.
 	 */
 	@Test
