@@ -9,6 +9,7 @@ import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
+import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.type.ForwardingMode;
@@ -24,6 +25,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BungeeCordPlatformProviderTest {
@@ -86,6 +88,12 @@ class BungeeCordPlatformProviderTest {
 	}
 
 	@Test
+	void refusesAPinThatIsNoReleasedBuildWhenTheDeclarationIsValidated() {
+		assertEquals("BungeeCord build must be a positive build number: latest", refusal("latest"));
+		assertTrue(refusal("2085").startsWith("BungeeCord build 2085 predates the GitHub releases"), refusal("2085"));
+	}
+
+	@Test
 	void leavesBuildsUnversionedAndPackagesItsVersionData() {
 		BungeeCordPlatformProvider provider = new BungeeCordPlatformProvider();
 		MinecraftProxy proxy = MinecraftProxy.builder().name("proxy").platform(Platforms.BUNGEECORD)
@@ -93,5 +101,12 @@ class BungeeCordPlatformProviderTest {
 
 		assertNull(provider.platformVersion(proxy), "BungeeCord builds carry no release version");
 		assertNotNull(provider.versionData(), "bungeecord-versions.toml is packaged with the provider");
+	}
+
+	private String refusal(String pin) {
+		MinecraftProxy proxy = MinecraftProxy.builder().name("proxy").platform(Platforms.BUNGEECORD)
+				.distribution(Distribution.remote("BungeeCord", pin)).server("server").defaultServer("server").build();
+
+		return assertThrows(PlatformException.class, () -> new BungeeCordPlatformProvider().validateDistribution(proxy)).getMessage();
 	}
 }

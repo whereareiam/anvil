@@ -10,6 +10,7 @@ import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.net.URI;
@@ -19,10 +20,14 @@ import java.nio.file.Path;
 /**
  * Resolves the distributions of a project that PaperMC publishes, such as Paper or Velocity: a local JAR, or a build
  * from Fill, PaperMC's download service, verified against the checksum Fill names for it. The platform provider of the
- * project keeps one resolver.
+ * project keeps one resolver, which also checks a declaration before anything starts.
  *
  * <pre>{@code
  * private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("paper", "Paper");
+ *
+ * public void validateDistribution(MinecraftProcess process) {
+ *     distributions.validate(process.distribution());
+ * }
  *
  * public ResolvedDistribution resolve(MinecraftProcess process, PlatformContext context) throws IOException {
  *     return distributions.resolve(process.distribution(), context);
@@ -44,6 +49,20 @@ public final class PaperMcDistributionResolver {
 	private final @NotNull String name;
 
 	/**
+	 * Checks which build a declaration selects, without asking Fill whether it exists. A local JAR and a named
+	 * artifact select no build and pass.
+	 *
+	 * @param distribution declared distribution
+	 * @throws PlatformException when a remote declaration names no version, no build or a pin that is no build number
+	 */
+	public void validate(@NotNull Distribution distribution) {
+		if (distribution.isLocal() || distribution.isArtifact()) return;
+
+		required(distribution.version(), name + " version");
+		selected(distribution.build());
+	}
+
+	/**
 	 * Resolves a distribution of the project. A pinned build is found whatever Anvil's cache holds of earlier builds;
 	 * the build the latest-build selector finds is kept until a run refreshes it.
 	 *
@@ -58,10 +77,9 @@ public final class PaperMcDistributionResolver {
 		if (distribution.isLocal()) return local(distribution.localJar(), context);
 
 		String version = required(distribution.version(), name + " version");
-		BuildSelector selector = distribution.build();
-		if (selector == null) throw new PlatformException(name + " build is required for a remote distribution");
+		String selected = selected(distribution.build());
 
-		JsonNode build = build(version, selector, context);
+		JsonNode build = build(version, selected, context);
 		String id = required(build.path("id").asText(), "build number");
 		JsonNode download = build.path("downloads").path("server:default");
 		String file = required(download.path("name").asText(), "artifact filename");
@@ -84,14 +102,22 @@ public final class PaperMcDistributionResolver {
 	}
 
 	/**
-	 * Reads the selected build from its own address. A build number names the same JAR for good, while the version's
-	 * list of builds grows with every new one: a kept list lacks the builds that came out after it.
+	 * Returns what Fill calls the selected build: its number, or {@code latest}.
 	 */
-	private JsonNode build(String version, BuildSelector selector, PlatformContext context) throws IOException {
-		String build = switch (selector) {
+	private String selected(@Nullable BuildSelector selector) {
+		if (selector == null) throw new PlatformException(name + " build is required for a remote distribution");
+
+		return switch (selector) {
 			case BuildSelector.Latest latest -> "latest";
 			case BuildSelector.Build pinned -> number(pinned.id());
 		};
+	}
+
+	/**
+	 * Reads the selected build from its own address. A build number names the same JAR for good, while the version's
+	 * list of builds grows with every new one: a kept list lacks the builds that came out after it.
+	 */
+	private JsonNode build(String version, String build, PlatformContext context) throws IOException {
 		URI address = URI.create(PROJECTS + project + "/versions/" + version + "/builds/" + build);
 
 		try {

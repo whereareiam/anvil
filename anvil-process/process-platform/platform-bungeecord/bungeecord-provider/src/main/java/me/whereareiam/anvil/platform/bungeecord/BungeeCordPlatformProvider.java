@@ -37,6 +37,11 @@ public final class BungeeCordPlatformProvider implements PlatformProvider {
 	}
 
 	@Override
+	public void validateDistribution(@NotNull MinecraftProcess process) {
+		distributions.validate((MinecraftProxy) process);
+	}
+
+	@Override
 	public @NotNull List<ForwardingMode> forwardingModes() {
 		return List.of(ForwardingMode.LEGACY);
 	}

@@ -44,6 +44,11 @@ public final class PaperPlatformProvider implements PlatformProvider {
 	}
 
 	@Override
+	public void validateDistribution(@NotNull MinecraftProcess process) {
+		distributions.validate(process.distribution());
+	}
+
+	@Override
 	public @NotNull List<ForwardingMode> forwardingModes() {
 		return List.of(ForwardingMode.MODERN, ForwardingMode.LEGACY, ForwardingMode.NONE);
 	}

@@ -11,8 +11,9 @@ behavior testable without launching Minecraft.
 
 `validateDistribution(MinecraftProcess)` must perform no downloads or process execution. Validate
 provider-specific selectors here so an invalid declaration fails before startup. The default
-implementation accepts local and named artifacts and requires a build identifier for remote ones.
-A checksum-pinned provider must validate its checksum rules explicitly.
+implementation accepts local and named artifacts and requires a build identifier for remote ones,
+whatever the identifier says. A provider whose builds are numbers must check the number itself, and a
+checksum-pinned provider must validate its checksum rules explicitly.
 
 Automated scenarios need an immutable build or content pin. For example, Spigot's provider uses
 GetBukkit JARs selected with `Distribution.pinned(version, sha256)`. Do not silently replace a pin or
@@ -36,10 +37,15 @@ build of the declaration.
 
 For a project that PaperMC publishes, `PaperMcDistributionResolver` from `me.whereareiam.anvil:platform-common` does
 all of this and accepts local JARs, as in Anvil's Paper and Velocity providers. Give it PaperMC's identifier of the
-project and the name its messages use:
+project and the name its messages use, and let it check the declaration as well:
 
 ```java
 private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("folia", "Folia");
+
+@Override
+public void validateDistribution(@NotNull MinecraftProcess process) {
+	distributions.validate(process.distribution());
+}
 
 @Override
 public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
