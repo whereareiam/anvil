@@ -3,8 +3,8 @@ title: Installation
 description: Install the Anvil plugin from JetBrains Marketplace and match it to your project's Anvil version.
 ---
 
-The Anvil plugin supports IntelliJ IDEA 2025.2 through 2026.2 (builds `252` to `262.*`) and requires
-the bundled Java plugin. Scenario discovery also needs the bundled Gradle plugin enabled. Anvil's
+The Anvil plugin supports IntelliJ IDEA 2025.2 and later (build `252` on) and requires the bundled Java
+plugin. Scenario discovery also needs the bundled Gradle plugin enabled. Anvil's
 project runtime requires Java 21 or newer; individual Minecraft distributions may provision another JDK.
 
 ## Install from Marketplace
