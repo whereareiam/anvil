@@ -6,6 +6,26 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.anvil.api.player.model.PlayerClient;
 import me.whereareiam.anvil.api.player.model.PlayerProfile;
 import me.whereareiam.anvil.api.player.type.DisconnectCause;
+import me.whereareiam.anvil.capability.dialogs.action.model.ChangePageAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.CopyToClipboardAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.CustomAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.DialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.DynamicCustomAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.DynamicRunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.OpenUrlAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.RunCommandAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.ShowDialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.ShowRegistryDialogAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.SuggestCommandAction;
+import me.whereareiam.anvil.capability.dialogs.action.model.UnknownAction;
+import me.whereareiam.anvil.capability.dialogs.click.model.DialogClick;
+import me.whereareiam.anvil.capability.dialogs.click.model.DialogValue;
+import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
+import me.whereareiam.anvil.capability.dialogs.model.DialogButton;
+import me.whereareiam.anvil.capability.dialogs.model.DialogInput;
+import me.whereareiam.anvil.capability.dialogs.type.DialogAfterAction;
+import me.whereareiam.anvil.capability.dialogs.type.DialogInputType;
 import me.whereareiam.anvil.capability.interaction.model.BlockUse;
 import me.whereareiam.anvil.capability.interaction.model.EntityUse;
 import me.whereareiam.anvil.capability.interaction.model.ItemUse;
@@ -235,6 +255,32 @@ class WorkerMessageCodecTest {
 	}
 
 	@Test
+	void roundTripsEveryKindOfDialogInputAndButton() {
+		Dialog rules = Dialog.builder().title("Rules").externalTitle("Rules").afterAction(DialogAfterAction.CLOSE).build();
+		Dialog.DialogBuilder login = Dialog.builder().title("Login").externalTitle("Login").afterAction(DialogAfterAction.NONE)
+				.input(input("password", DialogInputType.TEXT, DialogInputValue.text("")))
+				.input(input("remember", DialogInputType.BOOLEAN, DialogInputValue.toggle(true)))
+				.input(input("language", DialogInputType.SINGLE_OPTION, DialogInputValue.choice("en")))
+				.input(input("volume", DialogInputType.NUMBER_RANGE, DialogInputValue.number(0.5F)));
+		for (DialogAction action : List.of(
+				new RunCommandAction("login"), new DynamicRunCommandAction("login $(password)"), new SuggestCommandAction("register"),
+				new OpenUrlAction("https://example.test"), new CopyToClipboardAction("x"), new ChangePageAction(2),
+				new ShowDialogAction(rules), new ShowRegistryDialogAction(Key.of("arbor", "rules"), rules),
+				new CustomAction(Key.of("arbor", "vote"), 1), new DynamicCustomAction(Key.of("arbor", "login"), 2),
+				new UnknownAction(Key.of("arbor", "later"))
+		))
+			login.button(new DialogButton(action.getClass().getSimpleName(), action, false));
+
+		roundTrip(login.build());
+		roundTrip(DialogClick.custom(2, List.of(
+				new DialogValue("password", DialogInputValue.text("secret")),
+				new DialogValue("remember", DialogInputValue.toggle(false)),
+				new DialogValue("language", DialogInputValue.choice("ru")),
+				new DialogValue("volume", DialogInputValue.number(1))
+		)));
+	}
+
+	@Test
 	void carriesVoidAsAnEnvelopeHoldingNull() {
 		ObjectNode envelope = codec.envelope(null);
 
@@ -327,6 +373,10 @@ class WorkerMessageCodecTest {
 
 	private static Text text(TextContent content, TextClick click, @Nullable TextHover hover) {
 		return Text.builder().content(content).style(TextStyle.builder().click(click).hover(hover).build()).build();
+	}
+
+	private static DialogInput input(String key, DialogInputType type, DialogInputValue initial) {
+		return DialogInput.builder().key(key).type(type).label(key).initial(initial).build();
 	}
 
 	private void roundTrip(Object value) {
