@@ -23,6 +23,7 @@ import me.whereareiam.anvil.platform.planning.topology.model.RetainedIdentity;
 import me.whereareiam.anvil.player.DefaultPlayerService;
 import me.whereareiam.anvil.player.api.library.ProtocolLibraryRegistry;
 import me.whereareiam.anvil.workbench.api.Workbench;
+import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.local.LocalWorkbench;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
 import me.whereareiam.anvil.workbench.remote.pairing.Pairings;
@@ -70,7 +71,7 @@ public final class LauncherAssembly implements AutoCloseable {
 		return WorkbenchChoice.chosen(options.workbench(), System.getenv(WorkbenchChoice.ENVIRONMENT), Pairings.standard())
 				.<Workbench>map(pairing -> {
 					System.err.println("[Anvil] Running scenarios on workbench '" + pairing.name() + "' at " + pairing.address());
-					return RemoteWorkbench.connect(pairing);
+					return RemoteWorkbench.connect(pairing, DownloadPolicy.of(options));
 				})
 				.orElseGet(() -> new LocalWorkbench(options, executions));
 	}

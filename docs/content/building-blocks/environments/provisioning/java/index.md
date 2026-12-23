@@ -194,7 +194,8 @@ unspecified distribution. When nothing matches, the error states the running JVM
 
 Provide a matching local installation or prepare the required Java selection before going offline.
 `anvil.java.download=false` requires an already available installation; it does not disable platform
-artifact downloads. Use [Cache](../cache/artifacts/index.md) for the complete offline workflow and the
+artifact downloads. On a [workbench on another machine](../../workbenches/index.md#choose-what-the-workbench-downloads),
+that installation must be there. Use [Cache](../cache/artifacts/index.md) for the complete offline workflow and the
 [engine options](../../configuration/engine/index.md) for setting these flags on the correct JVM.
 
 ## Use Java inside Docker

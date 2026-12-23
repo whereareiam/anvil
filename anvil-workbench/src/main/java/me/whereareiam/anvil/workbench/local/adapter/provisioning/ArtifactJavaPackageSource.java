@@ -2,7 +2,7 @@ package me.whereareiam.anvil.workbench.local.adapter.provisioning;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.java.model.JavaArchive;
-import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactResolver;
+import me.whereareiam.anvil.environment.provisioning.artifact.api.ArtifactAcquirer;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +16,7 @@ import java.util.function.Predicate;
  */
 @RequiredArgsConstructor
 public final class ArtifactJavaPackageSource implements JavaPackageSource {
-	private final @NotNull ArtifactResolver artifacts;
+	private final @NotNull ArtifactAcquirer artifacts;
 
 	@Override
 	public @NotNull String catalog(@NotNull URI uri, @NotNull Predicate<String> usable) throws IOException {

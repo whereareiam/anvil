@@ -7,6 +7,7 @@ import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessTarget;
 import me.whereareiam.anvil.environment.execution.api.process.model.ContainerImage;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
+import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.remote.RemoteWorkbench;
 import me.whereareiam.anvil.workbench.remote.WorkbenchConnection;
 import me.whereareiam.anvil.workbench.remote.pairing.model.Pairing;
@@ -45,7 +46,7 @@ class RemoteContainerIntegrationTest {
 			// The engine shares this machine with the workbench, so the mirror takes the IPv6 loopback.
 			InetAddress mirror = InetAddress.getByName("::1");
 
-			try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, mirror);
+			try (RemoteWorkbench workbench = RemoteWorkbench.connect(pairing, DownloadPolicy.builder().build(), mirror);
 			     ExecutionSession session = workbench.executions().get("docker").open(ExecutionContext.builder().build())) {
 				assertSame(workbench.executions().get("docker").getClass(), workbench.executions().get("local").getClass(),
 						"A Docker-only workbench runs locally declared processes in containers too");

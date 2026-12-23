@@ -5,8 +5,11 @@ import com.fasterxml.jackson.dataformat.toml.TomlMapper;
 import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
+import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
+import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.protocol.WireProtocol;
+import me.whereareiam.anvil.workbench.server.type.DownloadLimit;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -14,7 +17,9 @@ import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * How a workbench's operator set it up: where it keeps its data, the address it listens on, its name, and what it
@@ -27,6 +32,7 @@ import java.util.List;
  * [policy]
  * execution = ["docker"]          # "docker", "local", or both
  * reaches = ["*.mojang.com"]      # hosts processes may contact; "*" is every host
+ * downloads = "refresh"           # "refresh", "missing" or "none": the most the workbench downloads
  * processors = 8                  # most one engine's scenario may use; 0 is the machine's
  * memoryMegabytes = 16384
  * }</pre>
@@ -63,6 +69,13 @@ public class ServerSettings {
 	List<String> reaches;
 
 	/**
+	 * The most the workbench downloads for an engine.
+	 */
+	@NotNull
+	@Builder.Default
+	DownloadLimit downloads = DownloadLimit.REFRESH;
+
+	/**
 	 * Processors a scenario may use; 0 is the machine's.
 	 */
 	int processors;
@@ -78,6 +91,7 @@ public class ServerSettings {
 	 * @param dataDirectory workbench data directory
 	 * @return settings with every omitted member at its default
 	 * @throws IOException when the file cannot be read
+	 * @throws IllegalArgumentException when the policy sets {@code downloads} to an unknown word
 	 */
 	public static @NotNull ServerSettings read(@NotNull Path dataDirectory) throws IOException {
 		Path file = dataDirectory.resolve("workbench.toml");
@@ -95,6 +109,7 @@ public class ServerSettings {
 		settings.executions(executions.isEmpty() ? List.of(DOCKER) : executions);
 		List<String> reaches = strings(policy.path("reaches"));
 		settings.reaches(reaches.isEmpty() ? List.of("*") : reaches);
+		if (policy.has("downloads")) settings.downloads(limit(policy.path("downloads").asText()));
 
 		return settings.build();
 	}
@@ -114,6 +129,28 @@ public class ServerSettings {
 				.clearReachableHosts()
 				.reachableHosts(reaches)
 				.build();
+	}
+
+	/**
+	 * Narrows what an engine asks the workbench to download to what this policy allows. An engine that refreshes is
+	 * refused where that is forbidden, since its run would otherwise test what the workbench happened to keep.
+	 *
+	 * @param requested the engine's own download policy
+	 * @return what the workbench downloads for the engine
+	 * @throws WorkbenchException when the engine refreshes and this policy forbids it
+	 */
+	public @NotNull DownloadPolicy restrict(@NotNull DownloadPolicy requested) {
+		if (requested.refresh() && downloads != DownloadLimit.REFRESH)
+			throw new WorkbenchException("Workbench '" + name + "' refreshes no downloads: its operator set downloads = \""
+					+ downloads.word() + "\". Run without anvil.refresh.");
+
+		return downloads == DownloadLimit.NONE ? requested.toBuilder().offline(true).build() : requested;
+	}
+
+	private static DownloadLimit limit(String word) {
+		return DownloadLimit.of(word).orElseThrow(() -> new IllegalArgumentException("The policy sets downloads = \"" + word
+				+ "\", which is none of " + Arrays.stream(DownloadLimit.values()).map(DownloadLimit::word)
+				.collect(Collectors.joining(", "))));
 	}
 
 	private static List<String> strings(JsonNode node) {

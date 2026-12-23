@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.api.java.model.JavaSelection;
 import me.whereareiam.anvil.api.network.model.NetworkPolicy;
 import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
+import me.whereareiam.anvil.api.process.lifecycle.type.ProcessPriority;
 import me.whereareiam.anvil.api.process.model.ContainerProcess;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
@@ -20,6 +21,7 @@ import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
 import me.whereareiam.anvil.environment.execution.api.model.JavaCommand;
 import me.whereareiam.anvil.environment.execution.api.model.ProcessLaunch;
 import me.whereareiam.anvil.environment.execution.api.process.model.ProcessRequest;
+import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.protocol.connection.model.ConnectionHeader;
 import me.whereareiam.anvil.workbench.protocol.connection.model.Upload;
@@ -36,6 +38,7 @@ import me.whereareiam.anvil.workbench.protocol.message.model.ServerMessage;
 import me.whereareiam.anvil.workbench.protocol.model.Done;
 import me.whereareiam.anvil.workbench.protocol.model.WireLine;
 import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
+import me.whereareiam.anvil.workbench.protocol.workbench.model.Hello;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.ReadFacts;
 import me.whereareiam.anvil.workbench.protocol.workbench.model.ReportedFacts;
 import org.junit.jupiter.api.Nested;
@@ -50,6 +53,7 @@ import java.time.Duration;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class WireMapperTest {
 	private final ObjectMapper mapper = WireMapper.create();
@@ -137,7 +141,7 @@ class WireMapperTest {
 		@Test
 		void carriesRequestsAsTheirOwnTypes() throws Exception {
 			WorkbenchRequest<?> read = new ReadFile(Path.of("/srv/anvil/work/run/lobby"), "server.properties");
-			WorkbenchRequest<?> open = new OpenSession("docker", ExecutionContext.builder().refresh(true)
+			WorkbenchRequest<?> open = new OpenSession("docker", ExecutionContext.builder().processPriority(ProcessPriority.LOW)
 					.networkPolicy(NetworkPolicy.builder().bindAddress("127.0.0.1").build()).build());
 			WorkbenchRequest<?> start = new StartProcess("target", JavaCommand.builder().jar(Path.of("/srv/anvil/cache/paper.jar"))
 					.memoryMegabytes(1024).build());
@@ -145,6 +149,25 @@ class WireMapperTest {
 			for (WorkbenchRequest<?> request : new WorkbenchRequest<?>[]{read, open, start, new ReadFacts()})
 				assertEquals(new Request(7, request), roundTrip(new Request(7, request), Request.class));
 			assertEquals("ReadFile", mapper.readTree(mapper.writeValueAsString(read)).path("request").asText());
+		}
+
+		@Test
+		void greetsWithWhatTheWorkbenchMayDownload() throws Exception {
+			WorkbenchRequest<?> hello = new Hello(2, DownloadPolicy.builder().refresh(true).build());
+
+			assertEquals(new Request(1, hello), roundTrip(new Request(1, hello), Request.class));
+			assertEquals("{\"request\":\"Hello\",\"version\":2,\"downloads\":{\"offline\":false,\"refresh\":true,\"java\":true}}",
+					mapper.writeValueAsString(hello));
+		}
+
+		/**
+		 * The workbench can tell an engine to use the same Anvil version only when it can read the engine's greeting.
+		 */
+		@Test
+		void readsTheVersionOfAnEngineThatNamesNoDownloads() throws Exception {
+			var greeting = mapper.readValue("{\"request\":\"Hello\",\"version\":1}", WorkbenchRequest.class);
+
+			assertEquals(1, assertInstanceOf(Hello.class, greeting).version());
 		}
 
 		@Test

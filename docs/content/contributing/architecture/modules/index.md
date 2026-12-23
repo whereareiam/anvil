@@ -14,7 +14,7 @@ a family's API describes its services and extension points. The launcher binds t
 | `anvil-environment/provisioning`                | Separate artifact, Java, and workspace APIs with acquisition, installation, layout, snapshots, and retention policy |
 | `anvil-environment/execution/execution-managed` | Execution plans, preparation handoff, readiness, consoles, generation replacement, and ordered finalization         |
 | Other `anvil-environment/execution` modules     | Execution-provider contracts, local processes, and Docker execution                                                 |
-| `anvil-workbench/workbench-api`                 | The workbench a scenario's processes run on: its execution providers, provisioning, execution context, and facts    |
+| `anvil-workbench/workbench-api`                 | The workbench a scenario's processes run on: its execution providers, provisioning, facts, and download policy      |
 | `anvil-workbench/workbench-common`              | Checking a scenario's declared and implied requirements against a workbench's facts, and the machine's capacity     |
 | `anvil-workbench`                               | The local workbench: cache, provisioning, and execution providers assembled in the engine's own JVM                 |
 | `anvil-process/process-common`              | Distribution validation, effective Java/topology requirements, forwarding, and provider preparation/configuration                             |
@@ -297,6 +297,13 @@ assembles one `LocalWorkbench` from the installed and supplied execution provide
 refuses a scenario through `RequirementCheck` before planning it when the workbench's facts cannot meet it. Concrete SDKs, serialization, and transports also stay
 outside the global contract.
 
+What a workbench may download for an engine is one `DownloadPolicy`, taken from the engine's options and handed over
+when the launcher opens the workbench. A workbench on another machine receives it with the engine's greeting, `Hello`,
+before any other request. The server narrows it to its operator's limit and serves that engine through
+`LocalWorkbench.under(policy)`: a view with its own artifact, Java and image acquisition over the cache, ports and
+download limit every engine on the machine shares. No later request carries these settings, so anything added to the
+workbench that downloads follows them without a change to the protocol.
+
 When another family needs part of a service, define a focused input or preparation boundary in the
 consumer's API. For example, execution requests a local executable through `LocalRuntimePreparation`
 and guards image metadata through `ImageLocks`; the local workbench's adapters bind those requests to Java and
@@ -366,7 +373,9 @@ public final class CachedText {
 Neither cache artifact requires `anvil-api` or an engine. A library that accepts a caller-supplied
 `Cache` can depend on `cache-api` alone. Entry leases own coordination, and staged writes own publication.
 An artifact consumer similarly borrows `ArtifactResolver` from its own API; it does not need to know
-which storage implementation the resolver uses.
+which storage implementation the resolver uses, or whether the cache is on another machine. Code that runs on the
+machine with the cache, such as Java provisioning, borrows `ArtifactAcquirer` instead, whose `read(uri, usable)`
+keeps only a response the caller's own code accepts.
 
 ## Keep packages navigable
 

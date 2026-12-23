@@ -6,6 +6,7 @@ import me.whereareiam.anvil.environment.provisioning.java.api.JavaProvisioner;
 import me.whereareiam.anvil.environment.provisioning.workspace.api.WorkspaceProvisioner;
 import me.whereareiam.anvil.workbench.api.Workbench;
 import me.whereareiam.anvil.workbench.api.exception.WorkbenchException;
+import me.whereareiam.anvil.workbench.api.model.DownloadPolicy;
 import me.whereareiam.anvil.workbench.api.model.JavaMainLaunch;
 import me.whereareiam.anvil.workbench.api.model.WorkbenchFacts;
 import me.whereareiam.anvil.workbench.protocol.WireProtocol;
@@ -43,10 +44,15 @@ public final class RemoteWorkbench implements Workbench {
 	private final @NotNull Uploads uploads;
 	private final @NotNull ExposedPorts exposedPorts;
 
-	private RemoteWorkbench(@NotNull Pairing pairing, @NotNull InetAddress mirrorAddress) {
+	private RemoteWorkbench(
+			@NotNull Pairing pairing,
+			@NotNull DownloadPolicy downloads,
+			@NotNull InetAddress mirrorAddress
+	) {
 		this.connection = WorkbenchConnection.open(pairing, this::carryBack);
 		this.exposedPorts = new ExposedPorts(connection);
-		greeting = CleanupFailures.undoing(connection::close, () -> connection.call(new Hello(WireProtocol.VERSION)));
+		greeting = CleanupFailures.undoing(connection::close,
+				() -> connection.call(new Hello(WireProtocol.VERSION, downloads)));
 		name = pairing.name();
 
 		executions = CleanupFailures.undoing(connection::close, () -> offered(mirrorAddress));
@@ -69,11 +75,13 @@ public final class RemoteWorkbench implements Workbench {
 	 * Connects to a paired workbench and checks that it speaks this engine's protocol.
 	 *
 	 * @param pairing the engine's pairing
+	 * @param downloads what the workbench may download for the engine while they are connected
 	 * @return the connected workbench
-	 * @throws WorkbenchException when it cannot be reached, refuses the engine or speaks another protocol
+	 * @throws WorkbenchException when it cannot be reached, refuses the engine or speaks another protocol, or when its
+	 *         operator forbids downloads the policy asks for
 	 */
-	public static @NotNull RemoteWorkbench connect(@NotNull Pairing pairing) {
-		return new RemoteWorkbench(pairing, InetAddress.getLoopbackAddress());
+	public static @NotNull RemoteWorkbench connect(@NotNull Pairing pairing, @NotNull DownloadPolicy downloads) {
+		return new RemoteWorkbench(pairing, downloads, InetAddress.getLoopbackAddress());
 	}
 
 	/**
@@ -81,12 +89,18 @@ public final class RemoteWorkbench implements Workbench {
 	 * engine and a workbench on the same machine need, as both would otherwise take the same port.
 	 *
 	 * @param pairing the engine's pairing
+	 * @param downloads what the workbench may download for the engine while they are connected
 	 * @param mirrorAddress loopback address to mirror ports at, such as {@code 127.0.0.2}
 	 * @return the connected workbench
-	 * @throws WorkbenchException when it cannot be reached, refuses the engine or speaks another protocol
+	 * @throws WorkbenchException when it cannot be reached, refuses the engine or speaks another protocol, or when its
+	 *         operator forbids downloads the policy asks for
 	 */
-	public static @NotNull RemoteWorkbench connect(@NotNull Pairing pairing, @NotNull InetAddress mirrorAddress) {
-		return new RemoteWorkbench(pairing, mirrorAddress);
+	public static @NotNull RemoteWorkbench connect(
+			@NotNull Pairing pairing,
+			@NotNull DownloadPolicy downloads,
+			@NotNull InetAddress mirrorAddress
+	) {
+		return new RemoteWorkbench(pairing, downloads, mirrorAddress);
 	}
 
 	@Override

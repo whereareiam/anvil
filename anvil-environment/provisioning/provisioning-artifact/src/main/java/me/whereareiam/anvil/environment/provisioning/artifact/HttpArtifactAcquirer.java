@@ -11,62 +11,50 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
 import java.util.HexFormat;
-import java.util.concurrent.Semaphore;
 import java.util.function.Predicate;
 
 /**
- * Acquires verified artifacts and metadata with bounded HTTP transfers and shared cache entries, and runs vendor
- * installers into installed directories it publishes through the same entries.
+ * Acquires verified artifacts and metadata over HTTP into shared cache entries, following one acquisition policy, and
+ * runs vendor installers into installed directories it publishes through the same entries.
  */
 public final class HttpArtifactAcquirer implements ArtifactAcquirer {
 	private final @NotNull Path root;
 	private final @NotNull ArtifactStorage storage;
-	private final @NotNull HttpClient client;
+	private final @NotNull HttpDownloads downloads;
 	private final boolean offline;
 	private final boolean refresh;
-	private final @NotNull Semaphore downloads;
 
 	/**
-	 * Creates an artifact resolver using coordinated artifact file storage.
-	 * Closing this resolver releases its HTTP transport; borrowed storage remains available.
+	 * Creates an artifact resolver using coordinated artifact file storage and a transport, both borrowed: resolvers
+	 * with other policies may share them.
 	 *
-	 * @param root        shared directory containing acquisition metadata
-	 * @param storage     exclusive artifact access and verified file publication
-	 * @param offline     whether only previously cached artifacts and metadata may be used
-	 * @param refresh     whether resolution metadata is downloaded again when requested
-	 * @param parallelism maximum simultaneous HTTP transfers
-	 * @throws IllegalArgumentException if parallelism is not positive or offline and refresh are both enabled
+	 * @param root      shared directory containing acquisition metadata
+	 * @param storage   exclusive artifact access and verified file publication
+	 * @param downloads HTTP transport, whose owner closes it after its borrowers have finished
+	 * @param offline   whether only previously cached artifacts and metadata may be used
+	 * @param refresh   whether resolution metadata is downloaded again when requested
+	 * @throws IllegalArgumentException if offline and refresh are both enabled
 	 */
 	public HttpArtifactAcquirer(
 			@NotNull Path root,
 			@NotNull ArtifactStorage storage,
+			@NotNull HttpDownloads downloads,
 			boolean offline,
-			boolean refresh,
-			int parallelism
+			boolean refresh
 	) {
-		if (parallelism < 1) throw new IllegalArgumentException("Download parallelism must be positive");
 		if (offline && refresh) throw new IllegalArgumentException("Offline and refresh cannot be combined");
 
 		this.root = root.toAbsolutePath().normalize();
 		this.storage = storage;
+		this.downloads = downloads;
 		this.offline = offline;
 		this.refresh = refresh;
-		this.downloads = new Semaphore(parallelism);
-		this.client = HttpClient.newBuilder()
-				.followRedirects(HttpClient.Redirect.NORMAL)
-				.connectTimeout(Duration.ofSeconds(30))
-				.build();
 	}
 
 	/**
@@ -86,7 +74,7 @@ public final class HttpArtifactAcquirer implements ArtifactAcquirer {
 			if (offline) throw new ProvisioningException("Artifact is unavailable offline: " + uri);
 
 			return entry.replace(staging -> {
-				download(uri, staging);
+				downloads.download(uri, staging);
 				if (!matches(staging, expectedSha256)) throw new ProvisioningException("SHA-256 mismatch for " + uri);
 
 				return target;
@@ -140,7 +128,7 @@ public final class HttpArtifactAcquirer implements ArtifactAcquirer {
 			if (offline) throw new ProvisioningException("Resolution metadata is unavailable offline: " + uri);
 
 			return entry.replace(staging -> {
-				download(uri, staging);
+				downloads.download(uri, staging);
 				String body = Files.readString(staging);
 				if (!usable.test(body)) throw new ProvisioningException("Resolution metadata has no usable answer: " + uri);
 
@@ -176,35 +164,5 @@ public final class HttpArtifactAcquirer implements ArtifactAcquirer {
 		} catch (NoSuchAlgorithmException failure) {
 			throw new IllegalStateException("SHA-256 is unavailable", failure);
 		}
-	}
-
-	private void download(@NotNull URI uri, @NotNull Path target) throws IOException {
-		try {
-			downloads.acquire();
-			try {
-				HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofMinutes(5)).GET().build();
-				HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-				try (InputStream body = response.body()) {
-					if (response.statusCode() < 200 || response.statusCode() >= 300)
-						throw new ProvisioningException("Download failed with HTTP " + response.statusCode() + ": " + uri);
-
-					Files.copy(body, target, StandardCopyOption.REPLACE_EXISTING);
-				}
-			} finally {
-				downloads.release();
-			}
-		} catch (InterruptedException failure) {
-			Thread.currentThread().interrupt();
-			throw new ProvisioningException("Interrupted downloading " + uri, failure);
-		}
-	}
-
-	/**
-	 * Releases this resolver's HTTP transport after its operations have finished.
-	 * The shared cache remains available to its other users.
-	 */
-	@Override
-	public void close() {
-		client.close();
 	}
 }

@@ -11,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
 import java.nio.file.Path;
-import java.util.function.Predicate;
 
 /**
  * Downloads artifacts on a workbench on another machine, which keeps them in its own cache; nothing a scenario
@@ -37,13 +36,8 @@ public final class RemoteArtifacts implements ArtifactResolver {
 				+ "; installations run only on the workbench in the engine's own JVM");
 	}
 
-	/**
-	 * Reads a document through the workbench's cache, refusing it when it is not usable.
-	 */
 	@Override
-	public @NotNull String read(@NotNull URI uri, @NotNull Predicate<String> usable) {
-		String document = connection.call(new ReadArtifact(uri)).content();
-		if (!usable.test(document)) throw new IllegalStateException("The workbench returned an unusable document for " + uri);
-		return document;
+	public @NotNull String read(@NotNull URI uri) {
+		return connection.call(new ReadArtifact(uri)).content();
 	}
 }

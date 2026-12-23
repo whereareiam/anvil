@@ -52,7 +52,7 @@ final class DockerExecutionSession implements ExecutionSession {
 		this.context = context;
 		this.docker = docker;
 		this.ports = new ReservedPorts(services.ports());
-		this.images = new DockerImageResolver(context, services, docker.images(), settings);
+		this.images = new DockerImageResolver(services, docker.images(), settings);
 
 		String host = System.getenv("DOCKER_HOST");
 		if (host == null) host = "unix://local";

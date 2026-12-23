@@ -41,6 +41,10 @@ running processes or a JVM heap setting.
 | `suites { register(name) { includeTags(...) } }` | With the JUnit plugin: run the tests carrying those JUnit tags in their own task, `anvil<Name>Test`, instead of `anvilTest`; see [suites](../testing/index.md#split-the-live-tests-into-suites) | No suites |
 | `module(artifact)` | Coordinate of one Anvil module at the plugin's version, such as `module("protocol-mcprotocol")` | Not applicable |
 
+`engine.cacheDirectory` and `engine.downloadParallelism` apply to downloads on this machine. A
+[workbench on another machine](../../../building-blocks/environments/workbenches/index.md#choose-what-the-workbench-downloads)
+has its own cache and its own limit.
+
 JUnit, foreground runs, and IDE preparation use the same lazy mapping of these settings. Task
 realization does not freeze DSL values before the build script finishes configuring them.
 Supported engine JVM properties, such as `-Danvil.offline=true`, `-Danvil.stopTimeout=PT9S`, and

@@ -27,8 +27,10 @@ is copied into the workspace or that your plugin's generated data is retained au
 ## Prepare an offline test run
 
 First run the intended environment with normal online settings and the same cache root, or supply
-its required local artifacts and Java installations. Then add this fragment to the consumer
-`build.gradle.kts` after applying the JUnit plugin:
+its required local artifacts and Java installations. A scenario that runs on a
+[workbench on another machine](../../../workbenches/index.md) uses that machine's cache, so prepare it
+on the same workbench. Then add this fragment to the consumer `build.gradle.kts` after applying the
+JUnit plugin:
 
 ```kotlin
 import org.gradle.api.tasks.testing.Test
@@ -58,12 +60,15 @@ local or prepared Java installation; it does not merely toggle distribution down
 - `anvil.java.download=false` disables provisioning missing Java installations. It does not disable
   platform downloads, and it is not required merely to reuse a cache.
 
+On a workbench on another machine, all three decide what that machine downloads, within
+[the limit its operator sets](../../../workbenches/index.md#limit-its-downloads).
+
 Raising a pin needs no refresh. A pinned build is looked up on its own, so a build that came out after
 your cache was filled is downloaded on its first use. A build the platform does not publish fails the
 preparation, and the message names the build.
 
-Offline and refresh cannot both be enabled; Anvil rejects that combination when creating the artifact
-store. Offline acquisition is not a firewall for plugins or game sessions. Gradle dependency resolution
+Offline and refresh cannot both be enabled; Anvil rejects that combination when the engine starts.
+Offline acquisition is not a firewall for plugins or game sessions. Gradle dependency resolution
 is also separate: Anvil's flag does not stop Gradle from resolving build plugins or Maven dependencies.
 A named artifact has already been supplied as a local file by Gradle or the embedding application.
 `AssetSource` accepts a local path or such a registered artifact, not an arbitrary download URL.

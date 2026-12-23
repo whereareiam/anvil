@@ -78,7 +78,29 @@ A run uses, in this order:
 ```
 
 An engine that cannot reach its workbench fails at once with the reason; it never falls back to this machine on
-its own. Both machines need the same Anvil version.
+its own. Both machines need the same Anvil version, so update the workbench together with your build.
+
+## Choose what the workbench downloads
+
+A workbench on another machine keeps its downloads for every engine that uses it. What a run may download there
+follows the [engine options](../configuration/engine/index.md) of that run, as it does on your own machine. To look
+up the newest builds again:
+
+```bash
+./gradlew anvilTest -Danvil.workbench=workstation -Danvil.refresh=true
+```
+
+| Engine option | On a workbench on another machine |
+| --- | --- |
+| `anvil.offline=true` | It uses only what it keeps already. |
+| `anvil.refresh=true` | It looks up moving selections again, such as a platform's latest build, unless [its operator forbids that](#limit-its-downloads). |
+| `anvil.java.download=false` | It downloads no Java, so a matching installation must be there. |
+| `anvil.downloadParallelism` | Not used. It has one limit for all engines together, which it derives from its own processors. |
+| `anvil.cacheDir` | Not used. It keeps its downloads in its data directory. |
+
+The first three count for everything the workbench downloads for the run: version lists, server and proxy JARs, Java
+and Docker images. Runs with different options can use one workbench at the same time. They share what it keeps, so a
+build one run looked up again is the build the next run gets.
 
 ## Decide what the workbench allows
 
@@ -91,6 +113,7 @@ port = 7400
 [policy]
 execution = ["docker"]       # "docker", "local", or both
 reaches = ["*.mojang.com"]   # hosts processes may contact; "*" is every host
+downloads = "refresh"        # most it downloads: "refresh", "missing" or "none"
 processors = 8               # most a scenario may use; 0 is the machine's
 memoryMegabytes = 16384
 ```
@@ -100,6 +123,18 @@ memoryMegabytes = 16384
   `local` runs them directly on the machine.
 - `reaches`, `processors` and `memoryMegabytes` are what the workbench offers scenarios; a scenario that
   [requires](../requirements/index.md) more is skipped there with the reason.
+- `downloads` [limits what the workbench downloads](#limit-its-downloads), whatever a run asks for.
+
+### Limit its downloads
+
+| `downloads` | A run without `anvil.refresh` | A run with `anvil.refresh=true` |
+| --- | --- | --- |
+| `"refresh"`, the default | Downloads what is missing | Looks up moving selections again |
+| `"missing"` | Downloads what is missing | Stops and names this setting |
+| `"none"` | Uses only what the workbench keeps | Stops and names this setting |
+
+With `"none"`, a run that needs anything the workbench does not keep fails with `unavailable offline`, although it
+did not set `anvil.offline` itself. A run that did set it downloads nothing under any of the three.
 
 ## Debug a process
 

@@ -60,8 +60,6 @@ public final class ExecutionPlanMapper {
 				.executionProviderId(executionProviderId(scenario))
 				.context(ExecutionContext.builder()
 						.processPriority(options.processScheduling().priority())
-						.offline(options.offline())
-						.refresh(options.refresh())
 						.networkPolicy(scenario.networkPolicy())
 						.build())
 				.processTimeouts(scenario.processTimeouts().withDefaults(options.processTimeouts()))

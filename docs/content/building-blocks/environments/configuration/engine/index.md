@@ -66,6 +66,10 @@ an embedding application, call `EnginePropertiesMapper.from(properties)` or
 | `anvil.java.archive.sha256`    | 64 hexadecimal characters                            | No override                                                                        |
 | `anvil.artifact.<name>`        | Local path to one named artifact                     | No artifact registered                                                             |
 
+On a [workbench on another machine](../../workbenches/index.md#choose-what-the-workbench-downloads), `anvil.offline`,
+`anvil.refresh` and `anvil.java.download` decide what that machine downloads. Its cache directory and its limit on
+simultaneous downloads are its own, so `anvil.cacheDir` and `anvil.downloadParallelism` change nothing there.
+
 `PT30S` means thirty seconds. Invalid booleans, nonpositive limits, invalid timeout values, and
 malformed archive checksums fail during decoding. Archive URI and checksum must be supplied
 together. Configure at most one explicit source: home, executable, or archive.

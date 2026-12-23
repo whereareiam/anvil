@@ -110,13 +110,13 @@ class DockerEngineTest {
 			metadata.lock();
 			return metadata::unlock;
 		};
-		ExecutionServices services = new ExecutionServices(
-				directory,
-				noHostJava(),
-				validationUnderLock,
-				metadataLock,
-				new PortSelection()
-		);
+		ExecutionServices services = ExecutionServices.builder()
+				.cacheDirectory(directory)
+				.localRuntime(noHostJava())
+				.runtimeValidator(validationUnderLock)
+				.imageLocks(metadataLock)
+				.ports(new PortSelection())
+				.build();
 		run(services, process -> {
 			assertTrue(validated.get());
 			assertFalse(metadata.isLocked());
@@ -288,7 +288,13 @@ class DockerEngineTest {
 		RuntimeValidator acceptAnyRuntime = (properties, request) -> { };
 		ImageLocks noCoordination = path -> () -> { };
 
-		return new ExecutionServices(directory, noHostJava(), acceptAnyRuntime, noCoordination, new PortSelection());
+		return ExecutionServices.builder()
+				.cacheDirectory(directory)
+				.localRuntime(noHostJava())
+				.runtimeValidator(acceptAnyRuntime)
+				.imageLocks(noCoordination)
+				.ports(new PortSelection())
+				.build();
 	}
 
 	private static LocalRuntimePreparation noHostJava() {
