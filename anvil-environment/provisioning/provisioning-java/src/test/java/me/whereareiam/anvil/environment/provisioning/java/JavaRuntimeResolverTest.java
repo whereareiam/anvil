@@ -11,15 +11,22 @@ import me.whereareiam.anvil.environment.cache.filesystem.FileCache;
 import me.whereareiam.anvil.environment.provisioning.java.api.JavaPackageSource;
 import me.whereareiam.anvil.environment.provisioning.java.api.installatiion.JavaInstallationStorage;
 import me.whereareiam.anvil.environment.provisioning.java.installation.JavaExecutables;
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
+import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
+import java.util.zip.GZIPOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -130,6 +137,32 @@ class JavaRuntimeResolverTest {
 				java.resolve(selection, JavaSource.executable(JavaExecutables.current())));
 	}
 
+	/**
+	 * A run may refresh only to test the newest server builds, so it can forbid Java downloads at the same time.
+	 */
+	@Test
+	@DisabledOnOs(OS.WINDOWS)
+	void usesTheKeptJavaForARefreshWhileJavaDownloadsAreDisabled() {
+		JavaRequirement selection = JavaRequirement.builder().featureVersion(99).build();
+		Path kept = resolver(publishing("99.0.1", "a".repeat(64)), true, false).resolve(selection, null);
+
+		assertEquals(kept, resolver(refusing(), false, true).resolve(selection, null));
+	}
+
+	@Test
+	@DisabledOnOs(OS.WINDOWS)
+	void replacesTheKeptJavaOnlyForARefreshWhileJavaDownloadsAreEnabled() {
+		JavaRequirement selection = JavaRequirement.builder().featureVersion(99).build();
+		Path kept = resolver(publishing("99.0.1", "a".repeat(64)), true, false).resolve(selection, null);
+		JavaPackageSource newer = publishing("99.0.2", "b".repeat(64));
+
+		assertEquals(kept, resolver(newer, true, false).resolve(selection, null));
+
+		var refreshing = resolver(newer, true, true);
+		Path replacement = refreshing.resolve(selection, null);
+		assertEquals("99.0.2", refreshing.inspect(JavaSource.executable(replacement)).orElseThrow().version());
+	}
+
 	@Test
 	void preservesExplicitZipArchiveTypeInTheArtifactCachePath() {
 		AtomicReference<Path> destination = new AtomicReference<>();
@@ -158,19 +191,71 @@ class JavaRuntimeResolverTest {
 		));
 		assertEquals("a".repeat(64) + ".zip", destination.get().getFileName().toString());
 	}
+
 	private JavaRuntimeResolver resolver() {
-		JavaPackageSource packages = new JavaPackageSource() {
+		return resolver(refusing(), false, false);
+	}
+
+	private JavaRuntimeResolver resolver(JavaPackageSource packages, boolean download, boolean refresh) {
+		return new JavaRuntimeResolver(directory, packages, storage(), download, refresh);
+	}
+
+	/**
+	 * A catalog for a resolver that must find its Java without one.
+	 */
+	private static JavaPackageSource refusing() {
+		return new JavaPackageSource() {
 			@Override
 			public @NotNull String catalog(@NotNull URI uri, @NotNull Predicate<String> usable) {
-				throw new AssertionError("Local inspection must not request catalog documents");
+				throw new AssertionError("Java that is already on this machine needs no catalog documents");
 			}
 
 			@Override
 			public @NotNull Path archive(@NotNull JavaArchive archive, @NotNull Path destination) {
-				throw new AssertionError("Local inspection must not request Java archives");
+				throw new AssertionError("Java that is already on this machine needs no Java archives");
 			}
 		};
-		return new JavaRuntimeResolver(directory, packages, storage(), false, false);
+	}
+
+	/**
+	 * A catalog whose newest package is a JDK of the given version.
+	 */
+	private static JavaPackageSource publishing(String version, String checksum) {
+		String document = "{\"result\":[{\"id\":\"jdk\",\"direct_download_uri\":\"https://example.test/jdk.tar.gz\","
+				+ "\"checksum\":\"" + checksum + "\"}]}";
+
+		return new JavaPackageSource() {
+			@Override
+			public @NotNull String catalog(@NotNull URI uri, @NotNull Predicate<String> usable) {
+				assertTrue(usable.test(document), document);
+				return document;
+			}
+
+			@Override
+			public @NotNull Path archive(@NotNull JavaArchive archive, @NotNull Path destination) throws IOException {
+				Files.createDirectories(destination.getParent());
+				packJdk(version, destination);
+				return destination;
+			}
+		};
+	}
+
+	/**
+	 * Packs a JDK whose Java is a script that prints the properties of its version, as a JVM does.
+	 */
+	private static void packJdk(String version, Path archive) throws IOException {
+		byte[] java = ("#!/bin/sh\ncat <<'PROPERTIES'\njava.version = " + version + "\njava.runtime.version = " + version
+				+ "+1\njava.vendor = Eclipse Adoptium\njava.vm.name = OpenJDK 64-Bit Server VM\nPROPERTIES\n")
+				.getBytes(StandardCharsets.UTF_8);
+		TarArchiveEntry entry = new TarArchiveEntry("jdk/bin/java");
+		entry.setMode(0755);
+		entry.setSize(java.length);
+
+		try (var tar = new TarArchiveOutputStream(new GZIPOutputStream(Files.newOutputStream(archive)))) {
+			tar.putArchiveEntry(entry);
+			tar.write(java);
+			tar.closeArchiveEntry();
+		}
 	}
 
 	private JavaInstallationStorage storage() {

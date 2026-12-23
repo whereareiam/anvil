@@ -51,7 +51,7 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 	 * @param packages verified Java archives and catalog documents
 	 * @param storage exclusive access to prepared Java installations
 	 * @param download whether missing Java installations may be downloaded
-	 * @param refresh whether catalog selections should be refreshed
+	 * @param refresh whether catalog selections are looked up again, which only happens while downloads are allowed
 	 */
 	public JavaRuntimeResolver(
 			@NotNull Path root,
@@ -111,7 +111,8 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 	}
 
 	/**
-	 * Returns the cached catalog installation of the selection, downloading and installing it when it is missing.
+	 * Returns the cached catalog installation of the selection, downloading and installing it when it is missing. A
+	 * refresh looks the selection up again to replace that installation, so it changes nothing without downloads.
 	 */
 	private Path installed(JavaRequirement selection, int version, LocalCandidates candidates) {
 		String distribution = selection.distribution() == null ? "temurin" : selection.distribution();
@@ -123,7 +124,7 @@ public final class JavaRuntimeResolver implements JavaProvisioner {
 		Path installation = root.resolve("java").resolve(distribution).resolve(version + "-" + platform.key()).resolve(release);
 		try (JavaInstallationAccess ignored = storage.acquire(installation)) {
 			Path marker = installation.resolve("executable");
-			Path cached = refresh ? null : cached(installation, marker);
+			Path cached = refresh && download ? null : cached(installation, marker);
 			if (cached != null) return inspector.require(cached, selection).executable();
 
 			if (!download)

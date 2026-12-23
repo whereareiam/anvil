@@ -185,6 +185,10 @@ With local execution and no explicit Java source, Anvil looks for exactly the pl
 3. A matching cached installation.
 4. A verified download when Java downloads are enabled.
 
+A run with `anvil.refresh=true` skips step 3 and looks up the newest package of that version again. With
+`anvil.java.download=false`, a refresh changes nothing about Java: a matching cached installation is used
+as in any other run.
+
 Built-in download distributions are `temurin` and `graalvm-community`; Temurin is the default when
 no distribution is selected and publishes every LTS release. A matching installed JVM can satisfy an
 unspecified distribution. When nothing matches, the error states the running JVM's version, whether
