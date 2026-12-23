@@ -24,6 +24,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -63,7 +64,7 @@ class NeoForgePlatformProviderTest {
 	void locatesTheInstallerOfAReleaseWithTheChecksumItsRepositoryNames() throws IOException {
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
 
-		assertEquals(installer(CHECKSUM), provider.locate(server, context(server, ForwardingMode.NONE)));
+		assertEquals(installer("", CHECKSUM), provider.locate(server, context(server, ForwardingMode.NONE)));
 		assertEquals(List.of(new TestPlatformArtifactSource.Read(URI.create(INSTALLER + ".sha256"))), artifacts.requests());
 	}
 
@@ -71,14 +72,14 @@ class NeoForgePlatformProviderTest {
 	void asksTheRepositoryForNothingWhenTheDeclarationNamesTheChecksum() throws IOException {
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256").toBuilder().sha256(CHECKSUM).build());
 
-		assertEquals(installer(null), provider.locate(server, context(server, ForwardingMode.NONE)));
+		assertEquals(installer(CHECKSUM + "/", null), provider.locate(server, context(server, ForwardingMode.NONE)));
 		assertEquals(List.of(), artifacts.requests(), "An offline run has no kept answer to a request of its own");
 	}
 
-	private RemoteDistribution installer(@Nullable String sha256) {
+	private RemoteDistribution installer(String directory, @Nullable String sha256) {
 		return RemoteDistribution.builder()
 				.uri(INSTALLER)
-				.destination(temporary.resolve("cache/distributions/neoforge/21.1.256/neoforge-21.1.256-installer.jar"))
+				.destination(temporary.resolve("cache/distributions/neoforge/21.1.256/" + directory + "neoforge-21.1.256-installer.jar"))
 				.sha256(sha256)
 				.description("NeoForge 21.1.256 for Minecraft 1.21.1")
 				.build();
@@ -100,6 +101,23 @@ class NeoForgePlatformProviderTest {
 				.argument("--server-starter")
 				.product("server.jar")
 				.build())), artifacts.requests());
+	}
+
+	@Test
+	void startsNoServerOfAnotherInstallerForADeclaredChecksum() throws IOException {
+		Path other = installed("21.1.256");
+		Files.writeString(other.resolve("server/run.sh"), "another installer's");
+		Path installation = installed("21.1.256/" + CHECKSUM);
+		artifacts.installation(installation.resolve("server"));
+		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256").toBuilder()
+				.sha256(CHECKSUM.toUpperCase(Locale.ROOT)).build());
+		PlatformContext context = context(server, ForwardingMode.NONE);
+
+		Path launched = provider.executable(server, installation.resolve("neoforge-21.1.256-installer.jar"), context);
+		provider.configure(server, context);
+
+		assertEquals(installation.resolve("server/server.jar"), launched);
+		assertEquals("run", Files.readString(context.workDirectory().resolve("run.sh")));
 	}
 
 	@Test

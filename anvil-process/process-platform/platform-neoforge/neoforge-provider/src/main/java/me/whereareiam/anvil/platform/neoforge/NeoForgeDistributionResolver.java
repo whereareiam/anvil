@@ -75,8 +75,9 @@ final class NeoForgeDistributionResolver {
 	}
 
 	/**
-	 * Returns where the server of this distribution is, or will be, installed in the cache: by its release, or by the
-	 * content of its local installer.
+	 * Returns where the server of this distribution is, or will be, installed in the cache: by its release, and by the
+	 * content of its installer when that is declared or the installer is local. A server that another installer of the
+	 * release installed is thus never started for it.
 	 */
 	@NotNull NeoForgeInstallation installation(@NotNull MinecraftServer server, @NotNull PlatformContext context) throws IOException {
 		Distribution distribution = server.distribution();
@@ -84,7 +85,10 @@ final class NeoForgeDistributionResolver {
 		if (distribution.isLocal())
 			return new NeoForgeInstallation(root.resolve("local").resolve(Sha256.of(distribution.localJar()).toString()));
 
-		return new NeoForgeInstallation(root.resolve(release(distribution)));
+		Path release = root.resolve(release(distribution));
+		String declared = distribution.sha256();
+
+		return new NeoForgeInstallation(declared == null ? release : release.resolve(Sha256.parse(declared).toString()));
 	}
 
 	private String release(Distribution distribution) {
