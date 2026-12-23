@@ -41,8 +41,9 @@ public class Distribution {
 	}
 
 	/**
-	 * Selects the newest build the provider publishes for a version, found again whenever the scenario is
-	 * prepared. Only manual scenarios accept it, and only from providers that publish builds.
+	 * Selects the newest build the provider publishes for a version. The build found first is kept, and later
+	 * runs use it until one with {@code anvil.refresh=true} looks for a newer build. Only manual scenarios accept
+	 * this selection, and only from providers that publish builds.
 	 *
 	 * @param version platform or Minecraft version
 	 * @return distribution selection tracking the latest build

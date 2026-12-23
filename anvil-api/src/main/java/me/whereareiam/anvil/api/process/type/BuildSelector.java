@@ -9,7 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Selects which build of a remote distribution's version a platform provider downloads: one exact build the
- * provider publishes, or whatever build it calls its latest when the scenario is prepared.
+ * provider publishes, or the newest one, which is looked up once and kept until a run with
+ * {@code anvil.refresh=true}.
  *
  * <pre>{@code
  * Distribution pinned = Distribution.remote("1.21.11", "132");
@@ -47,7 +48,8 @@ public sealed interface BuildSelector permits BuildSelector.Latest, BuildSelecto
 	}
 
 	/**
-	 * The newest build the provider publishes, found again whenever the scenario is prepared.
+	 * The newest build the provider publishes. The build found first is kept, and later runs use it until one with
+	 * {@code anvil.refresh=true} looks for a newer build.
 	 */
 	@NoArgsConstructor(access = AccessLevel.PRIVATE)
 	final class Latest implements BuildSelector {
