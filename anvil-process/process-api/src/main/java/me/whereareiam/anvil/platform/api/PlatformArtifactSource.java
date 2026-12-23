@@ -42,9 +42,14 @@ public interface PlatformArtifactSource {
 	@NotNull Path install(@NotNull Path destination, @NotNull PlatformInstallerCommand command);
 
 	/**
-	 * Reads platform catalog metadata according to the configured refresh/offline policy.
+	 * Reads platform catalog metadata according to the configured refresh/offline policy. An answer is kept, whatever
+	 * its age, until a run refreshes it. Read what a scenario pins from a document that stays true, such as the one a
+	 * vendor keeps per build: a list of builds lacks every build that came out after it was kept.
+	 *
 	 * @param uri provider-selected catalog document
 	 * @return catalog content
+	 * @throws me.whereareiam.anvil.api.exception.ProvisioningException when the document is not kept and cannot be
+	 *         downloaded, such as one the vendor does not have, or any while offline
 	 */
 	@NotNull String read(@NotNull URI uri);
 

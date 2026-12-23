@@ -19,9 +19,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * A {@link PlatformArtifactSource} that serves what a test scripts and records every request, for the tests of the
  * platform providers and of the planning that hands them the source. It reaches no network and runs no installer: a
  * read answers the document scripted for its URI, an obtain writes the artifact scripted for its URI to the
- * destination, and an install answers the destination when the test scripted it, without creating it. Any other
- * request fails the test with an {@link AssertionError} that names it, so a source nothing is scripted on asserts that
- * the code under test needs no artifacts. A store keeps the file where it is, as for a process on the engine's machine.
+ * destination, and an install answers the destination when the test scripted it, without creating it. A URI scripted
+ * to fail throws its failure instead. Any other request fails the test with an {@link AssertionError} that names it, so
+ * a source nothing is scripted on asserts that the code under test needs no artifacts. A store keeps the file where it
+ * is, as for a process on the engine's machine.
  *
  * <pre>{@code
  * TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
@@ -34,6 +35,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class TestPlatformArtifactSource implements PlatformArtifactSource {
 	private final Map<URI, String> documents = new ConcurrentHashMap<>();
 	private final Map<URI, String> artifacts = new ConcurrentHashMap<>();
+	private final Map<URI, RuntimeException> failures = new ConcurrentHashMap<>();
 	private final Set<Path> installations = ConcurrentHashMap.newKeySet();
 	private final List<Request> requests = new CopyOnWriteArrayList<>();
 
@@ -58,6 +60,19 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	 */
 	public @NotNull TestPlatformArtifactSource artifact(@NotNull URI uri, @NotNull String content) {
 		artifacts.put(uri, content);
+		return this;
+	}
+
+	/**
+	 * Makes reading or obtaining a URI fail, as for a document its service does not have or one an offline run finds no
+	 * kept copy of.
+	 *
+	 * @param uri the document or artifact
+	 * @param failure what a request for it throws
+	 * @return this source
+	 */
+	public @NotNull TestPlatformArtifactSource failure(@NotNull URI uri, @NotNull RuntimeException failure) {
+		failures.put(uri, failure);
 		return this;
 	}
 
@@ -95,6 +110,7 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	public @NotNull Path obtain(@NotNull URI uri, @NotNull Path destination, @Nullable String sha256) {
 		Obtain request = new Obtain(uri, destination, sha256);
 		requests.add(request);
+		throwScripted(uri);
 		String content = artifacts.get(uri);
 		if (content == null) throw new AssertionError("Unexpected " + request);
 
@@ -119,6 +135,7 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	public @NotNull String read(@NotNull URI uri) {
 		Read request = new Read(uri);
 		requests.add(request);
+		throwScripted(uri);
 		String content = documents.get(uri);
 		if (content == null) throw new AssertionError("Unexpected " + request);
 
@@ -129,6 +146,11 @@ public final class TestPlatformArtifactSource implements PlatformArtifactSource 
 	public @NotNull Path store(@NotNull Path file) {
 		requests.add(new Store(file));
 		return file;
+	}
+
+	private void throwScripted(URI uri) {
+		RuntimeException failure = failures.get(uri);
+		if (failure != null) throw failure;
 	}
 
 	/**

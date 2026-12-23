@@ -52,10 +52,15 @@ local or prepared Java installation; it does not merely toggle distribution down
 ## Choose the acquisition policy
 
 - `anvil.offline=true` makes Anvil's acquisition services use retained artifacts and metadata.
-- `anvil.refresh=true` asks resolution to refresh moving metadata or selections. It does not replace an
-  explicit build number or checksum in your declaration.
+- `anvil.refresh=true` asks resolution to refresh moving metadata or selections, such as the build that
+  `Distribution.latest(version)` found, which is kept otherwise. It does not replace an explicit build
+  number or checksum in your declaration.
 - `anvil.java.download=false` disables provisioning missing Java installations. It does not disable
   platform downloads, and it is not required merely to reuse a cache.
+
+Raising a pin needs no refresh. A pinned build is looked up on its own, so a build that came out after
+your cache was filled takes one download of its metadata and one of its executable. A build the platform
+does not publish fails the preparation with its version and number.
 
 Offline and refresh cannot both be enabled; Anvil rejects that combination when creating the artifact
 store. Offline acquisition is not a firewall for plugins or game sessions. Gradle dependency resolution

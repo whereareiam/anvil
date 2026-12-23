@@ -28,6 +28,12 @@ scenario values. Obtain remote content through `artifactSource` so offline polic
 checks apply to distribution artifacts and catalog metadata. The source belongs to `platform-api`;
 the provider does not need an artifact-acquisition or cache API dependency.
 
+`artifactSource.read(uri)` keeps a document until a run with `anvil.refresh=true`, whatever its age. Read a
+pinned build from a document of its own, such as the one PaperMC serves per build: a kept list of builds lacks
+every build that came out after it. A document that the vendor does not have, or that an offline run finds no
+kept copy of, fails with a `ProvisioningException`. Report it as a `PlatformException` that names the version and
+build of the declaration.
+
 A platform whose vendor ships an installer instead of a server JAR obtains the installer JAR and describes how to
 run it with a `PlatformInstallerCommand`, then installs through `artifactSource.install(destination, command)`. The
 provider does not start the installer itself:
