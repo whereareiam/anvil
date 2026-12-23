@@ -99,7 +99,7 @@ public final class PaperMcDistributionResolver {
 
 		return switch (selector) {
 			case BuildSelector.Latest latest -> "latest";
-			case BuildSelector.Build pinned -> number(pinned.id());
+			case BuildSelector.Build pinned -> Integer.toString(BuildNumber.parse(name, pinned.id()));
 		};
 	}
 
@@ -116,11 +116,6 @@ public final class PaperMcDistributionResolver {
 			throw new PlatformException("Could not read " + name + " " + version + " build " + build + " from PaperMC: "
 					+ failure.getMessage(), failure);
 		}
-	}
-
-	private String number(String id) {
-		if (!id.matches("[1-9][0-9]*")) throw new PlatformException(name + " build must be a positive build number: " + id);
-		return id;
 	}
 
 	private String required(String value, String label) {

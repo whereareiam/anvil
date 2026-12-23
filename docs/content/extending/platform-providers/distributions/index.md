@@ -12,7 +12,8 @@ behavior testable without launching Minecraft.
 `validateDistribution(MinecraftProcess)` must perform no downloads or process execution. Validate
 provider-specific selectors here so an invalid declaration fails before startup. The default
 implementation accepts local and named artifacts and requires a build identifier for remote ones,
-whatever the identifier says. A provider whose builds are numbers must check the number itself, and a
+whatever the identifier says. A provider whose builds are numbers checks them with
+`BuildNumber.parse("Example", id)` from `me.whereareiam.anvil:platform-common`, and a
 checksum-pinned provider must validate its checksum rules explicitly.
 
 Automated scenarios need an immutable build or content pin. For example, Spigot's provider uses

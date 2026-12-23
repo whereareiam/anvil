@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.URI;
 import java.nio.file.Path;
@@ -85,12 +86,18 @@ class BungeeCordDistributionResolverTest {
 		assertEquals(List.of(), artifacts.requests());
 	}
 
-	@Test
-	void refusesSelectorsThatAreNotBuildNumbers() {
-		PlatformException refused = assertThrows(PlatformException.class,
-				() -> resolve(Distribution.remote("BungeeCord", "lastStableBuild"), new TestPlatformArtifactSource()));
+	@ParameterizedTest
+	@ValueSource(strings = {"lastStableBuild", "02119"})
+	void refusesSelectorsThatAreNotBuildNumbers(String build) {
+		Distribution distribution = Distribution.remote("BungeeCord", build);
 
-		assertTrue(refused.getMessage().contains("lastStableBuild"), refused.getMessage());
+		PlatformException declared = assertThrows(PlatformException.class,
+				() -> new BungeeCordDistributionResolver().validate(proxy(distribution)));
+		PlatformException resolved = assertThrows(PlatformException.class,
+				() -> resolve(distribution, new TestPlatformArtifactSource()));
+
+		assertEquals("BungeeCord build must be a positive build number: " + build, declared.getMessage());
+		assertEquals(declared.getMessage(), resolved.getMessage());
 	}
 
 	@Test
