@@ -577,8 +577,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   BuildTools execution or silently replace a pin.
 - NeoForge selects `Distribution.remote(minecraftVersion, neoForgeRelease)`; the provider refuses a release of
   another Minecraft version. Its installer is verified against the NeoForged Maven checksum or an explicit pin,
-  runs once per release into the cache, and publishes the installed server by an atomic move. Workspaces link
-  the installed files and start through the installer's server starter JAR. NeoForge has no identity
+  runs once per release into the cache, and publishes the installed server by an atomic move. A pinned or local
+  installer runs into a directory named after its content, so the server of another installer never stands in for it.
+  Workspaces link the installed files and start through the installer's server starter JAR. NeoForge has no identity
   forwarding, so its only forwarding mode is `NONE` and planning refuses it behind a proxy.
 - The NeoForge agent is a mod compiled with ModDevGradle against the oldest NeoForge release in
   `neoforge-versions.toml`; it uses only names that later releases keep, so one JAR loads on every supported

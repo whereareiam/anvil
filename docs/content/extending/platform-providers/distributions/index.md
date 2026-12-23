@@ -93,7 +93,8 @@ A platform whose vendor ships an installer instead of a server JAR locates the i
 `executable(process, jar, context)`. It receives the JAR that Anvil checked, installs the server through
 `artifactSource.install(destination, command)`, and returns what to launch. A `PlatformInstallerCommand` describes how
 to run the installer; the provider does not start it itself. `serverDirectory` stands for your choice of a directory
-below the cache root, one for each build:
+below the cache root. An installed server stays there, whichever installer made it, so name the directory after the
+build and, when the declaration names a SHA-256, after that as well:
 
 ```java
 @Override

@@ -163,7 +163,7 @@ class DeclaredChecksumIntegrationTest {
 				.artifact(URI.create("https://cdn.getbukkit.org/spigot/spigot-1.21.11.jar"), "jar")
 				.artifact(URI.create("https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.256/"
 						+ "neoforge-21.1.256-installer.jar"), "jar")
-				.installation(temporary.resolve("cache/distributions/neoforge/21.1.256/server"));
+				.installation(temporary.resolve("cache/distributions/neoforge/21.1.256").resolve(PUBLISHED).resolve("server"));
 	}
 
 	private void prepare(AnvilScenario scenario, TestPlatformArtifactSource artifacts) throws IOException {

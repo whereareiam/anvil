@@ -55,6 +55,9 @@ The installed server is cached under `<cacheDirectory>/distributions/neoforge/<r
 process workspace receives hard links to those files, or copies when the file system has no hard
 links, and starts through the installer's server starter JAR.
 
+If you pin the installer, the server and the output lie in `<release>/<sha256>` instead, so your scenario never
+starts a server that another installer of the release installed.
+
 ## Install mods
 
 Install mods into `mods/` with [workspace assets](../../../workspaces/index.md):
