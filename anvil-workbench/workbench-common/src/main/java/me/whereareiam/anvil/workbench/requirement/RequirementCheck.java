@@ -76,6 +76,11 @@ public final class RequirementCheck {
 		if (memory != null && memory > facts.memoryMegabytes())
 			unmet.add("it needs " + memory + " MiB of memory, but " + facts.memoryMegabytes() + " MiB are available");
 
+		String execution = scenarioExecution(scenario, defaultExecutionProviderId);
+		if (requirements.loopback() && !facts.loopbackExecutions().contains(execution))
+			unmet.add("its players need the machine's loopback, which execution provider '" + execution
+					+ "' does not share with them there");
+
 		return List.copyOf(unmet);
 	}
 
@@ -106,14 +111,19 @@ public final class RequirementCheck {
 	 * container on its own when it names one; a scenario of remotes alone runs nothing.
 	 */
 	private static Set<String> executions(AnvilScenario scenario, String defaultExecutionProviderId) {
-		String scenarioExecution = scenario.executionProviderId() == null
-				? defaultExecutionProviderId : scenario.executionProviderId();
-
+		String scenarioExecution = scenarioExecution(scenario, defaultExecutionProviderId);
 		Set<String> executions = new LinkedHashSet<>();
 		if (!scenario.servers().isEmpty() || !scenario.proxies().isEmpty()) executions.add(scenarioExecution);
 		for (ContainerProcess container : scenario.containers())
 			executions.add(container.executionProviderId() == null ? scenarioExecution : container.executionProviderId());
 
 		return executions;
+	}
+
+	/**
+	 * The execution provider of the scenario's servers, proxies and players, also when it runs no process.
+	 */
+	private static String scenarioExecution(AnvilScenario scenario, String defaultExecutionProviderId) {
+		return scenario.executionProviderId() == null ? defaultExecutionProviderId : scenario.executionProviderId();
 	}
 }

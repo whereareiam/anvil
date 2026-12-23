@@ -52,6 +52,15 @@ public class WorkbenchFacts {
 	Map<String, String> unavailableExecutions;
 
 	/**
+	 * Identifiers of the installed execution providers whose processes and players share the machine's loopback
+	 * interface, so that a player reaches every loopback listener of the machine and a process sees the loopback
+	 * address the player connected from.
+	 */
+	@NotNull
+	@Singular
+	Set<String> loopbackExecutions;
+
+	/**
 	 * Hosts outside the workbench its processes may contact. Each is a host name or a pattern whose leading
 	 * {@code *.} matches any subdomain, such as {@code *.mojang.com}; {@code *} alone matches every host.
 	 */

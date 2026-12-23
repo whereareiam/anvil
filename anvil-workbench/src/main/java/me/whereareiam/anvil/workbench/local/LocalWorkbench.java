@@ -85,6 +85,7 @@ public final class LocalWorkbench implements Workbench {
 		executions().forEach((id, provider) -> {
 			String reason = provider.unavailableReason();
 			if (reason != null) facts.unavailableExecution(id, reason);
+			if (provider.connectsEnvironments() && provider.preservesClientAddress()) facts.loopbackExecution(id);
 		});
 
 		return facts.build();

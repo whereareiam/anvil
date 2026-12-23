@@ -32,6 +32,11 @@ Add the requirements to the scenario builder:
   server for a proxy in online mode: a host name without scheme or port, one call per host.
 - `processors` and `memoryMegabytes` are what the scenario's processes need together; the machine must have at
   least that many processors and that much memory.
+- `loopback(true)` says that players must share the machine's loopback interface with the scenario's servers and
+  proxies. Declare it when a player connects from a
+  [source address](../../players/connections/index.md#connect-from-another-loopback-address) of its own or joins a remote at a loopback address such as `127.0.0.1`. Local execution
+  offers it; Docker does not, because it gives the scenario a network of its own, and neither does a workbench that
+  allows only Docker.
 
 ## Implied requirements
 

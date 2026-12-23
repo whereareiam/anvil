@@ -55,6 +55,14 @@ class LocalWorkbenchTest {
 	}
 
 	@Test
+	void reportsTheExecutionsThatShareTheMachinesLoopback() {
+		try (var workbench = new LocalWorkbench(options(), Map.of("host", provider("host", null, true),
+				"isolated", provider("isolated", null, false)))) {
+			assertEquals(Set.of("host"), workbench.facts().loopbackExecutions());
+		}
+	}
+
+	@Test
 	void opensSessionsWithItsOwnServicesAndTheScenariosContext() {
 		ExecutionContext context = ExecutionContext.builder()
 				.networkPolicy(NetworkPolicy.builder().bindAddress("127.0.0.2").build()).build();
@@ -166,10 +174,14 @@ class LocalWorkbenchTest {
 	}
 
 	private static ExecutionProvider provider(String id, @Nullable String unavailable) {
+		return provider(id, unavailable, true);
+	}
+
+	private static ExecutionProvider provider(String id, @Nullable String unavailable, boolean sharesLoopback) {
 		return new ExecutionProvider() {
 			public @NotNull String id() { return id; }
-			public boolean preservesClientAddress() { return true; }
-			public boolean connectsEnvironments() { return true; }
+			public boolean preservesClientAddress() { return sharesLoopback; }
+			public boolean connectsEnvironments() { return sharesLoopback; }
 			public @Nullable String unavailableReason() { return unavailable; }
 			public @NotNull ExecutionSession open(@NotNull ExecutionContext context, @NotNull ExecutionServices services) {
 				throw new AssertionError("No session is opened");

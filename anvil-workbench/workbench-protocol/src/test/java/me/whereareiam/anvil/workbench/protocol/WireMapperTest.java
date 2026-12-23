@@ -120,7 +120,8 @@ class WireMapperTest {
 		ProcessRequest request = ProcessRequest.builder().name("lobby").workspace(Path.of("/srv/anvil/work/run/lobby"))
 				.agent(true).listener("metrics").build();
 		WorkbenchFacts facts = WorkbenchFacts.builder().workbenchName("workstation").processors(16).memoryMegabytes(65536)
-				.execution("docker").unavailableExecution("local", "the operator allows only docker").reachableHost("*").build();
+				.execution("docker").loopbackExecution("local")
+				.unavailableExecution("local", "the operator allows only docker").reachableHost("*").build();
 		InetSocketAddress address = new InetSocketAddress("127.0.0.1", 25565);
 		InetSocketAddress alias = InetSocketAddress.createUnresolved("lobby", 25565);
 

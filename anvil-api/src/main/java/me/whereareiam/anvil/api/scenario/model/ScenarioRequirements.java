@@ -47,4 +47,11 @@ public class ScenarioRequirements {
 	 * Memory the scenario's processes need together, in MiB; omitted means no requirement.
 	 */
 	@Nullable Integer memoryMegabytes;
+
+	/**
+	 * Whether the scenario's players must share one loopback interface with its servers and proxies and with the
+	 * machine they run on: to connect from a loopback source address of their own, or to join a remote at a loopback
+	 * address. Execution that gives a scenario a network of its own, such as Docker's, does not offer it.
+	 */
+	boolean loopback;
 }

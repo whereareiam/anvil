@@ -62,6 +62,29 @@ class RequirementCheckTest {
 	}
 
 	@Test
+	void refusesPlayersThatNeedTheMachinesLoopbackWhereTheirExecutionDoesNotShareIt() {
+		WorkbenchFacts hostShares = facts.toBuilder().loopbackExecution("local").build();
+		AnvilScenario scenario = server().requirements(ScenarioRequirements.builder().loopback(true).build()).build();
+
+		assertEquals(List.of(), RequirementCheck.unmet(scenario, "local", hostShares));
+		assertEquals(List.of("its players need the machine's loopback, which execution provider 'docker' does not share "
+				+ "with them there"), RequirementCheck.unmet(scenario, "docker", hostShares));
+		assertEquals(List.of(), RequirementCheck.unmet(server().build(), "docker", hostShares));
+	}
+
+	@Test
+	void checksTheLoopbackForAScenarioOfRemotesAlone() {
+		AnvilScenario remotes = AnvilScenario.builder()
+				.name("visit")
+				.entrypoint("network")
+				.remote(RemoteEndpoint.builder().name("network").address("127.0.0.1:25565").minecraftVersion("1.21.11").build())
+				.requirements(ScenarioRequirements.builder().loopback(true).build())
+				.build();
+
+		assertEquals(1, RequirementCheck.unmet(remotes, "docker", facts.toBuilder().loopbackExecution("local").build()).size());
+	}
+
+	@Test
 	void refusesTheUnavailableExecutionProviderAContainerRunsOn() {
 		WorkbenchFacts withoutDocker = facts.toBuilder().unavailableExecution("docker", "the Docker daemon does not answer").build();
 		AnvilScenario scenario = server().container(ContainerProcess.builder()

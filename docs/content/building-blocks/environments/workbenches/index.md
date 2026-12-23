@@ -185,7 +185,8 @@ address. It works the same on a workbench on another machine, whose ports appear
 - NeoForge runs only on this machine, and so does a process whose Java installation a declaration names by its
   path on this machine. A workbench on another machine skips such a scenario with the reason.
 - Docker forwards ports through its own network, so a process does not see the address a player connected
-  from. A test that joins players from different loopback addresses needs `local` execution.
+  from. A test that joins players from different loopback addresses needs `local` execution;
+  declare the [loopback requirement](../requirements/index.md#declare-requirements), so it is skipped elsewhere.
 - Under Docker, a player cannot follow a server's transfer to an address on the workbench's loopback, join a remote
   there, or use a session server there, because a container has a loopback of its own.
 - Execution providers you hand the engine yourself exist only in your JVM and serve only this machine.
