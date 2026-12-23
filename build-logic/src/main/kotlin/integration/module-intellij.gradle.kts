@@ -29,7 +29,7 @@ dependencies {
 plugins.withId("org.jetbrains.kotlin.jvm") {
 	extensions.configure<KotlinJvmProjectExtension> {
 		compilerOptions {
-			apiVersion.set(KotlinVersion.KOTLIN_2_1)
+			apiVersion.set(KotlinVersion.KOTLIN_2_2)
 			languageVersion.set(KotlinVersion.KOTLIN_2_2)
 		}
 	}
