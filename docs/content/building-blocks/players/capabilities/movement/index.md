@@ -84,9 +84,9 @@ Physics follows what the server tells the client, as the vanilla client does:
 - the velocity the server sets, such as a knockback, and every teleport;
 - its death: a dead player holds no keys and sends no movement until it respawns.
 
-The blocks come from the chunks the player's client keeps, named by the block data Anvil ships for every
-supported protocol. `enable()` throws `CapabilityUnavailableException` with the reason for a release it
-cannot simulate. A tick that fails turns physics off; `physics.failure()` then tells why.
+The blocks come from the chunks the player's client keeps, named by the block data Anvil ships for the
+protocols of Minecraft up to 26.1.2. `enable()` throws `CapabilityUnavailableException` with the reason for a
+release it cannot simulate, such as 26.2 and 26.3, whose block data is not published yet. A tick that fails turns physics off; `physics.failure()` then tells why.
 
 Movement does not choose where to go: it has no pathfinding or autonomous navigation. Hold the keys and turn
 the view from your Java journey.

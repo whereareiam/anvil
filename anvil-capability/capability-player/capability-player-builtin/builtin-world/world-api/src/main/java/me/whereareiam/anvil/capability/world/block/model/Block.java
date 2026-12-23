@@ -13,8 +13,8 @@ import java.util.Optional;
 
 /**
  * One block of the player's level as its client knows it: where it is, the global ID of its state in the player's
- * protocol, and what that state is by name. Anvil names the vanilla states of every protocol it supports; a state it
- * cannot name, such as a modded server's block, leaves the block unnamed, and the methods that read the name throw.
+ * protocol, and what that state is by name. Anvil names the vanilla states of the protocols it has block data for; a
+ * state it cannot name, such as a modded server's block, leaves the block unnamed, and the methods that read the name throw.
  *
  * <pre>{@code
  * Block door = world.blocks().block(new BlockPosition(12, 64, -3)).orElseThrow();
