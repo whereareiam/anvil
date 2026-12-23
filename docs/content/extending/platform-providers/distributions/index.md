@@ -34,6 +34,19 @@ every build that came out after it. A document that the vendor does not have, or
 kept copy of, fails with a `ProvisioningException`. Report it as a `PlatformException` that names the version and
 build of the declaration.
 
+For a project that PaperMC publishes, `PaperMcDistributionResolver` from `me.whereareiam.anvil:platform-common` does
+all of this and accepts local JARs, as in Anvil's Paper and Velocity providers. Give it PaperMC's identifier of the
+project and the name its messages use:
+
+```java
+private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("folia", "Folia");
+
+@Override
+public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
+	return distributions.resolve(process.distribution(), context);
+}
+```
+
 A platform whose vendor ships an installer instead of a server JAR obtains the installer JAR and describes how to
 run it with a `PlatformInstallerCommand`, then installs through `artifactSource.install(destination, command)`. The
 provider does not start the installer itself:

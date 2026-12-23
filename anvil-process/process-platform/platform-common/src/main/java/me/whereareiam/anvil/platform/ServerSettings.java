@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.platform.server;
+package me.whereareiam.anvil.platform;
 
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;

@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
+import me.whereareiam.anvil.platform.PaperMcDistributionResolver;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
@@ -32,7 +33,7 @@ public final class VelocityPlatformProvider implements PlatformProvider {
 	private static final Pattern READY = Pattern.compile("Done \\([^)]+\\)!");
 	private static final Pattern RELEASE = Pattern.compile("(\\d+(?:\\.\\d+){1,2})(?:-[A-Za-z0-9.]+)?");
 	private static final URL VERSION_DATA = VelocityPlatformProvider.class.getResource("velocity-versions.toml");
-	private final VelocityDistributionResolver distributions = new VelocityDistributionResolver();
+	private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("velocity", "Velocity");
 	private final VelocityConfiguration configuration = new VelocityConfiguration();
 
 	@Override
@@ -52,7 +53,7 @@ public final class VelocityPlatformProvider implements PlatformProvider {
 
 	@Override
 	public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
-		return distributions.resolve((MinecraftProxy) process, context);
+		return distributions.resolve(process.distribution(), context);
 	}
 
 	@Override

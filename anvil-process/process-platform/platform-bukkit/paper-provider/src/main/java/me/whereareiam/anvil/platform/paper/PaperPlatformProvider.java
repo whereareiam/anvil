@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
+import me.whereareiam.anvil.platform.PaperMcDistributionResolver;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.ResolvedDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
@@ -29,7 +30,7 @@ public final class PaperPlatformProvider implements PlatformProvider {
 	private static final Pattern READY = Pattern.compile("Done \\([^)]+\\)! For help");
 	private static final URL VERSION_DATA = PaperPlatformProvider.class.getResource("paper-versions.toml");
 	private static final MinecraftVersion LIBRARIES_SINCE = MinecraftVersion.parse("1.18");
-	private final PaperDistributionResolver distributions = new PaperDistributionResolver();
+	private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("paper", "Paper");
 	private final PaperConfiguration configuration = new PaperConfiguration();
 
 	@Override
@@ -49,7 +50,7 @@ public final class PaperPlatformProvider implements PlatformProvider {
 
 	@Override
 	public @NotNull ResolvedDistribution resolve(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
-		return distributions.resolve((MinecraftServer) process, context);
+		return distributions.resolve(process.distribution(), context);
 	}
 
 	@Override

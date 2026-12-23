@@ -1,7 +1,6 @@
 package me.whereareiam.anvil.platform.velocity;
 
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
-import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
@@ -10,6 +9,7 @@ import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
+import me.whereareiam.anvil.platform.TestPaperMcBuilds;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Obtain;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource.Read;
@@ -23,7 +23,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.file.Files;
@@ -38,7 +37,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class VelocityPlatformProviderTest {
-	private static final String CHECKSUM = "3c5465b7800e6be44837450d57684c2f48c9fcb8f30be168d57b9f128704bfbb";
 
 	@TempDir
 	Path temporary;
@@ -113,31 +111,25 @@ class VelocityPlatformProviderTest {
 
 	@Test
 	void findsAPinnedBuildThatCameOutAfterTheKeptBuildList() throws Exception {
-		String builds = "https://fill.papermc.io/v3/projects/velocity/versions/4.3.1/builds";
-		URI jar = URI.create("https://fill-data.papermc.io/v1/objects/" + CHECKSUM + "/velocity-4.3.1-45.jar");
+		TestPaperMcBuilds builds = new TestPaperMcBuilds("velocity", "4.3.1");
 		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
-				.document(URI.create(builds), "[" + build(44) + "]")
-				.document(URI.create(builds + "/45"), build(45))
-				.artifact(jar, "jar");
+				.document(builds.list(), "[" + builds.document(44) + "]")
+				.document(builds.address("45"), builds.document(45))
+				.artifact(builds.jar(45), "jar");
+		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
+				.distribution(Distribution.remote("1.21.11", "132")).build();
+		MinecraftProxy proxy = proxy(temporary.resolve("velocity.jar"), server.name()).toBuilder()
+				.distribution(Distribution.remote("4.3.1", "45")).build();
+		PlatformContext context = context(scenario(proxy, server), temporary.resolve("proxy")).toBuilder()
+				.artifactSource(artifacts).build();
 		Path destination = temporary.resolve("cache/distributions/velocity/4.3.1/45/velocity-4.3.1-45.jar");
 
-		ResolvedDistribution resolved = resolve("45", artifacts);
+		ResolvedDistribution resolved = new VelocityPlatformProvider().resolve(proxy, context);
 
 		assertEquals(destination, resolved.jar());
 		assertEquals("Velocity 4.3.1 build 45", resolved.description());
-		assertEquals(List.of(new Read(URI.create(builds + "/45")), new Obtain(jar, destination, CHECKSUM)), artifacts.requests());
-	}
-
-	@Test
-	void namesThePinnedBuildThatDoesNotExist() {
-		URI missing = URI.create("https://fill.papermc.io/v3/projects/velocity/versions/4.3.1/builds/999999");
-		TestPlatformArtifactSource artifacts = new TestPlatformArtifactSource()
-				.failure(missing, new ProvisioningException("Download failed with HTTP 404: " + missing));
-
-		PlatformException failure = assertThrows(PlatformException.class, () -> resolve("999999", artifacts));
-
-		assertEquals("Could not read Velocity 4.3.1 build 999999 from PaperMC: Download failed with HTTP 404: " + missing,
-				failure.getMessage());
+		assertEquals(List.of(new Read(builds.address("45")),
+				new Obtain(builds.jar(45), destination, TestPaperMcBuilds.CHECKSUM)), artifacts.requests());
 	}
 
 	@ParameterizedTest
@@ -173,27 +165,6 @@ class VelocityPlatformProviderTest {
 		assertThrows(PlatformException.class, () -> provider.platformVersion(local.toBuilder()
 				.distribution(Distribution.remote("latest-velocity", "1")).build()));
 		assertNotNull(provider.versionData(), "velocity-versions.toml is packaged with the provider");
-	}
-
-	private ResolvedDistribution resolve(String build, TestPlatformArtifactSource artifacts) throws IOException {
-		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
-				.distribution(Distribution.remote("1.21.11", "132")).build();
-		MinecraftProxy proxy = proxy(temporary.resolve("velocity.jar"), server.name()).toBuilder()
-				.distribution(Distribution.remote("4.3.1", build)).build();
-		PlatformContext context = context(scenario(proxy, server), temporary.resolve("proxy")).toBuilder()
-				.artifactSource(artifacts).build();
-
-		return new VelocityPlatformProvider().resolve(proxy, context);
-	}
-
-	private String build(int id) {
-		return """
-				{"id": %1$d, "channel": "STABLE", "downloads": {"server:default": {
-				  "name": "velocity-4.3.1-%1$d.jar",
-				  "checksums": {"sha256": "%2$s"},
-				  "url": "https://fill-data.papermc.io/v1/objects/%2$s/velocity-4.3.1-%1$d.jar"
-				}}}
-				""".formatted(id, CHECKSUM);
 	}
 
 	private MinecraftProxy proxy(Path jar, String server) {
