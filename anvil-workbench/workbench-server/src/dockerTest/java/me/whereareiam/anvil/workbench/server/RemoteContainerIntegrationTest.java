@@ -26,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -53,6 +54,7 @@ class RemoteContainerIntegrationTest {
 			     ExecutionSession session = workbench.executions().get("docker").open(ExecutionContext.builder().build())) {
 				assertSame(workbench.executions().get("docker").getClass(), workbench.executions().get("local").getClass(),
 						"A Docker-only workbench runs locally declared processes in containers too");
+				assertEquals(Set.of(), workbench.facts().loopbackExecutions(), "Containers share no loopback with their players");
 				Path workspace = workbench.workDirectory().resolve("run/redis");
 				Files.createDirectories(workspace);
 				ProcessTarget target = session.prepare(ProcessRequest.builder()

@@ -353,8 +353,10 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   artifacts, Java and workspaces from it, never from the environment's implementations directly. `DefaultScenarioFactory.create`
   checks `AnvilScenario.requirements`, and the execution providers its processes imply, through
   `RequirementCheck` before planning; an unmet requirement throws `ScenarioRequirementsException` with every reason,
-  which JUnit turns into a skip unless `anvil.requirements=strict`. An execution provider reports why it cannot run
-  processes through `unavailableReason()`; Docker's pings its daemon.
+  which JUnit turns into a skip unless `anvil.requirements=strict`. A scenario whose players choose a source address or
+  join a remote on loopback declares `ScenarioRequirements.loopback`, which `WorkbenchFacts.loopbackExecutions` answers
+  per execution provider, from `connectsEnvironments()` and `preservesClientAddress()`. An execution provider reports
+  why it cannot run processes through `unavailableReason()`; Docker's pings its daemon.
 - A process's workspace is reached through `ProcessFiles` (`RunningProcess.files()`, `PlatformContext.files()`,
   `PreparedProcess.files()`), never through a local path, because its workbench may keep it on another machine.
   Platform providers write configuration only through it; `WorkspaceProvisioner.files(workspace)` opens the local
