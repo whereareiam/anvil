@@ -5,6 +5,7 @@ import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
@@ -89,6 +90,11 @@ public final class StubScenarioProcesses implements ScenarioProcesses {
 	@Override
 	public void thaw(@NotNull String name) {
 		get(name);
+	}
+
+	@Override
+	public @NotNull String dump(@NotNull String name, @NotNull DumpKind kind) {
+		return get(name).name() + ".dump";
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed.slot;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.model.ProcessAddresses;
 import me.whereareiam.anvil.environment.execution.api.preparation.ExecutionPreparation;
 import me.whereareiam.anvil.environment.execution.api.preparation.PreparedProcess;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 /**
  * One planned process of a group: it retains the process's prepared inputs across its generations and hands each
- * start, restart, stop, kill, freeze and thaw to the generations it owns.
+ * start, restart, stop, kill, freeze, thaw and dump to the generations it owns.
  */
 @RequiredArgsConstructor
 public final class ProcessSlot {
@@ -100,6 +101,23 @@ public final class ProcessSlot {
 	 */
 	public void freezeGeneration() {
 		generations.freeze();
+	}
+
+	/**
+	 * Requires the current generation to be a running JVM that answers.
+	 */
+	public void requireDumpable() {
+		generations.requireDumpable();
+	}
+
+	/**
+	 * Dumps what the JVM of the current generation holds.
+	 *
+	 * @param kind what to dump
+	 * @return the path of the written file below the workspace
+	 */
+	public @NotNull String dumpGeneration(@NotNull DumpKind kind) {
+		return generations.dump(kind);
 	}
 
 	/**

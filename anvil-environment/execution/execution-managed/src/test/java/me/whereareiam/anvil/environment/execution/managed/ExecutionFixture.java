@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.lifecycle.model.ProcessScheduling;
 import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
 import me.whereareiam.anvil.api.process.model.ProcessAddresses;
+import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.BoundExecutionProvider;
 import me.whereareiam.anvil.environment.execution.api.ExecutionSession;
 import me.whereareiam.anvil.environment.execution.api.model.ExecutionContext;
@@ -334,6 +335,11 @@ public final class ExecutionFixture {
 		public void freeze() { calls.add("freeze:" + name); }
 		@Override
 		public void thaw() { calls.add("thaw:" + name); }
+		@Override
+		public @NotNull RunningContainer.CommandResult diagnose(@NotNull Duration timeout, @NotNull String... command) {
+			calls.add("diagnose:" + name);
+			return new RunningContainer.CommandResult(0, String.join(" ", command));
+		}
 
 		private void end() {
 			if (!alive.compareAndSet(true, false)) return;

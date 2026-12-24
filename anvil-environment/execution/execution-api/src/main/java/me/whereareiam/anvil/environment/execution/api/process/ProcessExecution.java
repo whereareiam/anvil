@@ -72,6 +72,20 @@ public interface ProcessExecution {
 	}
 
 	/**
+	 * Runs a diagnostic command of the workload, which must be a JVM, through the {@code jcmd} of its own Java, and
+	 * waits for its answer. The JVM keeps running.
+	 *
+	 * @param timeout how long to wait
+	 * @param command the command and its arguments, such as {@code Thread.print}
+	 * @return the exit code and output of {@code jcmd}
+	 * @throws UnsupportedOperationException when the execution cannot reach a JVM or its Java has no {@code jcmd}
+	 * @throws IllegalStateException         when the JVM does not answer in time
+	 */
+	default @NotNull RunningContainer.CommandResult diagnose(@NotNull Duration timeout, @NotNull String... command) {
+		throw new UnsupportedOperationException("This execution provider cannot reach the JVM of a process");
+	}
+
+	/**
 	 * Runs a command inside the workload, such as a tool its container image brings, and waits for it to finish.
 	 *
 	 * @param timeout how long to wait

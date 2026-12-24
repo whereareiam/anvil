@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -214,6 +215,25 @@ class DockerEngineTest {
 
 			process.thaw();
 			assertTrue(process.await(Duration.ofSeconds(30)), "the thawed container did not take its stop command");
+		});
+	}
+
+	@Test
+	void aJvmInAContainerAnswersDiagnosticCommandsAndWritesItsHeapToTheWorkspace() throws Exception {
+		run(plainServices(), request -> request, (target, process) -> {
+			assertEquals("READY", new BufferedReader(new InputStreamReader(process.output(), StandardCharsets.UTF_8)).readLine());
+
+			var threads = process.diagnose(Duration.ofSeconds(30), "Thread.print");
+			assertEquals(0, threads.exitCode(), threads::output);
+			assertTrue(threads.output().contains("Full thread dump"), threads::output);
+
+			var heap = process.diagnose(Duration.ofSeconds(30), "GC.heap_dump", "test.hprof");
+			assertTrue(heap.output().contains("Heap dump file created"), heap::output);
+			try (Stream<Path> files = Files.walk(directory)) {
+				Path dump = files.filter(file -> file.endsWith("test.hprof")).findFirst().orElseThrow();
+				assertTrue(Files.isReadable(dump), "the test cannot read the heap dump");
+			}
+			assertTrue(process.alive());
 		});
 	}
 

@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
  *     .address(address)
  *     .consoleDirectory(directory)
  *     .files(files)
+ *     .jvm(true)
  *     .readinessPattern(Pattern.compile("Done \\("))
  *     .stopCommand("stop")
  *     .build();
@@ -64,6 +65,11 @@ public class ManagedProcessIdentity {
 	 * The owner of the process's capabilities, or null when it has none.
 	 */
 	@Nullable CapabilityOwner<ProcessCapability> capabilities;
+
+	/**
+	 * Whether the process is a JVM, which prints its threads on request; false for a container of any other program.
+	 */
+	boolean jvm;
 
 	/**
 	 * The output line that tells the process is ready, or null to wait until each of its listeners accepts

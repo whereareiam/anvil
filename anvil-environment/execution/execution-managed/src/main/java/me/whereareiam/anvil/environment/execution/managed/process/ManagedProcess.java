@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.process.ProcessCapability;
 import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import me.whereareiam.anvil.environment.execution.managed.process.console.ManagedProcessConsole;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -29,6 +31,7 @@ public abstract class ManagedProcess implements RunningProcess {
 	private final UUID executionId = UUID.randomUUID();
 	private final ManagedProcessConsole console;
 	private final GenerationState generation = new GenerationState();
+	private final ProcessDumps dumps;
 	private final ProcessStartup startup;
 	private final ProcessShutdown shutdown;
 
@@ -40,8 +43,9 @@ public abstract class ManagedProcess implements RunningProcess {
 	protected ManagedProcess(@NotNull ManagedProcessIdentity identity) {
 		this.identity = identity;
 		this.console = new ManagedProcessConsole(identity.name(), identity.consoleDirectory());
-		this.startup = new ProcessStartup(identity, console, generation);
-		this.shutdown = new ProcessShutdown(identity, console, generation);
+		this.dumps = new ProcessDumps(identity, console);
+		this.startup = new ProcessStartup(identity, console, generation, dumps);
+		this.shutdown = new ProcessShutdown(identity, console, generation, dumps);
 	}
 
 	@Override
@@ -148,6 +152,32 @@ public abstract class ManagedProcess implements RunningProcess {
 		if (current != null) current.thaw();
 		generation.frozen(false);
 		console.record("[Anvil] Process '" + identity.name() + "' was thawed on request");
+	}
+
+	/**
+	 * Requires a running JVM that answers: a frozen one would only once it is thawed.
+	 *
+	 * @throws IllegalStateException         when the process is not running or is frozen
+	 * @throws UnsupportedOperationException when the process is no JVM
+	 */
+	public void requireDumpable() {
+		String name = identity.name();
+		if (!identity.jvm())
+			throw new UnsupportedOperationException("Process '" + name + "' is no server or proxy, so it has no JVM to dump");
+		if (generation.frozen()) throw new IllegalStateException("Process '" + name + "' is frozen; thaw it to dump it");
+		if (generation.state() != ProcessState.READY) throw new IllegalStateException("Process '" + name + "' is not running");
+	}
+
+	/**
+	 * Dumps what the JVM of the running workload holds to a file in the workspace; the console records it.
+	 *
+	 * @param kind what to dump
+	 * @return the path of the written file below the workspace
+	 * @throws ProcessException when the JVM does not make the dump
+	 */
+	public synchronized @NotNull String dump(@NotNull DumpKind kind) {
+		requireDumpable();
+		return dumps.take(Objects.requireNonNull(generation.execution()), kind);
 	}
 
 	@Override

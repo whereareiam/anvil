@@ -10,10 +10,12 @@ import org.jetbrains.annotations.NotNull;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
 
 /**
  * Couples console attachment to the actual container lifecycle; killing the CLI never substitutes
@@ -74,6 +76,14 @@ final class DockerProcess implements ProcessExecution {
 		if (frozen) throw new IllegalStateException("The container is frozen; thaw it to run a command in it");
 
 		return container.execute(timeout, command);
+	}
+
+	/**
+	 * Runs the image's {@code jcmd} on the container's main process, which is its JVM.
+	 */
+	@Override
+	public @NotNull RunningContainer.CommandResult diagnose(@NotNull Duration timeout, @NotNull String... command) {
+		return execute(timeout, Stream.concat(Stream.of("jcmd", "1"), Arrays.stream(command)).toArray(String[]::new));
 	}
 
 	@Override

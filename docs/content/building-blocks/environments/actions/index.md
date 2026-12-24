@@ -31,6 +31,7 @@ check whether the named process has the expected role.
 | `servers()` / `proxies()` | Immutable snapshot filtered by role |
 | `restart(name)` | Replacement process after readiness |
 | `kill(name)` | Stopped process, ended without its shutdown sequence |
+| `dump(name, kind)` | The same process, with its threads or heap dumped |
 
 Every handle exposes `name()`, `address()`, `files()`, `state()`, and `console()`.
 
@@ -83,4 +84,5 @@ Choose the operation your test needs to perform against an existing server or pr
 - [Waiting for ticks](./ticks/index.md) waits for a server's ticks or until a condition holds instead of sleeping, and sets how fast the server runs them, up to as fast as it can as `/tick sprint` does.
 - [Restarting processes](./restarts/index.md) covers workspace preservation and explicit player reconnection.
 - [Killing processes](./kills/index.md) ends a server or proxy as if it had crashed, without its shutdown.
+- [Dumping threads and memory](./dumps/index.md) shows what a hanging server or proxy waits for, or what fills its memory.
 - [Cleanup diagnostics](../../../help/troubleshooting/cleanup/index.md) explains lifecycle failures and retention.

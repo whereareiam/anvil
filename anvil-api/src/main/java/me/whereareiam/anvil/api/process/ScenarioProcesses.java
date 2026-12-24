@@ -174,6 +174,29 @@ public interface ScenarioProcesses {
 	void thaw(@NotNull String name);
 
 	/**
+	 * Dumps what the JVM of one running server or proxy holds to a file in its workspace, and lets it run on. Use it
+	 * when a test finds a process that no longer answers, or to look for a memory leak. Anvil itself dumps the threads
+	 * of a process that does not become ready or does not stop in time, to its console log.
+	 *
+	 * <p>The dump is taken with {@code jcmd}, which the process's Java installation or container image must bring, as
+	 * a JDK does and a JRE does not. The console names each dump in an {@code [Anvil]} line.</p>
+	 *
+	 * <pre>{@code
+	 * String file = anvil.processes().dump("lobby", DumpKind.THREADS);
+	 * String threads = anvil.processes().server("lobby").files().read(file);
+	 * }</pre>
+	 *
+	 * @param name scenario process name
+	 * @param kind what to dump
+	 * @return the file's path below the workspace, for the process's {@link RunningProcess#files() files}
+	 * @throws NoSuchElementException        if the process name is unknown
+	 * @throws IllegalStateException         if the scenario is closed, or the process is not running or is frozen
+	 * @throws UnsupportedOperationException if the process is a container, or its execution provider cannot reach its JVM
+	 * @throws ProcessException              if the JVM does not make the dump
+	 */
+	@NotNull String dump(@NotNull String name, @NotNull DumpKind kind);
+
+	/**
 	 * Restarts one managed process with its current workspace and listener address.
 	 * Other processes remain running. Existing players remain registered, but clients
 	 * disconnected by the restart must explicitly reconnect. The platform agent is
@@ -192,4 +215,19 @@ public interface ScenarioProcesses {
 	 * @throws ProcessException       if process startup or shutdown fails
 	 */
 	@NotNull RunningProcess restart(@NotNull String name);
+
+	/**
+	 * What a {@link #dump(String, DumpKind) dump} of a server or proxy takes from its JVM.
+	 */
+	enum DumpKind {
+		/**
+		 * What each thread is doing and which locks it holds or waits for, as text.
+		 */
+		THREADS,
+		/**
+		 * Every live object, in the {@code .hprof} format that memory analyzers read. The file can grow as large as the
+		 * process's memory, and the process stands still while it is written.
+		 */
+		HEAP
+	}
 }

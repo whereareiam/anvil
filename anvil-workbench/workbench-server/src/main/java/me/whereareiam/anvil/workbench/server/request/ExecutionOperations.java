@@ -14,6 +14,7 @@ import me.whereareiam.anvil.workbench.protocol.execution.model.CheckProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.CloseSession;
 import me.whereareiam.anvil.workbench.protocol.execution.model.CloseTarget;
 import me.whereareiam.anvil.workbench.protocol.execution.model.CommandOutput;
+import me.whereareiam.anvil.workbench.protocol.execution.model.DiagnoseProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.ExecuteInProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.ExecutionRequest;
 import me.whereareiam.anvil.workbench.protocol.execution.model.FreezeProcess;
@@ -84,12 +85,15 @@ final class ExecutionOperations {
 				execution(thaw.handle()).thaw();
 				yield new Done();
 			}
-			case ExecuteInProcess execute -> {
-				RunningContainer.CommandResult result = execution(execute.handle())
-						.execute(Duration.ofMillis(execute.timeoutMillis()), execute.command().toArray(String[]::new));
-				yield new CommandOutput(result.exitCode(), result.output());
-			}
+			case ExecuteInProcess execute -> output(execution(execute.handle())
+					.execute(Duration.ofMillis(execute.timeoutMillis()), execute.command().toArray(String[]::new)));
+			case DiagnoseProcess diagnose -> output(execution(diagnose.handle())
+					.diagnose(Duration.ofMillis(diagnose.timeoutMillis()), diagnose.command().toArray(String[]::new)));
 		};
+	}
+
+	private static CommandOutput output(RunningContainer.CommandResult result) {
+		return new CommandOutput(result.exitCode(), result.output());
 	}
 
 	private Handle open(OpenSession open) {

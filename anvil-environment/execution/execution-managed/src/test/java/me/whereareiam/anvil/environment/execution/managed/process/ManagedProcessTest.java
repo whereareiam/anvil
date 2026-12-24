@@ -2,6 +2,7 @@ package me.whereareiam.anvil.environment.execution.managed.process;
 
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.local.process.LocalProcess;
 import me.whereareiam.anvil.environment.execution.managed.process.model.ManagedProcessIdentity;
@@ -18,6 +19,7 @@ import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -66,6 +68,79 @@ class ManagedProcessTest {
 			process.stop(Duration.ofSeconds(1));
 		}
 		assertEquals(ProcessState.STOPPED, process.state());
+	}
+
+	@Test
+	void aJvmThatDoesNotBecomeReadyLeavesItsThreadsInTheConsoleLog() throws Exception {
+		ManagedServer process = process("hanging", true);
+		try {
+			ProcessException failure = assertThrows(ProcessException.class,
+					() -> start(process, HangingProgram.command("starting"), Map.of(), Duration.ofSeconds(5)));
+
+			assertTrue(failure.getMessage().endsWith("starting"), failure.getMessage());
+			assertEquals(0, failure.getSuppressed().length);
+			assertThreadsLogged(process, "[Anvil] Process 'hanging' did not become ready in time; its threads:");
+		} finally {
+			process.kill(Duration.ofSeconds(10));
+		}
+	}
+
+	@Test
+	void aJvmThatDoesNotStopLeavesItsThreadsInTheConsoleLog() throws Exception {
+		ManagedServer process = process("lingering", true);
+		start(process, HangingProgram.command("READY"), Map.of(), Duration.ofSeconds(20));
+
+		assertThrows(ProcessException.class, () -> process.stop(Duration.ofSeconds(1)));
+
+		assertEquals(ProcessState.STOPPED, process.state());
+		assertThreadsLogged(process, "[Anvil] Process 'lingering' did not stop in time; its threads:");
+	}
+
+	@Test
+	void dumpsTheThreadsAndTheHeapOfARunningJvmOnRequest() throws Exception {
+		ManagedServer process = process("dumped", true);
+		start(process, HangingProgram.command("READY"), Map.of(), Duration.ofSeconds(20));
+		try {
+			String threads = process.dump(DumpKind.THREADS);
+			assertTrue(process.files().read(threads).contains("HangingProgram.main"));
+
+			String heap = process.dump(DumpKind.HEAP);
+			assertTrue(new String(process.files().readBytes(heap), 0, 12, StandardCharsets.US_ASCII).startsWith("JAVA PROFILE"));
+			assertTrue(process.console().tail(1).getFirst().endsWith("was written to " + heap), process.console().tail(1)::getFirst);
+			assertEquals(ProcessState.READY, process.state());
+
+			process.freeze();
+			assertThrows(IllegalStateException.class, () -> process.dump(DumpKind.THREADS));
+		} finally {
+			process.kill(Duration.ofSeconds(10));
+		}
+		assertThrows(IllegalStateException.class, () -> process.dump(DumpKind.THREADS));
+	}
+
+	/** Neither program is a JVM, but only the first is said to be one, as a server on a Java without jcmd is. */
+	@Test
+	void aDumpThatFailsStaysBesideTheTimeoutAndAProcessThatIsNoJvmIsNotAsked() {
+		for (boolean jvm : List.of(true, false)) {
+			ManagedServer process = process("undumpable-" + jvm, jvm);
+			Class<? extends RuntimeException> refusal = jvm ? IllegalStateException.class : UnsupportedOperationException.class;
+			try {
+				ProcessException failure = assertThrows(ProcessException.class,
+						() -> start(process, List.of("sh", "-c", "exec sleep 60"), Map.of(), Duration.ofMillis(100)));
+
+				assertTrue(failure.getMessage().contains("did not become ready within PT0.1S"), failure.getMessage());
+				assertEquals(jvm ? 1 : 0, failure.getSuppressed().length);
+				assertThrows(refusal, () -> process.dump(DumpKind.THREADS));
+			} finally {
+				process.kill(Duration.ofSeconds(10));
+			}
+		}
+	}
+
+	private static void assertThreadsLogged(ManagedServer process, String heading) throws IOException {
+		List<String> log = Files.readAllLines(process.consoleDirectory().resolve("anvil-console.log"));
+		assertTrue(log.contains(heading), () -> String.join("\n", log));
+		assertTrue(log.subList(log.indexOf(heading), log.size()).stream().anyMatch(line -> line.contains("HangingProgram.main")),
+				() -> String.join("\n", log));
 	}
 
 	@Test
@@ -216,11 +291,16 @@ class ManagedProcessTest {
 	}
 
 	private ManagedServer process(String name) {
+		return process(name, false);
+	}
+
+	private ManagedServer process(String name, boolean jvm) {
 		return new ManagedServer(ManagedProcessIdentity.builder()
 				.name(name)
 				.address(new InetSocketAddress("127.0.0.1", 25565))
 				.consoleDirectory(temporary.resolve(name))
 				.files(new WorkspaceProcessFiles(temporary.resolve(name), new WorkspaceFiles()))
+				.jvm(jvm)
 				.readinessPattern(Pattern.compile("READY"))
 				.stopCommand("stop")
 				.build());
@@ -352,5 +432,18 @@ class ManagedProcessTest {
 		);
 
 		return process;
+	}
+
+	/** A server that prints one line and then hangs: it ignores every command until its input closes. */
+	static final class HangingProgram {
+		static List<String> command(String line) {
+			return List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+					"-cp", System.getProperty("java.class.path"), HangingProgram.class.getName(), line);
+		}
+
+		public static void main(String[] args) throws IOException {
+			System.out.println(args[0]);
+			System.in.transferTo(OutputStream.nullOutputStream());
+		}
 	}
 }

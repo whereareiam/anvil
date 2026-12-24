@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.engine.process;
 
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -40,9 +41,10 @@ class JoinedProcessGroupTest {
 		joined.kill("lobby");
 		joined.freeze("proxy");
 		joined.thaw("lobby");
+		joined.dump("lobby", DumpKind.HEAP);
 
 		assertEquals(List.of("retained:restart:lobby", "own:stop:proxy", "own:start:proxy", "retained:kill:lobby",
-				"own:freeze:proxy", "retained:thaw:lobby"), calls);
+				"own:freeze:proxy", "retained:thaw:lobby", "retained:dump:lobby:HEAP"), calls);
 	}
 
 	@Test
