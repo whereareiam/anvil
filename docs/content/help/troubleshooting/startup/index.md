@@ -4,7 +4,9 @@ description: Resolve preflight, distribution, Java, and process-readiness failur
 ---
 
 If no process starts, check validation and provisioning first. If a process starts and then times
-out, inspect its `anvil-console.log` before raising the readiness deadline.
+out, inspect its `anvil-console.log` before raising the readiness deadline. For a server or proxy the log ends
+with [its threads](../../../building-blocks/environments/actions/dumps/index.md#dumps-anvil-takes-itself): the `main`
+or `Server thread` entry shows what a hanging start waits for.
 
 ## Before launch
 

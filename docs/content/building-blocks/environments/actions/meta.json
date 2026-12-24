@@ -11,6 +11,7 @@
     "ticks",
     "restarts",
     "kills",
-    "freezes"
+    "freezes",
+    "dumps"
   ]
 }

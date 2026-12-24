@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.environment.execution.managed;
 
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
 import me.whereareiam.anvil.api.process.type.RunningServer;
@@ -67,6 +68,10 @@ public final class ProcessRegistry {
 
 	public void thaw(@NotNull String name) {
 		change(name, process -> { }, ProcessSlot::thawGeneration);
+	}
+
+	public @NotNull String dump(@NotNull String name, @NotNull DumpKind kind) {
+		return mutate(name, ProcessSlot::requireDumpable, process -> process.dumpGeneration(kind));
 	}
 
 	/**

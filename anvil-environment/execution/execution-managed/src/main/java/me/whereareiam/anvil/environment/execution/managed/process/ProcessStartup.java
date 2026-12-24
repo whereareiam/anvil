@@ -23,6 +23,7 @@ final class ProcessStartup {
 	private final @NotNull ManagedProcessIdentity identity;
 	private final @NotNull ManagedProcessConsole console;
 	private final @NotNull GenerationState generation;
+	private final @NotNull ProcessDumps dumps;
 	private final CountDownLatch readiness = new CountDownLatch(1);
 	private volatile boolean cancelled;
 
@@ -68,8 +69,12 @@ final class ProcessStartup {
 		String name = identity.name();
 		if (!readiness.await(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
 			generation.markFailed();
-			throw new ProcessException(name, "Process '" + name + "' did not become ready within " + timeout
+			// Made first, so it shows what the process printed last and not the end of its threads.
+			ProcessException late = new ProcessException(name, "Process '" + name + "' did not become ready within " + timeout
 					+ console.diagnosticTail());
+			FirstFailure dump = new FirstFailure();
+			dump.attempt(() -> dumps.ofHanging(launched, "did not become ready in time"));
+			throw dump.suppressedOn(late);
 		}
 		if (launched.alive() && generation.state() == ProcessState.READY) return;
 		if (cancelled) throw cancellation();

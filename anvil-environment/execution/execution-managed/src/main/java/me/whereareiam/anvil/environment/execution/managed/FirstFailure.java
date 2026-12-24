@@ -110,6 +110,20 @@ public final class FirstFailure {
 		return first.get() != null;
 	}
 
+	/**
+	 * Suppresses the kept failure, if any, on a failure that matters more than it.
+	 *
+	 * @param failure the failure to throw
+	 * @param <X>     the failure's type
+	 * @return the same failure
+	 */
+	public <X extends Throwable> @NotNull X suppressedOn(@NotNull X failure) {
+		Throwable recorded = first.get();
+		if (recorded != null) failure.addSuppressed(recorded);
+
+		return failure;
+	}
+
 	private void add(Throwable failure) {
 		if (first.compareAndSet(null, failure)) return;
 

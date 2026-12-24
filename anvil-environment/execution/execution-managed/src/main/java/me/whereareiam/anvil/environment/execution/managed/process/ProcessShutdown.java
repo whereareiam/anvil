@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
+import me.whereareiam.anvil.environment.execution.managed.FirstFailure;
 import me.whereareiam.anvil.environment.execution.managed.process.console.ManagedProcessConsole;
 import me.whereareiam.anvil.environment.execution.managed.process.model.ManagedProcessIdentity;
 import org.jetbrains.annotations.NotNull;
@@ -20,6 +21,7 @@ final class ProcessShutdown {
 	private final @NotNull ManagedProcessIdentity identity;
 	private final @NotNull ManagedProcessConsole console;
 	private final @NotNull GenerationState generation;
+	private final @NotNull ProcessDumps dumps;
 
 	/**
 	 * Requests graceful shutdown, then escalates to process-tree termination as needed.
@@ -42,9 +44,11 @@ final class ProcessShutdown {
 		boolean graceful = previous == ProcessState.READY && identity.stopCommand() != null;
 		ProcessException commandFailure = graceful ? requestStop() : null;
 		boolean awaited = graceful && commandFailure == null;
+
+		FirstFailure dump = new FirstFailure();
 		Ending ending;
 		try {
-			ending = stopAndAwait(current, timeout, !awaited);
+			ending = stopAndAwait(current, timeout, !awaited, dump);
 			if (awaited && ending != Ending.EXITED) generation.stoppedByForce();
 			else generation.stopped();
 		} catch (InterruptedException failure) {
@@ -64,8 +68,8 @@ final class ProcessShutdown {
 		if (commandFailure != null) throw commandFailure;
 		if (awaited && ending != Ending.EXITED) {
 			String name = identity.name();
-			throw new ProcessException(name, "Process '" + name + "' did not stop within " + timeout
-					+ " of its stop command and was " + ending.description);
+			throw dump.suppressedOn(new ProcessException(name, "Process '" + name + "' did not stop within " + timeout
+					+ " of its stop command and was " + ending.description));
 		}
 	}
 
@@ -129,8 +133,16 @@ final class ProcessShutdown {
 		}
 	}
 
-	private Ending stopAndAwait(ProcessExecution current, Duration timeout, boolean terminateImmediately) throws InterruptedException {
-		if (!terminateImmediately && current.await(timeout)) return Ending.EXITED;
+	/**
+	 * Waits for the workload to exit and ends it when it does not. The threads of one that hangs are dumped first,
+	 * whose failure is kept aside, because the workload must end all the same.
+	 */
+	private Ending stopAndAwait(ProcessExecution current, Duration timeout, boolean terminateImmediately, FirstFailure dump)
+			throws InterruptedException {
+		if (!terminateImmediately) {
+			if (current.await(timeout)) return Ending.EXITED;
+			dump.attempt(() -> dumps.ofHanging(current, "did not stop in time"));
+		}
 
 		long escalationMillis = Math.max(1000, timeout.toMillis() / 3);
 		current.terminate(false);

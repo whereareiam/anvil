@@ -1,13 +1,17 @@
 package me.whereareiam.anvil.environment.execution.local.process;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.process.ProcessExecution;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -81,6 +85,44 @@ public final class LocalProcess implements ProcessExecution {
 
 		signal("CONT");
 		frozen = false;
+	}
+
+	@Override
+	public @NotNull RunningContainer.CommandResult diagnose(@NotNull Duration timeout, @NotNull String... command) {
+		List<String> call = new ArrayList<>(List.of(jcmd().toString(), Long.toString(process.pid())));
+		call.addAll(List.of(command));
+		try {
+			// A file takes an answer of any length; a pipe nobody reads yet would block a long one.
+			Path answer = Files.createTempFile("anvil-jcmd-", ".txt");
+			try {
+				Process jcmd = new ProcessBuilder(call).redirectErrorStream(true).redirectOutput(answer.toFile()).start();
+				if (!jcmd.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+					jcmd.destroyForcibly().waitFor();
+					throw new IllegalStateException("The JVM did not answer '" + String.join(" ", command) + "' within " + timeout);
+				}
+				return new RunningContainer.CommandResult(jcmd.exitValue(), Files.readString(answer));
+			} finally {
+				Files.deleteIfExists(answer);
+			}
+		} catch (IOException failure) {
+			throw new IllegalStateException("Could not run jcmd", failure);
+		} catch (InterruptedException failure) {
+			Thread.currentThread().interrupt();
+			throw new IllegalStateException("Interrupted waiting for jcmd", failure);
+		}
+	}
+
+	/**
+	 * Finds the {@code jcmd} beside the {@code java} the process runs, whose version matches it.
+	 */
+	private Path jcmd() {
+		Path java = process.info().command().map(Path::of)
+				.orElseThrow(() -> new IllegalStateException("The process is not running, or the system hides its command"));
+		Path jcmd = java.resolveSibling(java.getFileName().toString().endsWith(".exe") ? "jcmd.exe" : "jcmd");
+		if (!Files.isExecutable(jcmd))
+			throw new UnsupportedOperationException("The Java of the process has no jcmd, which only a JDK brings: " + java);
+
+		return jcmd;
 	}
 
 	private void signal(String signal) {

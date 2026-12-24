@@ -11,6 +11,7 @@ import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.Platforms;
@@ -275,6 +276,11 @@ class ExternalProviderDiscoveryIntegrationTest {
 		@Override
 		public void thaw(@NotNull String name) {
 			get(name);
+		}
+
+		@Override
+		public @NotNull String dump(@NotNull String name, @NotNull DumpKind kind) {
+			return get(name).name() + ".dump";
 		}
 
 		@Override

@@ -3,6 +3,7 @@ package me.whereareiam.anvil.environment.execution.managed;
 import me.whereareiam.anvil.api.exception.ProcessException;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.RunningProcess;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.environment.execution.api.model.ImageLaunch;
@@ -335,6 +336,22 @@ class ManagedProcessServiceTest {
 
 			List<String> calls = fixture.calls.stream().filter(call -> call.matches("(freeze|thaw|stop):server")).toList();
 			assertEquals(List.of("freeze:server", "thaw:server", "stop:server"), calls);
+		}
+
+		@Test
+		void dumpsARunningServerAndRefusesWhatCannotBeDumped() throws IOException {
+			ExecutionFixture fixture = new ExecutionFixture(directory);
+			var group = fixture.service().prepare(
+					fixture.plan(fixture.spec("server", false), fixture.container("redis", "fixture")), fixture.preparation, null);
+			try (group) {
+				assertThrows(IllegalStateException.class, () -> group.dump("server", DumpKind.THREADS));
+				group.startAll();
+				assertThrows(UnsupportedOperationException.class, () -> group.dump("redis", DumpKind.THREADS));
+
+				String file = group.dump("server", DumpKind.THREADS);
+				assertEquals("Thread.print -l", group.get("server").files().read(file));
+			}
+			assertTrue(fixture.calls.contains("diagnose:server"));
 		}
 
 		@Test

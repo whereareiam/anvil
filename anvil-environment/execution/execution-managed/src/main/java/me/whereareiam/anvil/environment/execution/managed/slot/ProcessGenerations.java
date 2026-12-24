@@ -2,6 +2,7 @@ package me.whereareiam.anvil.environment.execution.managed.slot;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.exception.ProcessException;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.lifecycle.model.ProcessTimeouts;
 import me.whereareiam.anvil.api.process.type.ProcessState;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
@@ -82,6 +83,7 @@ public final class ProcessGenerations {
 				.consoleDirectory(spec.consoleDirectory())
 				.files(prepared.files())
 				.capabilities(spec.container() ? null : prepared.capabilities())
+				.jvm(!spec.container())
 				.readinessPattern(spec.readinessPattern())
 				.stopCommand(spec.stopCommand())
 				.build();
@@ -121,6 +123,14 @@ public final class ProcessGenerations {
 
 	synchronized void freeze() {
 		current().freeze();
+	}
+
+	void requireDumpable() {
+		current().requireDumpable();
+	}
+
+	synchronized @NotNull String dump(DumpKind kind) {
+		return current().dump(kind);
 	}
 
 	synchronized void thaw() {

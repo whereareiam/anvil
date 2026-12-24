@@ -7,6 +7,7 @@ import me.whereareiam.anvil.workbench.protocol.connection.model.Stdio;
 import me.whereareiam.anvil.workbench.protocol.execution.model.AwaitProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.CheckProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.CommandOutput;
+import me.whereareiam.anvil.workbench.protocol.execution.model.DiagnoseProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.ExecuteInProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.FreezeProcess;
 import me.whereareiam.anvil.workbench.protocol.execution.model.TerminateProcess;
@@ -123,7 +124,15 @@ final class RemoteProcessExecution implements ProcessExecution {
 
 	@Override
 	public @NotNull RunningContainer.CommandResult execute(@NotNull Duration timeout, @NotNull String... command) {
-		CommandOutput result = connection.call(new ExecuteInProcess(handle, timeout.toMillis(), List.of(command)));
-		return new RunningContainer.CommandResult(result.exitCode(), result.output());
+		return result(connection.call(new ExecuteInProcess(handle, timeout.toMillis(), List.of(command))));
+	}
+
+	@Override
+	public @NotNull RunningContainer.CommandResult diagnose(@NotNull Duration timeout, @NotNull String... command) {
+		return result(connection.call(new DiagnoseProcess(handle, timeout.toMillis(), List.of(command))));
+	}
+
+	private static RunningContainer.CommandResult result(CommandOutput output) {
+		return new RunningContainer.CommandResult(output.exitCode(), output.output());
 	}
 }

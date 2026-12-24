@@ -296,6 +296,7 @@ class WorkbenchServerIntegrationTest {
 			BufferedReader output = new BufferedReader(new InputStreamReader(execution.output(), StandardCharsets.UTF_8));
 			String first = output.readLine();
 			assertEquals("READY", first, () -> first + "\n" + output.lines().limit(5).toList());
+			assertTrue(execution.diagnose(Duration.ofSeconds(30), "Thread.print").output().contains("Full thread dump"));
 			try (Socket client = new Socket(mirror, target.address().getPort())) {
 				assertEquals(
 						"hello",

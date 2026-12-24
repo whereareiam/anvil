@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.process.ScenarioProcesses;
+import me.whereareiam.anvil.api.process.ScenarioProcesses.DumpKind;
 import me.whereareiam.anvil.api.process.type.RunningContainer;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
 import me.whereareiam.anvil.api.process.type.RunningServer;
@@ -115,6 +116,11 @@ public final class JoinedProcessGroup implements ProcessGroup {
 			processes.thaw(process);
 			return null;
 		});
+	}
+
+	@Override
+	public @NotNull String dump(@NotNull String name, @NotNull DumpKind kind) {
+		return change(name, (processes, process) -> processes.dump(process, kind));
 	}
 
 	@Override

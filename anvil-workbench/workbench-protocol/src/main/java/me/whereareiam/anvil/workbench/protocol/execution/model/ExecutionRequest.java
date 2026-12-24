@@ -10,5 +10,5 @@ import me.whereareiam.anvil.workbench.protocol.model.WorkbenchRequest;
  */
 public sealed interface ExecutionRequest<R extends WorkbenchAnswer> extends WorkbenchRequest<R>
 		permits OpenSession, CloseSession, PrepareTarget, CloseTarget, StartProcess, CheckProcess, AwaitProcess, TerminateProcess,
-		FreezeProcess, ThawProcess, ExecuteInProcess {
+		FreezeProcess, ThawProcess, ExecuteInProcess, DiagnoseProcess {
 }
