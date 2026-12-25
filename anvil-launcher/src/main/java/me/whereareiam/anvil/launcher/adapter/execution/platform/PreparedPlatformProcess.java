@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.launcher.adapter.execution;
+package me.whereareiam.anvil.launcher.adapter.execution.platform;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.capability.CapabilityOwner;

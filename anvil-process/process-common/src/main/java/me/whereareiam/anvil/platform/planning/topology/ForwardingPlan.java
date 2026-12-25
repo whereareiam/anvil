@@ -3,7 +3,7 @@ package me.whereareiam.anvil.platform.planning.topology;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

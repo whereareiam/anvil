@@ -2,6 +2,7 @@ package me.whereareiam.anvil.testkit.tests.server.scenario;
 
 import me.whereareiam.anvil.api.java.model.JavaRequirement;
 import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import me.whereareiam.anvil.api.presentation.model.ScenarioCategory;
 import me.whereareiam.anvil.api.process.model.Distribution;
@@ -25,10 +26,19 @@ import java.util.List;
  * version and Java combination these scenarios run is what the build writes into the platforms' and protocol
  * libraries' version data as verified, and each process requests its row's Java so that it runs exactly that. Every
  * release runs direct on Paper, where the release suite drives every player capability; the Spigot releases also run
- * behind both proxies, beside the Paper server of their version, and NeoForge runs direct.
+ * behind both proxies, beside the Paper server of their version, and NeoForge runs direct and behind Velocity.
  */
 public final class CompatibilityScenarioFactory {
 	private static final LiveMatrix MATRIX = LiveMatrix.read();
+	/**
+	 * The settings of the NeoForge servers' forwarding mod.
+	 */
+	private static final String FORWARDING = """
+			[forwarding]
+			enabled = true
+			mode = "MODERN"
+			secret = "${anvil.forwarding.secret}"
+			""";
 	/**
 	 * Lets players reconnect at once: servers throttle every client that does not come from loopback, as a player in a
 	 * container does not.
@@ -47,6 +57,7 @@ public final class CompatibilityScenarioFactory {
 		List<AnvilScenario> scenarios = new ArrayList<>(releaseScenarios());
 		scenarios.addAll(platformScenarios());
 		scenarios.addAll(neoForgeScenarios());
+		scenarios.addAll(neoForgeProxyScenarios());
 		return List.copyOf(scenarios);
 	}
 
@@ -133,6 +144,19 @@ public final class CompatibilityScenarioFactory {
 		return MATRIX.neoForge().stream().map(CompatibilityScenarioFactory::neoForgeScenario).toList();
 	}
 
+	/**
+	 * Returns the scenario of each proxied NeoForge release with two servers behind Velocity, which carry no fixture
+	 * either.
+	 *
+	 * @return one routed NeoForge scenario per release the matrix calls proxied
+	 */
+	public static @NotNull List<AnvilScenario> neoForgeProxyScenarios() {
+		return MATRIX.neoForge().stream()
+				.filter(LiveMatrix.NeoForgeRelease::proxied)
+				.map(CompatibilityScenarioFactory::neoForgeProxyScenario)
+				.toList();
+	}
+
 	private static AnvilScenario paperScenario(LiveMatrix.Release release) {
 		return directScenario("paper-" + release.minecraft(), Platforms.PAPER, paper(release), release.java());
 	}
@@ -161,14 +185,7 @@ public final class CompatibilityScenarioFactory {
 
 	private static AnvilScenario neoForgeScenario(LiveMatrix.NeoForgeRelease release) {
 		String version = release.minecraft().toString();
-		MinecraftServer server = MinecraftServer.builder()
-				.name("server")
-				.metadata(serverMetadata("server"))
-				.platform(Platforms.NEOFORGE)
-				.distribution(Distribution.remote(version, release.release()))
-				.javaSelection(java(release.java()))
-				.memoryMegabytes(1536)
-				.build();
+		MinecraftServer server = neoForgeServer("server", release);
 		return AnvilScenario.builder()
 				.name("neoforge-" + version)
 				.metadata(PresentationMetadata.builder()
@@ -178,6 +195,57 @@ public final class CompatibilityScenarioFactory {
 						.category(ScenarioCategory.of("Native compatibility")).tag("login").build())
 				.entrypoint(server.name())
 				.server(server)
+				.build();
+	}
+
+	private static AnvilScenario neoForgeProxyScenario(LiveMatrix.NeoForgeRelease release) {
+		String version = release.minecraft().toString();
+		MinecraftServer lobby = proxied(neoForgeServer("lobby", release));
+		MinecraftServer game = proxied(neoForgeServer("game", release));
+		MinecraftProxy proxy = proxy("proxy", Platforms.VELOCITY, lobby.name(), game.name());
+		return AnvilScenario.builder()
+				.name("velocity-neoforge-" + version)
+				.metadata(PresentationMetadata.builder()
+						.displayName("Backend switching · Velocity / NeoForge " + version)
+						.description("Two NeoForge servers without fixture plugins behind Velocity, for checking that the "
+								+ "forwarding mod hands them the player's identity and that the player moves between them.")
+						.category(ScenarioCategory.of("Native compatibility")).tag("routing").build())
+				.entrypoint(proxy.name())
+				.server(lobby)
+				.server(game)
+				.proxy(proxy)
+				.build();
+	}
+
+	/**
+	 * Sets a NeoForge server up to take players' identities from Velocity, which NeoForge needs a mod for.
+	 */
+	private static MinecraftServer proxied(MinecraftServer server) {
+		return server.toBuilder()
+				.forwarding(ForwardingMode.MODERN)
+				.workspace(WorkspacePlan.builder()
+						.asset(WorkspaceAsset.builder()
+								.group("forwarding")
+								.source(AssetSource.path(FixtureArtifacts.forwardingMod()))
+								.target(Path.of("mods", "proxy-compatible-forge.jar"))
+								.build())
+						.asset(WorkspaceAsset.builder()
+								.group("forwarding")
+								.source(AssetSource.text(FORWARDING))
+								.target(Path.of("config", "proxy-compatible-forge.toml"))
+								.build())
+						.build())
+				.build();
+	}
+
+	private static MinecraftServer neoForgeServer(String name, LiveMatrix.NeoForgeRelease release) {
+		return MinecraftServer.builder()
+				.name(name)
+				.metadata(serverMetadata(name))
+				.platform(Platforms.NEOFORGE)
+				.distribution(Distribution.remote(release.minecraft().toString(), release.release()))
+				.javaSelection(java(release.java()))
+				.memoryMegabytes(1536)
 				.build();
 	}
 
@@ -295,7 +363,7 @@ public final class CompatibilityScenarioFactory {
 			case "game" -> PresentationMetadata.builder()
 					.displayName("Game")
 					.description("Transfer destination. Tests move the connected player here from Lobby and verify "
-							+ "that fixture commands still reach the backend.")
+							+ "that it arrives there.")
 					.build();
 			default -> PresentationMetadata.builder()
 					.displayName("Test server")

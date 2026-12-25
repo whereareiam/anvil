@@ -36,7 +36,7 @@ class LiveMatrix {
 	 */
 	@NotNull Proxies proxies;
 	/**
-	 * Direct NeoForge servers.
+	 * NeoForge servers, of which the proxied ones also run behind Velocity.
 	 */
 	@NotNull List<NeoForgeRelease> neoForge;
 
@@ -77,7 +77,7 @@ class LiveMatrix {
 
 		List<NeoForgeRelease> neoForge = new ArrayList<>();
 		for (JsonNode row : root.path("neoforge"))
-			neoForge.add(new NeoForgeRelease(version(row), text(row, "release"), java(row)));
+			neoForge.add(new NeoForgeRelease(version(row), text(row, "release"), java(row), proxied(row)));
 
 		return new LiveMatrix(List.copyOf(releases), List.copyOf(spigot), proxies, List.copyOf(neoForge));
 	}
@@ -102,6 +102,14 @@ class LiveMatrix {
 			throw new IllegalStateException("The live matrix needs a Java feature version for 'java' in " + row);
 
 		return value.asInt();
+	}
+
+	private static boolean proxied(JsonNode row) {
+		JsonNode value = row.get("proxied");
+		if (value == null || !value.isBoolean())
+			throw new IllegalStateException("The live matrix needs true or false for 'proxied' in " + row);
+
+		return value.asBoolean();
 	}
 
 	private static String text(JsonNode node, String field) {
@@ -150,12 +158,13 @@ class LiveMatrix {
 	}
 
 	/**
-	 * One direct NeoForge server.
+	 * One NeoForge server.
 	 *
 	 * @param minecraft Minecraft version
 	 * @param release NeoForge release
 	 * @param java Java feature version it runs on
+	 * @param proxied whether it also runs behind Velocity
 	 */
-	record NeoForgeRelease(@NotNull MinecraftVersion minecraft, @NotNull String release, int java) {
+	record NeoForgeRelease(@NotNull MinecraftVersion minecraft, @NotNull String release, int java, boolean proxied) {
 	}
 }

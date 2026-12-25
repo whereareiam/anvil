@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.planning;
 
 import me.whereareiam.anvil.api.engine.config.EngineOptions;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.network.type.NetworkExposure;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
@@ -16,7 +17,6 @@ import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.PlatformRequest;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import me.whereareiam.anvil.platform.planning.java.JavaRequirementPlanner;
 import me.whereareiam.anvil.platform.planning.java.PlannedJava;
 import me.whereareiam.anvil.platform.planning.topology.ForwardingNegotiator;

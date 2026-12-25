@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.planning.topology;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
@@ -10,7 +11,6 @@ import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +28,7 @@ class ForwardingNegotiatorTest {
 	private final ForwardingNegotiator planner = new ForwardingNegotiator();
 	private final Map<String, PlatformProvider> providers = Map.of(
 			"dual-server", new TestProvider(MinecraftServer.class, List.of(ForwardingMode.MODERN, ForwardingMode.LEGACY)),
+			"plain-server", new TestProvider(MinecraftServer.class, List.of(ForwardingMode.NONE)),
 			"legacy-server", new TestProvider(MinecraftServer.class, List.of(ForwardingMode.LEGACY)),
 			"dual-proxy", new TestProvider(MinecraftProxy.class, List.of(ForwardingMode.MODERN, ForwardingMode.LEGACY)),
 			"legacy-proxy", new TestProvider(MinecraftProxy.class, List.of(ForwardingMode.LEGACY)),
@@ -65,6 +66,36 @@ class ForwardingNegotiatorTest {
 	void rejectsIncompatibleModesBeforeProvisioning() {
 		var scenario = AnvilScenario.builder().name("incompatible").entrypoint("proxy")
 				.server(server("server", "legacy-server"))
+				.proxy(proxy("proxy", "modern-proxy", "server")).build();
+		ProcessTopology topology = ProcessTopology.from(scenario);
+
+		String refusal = assertThrows(ScenarioValidationException.class,
+				() -> planner.negotiate(topology, providers)).getMessage();
+
+		assertTrue(refusal.contains("server (legacy-server 1.21.11) [LEGACY]"), refusal);
+		assertTrue(refusal.contains("proxy (modern-proxy 1) [MODERN]"), refusal);
+		assertTrue(refusal.contains("forwarding(...)"), refusal);
+	}
+
+	@Test
+	void takesTheModeAServersScenarioSetsUpInsteadOfItsPlatforms() {
+		MinecraftServer declared = server("server", "plain-server").toBuilder().forwarding(ForwardingMode.MODERN).build();
+		var scenario = AnvilScenario.builder().name("declared").entrypoint("proxy")
+				.server(declared).server(declared.toBuilder().name("direct").build())
+				.proxy(proxy("proxy", "dual-proxy", "server")).build();
+
+		var groups = planner.negotiate(ProcessTopology.from(scenario), providers).groups();
+
+		assertEquals(ForwardingMode.MODERN, groups.stream().filter(group -> group.processes().contains("server"))
+				.findFirst().orElseThrow().mode());
+		assertEquals(ForwardingMode.NONE, groups.stream().filter(group -> group.processes().contains("direct"))
+				.findFirst().orElseThrow().mode(), "No proxy hands a direct server an identity");
+	}
+
+	@Test
+	void refusesADeclaredModeTheProxyDoesNotSend() {
+		var scenario = AnvilScenario.builder().name("mismatch").entrypoint("proxy")
+				.server(server("server", "dual-server").toBuilder().forwarding(ForwardingMode.LEGACY).build())
 				.proxy(proxy("proxy", "modern-proxy", "server")).build();
 		assertThrows(ScenarioValidationException.class, () -> planner.negotiate(ProcessTopology.from(scenario), providers));
 	}

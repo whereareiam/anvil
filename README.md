@@ -188,11 +188,11 @@ from a tool window.
 
 ## Built in, and what you can add
 
-| Role                     | Built-in platforms   |
-|--------------------------|----------------------|
-| Direct or backend server | Paper, Spigot        |
-| Direct server            | NeoForge             |
-| Proxy                    | Velocity, BungeeCord |
+| Role                     | Built-in platforms                             |
+|--------------------------|------------------------------------------------|
+| Direct or backend server | Paper, Spigot                                  |
+| Direct server            | NeoForge, also a backend with a forwarding mod |
+| Proxy                    | Velocity, BungeeCord                           |
 
 Players speak Minecraft 1.16.5 to 26.3 through the built-in MCProtocolLib library. The
 [version support page](https://anvil.whereareiam.me/docs/dev/building-blocks/environments/platforms/versions)

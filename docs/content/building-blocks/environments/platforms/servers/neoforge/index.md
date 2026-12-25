@@ -97,8 +97,9 @@ NeoForge runs on the LTS release its Minecraft version prefers; see
 ## Limitations
 
 - NeoForge servers are supported from Minecraft `1.21.1`. The agent does not load on older releases.
-- NeoForge has no identity forwarding, so a NeoForge server cannot be a proxy backend. Planning refuses
-  such a scenario because the server and the proxy share no forwarding mode.
+- NeoForge has no identity forwarding of its own. A NeoForge server can be a proxy backend only when your scenario
+  [sets forwarding up with a mod](../../proxies/forwarding/index.md#set-forwarding-up-with-a-mod-or-plugin); without
+  that, planning refuses it.
 - `.setting(...)` updates `server.properties`. Anvil manages the listener, authentication, and EULA
   settings.
 - Minecraft 26.3 enables the whitelist of a new server. Anvil keeps it off, as on earlier versions,

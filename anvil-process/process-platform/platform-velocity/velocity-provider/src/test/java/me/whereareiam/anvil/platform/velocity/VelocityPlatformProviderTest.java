@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.velocity;
 
 import com.fasterxml.jackson.dataformat.toml.TomlMapper;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
@@ -16,7 +17,6 @@ import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;

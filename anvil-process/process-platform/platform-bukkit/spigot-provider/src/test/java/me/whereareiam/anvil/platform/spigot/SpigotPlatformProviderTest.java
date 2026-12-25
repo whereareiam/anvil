@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.spigot;
 
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
@@ -11,7 +12,6 @@ import me.whereareiam.anvil.environment.provisioning.workspace.directory.Workspa
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -80,6 +80,12 @@ class SpigotPlatformProviderTest {
 		assertEquals("retained", new YAMLMapper().readTree(work.resolve("spigot.yml").toFile()).at("/settings/sample").asText());
 		provider.configure(server, context.toBuilder().forwarding(ForwardingConfiguration.builder().build()).build());
 		assertEquals(false, new YAMLMapper().readTree(work.resolve("spigot.yml").toFile()).at("/settings/bungeecord").asBoolean());
+
+		provider.configure(server, context);
+		provider.configure(server, context.toBuilder()
+				.forwarding(ForwardingConfiguration.builder().mode(ForwardingMode.MODERN).secret("run").build()).build());
+		assertEquals(false, new YAMLMapper().readTree(work.resolve("spigot.yml").toFile()).at("/settings/bungeecord").asBoolean(),
+				"A plugin of the scenario takes modern forwarding, so Spigot's own stays off");
 	}
 
 	@Test

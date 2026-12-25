@@ -292,9 +292,11 @@ java = 21
   `CompatibilityScenarioFactory.releaseScenario(...)`.
 - A current version also runs on Spigot, and behind Velocity and BungeeCord beside its Paper server: add a
   `[[spigot]]` row with the version, the Spigot JAR's SHA-256 and its Java.
-- A version NeoForge supports also runs directly on NeoForge: add a `[[neoforge]]` row with the version, its pinned
-  NeoForge release and its Java. `NeoForgeServerSystemTest` runs it without the fixture plugin, which NeoForge cannot
-  load.
+- A version NeoForge supports also runs on NeoForge: add a `[[neoforge]]` row with the version, its pinned NeoForge
+  release, its Java and whether it is `proxied`. `NeoForgeServerSystemTest` runs it directly, and
+  `NeoForgeProxySystemTest` runs a proxied one behind Velocity, both without the fixture plugin, which NeoForge cannot
+  load. A row is proxied when `proxy-compatible-forge`, the forwarding mod in `gradle/libs.versions.toml`, starts on that
+  version.
 
 That is all the verified data needs. The build appends each platform's rows to the version data its provider ships
 as the `[verified]` table, and writes each MCProtocolLib release's `verified` versions, every Minecraft version of the

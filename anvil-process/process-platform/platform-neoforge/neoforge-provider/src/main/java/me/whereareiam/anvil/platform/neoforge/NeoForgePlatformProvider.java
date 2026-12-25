@@ -6,10 +6,8 @@ import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.platform.ServerSettings;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
-import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -62,9 +60,6 @@ public final class NeoForgePlatformProvider implements PlatformProvider {
 
 	@Override
 	public void configure(@NotNull MinecraftProcess process, @NotNull PlatformContext context) throws IOException {
-		if (context.forwarding().mode() != ForwardingMode.NONE)
-			throw new PlatformException("NeoForge does not support identity forwarding");
-
 		MinecraftServer server = (MinecraftServer) process;
 		distributions.installation(server, context).linkInto(context.workDirectory());
 		settings.write(server, context);

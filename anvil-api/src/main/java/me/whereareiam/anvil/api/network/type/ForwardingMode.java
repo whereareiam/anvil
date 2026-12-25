@@ -1,7 +1,7 @@
-package me.whereareiam.anvil.platform.api.type;
+package me.whereareiam.anvil.api.network.type;
 
 /**
- * Player-identity forwarding protocols that platform providers can negotiate.
+ * Protocols by which a proxy hands a player's identity to the servers behind it.
  */
 public enum ForwardingMode {
 	/**

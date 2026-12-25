@@ -1,6 +1,7 @@
 package me.whereareiam.anvil.platform.planning.topology;
 
 import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
@@ -11,7 +12,6 @@ import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.ProcessPlan;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

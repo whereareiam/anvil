@@ -110,6 +110,7 @@ fixtures {
 	serverPlugin()
 	extension()
 	observationExtension()
+	forwardingMod(libs.proxy.compatible.forge)
 }
 
 anvil {

@@ -32,4 +32,6 @@ change when a file is serialized.
 
 Add the server with `.server(server)` on the scenario. For a direct environment, set
 `.entrypoint(server.name())`; for a proxied environment, use the
-[proxy topology guide](../proxies/index.md). Only Paper and Spigot servers can be proxy backends.
+[proxy topology guide](../proxies/index.md). Paper and Spigot servers can be
+proxy backends as they are; a NeoForge server needs
+[a forwarding mod](../proxies/forwarding/index.md#set-forwarding-up-with-a-mod-or-plugin).

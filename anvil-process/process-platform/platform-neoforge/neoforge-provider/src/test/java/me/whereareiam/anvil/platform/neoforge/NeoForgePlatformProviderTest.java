@@ -1,5 +1,6 @@
 package me.whereareiam.anvil.platform.neoforge;
 
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.Distribution;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.Platforms;
@@ -12,7 +13,6 @@ import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -159,15 +159,25 @@ class NeoForgePlatformProviderTest {
 	}
 
 	@Test
-	void refusesIdentityForwardingAndDeclaresItsAgentAsAMod() throws IOException {
+	void leavesIdentityForwardingToTheScenario() throws IOException {
 		installed("21.1.256");
+		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256")).toBuilder()
+				.forwarding(ForwardingMode.MODERN).build();
+		PlatformContext context = context(server, ForwardingMode.MODERN);
+		Path settings = context.workDirectory().resolve("config/forwarding.toml");
+		Files.createDirectories(settings.getParent());
+		Files.writeString(settings, "the scenario's");
+
+		provider.configure(server, context);
+
+		assertEquals(List.of(ForwardingMode.NONE), provider.forwardingModes(), "NeoForge has no forwarding of its own");
+		assertEquals("the scenario's", Files.readString(settings));
+	}
+
+	@Test
+	void declaresItsAgentAsAMod() {
 		MinecraftServer server = server(Distribution.remote("1.21.1", "21.1.256"));
 
-		PlatformException failure = assertThrows(PlatformException.class,
-				() -> provider.configure(server, context(server, ForwardingMode.MODERN)));
-
-		assertEquals("NeoForge does not support identity forwarding", failure.getMessage());
-		assertEquals(List.of(ForwardingMode.NONE), provider.forwardingModes());
 		assertEquals(Path.of("mods", "anvil-platform-agent.jar"), provider.platformAgent().target());
 		assertEquals(List.of("nogui"), provider.programArguments(server));
 	}

@@ -178,8 +178,8 @@ scenarios or separate [scenario definitions](../../index.md).
 ## Live matrix
 
 Anvil's live matrix runs these Minecraft versions, one for each MCProtocolLib release key. Every
-version runs directly on Paper, and every version NeoForge supports runs directly on NeoForge. The
-current versions also run directly on Spigot and behind Velocity and BungeeCord, routed to Paper and Spigot.
+version runs directly on Paper, and the versions with a NeoForge release run on NeoForge, directly and
+behind Velocity. The current versions also run directly on Spigot and behind Velocity and BungeeCord, routed to Paper and Spigot.
 
 | Minecraft version | Paper build | Spigot selection | NeoForge release |
 |---|---|---|---|
