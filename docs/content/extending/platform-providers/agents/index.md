@@ -58,7 +58,9 @@ agent implementation.
 
 `forwardingModes()` returns supported modes in preference order. Servers declare the modes they
 accept; proxies declare the modes they send. Platform planning negotiates a mode shared by every member
-of a connected group, including a server reached through multiple proxies.
+of a connected group, including a server reached through multiple proxies. A server that declares
+`forwarding(...)` takes that mode instead of yours, because its scenario sets it up; configure what your platform knows
+of it, and do not refuse the others.
 
 Write the supplied `PlatformContext.forwarding` configuration into your platform's files. Consume
 its mode, secret, and proxy online-mode setting. Do not infer forwarding from platform names or

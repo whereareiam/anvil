@@ -5,17 +5,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.ProcessFiles;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.platform.ServerSettings;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
 
 import java.io.IOException;
 
 /**
- * Applies Spigot listener settings and updates forwarding in the existing YAML document.
+ * Applies Spigot listener settings and updates forwarding in the existing YAML document. Spigot itself knows only legacy
+ * forwarding; a server whose scenario declares another mode gets it from a plugin, so Spigot's own stays off.
  */
 final class SpigotConfiguration {
 	private static final String SPIGOT_FILE = "spigot.yml";
@@ -25,8 +26,6 @@ final class SpigotConfiguration {
 			.disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER).build();
 
 	void write(MinecraftServer server, PlatformContext context) throws IOException {
-		if (context.forwarding().mode() == ForwardingMode.MODERN) throw new PlatformException("Spigot does not support modern forwarding");
-
 		settings.write(server, context);
 
 		ProcessFiles files = context.files();

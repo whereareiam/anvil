@@ -1,4 +1,4 @@
-package me.whereareiam.anvil.launcher.adapter.execution;
+package me.whereareiam.anvil.launcher.adapter.execution.platform;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.agent.client.ScenarioAgentDirectory;
@@ -60,7 +60,7 @@ public final class PlatformProcessPreparation {
 	 * @param files     the files of the process's workspace
 	 * @return the prepared process, which owns its workspace
 	 */
-	@NotNull PreparedProcess prepare(
+	public @NotNull PreparedProcess prepare(
 			@NotNull ProcessSpec process,
 			@NotNull ProcessTarget target,
 			@NotNull Map<String, InetSocketAddress> peers,
@@ -68,7 +68,7 @@ public final class PlatformProcessPreparation {
 			@NotNull ProcessFiles files
 	) {
 		var planned = plan.processes().get(process.request().name());
-		UnaryOperator<String> addresses = processes::resolve;
+		UnaryOperator<String> placeholders = new ProcessPlaceholders(processes, planned.forwarding());
 		var request = PlatformRequest.builder()
 				.scenario(plan.scenario())
 				.workDirectory(process.request().workspace())
@@ -85,10 +85,10 @@ public final class PlatformProcessPreparation {
 				.process(planned.declaration())
 				.plan(stored(planned.workspace()))
 				.providerDefaults(planned.defaultCaches())
-				.text(addresses)
+				.text(placeholders)
 				.build());
 
-		return CleanupFailures.undoing(() -> workspace.finish(false), () -> prepared(planned, request, workspace, target, addresses));
+		return CleanupFailures.undoing(() -> workspace.finish(false), () -> prepared(planned, request, workspace, target, placeholders));
 	}
 
 	private PreparedProcess prepared(
@@ -96,15 +96,15 @@ public final class PlatformProcessPreparation {
 			PlatformRequest request,
 			PreparedWorkspace workspace,
 			ProcessTarget target,
-			UnaryOperator<String> addresses
+			UnaryOperator<String> placeholders
 	) {
 		var declaration = planned.declaration();
 		try {
 			var command = JavaCommand.builder()
 					.jar(platforms.resolve(planned, request))
 					.memoryMegabytes(declaration.memoryMegabytes())
-					.jvmArguments(planned.jvmArguments().stream().map(addresses).toList())
-					.arguments(planned.programArguments().stream().map(addresses).toList())
+					.jvmArguments(planned.jvmArguments().stream().map(placeholders).toList())
+					.arguments(planned.programArguments().stream().map(placeholders).toList())
 					.build();
 
 			return new PreparedPlatformProcess(

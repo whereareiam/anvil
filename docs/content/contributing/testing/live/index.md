@@ -10,7 +10,7 @@ with `-Panvil.testMode=full`:
 | Suite | Package | Task | What it checks |
 |---|---|---|---|
 | Release | `release` | `releaseTest-<minecraft>`, `releaseTest` for all | Every built-in player capability, the server's agent and a restart, against the direct Paper server of one release |
-| Platform | `platform` | `platformTest` | Login, commands, routes and restarts on Spigot, behind Velocity and BungeeCord, and on NeoForge |
+| Platform | `platform` | `platformTest` | Login, commands, routes and restarts on Spigot and NeoForge, directly and behind the proxies |
 | Behaviour | `behavior` | `behaviorTest` | Lifecycles, sessions, kills, partial starts, routing, tooling and external extensions |
 
 ```shell
@@ -94,7 +94,7 @@ combination.
 
 `live-matrix.toml` at the repository root lists the live matrix, one table per platform: the Paper build of every
 release key, the Spigot servers that also run behind Velocity and BungeeCord with their checksums, the proxies'
-builds, and the NeoForge releases, each with the Java the suites run it on. `CompatibilityScenarioFactory` builds the
+builds, and the NeoForge releases and which of them run behind Velocity, each with the Java the suites run it on. `CompatibilityScenarioFactory` builds the
 scenarios from it, requesting each row's Java, and the build registers one `releaseTest-<minecraft>` task per Paper
 row. It is also the only source of what Anvil calls verified: the build writes each platform's rows into its
 provider's version data and the matrix's server versions into MCProtocolLib's release data.

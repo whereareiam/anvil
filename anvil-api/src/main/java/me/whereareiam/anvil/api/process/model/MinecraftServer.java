@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import me.whereareiam.anvil.api.java.model.JavaSelection;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.presentation.model.PresentationMetadata;
 import me.whereareiam.anvil.api.process.type.ProcessLifetime;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
@@ -47,6 +48,24 @@ public class MinecraftServer implements MinecraftProcess {
 	 * Session server that verifies online logins instead of Mojang's; see {@link MinecraftProcess#sessionServer()}.
 	 */
 	@Nullable URI sessionServer;
+
+	/**
+	 * How the server takes players' identities from the proxies in front of it, when this scenario sets that up, or
+	 * null to let its platform choose. Declare it for a server that gets forwarding from a mod or plugin, such as a
+	 * NeoForge server: its workspace installs the mod and hands it the run's secret, which the placeholder
+	 * {@code ${anvil.forwarding.secret}} becomes in its text assets and JVM arguments:
+	 *
+	 * <pre>{@code
+	 * MinecraftServer.builder()
+	 *         .name("lobby")
+	 *         .platform(Platforms.NEOFORGE)
+	 *         .forwarding(ForwardingMode.MODERN)
+	 *         // ...
+	 * }</pre>
+	 *
+	 * A server without a proxy in front of it uses no forwarding and has no secret.
+	 */
+	@Nullable ForwardingMode forwarding;
 
 	/**
 	 * How long the process keeps running; see {@link MinecraftProcess#lifetime()}.

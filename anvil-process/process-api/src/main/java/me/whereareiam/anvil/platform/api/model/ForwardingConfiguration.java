@@ -3,7 +3,7 @@ package me.whereareiam.anvil.platform.api.model;
 import lombok.Builder;
 import lombok.ToString;
 import lombok.Value;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

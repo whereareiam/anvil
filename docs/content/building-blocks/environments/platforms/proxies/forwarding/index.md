@@ -14,15 +14,56 @@ Velocity-to-Paper topology.
 | Velocity | Modern or legacy | Legacy |
 | BungeeCord | Legacy | Legacy |
 
-NeoForge has no identity forwarding, so a NeoForge server cannot be a backend of either proxy.
+NeoForge has no identity forwarding of its own, so a NeoForge server is a backend only when your scenario
+[sets forwarding up](#set-forwarding-up-with-a-mod-or-plugin) with a mod.
 
-Anvil chooses a common mode from the installed providers before launch. Proxies with overlapping
+Anvil chooses a common mode from the installed providers before launch. When a proxy and its servers share none,
+planning refuses the scenario and lists the modes each of them supports. Proxies with overlapping
 backend sets belong to a connected forwarding group; they need a compatible configuration for the
 shared servers. Conflicting online-authentication settings in a modern forwarding group fail validation.
 
 Forwarded backend game listeners use offline authentication. Set online mode on the entry proxy
 when testing authenticated player connections. The engine manages modern forwarding secrets and
 platform configuration; do not store per-run forwarding values in fixture files.
+
+## Set forwarding up with a mod or plugin
+
+A server whose platform has no fitting mode can take players' identities through a mod or plugin that your scenario
+installs. Tell Anvil with `forwarding(...)` which mode it takes, and write the run's secret into the mod's settings
+with the placeholder `${anvil.forwarding.secret}`. This NeoForge server takes players from Velocity through
+[Proxy Compatible Forge](https://modrinth.com/mod/proxy-compatible-forge), which your build supplies as the artifact
+`proxy-compatible-forge`:
+
+```java
+MinecraftServer lobby = MinecraftServer.builder()
+		.name("lobby")
+		.platform(Platforms.NEOFORGE)
+		.distribution(Distribution.remote("1.21.1", "21.1.256"))
+		.forwarding(ForwardingMode.MODERN)
+		.workspace(WorkspacePlan.builder()
+				.asset(WorkspaceAsset.builder()
+						.source(AssetSource.artifact("proxy-compatible-forge"))
+						.target(Path.of("mods", "proxy-compatible-forge.jar"))
+						.build())
+				.asset(WorkspaceAsset.builder()
+						.source(AssetSource.text("""
+								[forwarding]
+								enabled = true
+								mode = "MODERN"
+								secret = "${anvil.forwarding.secret}"
+								"""))
+						.target(Path.of("config", "proxy-compatible-forge.toml"))
+						.build())
+				.build())
+		.build();
+```
+
+The declared mode replaces the modes of the server's platform, and the proxy has to send it: Velocity sends modern and
+legacy forwarding, BungeeCord only legacy. Anvil does not check that the mod is there. Without it the server starts, but
+players cannot join through the proxy.
+
+Anvil makes a new secret for every run and fills the placeholder in text assets and JVM arguments of the servers and
+proxies that use forwarding. A server without a proxy in front of it has no secret, so the placeholder fails there.
 
 ## Assert the route
 

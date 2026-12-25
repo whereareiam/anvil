@@ -2,7 +2,7 @@ package me.whereareiam.anvil.platform.velocity;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.whereareiam.anvil.platform.api.type.ForwardingMode;
+import me.whereareiam.anvil.api.network.type.ForwardingMode;
 
 /**
  * Writes a negotiated {@link ForwardingMode} as the word of Velocity's {@code player-info-forwarding-mode}.

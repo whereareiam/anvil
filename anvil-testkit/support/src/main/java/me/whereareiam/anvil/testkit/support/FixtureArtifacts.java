@@ -41,6 +41,10 @@ public final class FixtureArtifacts {
 		return artifact("java-library");
 	}
 
+	public static @NotNull Path forwardingMod() {
+		return artifact("forwarding-mod");
+	}
+
 	private static Path artifact(String name) {
 		String property = PROPERTY_PREFIX + name;
 		String configured = System.getProperty(property);

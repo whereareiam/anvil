@@ -80,18 +80,22 @@ java = 25
 [bungeecord]
 build = "2119"
 
-# Direct NeoForge servers, which load no Bukkit plugin.
+# NeoForge servers, which load no Bukkit plugin. Each runs direct, and a `proxied` one also behind Velocity: every version
+# the forwarding mod of the live tests starts on, which 26.3 is not.
 [[neoforge]]
 minecraft = "1.21.1"
 release = "21.1.256"
 java = 21
+proxied = true
 
 [[neoforge]]
 minecraft = "1.21.11"
 release = "21.11.45"
 java = 21
+proxied = true
 
 [[neoforge]]
 minecraft = "26.1.2"
 release = "26.1.2.114"
 java = 25
+proxied = true

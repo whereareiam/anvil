@@ -505,6 +505,9 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
 - Forwarding is negotiated from provider-supported modes before launch, not from platform-name
   branches in the engine. Platform configuration writers own their formats and preserve unrelated
   values while replacing runtime-owned settings structurally.
+- Anvil installs no mod or plugin for forwarding. A scenario that sets one up declares `MinecraftServer.forwarding`,
+  which replaces the provider's modes, and gets the run's secret through `${anvil.forwarding.secret}`
+  (`ProcessPlaceholders`); a provider does not refuse a mode it lacks.
 - Use the artifact registry and exact classpath JARs; never guess another module's `build/libs` output.
 - Public API identities stay separate from launcher internals. Publish each shaded artifact once,
   and keep plain/shaded output filenames distinct.
@@ -602,7 +605,8 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   runs once per release into the cache, and publishes the installed server by an atomic move. A pinned or local
   installer runs into a directory named after its content, so the server of another installer never stands in for it.
   Workspaces link the installed files and start through the installer's server starter JAR. NeoForge has no identity
-  forwarding, so its only forwarding mode is `NONE` and planning refuses it behind a proxy.
+  forwarding, so its only forwarding mode is `NONE` and planning refuses it behind a proxy unless its scenario declares
+  one.
 - The NeoForge agent is a mod compiled with ModDevGradle against the oldest NeoForge release in
   `neoforge-versions.toml`; it uses only names that later releases keep, so one JAR loads on every supported
   release. NeoForge servers load no Bukkit plugin: their live scenarios carry no fixture, and
