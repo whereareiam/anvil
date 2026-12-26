@@ -84,10 +84,10 @@ anvil {
 
 The second coordinate is an example; replace it with the dependency your test requires.
 Names may contain letters, digits, `.`, `_`, and `-`. Register each name once, and ensure it resolves
-to exactly one file. Gradle carries the producer task dependencies into scenario/test execution.
+to exactly one file or directory. Gradle carries the producer task dependencies into scenario/test execution.
 
 Use the name through `AssetSource.artifact(name)` to install a plugin or asset, or through
-`Distribution.artifact(name)` to select a server/proxy executable. A named server executable also
+`Distribution.artifact(name)` to select a server/proxy executable, which must be a JAR. A named server executable also
 needs its `minecraftVersion` in the scenario. See [Workspace assets](../../../building-blocks/environments/workspaces/assets/index.md).
 
 Scenario definitions are discovered from the compiled `anvil` source set. There is no definition list
