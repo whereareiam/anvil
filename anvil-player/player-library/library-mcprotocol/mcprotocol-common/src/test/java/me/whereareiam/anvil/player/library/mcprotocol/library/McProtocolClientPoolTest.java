@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolLibraryContext;
+import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
 import me.whereareiam.anvil.player.api.model.GameConnection;
 import me.whereareiam.anvil.player.api.model.PlayerRequest;
 import org.junit.jupiter.api.Test;
@@ -78,16 +79,28 @@ class McProtocolClientPoolTest {
 				sha256 = "%1$s"
 				""".formatted(PINNED));
 
-		try (ProtocolLibrary library = new McProtocolLibraryProvider().create(context(releases), NO_WORKERS)) {
+		Path directory = temporary.resolve("cache/protocol/mcprotocol/9.9.9-test");
+		List<String> closure = List.of(
+				"https://repository.example/demo/protocol-9.9.9-test.jar -> " + directory.resolve("protocol-9.9.9-test.jar")
+						+ " " + PINNED,
+				"https://repository.example/demo/transport-1.0-linux-x86_64.jar -> "
+						+ directory.resolve("transport-1.0-linux-x86_64.jar") + " " + PINNED
+		);
+		McProtocolLibraryProvider provider = new McProtocolLibraryProvider();
+		ProtocolLibraryContext context = context(releases);
+
+		try (ProtocolLibrary library = provider.create(context, NO_WORKERS)) {
 			IllegalStateException stopped = assertThrows(IllegalStateException.class, () -> library.create(request("9.9.9")));
 
 			assertEquals("stopped before launch", stopped.getMessage());
-			Path directory = temporary.resolve("cache/protocol/mcprotocol/9.9.9-test");
-			assertEquals(List.of(
-					"https://repository.example/demo/protocol-9.9.9-test.jar -> " + directory.resolve("protocol-9.9.9-test.jar")
-							+ " " + PINNED
-			), resolved);
+			assertEquals(closure, resolved);
 		}
+
+		resolved.clear();
+		ProtocolRelease release = provider.releases(context).stream()
+				.filter(candidate -> candidate.libraryVersion().equals("9.9.9-test")).findFirst().orElseThrow();
+		provider.download(context, release);
+		assertEquals(closure, resolved, "A download obtains the files a player's worker runs with");
 	}
 
 	@Test
@@ -112,7 +125,7 @@ class McProtocolClientPoolTest {
 				.accountsDirectory(temporary.resolve("accounts"))
 				.artifacts((URI artifact, Path destination, String sha256) -> {
 					resolved.add(artifact + " -> " + destination + " " + sha256);
-					throw new IllegalStateException("stopped before launch");
+					return destination;
 				})
 				.additionalReleases(additionalReleases)
 				.build();

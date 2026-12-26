@@ -60,6 +60,17 @@ public final class ProtocolLibraries {
 		return releases.computeIfAbsent(id, key -> List.copyOf(registry.require(key).releases(context(key))));
 	}
 
+	/**
+	 * Downloads the files of one release without creating its library.
+	 *
+	 * @param id installed library identifier
+	 * @param release release of that library that can be launched
+	 * @throws IllegalArgumentException when the library is not installed
+	 */
+	public void download(@NotNull String id, @NotNull ProtocolRelease release) {
+		registry.require(id).download(context(id), release);
+	}
+
 	private ProtocolLibraryContext context(String id) {
 		return context.toBuilder().additionalReleases(additionalReleases.get(id)).build();
 	}

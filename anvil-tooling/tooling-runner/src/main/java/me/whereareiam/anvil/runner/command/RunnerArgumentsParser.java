@@ -18,6 +18,29 @@ public final class RunnerArgumentsParser {
 	 * @return parsed runner arguments
 	 */
 	public static @NotNull RunnerArguments parse(@NotNull String[] arguments) {
+		Map<RunnerOption, String> options = options(arguments);
+		String scenario = optional(options, RunnerOption.SCENARIO);
+		String definition = optional(options, RunnerOption.DEFINITION);
+		boolean list = options.containsKey(RunnerOption.LIST);
+		boolean download = options.containsKey(RunnerOption.DOWNLOAD);
+
+		if (list && (download || scenario != null || definition != null))
+			throw new IllegalArgumentException("Select --list or exactly one of --scenario=<name> or --definition=<class>");
+		// Downloading takes every scenario unless one is selected; starting takes exactly one.
+		if (download && scenario != null && definition != null)
+			throw new IllegalArgumentException("Select at most one of --scenario=<name> or --definition=<class>");
+		if (!list && !download && (scenario == null) == (definition == null))
+			throw new IllegalArgumentException("Select exactly one of --scenario=<name> or --definition=<class>");
+
+		return RunnerArguments.builder()
+				.list(list)
+				.download(download)
+				.scenario(scenario)
+				.definition(definition)
+				.build();
+	}
+
+	private static Map<RunnerOption, String> options(String[] arguments) {
 		Map<RunnerOption, String> options = new EnumMap<>(RunnerOption.class);
 		for (String argument : arguments) {
 			if (!argument.startsWith("--")) throw new IllegalArgumentException("Unexpected argument: " + argument);
@@ -29,20 +52,7 @@ public final class RunnerArgumentsParser {
 			if (options.putIfAbsent(option, value) != null) throw new IllegalArgumentException("Duplicate option: --" + name);
 		}
 
-		String scenario = optional(options, RunnerOption.SCENARIO);
-		String definition = optional(options, RunnerOption.DEFINITION);
-		boolean list = options.containsKey(RunnerOption.LIST);
-
-		if (list && (scenario != null || definition != null))
-			throw new IllegalArgumentException("Select --list or exactly one of --scenario=<name> or --definition=<class>");
-		if (!list && (scenario == null) == (definition == null))
-			throw new IllegalArgumentException("Select exactly one of --scenario=<name> or --definition=<class>");
-
-		return RunnerArguments.builder()
-				.list(list)
-				.scenario(scenario)
-				.definition(definition)
-				.build();
+		return options;
 	}
 
 	private static String optional(Map<RunnerOption, String> options, RunnerOption option) {

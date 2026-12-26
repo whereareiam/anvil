@@ -60,8 +60,17 @@ public final class McProtocolLibraryProvider implements ProtocolLibraryProvider 
 
 	@Override
 	public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
-		return new McProtocolClientPool(context.cacheDirectory(), catalog(context.additionalReleases()),
-				new MicrosoftAuthentication(context.accountsDirectory()), context.artifacts(), workers);
+		return new McProtocolClientPool(catalog(context.additionalReleases()),
+				new MicrosoftAuthentication(context.accountsDirectory()), files(context), workers);
+	}
+
+	@Override
+	public void download(@NotNull ProtocolLibraryContext context, @NotNull ProtocolRelease release) {
+		files(context).obtain(catalog(context.additionalReleases()).require(release.version()));
+	}
+
+	private static ReleaseFiles files(ProtocolLibraryContext context) {
+		return new ReleaseFiles(context.cacheDirectory(), context.artifacts());
 	}
 
 	@Override

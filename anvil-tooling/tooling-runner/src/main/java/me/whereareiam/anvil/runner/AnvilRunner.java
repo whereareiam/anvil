@@ -58,6 +58,10 @@ public final class AnvilRunner {
 		}
 
 		String selection = parsed.definition() == null ? parsed.scenario() : parsed.definition();
+		if (parsed.download()) {
+			download(selection == null ? repository.entries() : List.of(repository.require(selection)));
+			return;
+		}
 		if (selection == null) throw new IllegalArgumentException("A scenario or definition selection is required");
 		repository.require(selection);
 		try (RunnerSession session = new RunnerSession(engineFactory, repository)) {
@@ -68,6 +72,18 @@ public final class AnvilRunner {
 				new InteractiveSession(session, repository, selection, input, terminal).run();
 			} finally {
 				unregister(shutdown);
+			}
+		}
+	}
+
+	/**
+	 * Downloads what scenarios need, each on its own, so a failure names the scenario it belongs to.
+	 */
+	private void download(@NotNull List<ScenarioRepository.Entry> entries) {
+		try (ScenarioEngine engine = engineFactory.get()) {
+			for (ScenarioRepository.Entry entry : entries) {
+				terminal.showDownload(entry.scenario().name());
+				engine.download(entry.scenario());
 			}
 		}
 	}

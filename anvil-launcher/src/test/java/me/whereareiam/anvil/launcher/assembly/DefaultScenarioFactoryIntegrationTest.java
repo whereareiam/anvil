@@ -598,6 +598,33 @@ class DefaultScenarioFactoryIntegrationTest {
 	}
 
 	@Test
+	void downloadsServerSoftwareAndPlayerLibrariesWithoutStartingAProcess() {
+		Set<String> prepared = new CopyOnWriteArraySet<>();
+		List<String> downloaded = new ArrayList<>();
+		var platform = new TestPlatform() {
+			@Override
+			public @NotNull Class<? extends MinecraftProcess> configurationType() {
+				return MinecraftProcess.class;
+			}
+
+			@Override
+			public @NotNull Path executable(@NotNull MinecraftProcess process, @NotNull Path jar, @NotNull PlatformContext context) {
+				prepared.add(process.name());
+				return jar;
+			}
+		};
+		ScenarioEngine engine = engine(true, platform, List.of(releasedLibrary("current", "1.21.11", downloaded)),
+				(port, token, timeout) -> { throw new AssertionError("No agent is declared"); });
+		List<ProcessHandle> before = ProcessHandle.current().descendants().toList();
+
+		engine.download(network(ProcessLifetime.ENGINE));
+
+		assertEquals(Set.of("server", "proxy"), prepared);
+		assertEquals(List.of("current-1.21.11"), downloaded);
+		assertEquals(before, ProcessHandle.current().descendants().toList(), "A download starts no process");
+	}
+
+	@Test
 	void scenariosRunningAtOnceEachGetTheirOwnEngineProcesses() {
 		ScenarioEngine engine = engine(forwarding(new LinkedHashMap<>()));
 		UUID first;
@@ -957,6 +984,10 @@ class DefaultScenarioFactoryIntegrationTest {
 	}
 
 	private ProtocolLibraryProvider releasedLibrary(String id, String version) {
+		return releasedLibrary(id, version, new ArrayList<>());
+	}
+
+	private ProtocolLibraryProvider releasedLibrary(String id, String version, List<String> downloaded) {
 		MinecraftVersion parsed = MinecraftVersion.parse(version);
 		ProtocolRelease release = ProtocolRelease.builder().libraryVersion(id + "-" + version).minecraftVersion(parsed)
 				.verifiedVersion(parsed).protocolNumber(774).javaVersion(21).build();
@@ -972,6 +1003,11 @@ class DefaultScenarioFactoryIntegrationTest {
 			@Override
 			public @NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers) {
 				throw new AssertionError("No player is created");
+			}
+
+			@Override
+			public void download(@NotNull ProtocolLibraryContext context, @NotNull ProtocolRelease release) {
+				downloaded.add(release.libraryVersion());
 			}
 		};
 	}

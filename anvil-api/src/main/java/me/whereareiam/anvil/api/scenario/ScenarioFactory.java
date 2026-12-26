@@ -21,4 +21,15 @@ public interface ScenarioFactory {
 	 * @return owned prepared context whose start operation establishes readiness before global initialization
 	 */
 	@NotNull ScenarioContext create(@NotNull AnvilScenario scenario, @Nullable ScenarioObserver observer);
+
+	/**
+	 * Downloads what a scenario's processes and players need without starting a process. The default prepares the
+	 * scenario and finishes it at once, which obtains what its processes need; a factory whose players need files, or
+	 * whose preparation starts processes, does more.
+	 *
+	 * @param scenario structurally valid declaration
+	 */
+	default void download(@NotNull AnvilScenario scenario) {
+		create(scenario, null).finish(true);
+	}
 }

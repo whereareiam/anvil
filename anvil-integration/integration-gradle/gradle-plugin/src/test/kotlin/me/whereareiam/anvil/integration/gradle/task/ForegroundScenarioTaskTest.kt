@@ -84,6 +84,9 @@ class ForegroundScenarioTaskTest {
             repositories { maven { url = uri("$repository") }; mavenCentral() }
         """.trimIndent())
 
+        val download = selection("--scenario=one", "--definition=example.Two", task = "anvilDownload").buildAndFail()
+        assertTrue(download.output.contains("Select at most one of --scenario=<name> or --definition=<class>"), download.output)
+
         val missing = selection().buildAndFail()
         assertTrue(missing.output.contains("Select exactly one of --scenario=<name> or --definition=<class>"), missing.output)
 
@@ -105,10 +108,10 @@ class ForegroundScenarioTaskTest {
         }
     """.trimIndent()
 
-    private fun selection(vararg options: String): GradleRunner = GradleRunner.create()
+    private fun selection(vararg options: String, task: String = "anvilRun"): GradleRunner = GradleRunner.create()
         .withProjectDir(directory.toFile())
         .withPluginClasspath()
-        .withArguments("anvilRun", *options, "-PanvilVersion=$testedVersion", "--stacktrace")
+        .withArguments(task, *options, "-PanvilVersion=$testedVersion", "--stacktrace")
 
     private fun listing(vararg options: String): GradleRunner = GradleRunner.create()
         .withProjectDir(directory.toFile())

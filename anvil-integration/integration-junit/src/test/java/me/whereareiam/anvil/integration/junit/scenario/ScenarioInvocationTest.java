@@ -40,9 +40,8 @@ class ScenarioInvocationTest {
 	@Test
 	void leavesTheBorrowedEngineOpenWhenPreparationFails() {
 		RuntimeException start = new IllegalStateException("start");
-		ScenarioEngine engine = new ScenarioEngine() {
+		ScenarioEngine engine = new BorrowedEngine() {
 			public @NotNull ScenarioContext prepare(@NotNull AnvilScenario scenario, @Nullable ScenarioObserver observer) { throw start; }
-			public void close() { throw new AssertionError("The invocation borrows its engine"); }
 		};
 
 		assertSame(start, assertThrows(RuntimeException.class, () -> new ScenarioInvocation(starting(engine).build())));
@@ -121,9 +120,8 @@ class ScenarioInvocationTest {
 		OwnedResources resources = new OwnedResources();
 		resources.own((AutoCloseable) () -> actions.add("resource"));
 		RuntimeException start = new IllegalStateException("start");
-		ScenarioEngine engine = new ScenarioEngine() {
+		ScenarioEngine engine = new BorrowedEngine() {
 			public @NotNull ScenarioContext prepare(@NotNull AnvilScenario scenario, @Nullable ScenarioObserver observer) { throw start; }
-			public void close() { throw new AssertionError("The invocation borrows its engine"); }
 		};
 
 		assertSame(start, assertThrows(RuntimeException.class,
@@ -221,11 +219,10 @@ class ScenarioInvocationTest {
 	 * An engine whose workbench refuses every scenario, as one that may not reach Mojang would.
 	 */
 	private ScenarioEngine refusing() {
-		return new ScenarioEngine() {
+		return new BorrowedEngine() {
 			public @NotNull ScenarioContext prepare(@NotNull AnvilScenario scenario, @Nullable ScenarioObserver observer) {
 				throw new ScenarioRequirementsException(scenario.name(), "local", List.of("its processes may not reach api.mojang.com"));
 			}
-			public void close() { throw new AssertionError("The invocation borrows its engine"); }
 		};
 	}
 
@@ -233,12 +230,19 @@ class ScenarioInvocationTest {
 	 * An engine that hands out one context and must stay open, as the invocation only borrows it.
 	 */
 	private ScenarioEngine engine(ScenarioContext context) {
-		return new ScenarioEngine() {
+		return new BorrowedEngine() {
 			public @NotNull ScenarioContext prepare(@NotNull AnvilScenario scenario, @Nullable ScenarioObserver observer) {
 				return context;
 			}
-			public void close() { throw new AssertionError("The invocation borrows its engine"); }
 		};
+	}
+
+	/**
+	 * An engine the invocation neither closes nor downloads with.
+	 */
+	private abstract static class BorrowedEngine implements ScenarioEngine {
+		public void download(@NotNull AnvilScenario scenario) { throw new AssertionError("An invocation starts its scenario"); }
+		public void close() { throw new AssertionError("The invocation borrows its engine"); }
 	}
 
 	@RequiredArgsConstructor

@@ -13,6 +13,8 @@ import org.jetbrains.annotations.Nullable;
 public class RunnerArguments {
 	@Builder.Default
 	boolean list = false;
+	@Builder.Default
+	boolean download = false;
 	@Nullable
 	String scenario;
 	@Nullable

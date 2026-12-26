@@ -14,6 +14,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public enum RunnerOption {
 	LIST("list"),
+	DOWNLOAD("download"),
 	SCENARIO("scenario"),
 	DEFINITION("definition");
 

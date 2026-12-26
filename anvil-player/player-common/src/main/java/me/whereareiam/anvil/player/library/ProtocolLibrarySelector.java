@@ -2,10 +2,8 @@ package me.whereareiam.anvil.player.library;
 
 import lombok.Value;
 import me.whereareiam.anvil.api.player.config.PlayerOptions;
-import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.exception.ScenarioValidationException;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
-import me.whereareiam.anvil.api.scenario.model.RemoteEndpoint;
 import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.version.type.SupportLevel;
 import me.whereareiam.anvil.api.version.type.SupportPolicy;
@@ -15,7 +13,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +21,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * Selects the protocol library and exact release for each simulated player.
@@ -81,7 +77,7 @@ public final class ProtocolLibrarySelector {
 		if (scenario.protocolLibrary() != null)
 			requireInstalled(scenario.protocolLibrary(), "Scenario '" + scenario.name() + "'");
 
-		for (Map.Entry<String, MinecraftVersion> target : nativeVersions(scenario).entrySet()) {
+		for (Map.Entry<String, MinecraftVersion> target : NativeVersions.of(scenario).entrySet()) {
 			Optional<Selection> selection = defaultSelection(scenario, target.getValue());
 			if (selection.isEmpty() || selection.get().release().isLaunchable()) continue;
 
@@ -110,7 +106,7 @@ public final class ProtocolLibrarySelector {
 
 		SupportPolicy policy = policy(scenario);
 		Set<String> ranked = new LinkedHashSet<>();
-		for (MinecraftVersion version : nativeVersions(scenario).values()) {
+		for (MinecraftVersion version : NativeVersions.of(scenario).values()) {
 			List<Selection> strongest = strongest(version);
 			if (strongest.size() != 1 || !policy.permits(strongest.getFirst().level())) continue;
 
@@ -118,6 +114,24 @@ public final class ProtocolLibrarySelector {
 		}
 
 		return List.copyOf(ranked);
+	}
+
+	/**
+	 * Returns what the scenario's players use when they declare neither a library nor a version: the default library's
+	 * release for the native version of each server and remote. A release that cannot be launched or that the effective
+	 * support policy refuses is left out, because no player gets it.
+	 *
+	 * @param scenario validated scenario
+	 * @return distinct libraries and releases, in the order of the servers, then the remotes
+	 */
+	public @NotNull List<Selection> defaultReleases(@NotNull AnvilScenario scenario) {
+		SupportPolicy policy = policy(scenario);
+
+		return NativeVersions.of(scenario).values().stream()
+				.flatMap(version -> defaultSelection(scenario, version).stream())
+				.filter(selection -> selection.release().isLaunchable() && policy.permits(selection.level()))
+				.distinct()
+				.toList();
 	}
 
 	/**
@@ -197,28 +211,6 @@ public final class ProtocolLibrarySelector {
 		}
 
 		return strongest;
-	}
-
-	/**
-	 * Returns the valid native version of each server and remote, the targets whose version a player adopts, keyed
-	 * by a label naming the target.
-	 */
-	private static Map<String, MinecraftVersion> nativeVersions(AnvilScenario scenario) {
-		Map<String, MinecraftVersion> versions = new LinkedHashMap<>();
-		for (MinecraftServer server : scenario.servers())
-			nativeVersion(server::nativeVersion).ifPresent(version -> versions.put("server '" + server.name() + "'", version));
-		for (RemoteEndpoint remote : scenario.remotes())
-			nativeVersion(remote::nativeVersion).ifPresent(version -> versions.put("remote '" + remote.name() + "'", version));
-
-		return versions;
-	}
-
-	private static Optional<MinecraftVersion> nativeVersion(Supplier<MinecraftVersion> version) {
-		try {
-			return Optional.ofNullable(version.get());
-		} catch (IllegalArgumentException invalid) {
-			return Optional.empty();
-		}
 	}
 
 	private void apply(SupportPolicy policy, Selection selection, MinecraftVersion version) {

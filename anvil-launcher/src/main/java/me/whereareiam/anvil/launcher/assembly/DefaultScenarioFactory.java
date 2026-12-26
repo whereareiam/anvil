@@ -6,10 +6,14 @@ import me.whereareiam.anvil.agent.client.api.AgentDirectory;
 import me.whereareiam.anvil.api.exception.ProvisioningException;
 import me.whereareiam.anvil.api.process.ProcessGroup;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftServer;
+import me.whereareiam.anvil.api.process.type.ProcessLifetime;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.scenario.ScenarioFactory;
 import me.whereareiam.anvil.api.scenario.extension.ScenarioObserver;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import me.whereareiam.anvil.capability.process.ProcessCapabilityRuntime;
 import me.whereareiam.anvil.engine.CleanupFailures;
 import me.whereareiam.anvil.engine.process.RetainedProcesses;
@@ -35,6 +39,7 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
@@ -116,5 +121,31 @@ public final class DefaultScenarioFactory implements ScenarioFactory {
 
 			return new RunningScenario(plan.scenario(), processes, manager);
 		});
+	}
+
+	/**
+	 * Prepares the scenario's processes on their own, which obtains their software, and downloads its players'
+	 * libraries.
+	 */
+	@Override
+	public void download(@NotNull AnvilScenario scenario) {
+		create(softwareOf(scenario), null).finish(true);
+		players.download(scenario);
+	}
+
+	/**
+	 * Returns the scenario with empty workspaces, so a download touches none of the declared ones, and without the
+	 * engine lifetime, because preparing against engine processes starts them.
+	 */
+	private static AnvilScenario softwareOf(AnvilScenario scenario) {
+		WorkspacePlan empty = WorkspacePlan.builder().build();
+		List<MinecraftServer> servers = scenario.servers().stream()
+				.map(server -> server.toBuilder().workspace(empty).lifetime(ProcessLifetime.SCENARIO).build())
+				.toList();
+		List<MinecraftProxy> proxies = scenario.proxies().stream()
+				.map(proxy -> proxy.toBuilder().workspace(empty).lifetime(ProcessLifetime.SCENARIO).build())
+				.toList();
+
+		return scenario.toBuilder().clearServers().servers(servers).clearProxies().proxies(proxies).build();
 	}
 }
