@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.player.model.PlayerLogin;
 import me.whereareiam.anvil.api.player.model.SessionIdentity;
 import me.whereareiam.anvil.player.api.ProtocolPlayer;
-import me.whereareiam.anvil.player.api.library.ProtocolArtifactResolver;
 import me.whereareiam.anvil.player.api.library.ProtocolLibrary;
 import me.whereareiam.anvil.player.api.library.ProtocolWorkerLauncher;
 import me.whereareiam.anvil.player.api.library.model.ProtocolRelease;
@@ -19,7 +18,6 @@ import me.whereareiam.anvil.player.library.mcprotocol.worker.host.ProtocolWorker
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,14 +25,12 @@ import java.util.Objects;
 
 /**
  * Creates protocol clients and shares one isolated worker process per selected library release.
- * A release's runtime closure is cached under {@code <cache>/protocol/mcprotocol/<release version>/<file>}.
  */
 @RequiredArgsConstructor
 final class McProtocolClientPool implements ProtocolLibrary {
-	private final @NotNull Path cacheDirectory;
 	private final @NotNull McProtocolReleaseCatalog catalog;
 	private final @NotNull MicrosoftAuthentication authentication;
-	private final @NotNull ProtocolArtifactResolver artifacts;
+	private final @NotNull ReleaseFiles files;
 	private final @NotNull ProtocolWorkerLauncher launcher;
 
 	private final Map<String, ProtocolWorkerProcess> workers = new LinkedHashMap<>();
@@ -61,7 +57,7 @@ final class McProtocolClientPool implements ProtocolLibrary {
 
 		AuthenticationSession session = session(request);
 		ProtocolWorkerProcess worker = workers.computeIfAbsent(release.libraryVersion(),
-				ignored -> new ProtocolWorkerProcess(definition.release(), closure(definition), launcher));
+				ignored -> new ProtocolWorkerProcess(definition.release(), files.obtain(definition), launcher));
 
 		return worker.create(request, session);
 	}
@@ -83,16 +79,6 @@ final class McProtocolClientPool implements ProtocolLibrary {
 				.accessToken(identity.accessToken())
 				.sessionServer(identity.sessionServer())
 				.build();
-	}
-
-	private List<Path> closure(ReleaseDefinition definition) {
-		Path directory = cacheDirectory.resolve("protocol")
-				.resolve(McProtocolClient.LIBRARY_ID)
-				.resolve(definition.release().libraryVersion());
-
-		return definition.artifacts().stream()
-				.map(artifact -> artifacts.resolve(artifact.url(), directory.resolve(artifact.fileName()), artifact.sha256()))
-				.toList();
 	}
 
 	@Override

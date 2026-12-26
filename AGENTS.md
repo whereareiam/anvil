@@ -581,7 +581,7 @@ pathfinding, autonomous AI, and crafting automation are outside the current proj
   by the plugin name's length, then alphabetically.
 - Consumer live scenarios and journeys live in `src/anvil`; ordinary plugin tests remain in `src/test`.
 - Every public consumer task is in the `anvil` group: `anvil` (all live tests), `anvilTest`, `anvil<Name>Test`
-  per suite, `anvilScenarios`, `anvilRun`, `anvilLogin` and `anvilLogout`. `anvilTooling` has no group because
+  per suite, `anvilScenarios`, `anvilRun`, `anvilDownload`, `anvilLogin` and `anvilLogout`. `anvilTooling` has no group because
   editors run it. Ordinary `test` and `check` never depend on a live-test task.
 - Examples are standalone consumer builds, excluded from root project discovery. Publish Anvil to
   Maven Local first, then run `./gradlew -p examples/proof-of-patience build anvilTest` with the same version.

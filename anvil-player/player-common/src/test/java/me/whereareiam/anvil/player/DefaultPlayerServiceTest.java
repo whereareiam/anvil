@@ -205,6 +205,24 @@ class DefaultPlayerServiceTest {
 		service.close();
 	}
 
+	@Test
+	void downloadsTheDefaultReleaseOfEveryServerVersionOnceWithoutCreatingALibrary() {
+		StubProvider provider = new StubProvider("test");
+		DefaultPlayerService service = service(options(), provider);
+		MinecraftServer first = scenario().servers().getFirst();
+		AnvilScenario scenario = scenario().toBuilder()
+				.server(first.toBuilder().name("twin").build())
+				.server(first.toBuilder().name("unsupported").distribution(Distribution.remote("1.8.9", "1")).build())
+				.build();
+
+		service.download(scenario);
+
+		assertEquals(List.of("test"), provider.downloads, "Two servers of one version share its files");
+		assertEquals(0, provider.created);
+		service.close();
+		assertThrows(IllegalStateException.class, () -> service.download(scenario));
+	}
+
 	private static void awaitBlocked(AtomicReference<Thread> thread) {
 		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
 		while (thread.get() == null || thread.get().getState() != Thread.State.BLOCKED) {
@@ -267,6 +285,7 @@ class DefaultPlayerServiceTest {
 	private static final class StubProvider implements ProtocolLibraryProvider {
 		private final String id;
 		private final List<String> requests = new ArrayList<>();
+		private final List<String> downloads = new ArrayList<>();
 		private int created;
 		private int closed;
 		private ProtocolLibraryContext context;
@@ -288,6 +307,11 @@ class DefaultPlayerServiceTest {
 			MinecraftVersion version = MinecraftVersion.parse("1.21.11");
 			return List.of(ProtocolRelease.builder().libraryVersion(id).minecraftVersion(version).verifiedVersion(version)
 					.protocolNumber(774).javaVersion(21).build());
+		}
+
+		@Override
+		public void download(@NotNull ProtocolLibraryContext context, @NotNull ProtocolRelease release) {
+			downloads.add(release.libraryVersion());
 		}
 
 		@Override

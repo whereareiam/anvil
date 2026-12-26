@@ -21,7 +21,8 @@ import javax.inject.Inject
 /**
  * Runs the scenario runner over the project's scenario definitions in a separate JVM.
  *
- * [ScenarioListTask] lists the definitions and [ScenarioRunTask] starts one of them in the foreground.
+ * [ScenarioListTask] lists the definitions, [ScenarioDownloadTask] downloads what they need and [ScenarioRunTask] starts
+ * one of them in the foreground.
  */
 @DisableCachingByDefault(because = "The task intentionally starts long-running external server processes")
 abstract class ScenarioRunnerTask : DefaultTask() {

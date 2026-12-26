@@ -14,6 +14,7 @@ below under **Anvil tasks**, except the IDE preparation task, which editors run 
 | `anvil<Name>Test` | JUnit | Run one [suite](../testing/index.md#split-the-live-tests-into-suites) |
 | `anvilScenarios` | Anvil | List the discovered scenarios |
 | `anvilRun` | Anvil | Start one scenario in the foreground |
+| `anvilDownload` | Anvil | Download what scenarios need without starting them |
 | `anvilLogin` | Anvil | Sign an account in |
 | `anvilLogout` | Anvil | Remove a stored account |
 
@@ -53,6 +54,22 @@ Give `anvilRun` exactly one of `--scenario` and `--definition`. The runner
 executes in a separate JVM using the declared runtime classpath and properties. These tasks
 are interactive and are not Gradle build-cache outputs. The available shell commands are documented
 in [Manual environments](../../../workflows/scenarios/running/index.md).
+
+## Download without starting
+
+```shell
+./gradlew anvilDownload
+./gradlew anvilDownload --scenario=manual-paper
+```
+
+`anvilDownload` fills [Anvil's cache](../../../building-blocks/environments/provisioning/cache/artifacts/index.md) with
+what a scenario needs: its servers and proxies, the Java each of them runs on, and the files of the protocol library
+its players use on each server's own version. It starts no server and leaves the declared workspaces alone. Without an
+option it covers every scenario that `anvilScenarios` lists; `--scenario` or `--definition` selects one.
+
+Use it to fill a cache once and share it, for example in a CI job that runs before the jobs with the live tests. Declare
+the servers of the whole matrix in one scenario and every version is downloaded in one go. What a server or plugin
+fetches by itself while it runs is not covered.
 
 ## IDE preparation
 

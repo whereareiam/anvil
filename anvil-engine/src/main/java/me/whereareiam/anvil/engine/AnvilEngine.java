@@ -61,6 +61,19 @@ public final class AnvilEngine implements ScenarioEngine {
 		}
 	}
 
+	@Override
+	public void download(@NotNull AnvilScenario scenario) {
+		lifecycle.readLock().lock();
+		try {
+			if (closed) throw new IllegalStateException("Cannot download a scenario after the engine is closed");
+
+			new ScenarioValidator().validate(scenario, options.eulaAccepted());
+			scenarioFactory.download(scenario);
+		} finally {
+			lifecycle.readLock().unlock();
+		}
+	}
+
 	private void startPrepared(Runnable start) {
 		lifecycle.readLock().lock();
 		try {

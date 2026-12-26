@@ -31,6 +31,11 @@ public final class RunnerTerminal {
 		output.flush();
 	}
 
+	public void showDownload(@NotNull String scenario) {
+		output.println("Downloading what scenario '" + scenario + "' needs");
+		output.flush();
+	}
+
 	public void showScenario(@NotNull SessionSnapshot snapshot) {
 		if (snapshot.state() == SessionState.IDLE || snapshot.state() == SessionState.STOPPED) {
 			output.println("No scenario is running.");

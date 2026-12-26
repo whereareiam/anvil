@@ -17,7 +17,7 @@ artifacts will consume them.
 
 | Contract | Your implementation supplies |
 |---|---|
-| `ProtocolLibraryProvider` | Stable `id()`, release data through `releases(context)`, the library of one scenario through `create(context, workers)`, and optional `authentication(accountsDirectory)` |
+| `ProtocolLibraryProvider` | Stable `id()`, release data through `releases(context)`, the library of one scenario through `create(context, workers)`, the files of a release through `download(context, release)` when it needs any, and optional `authentication(accountsDirectory)` |
 | `ProtocolLibrary` | Its `releases()`, initially disconnected players through `create(PlayerRequest)`, and cleanup of every client and worker in `close()` |
 | `ProtocolPlayer` | Name, client version, `libraryId()`, the selected `release()`, identity, an optional typed player channel, library services, and permanent destruction |
 
@@ -77,6 +77,10 @@ returns the file a user configured for your library ID through `protocolReleases
 in your own release-data format and mark its releases with `additional(true)`, so they are assessed
 as `UNTESTED`. See [Versions and compatibility](../../building-blocks/environments/platforms/versions/index.md#add-release-data)
 for how users supply that file.
+
+When a release needs files, override `download(context, release)` to obtain them through that resolver without starting
+anything, and let `create(...)` obtain them the same way. `ScenarioEngine.download` and the `anvilDownload` task call it
+for the releases a scenario's players use by default, so a later run finds the files in the cache.
 
 ## Create players
 

@@ -5,6 +5,7 @@ import me.whereareiam.anvil.integration.gradle.config.AnvilEngineProperties
 import me.whereareiam.anvil.integration.gradle.task.AccountLoginTask
 import me.whereareiam.anvil.integration.gradle.task.AccountLogoutTask
 import me.whereareiam.anvil.integration.gradle.task.AccountTask
+import me.whereareiam.anvil.integration.gradle.task.ScenarioDownloadTask
 import me.whereareiam.anvil.integration.gradle.task.ScenarioListTask
 import me.whereareiam.anvil.integration.gradle.task.ScenarioRunTask
 import me.whereareiam.anvil.integration.gradle.task.ScenarioRunnerTask
@@ -47,6 +48,7 @@ class AnvilPlugin : Plugin<Project> {
 
 		registerPreparation(project, inputs)
 		registerRunner(project, inputs, "anvilScenarios", ScenarioListTask::class.java, "Lists the scenarios discovered in the anvil source set.")
+		registerRunner(project, inputs, "anvilDownload", ScenarioDownloadTask::class.java, "Downloads the servers, Java and player libraries of every scenario, or of one with --scenario=<name>, without starting any.")
 		registerRunner(project, inputs, "anvilRun", ScenarioRunTask::class.java, "Starts one scenario in the foreground with --scenario=<name> or --definition=<class>.")
 		registerAccount(project, inputs, "anvilLogin", AccountLoginTask::class.java, "Signs an account in with --account=<id>.")
 		registerAccount(project, inputs, "anvilLogout", AccountLogoutTask::class.java, "Removes a stored account with --account=<id>.")

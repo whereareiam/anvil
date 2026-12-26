@@ -61,6 +61,18 @@ public interface ProtocolLibraryProvider {
 	@NotNull ProtocolLibrary create(@NotNull ProtocolLibraryContext context, @NotNull ProtocolWorkerLauncher workers);
 
 	/**
+	 * Downloads the files a release needs before its first player, such as its worker's class path, without starting
+	 * anything. {@link #create(ProtocolLibraryContext, ProtocolWorkerLauncher) A library} created later with the same
+	 * cache directory finds them there. The default downloads nothing, which is right for a library that ships its
+	 * releases with it.
+	 *
+	 * @param context engine-scoped directories, artifact resolution, and optional additional release data
+	 * @param release a launchable release out of {@link #releases(ProtocolLibraryContext)}
+	 */
+	default void download(@NotNull ProtocolLibraryContext context, @NotNull ProtocolRelease release) {
+	}
+
+	/**
 	 * Returns the edition protocols this library's players speak to worker extensions, such as {@code JavaProtocol}
 	 * for the Java Edition. A worker extension reaches each of them through
 	 * {@code PlayerBindingContext.protocol(Class)}, and capability composition skips, before any player of the library

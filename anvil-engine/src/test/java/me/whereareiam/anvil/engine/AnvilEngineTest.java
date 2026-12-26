@@ -203,6 +203,23 @@ class AnvilEngineTest {
 	}
 
 	@Test
+	void downloadsAValidScenarioWithoutStartingItOrAttachingExtensions() {
+		var engine = engine((scenario, observer) -> {
+			Context context = new Context(scenario);
+			context.onStart = () -> fail("A download must not start the scenario");
+			return context;
+		}, scenario -> fail("A download must not attach extensions"));
+
+		engine.download(scenario(run -> fail("Setup must not run")));
+		assertThrows(ScenarioValidationException.class,
+				() -> engine.download(scenario(null).toBuilder().entrypoint("missing").build()));
+		engine.close();
+
+		assertEquals(List.of("context:true", "shared"), events);
+		assertThrows(IllegalStateException.class, () -> engine.download(scenario(null)));
+	}
+
+	@Test
 	void scopedStartupFailureDoesNotPreventSharedCleanup() {
 		IllegalStateException failure = new IllegalStateException("executor rolled back startup");
 		var engine = engine((scenario, observer) -> { throw failure; });

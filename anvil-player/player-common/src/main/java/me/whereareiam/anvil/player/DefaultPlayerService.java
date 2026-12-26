@@ -123,6 +123,20 @@ public final class DefaultPlayerService implements AutoCloseable {
 	}
 
 	/**
+	 * Downloads the files of every release the scenario's players use by default, without creating any library.
+	 *
+	 * @param scenario scenario validated by {@link #prepare(AnvilScenario)}
+	 */
+	public void download(@NotNull AnvilScenario scenario) {
+		synchronized (this) {
+			ensureOpen();
+		}
+
+		for (ProtocolLibrarySelector.Selection selection : engine.selector().defaultReleases(scenario))
+			libraries.download(selection.library(), selection.release());
+	}
+
+	/**
 	 * Opens the player manager of one prepared scenario.
 	 *
 	 * @param scenario prepared scenario

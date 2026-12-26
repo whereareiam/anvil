@@ -27,7 +27,7 @@ class TaskListingTest {
             .output
         val group = output.substringAfter("Anvil tasks\n-----------\n").substringBefore("\n\n")
 
-        for (task in listOf("anvilLogin", "anvilLogout", "anvilRun", "anvilScenarios"))
+        for (task in listOf("anvilDownload", "anvilLogin", "anvilLogout", "anvilRun", "anvilScenarios"))
             assertTrue(group.lines().any { it.startsWith("$task - ") }, output)
         assertFalse(output.contains("anvilTooling"), output)
     }

@@ -26,7 +26,8 @@ is copied into the workspace or that your plugin's generated data is retained au
 
 ## Prepare an offline test run
 
-First run the intended environment with normal online settings and the same cache root, or supply
+First run [`anvilDownload`](../../../../../integrations/gradle/tasks/index.md#download-without-starting) or the intended
+environment itself with normal online settings and the same cache root, or supply
 its required local artifacts and Java installations. A scenario that runs on a
 [workbench on another machine](../../../workbenches/index.md) uses that machine's cache, so prepare it
 on the same workbench. Then add this fragment to the consumer `build.gradle.kts` after applying the

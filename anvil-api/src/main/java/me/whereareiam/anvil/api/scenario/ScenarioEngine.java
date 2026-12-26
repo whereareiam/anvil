@@ -80,6 +80,26 @@ public interface ScenarioEngine extends AutoCloseable {
 	}
 
 	/**
+	 * Downloads what a scenario needs into the engine's cache without starting any process of it: the servers and
+	 * proxies, installed when their platform comes as an installer, the Java that runs each of them, and the files of
+	 * the protocol library its players use by default, for every server's and remote's own Minecraft version. A later
+	 * run with the same cache downloads none of them. A player that declares another library or version still gets its
+	 * files when it is created, and a server still downloads what it fetches by itself.
+	 *
+	 * <pre>{@code
+	 * try (ScenarioEngine engine = AnvilLauncher.create(options)) {
+	 *     engine.download(scenario);
+	 * }
+	 * }</pre>
+	 *
+	 * @param scenario scenario declaration
+	 * @throws IllegalStateException if the engine is closed
+	 * @throws ScenarioValidationException if the declaration is invalid
+	 * @throws ProvisioningException if a download fails
+	 */
+	void download(@NotNull AnvilScenario scenario);
+
+	/**
 	 * Closes remaining contexts and shared engine resources. Repeated calls have no effect.
 	 * Cleanup attempts all owned resources and preserves secondary failures as suppressed exceptions.
 	 * A startup callback must return or fail before its caller closes the parent engine.
