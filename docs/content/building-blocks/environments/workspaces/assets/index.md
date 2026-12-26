@@ -31,7 +31,7 @@ anvil {
 ```
 
 The support coordinate is a placeholder for an artifact you actually publish or consume. Each
-registered artifact must resolve to exactly one file.
+registered artifact must resolve to exactly one file or directory; a directory installs with everything in it.
 
 ## Attach it to the server
 

@@ -72,7 +72,7 @@ preparation, and the message names the build.
 Offline and refresh cannot both be enabled; Anvil rejects that combination when the engine starts.
 Offline acquisition is not a firewall for plugins or game sessions. Gradle dependency resolution
 is also separate: Anvil's flag does not stop Gradle from resolving build plugins or Maven dependencies.
-A named artifact has already been supplied as a local file by Gradle or the embedding application.
+A named artifact has already been supplied as a local file or directory by Gradle or the embedding application.
 `AssetSource` accepts a local path or such a registered artifact, not an arbitrary download URL.
 
 Offline mode does not disable [snapshot](../snapshots/index.md) restores or saves; those use the

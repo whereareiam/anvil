@@ -96,8 +96,12 @@ public final class ScenarioArtifactResolver {
 
 	private Distribution resolve(Distribution distribution) {
 		if (!distribution.isArtifact()) return distribution;
-		return distribution.toBuilder().localJar(requireArtifact(distribution.artifactReference()))
-				.artifactReference(null).build();
+
+		Path jar = requireArtifact(distribution.artifactReference());
+		if (!Files.isRegularFile(jar))
+			throw new ProvisioningException("Artifact '" + distribution.artifactReference() + "' is no server JAR but a directory: " + jar);
+
+		return distribution.toBuilder().localJar(jar).artifactReference(null).build();
 	}
 
 	private Path requireArtifact(String reference) {
@@ -105,7 +109,7 @@ public final class ScenarioArtifactResolver {
 		if (artifact == null)
 			throw new ProvisioningException("No artifact named '" + reference + "' was supplied. Available: "
 					+ artifacts.keySet());
-		if (!Files.isRegularFile(artifact)) throw new ProvisioningException("Artifact '" + reference + "' does not exist: " + artifact);
+		if (!Files.exists(artifact)) throw new ProvisioningException("Artifact '" + reference + "' does not exist: " + artifact);
 
 		return artifact.toAbsolutePath().normalize();
 	}

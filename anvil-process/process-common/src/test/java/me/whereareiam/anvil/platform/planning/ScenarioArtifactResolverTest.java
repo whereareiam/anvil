@@ -49,6 +49,25 @@ class ScenarioArtifactResolverTest {
 	}
 
 	@Test
+	void resolvesADirectoryAsAnAssetButNotAsAServer() throws Exception {
+		Path libraries = Files.createDirectory(temporary.resolve("libraries"));
+		ScenarioArtifactResolver resolver = new ScenarioArtifactResolver(Map.of("libraries", libraries), name -> libraries);
+		MinecraftServer server = MinecraftServer.builder().name("server").platform("test")
+				.distribution(Distribution.remote("1.21.11", "1"))
+				.workspace(WorkspacePlan.builder().asset(WorkspaceAsset.builder()
+						.source(AssetSource.artifact("libraries")).target(Path.of("plugins/libraries")).build()).build())
+				.build();
+		AnvilScenario scenario = AnvilScenario.builder().name("test").entrypoint("server").server(server).build();
+
+		assertEquals(libraries, resolver.resolve(scenario).servers().getFirst().workspace().assets().getFirst().source().path());
+
+		MinecraftServer started = server.toBuilder().distribution(Distribution.artifact("libraries")).build();
+		AnvilException failure = assertThrows(AnvilException.class,
+				() -> resolver.resolve(scenario.toBuilder().clearServers().server(started).build()));
+		assertTrue(failure.getMessage().contains("is no server JAR but a directory"), failure.getMessage());
+	}
+
+	@Test
 	void installsThePlatformsAgentExtensionsWhereTheAgentLoadsThem() throws Exception {
 		Path agent = Files.createFile(temporary.resolve("agent.jar"));
 		Path extension = Files.createFile(temporary.resolve("echo-agent-bukkit.jar"));
