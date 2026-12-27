@@ -23,6 +23,7 @@ or `Server thread` entry shows what a hanging start waits for.
 | `<build> is published with SHA-256 <a>, but process '<name>' declares <b>` | The declared SHA-256 is not the one of this build: compare the build with the one it was taken from |
 | `The JAR of process '<name>' has SHA-256 <a>, not the declared <b>` | The local or named JAR is not the declared one: check which file is registered, and whether it was rebuilt |
 | `SHA-256 mismatch for <address>`                      | Check the chosen source and expected pin; do not replace the pin merely to silence validation |
+| `Download failed with HTTP 429: <address>`            | The server refuses this machine for now, even after Anvil waited: run again later. Runs that share a [cache](../../../building-blocks/environments/provisioning/cache/artifacts/index.md) ask for less |
 | Artifact resolves to zero or multiple files           | Register the exact producer output and check the artifact's registration                  |
 | Two processes resolve to the same workspace directory | Choose distinct directory-safe names: `server/a` and `server?a` both become `server-a`        |
 | Offline artifact/metadata is missing                  | Prepare the exact inputs with downloads enabled, then retry offline                           |

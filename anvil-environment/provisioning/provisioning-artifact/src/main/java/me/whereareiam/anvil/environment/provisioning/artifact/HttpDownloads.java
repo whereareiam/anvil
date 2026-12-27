@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.concurrent.Semaphore;
 
 /**
@@ -41,24 +42,24 @@ public final class HttpDownloads implements AutoCloseable {
 	}
 
 	/**
-	 * Downloads a resource into a file, waiting for a free transfer first.
+	 * Downloads a resource into a file, waiting for a free transfer first. A server that asks to wait, such as with
+	 * {@code 429 Too Many Requests}, is asked again after that time, within the limits of {@link WaitRequest}; the
+	 * transfer stays taken meanwhile, so fewer requests reach the server.
 	 *
 	 * @param uri resource to download
 	 * @param target file its content replaces
 	 * @throws IOException when the transfer or writing the file fails
-	 * @throws ProvisioningException when the server answers with a failure or the thread is interrupted
+	 * @throws ProvisioningException when the server answers with a failure, still asks to wait after the last attempt,
+	 * or the thread is interrupted
 	 */
 	void download(@NotNull URI uri, @NotNull Path target) throws IOException {
 		try {
 			transfers.acquire();
 			try {
-				HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofMinutes(5)).GET().build();
-				HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-				try (InputStream body = response.body()) {
-					if (response.statusCode() < 200 || response.statusCode() >= 300)
-						throw new ProvisioningException("Download failed with HTTP " + response.statusCode() + ": " + uri);
-
-					Files.copy(body, target, StandardCopyOption.REPLACE_EXISTING);
+				Optional<Duration> pause = transfer(uri, target, 1);
+				for (int attempt = 2; pause.isPresent(); attempt++) {
+					Thread.sleep(pause.get());
+					pause = transfer(uri, target, attempt);
 				}
 			} finally {
 				transfers.release();
@@ -67,6 +68,27 @@ public final class HttpDownloads implements AutoCloseable {
 			Thread.currentThread().interrupt();
 			throw new ProvisioningException("Interrupted downloading " + uri, failure);
 		}
+	}
+
+	/**
+	 * Asks for the resource once.
+	 *
+	 * @return how long to wait before the next attempt, or empty once the file holds the resource
+	 */
+	private Optional<Duration> transfer(URI uri, Path target, int attempt) throws IOException, InterruptedException {
+		HttpRequest request = HttpRequest.newBuilder(uri).timeout(Duration.ofMinutes(5)).GET().build();
+		HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+		try (InputStream body = response.body()) {
+			if (response.statusCode() >= 200 && response.statusCode() < 300) {
+				Files.copy(body, target, StandardCopyOption.REPLACE_EXISTING);
+				return Optional.empty();
+			}
+		}
+
+		Optional<Duration> pause = WaitRequest.of(response).flatMap(asked -> asked.pause(attempt));
+		if (pause.isEmpty()) throw new ProvisioningException("Download failed with HTTP " + response.statusCode() + ": " + uri);
+
+		return pause;
 	}
 
 	/**

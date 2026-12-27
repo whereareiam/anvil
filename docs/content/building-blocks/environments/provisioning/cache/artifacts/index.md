@@ -12,8 +12,12 @@ an environment offline.
 The acquisition cache stores downloaded artifact files and resolution metadata. Anvil first reads the
 build metadata, which locates the selected executable, and then the executable itself. Java provisioning
 also retains downloaded archives and prepared installations. The MCProtocolLib library keeps the
-runtime JARs of each release its players use under `protocol/mcprotocol/<release>` in the cache root,
-checked against the release's pins.
+runtime JARs of the releases its players use under `protocol/mcprotocol/<sha256>` in the cache root,
+checked against the releases' pins. Releases share most of these JARs, and each is downloaded once.
+
+A server that answers `429 Too Many Requests`, or `503` with a `Retry-After` time, is asked again after the
+time it names, or after a pause that doubles each time. Anvil gives up after five attempts, or at once when the
+server asks for more than two minutes.
 
 When an expected SHA-256 is supplied, Anvil verifies cached or newly downloaded artifact bytes against
 it. A missing or invalid cached artifact needs acquisition again; offline mode cannot repair it.
