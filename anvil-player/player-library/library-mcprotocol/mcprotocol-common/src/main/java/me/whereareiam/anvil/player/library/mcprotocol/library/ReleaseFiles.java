@@ -10,8 +10,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * The files a release's worker runs with, cached under
- * {@code <cache>/protocol/mcprotocol/<release version>/<file>}.
+ * The files a release's worker runs with, cached under {@code <cache>/protocol/mcprotocol/<sha256>/<file>}. Releases
+ * share most of their files, so each is kept under its checksum and downloaded once for all of them.
  */
 @RequiredArgsConstructor
 final class ReleaseFiles {
@@ -23,11 +23,11 @@ final class ReleaseFiles {
 	 */
 	@NotNull List<Path> obtain(@NotNull ReleaseDefinition definition) {
 		Path directory = cacheDirectory.resolve("protocol")
-				.resolve(McProtocolClient.LIBRARY_ID)
-				.resolve(definition.release().libraryVersion());
+				.resolve(McProtocolClient.LIBRARY_ID);
 
 		return definition.artifacts().stream()
-				.map(artifact -> artifacts.resolve(artifact.url(), directory.resolve(artifact.fileName()), artifact.sha256()))
+				.map(artifact -> artifacts.resolve(artifact.url(),
+						directory.resolve(artifact.sha256()).resolve(artifact.fileName()), artifact.sha256()))
 				.toList();
 	}
 }

@@ -152,7 +152,7 @@ the owning family.
 ## Keep native worker behavior scoped
 
 The MCProtocol library reads its releases from `mcprotocol-releases.toml`, resolves each selected
-release's pinned runtime closure into `<cache>/protocol/mcprotocol/<release version>/` and starts one
+release's pinned runtime closure into `<cache>/protocol/mcprotocol/<sha256>/` and starts one
 isolated worker per release. A release with an unpinned artifact cannot be launched. Preparation prints a warning
 for each server whose default players would use it, so a scenario whose players all choose another library still
 runs. A player that selects such a release is refused when it is created. The worker

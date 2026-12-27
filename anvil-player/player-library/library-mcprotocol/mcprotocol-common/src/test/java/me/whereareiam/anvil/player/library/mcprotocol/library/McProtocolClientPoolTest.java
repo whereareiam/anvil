@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class McProtocolClientPoolTest {
 	private static final String PINNED = "a".repeat(64);
+	private static final String OTHER = "b".repeat(64);
 
 	@TempDir
 	Path temporary;
@@ -57,7 +58,7 @@ class McProtocolClientPoolTest {
 	}
 
 	@Test
-	void cachesTheReleaseClosureUnderItsReleaseVersion() throws Exception {
+	void cachesTheReleaseClosureUnderItsChecksums() throws Exception {
 		Path releases = temporary.resolve("extra-releases.toml");
 		Files.writeString(releases, """
 				[[release]]
@@ -76,15 +77,15 @@ class McProtocolClientPoolTest {
 				[[release.artifact]]
 				module = "demo:transport:1.0:linux-x86_64"
 				url = "https://repository.example/demo/transport-1.0-linux-x86_64.jar"
-				sha256 = "%1$s"
-				""".formatted(PINNED));
+				sha256 = "%2$s"
+				""".formatted(PINNED, OTHER));
 
-		Path directory = temporary.resolve("cache/protocol/mcprotocol/9.9.9-test");
+		Path directory = temporary.resolve("cache/protocol/mcprotocol");
 		List<String> closure = List.of(
-				"https://repository.example/demo/protocol-9.9.9-test.jar -> " + directory.resolve("protocol-9.9.9-test.jar")
+				"https://repository.example/demo/protocol-9.9.9-test.jar -> " + directory.resolve(PINNED).resolve("protocol-9.9.9-test.jar")
 						+ " " + PINNED,
 				"https://repository.example/demo/transport-1.0-linux-x86_64.jar -> "
-						+ directory.resolve("transport-1.0-linux-x86_64.jar") + " " + PINNED
+						+ directory.resolve(OTHER).resolve("transport-1.0-linux-x86_64.jar") + " " + OTHER
 		);
 		McProtocolLibraryProvider provider = new McProtocolLibraryProvider();
 		ProtocolLibraryContext context = context(releases);
