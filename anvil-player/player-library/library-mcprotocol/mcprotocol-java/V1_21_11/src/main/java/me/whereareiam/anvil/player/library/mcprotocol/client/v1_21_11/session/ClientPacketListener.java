@@ -10,6 +10,7 @@ import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketT
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.ValueTranslator;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_20_6.world.ChunkBatchPacing;
 import me.whereareiam.anvil.player.library.mcprotocol.client.v1_21_11.configuration.ClientConfiguration;
+import me.whereareiam.anvil.player.library.mcprotocol.netty.LastWords;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.PacketAnswers;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.ReceivedFrames;
 import org.geysermc.mcprotocollib.network.ClientSession;
@@ -55,12 +56,7 @@ final class ClientPacketListener extends SessionAdapter {
 
 	@Override
 	public void connected(ConnectedEvent event) {
-		// A server closes the connection right after its disconnect, so an answer the client sends just then, such as
-		// the two that accept a teleport after a dimension change, may be written into a closed connection. Netty would
-		// close the channel on that failed write and drop the disconnect still waiting to be read, reporting the end of
-		// the stream instead of the server's reason. Without auto-close the failed write only shuts the output down,
-		// and the channel closes when it reads the disconnect or the end of the stream.
-		session.getChannel().config().setAutoClose(false);
+		LastWords.await(session.getChannel());
 		new ReceivedFrames<>(session, Packet.class, packets, listener, this::state, answers)
 				.install(session.getChannel().pipeline());
 	}

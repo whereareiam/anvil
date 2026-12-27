@@ -27,12 +27,15 @@ import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.Clientbound
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundSystemChatPacket;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FramedClientSessionTest {
 	private static final ClientLogin LOGIN = ClientLogin.builder()
@@ -78,6 +81,19 @@ class FramedClientSessionTest {
 				new TestClientListener.Frame(ConnectionState.PLAY, 0x1F, new byte[]{3}, null)
 		), listener.frames());
 		assertEquals(List.of(), listener.received());
+	}
+
+	@Test
+	void aWriteIntoTheConnectionTheServerClosedDoesNotEndTheSession() {
+		FramedClientSession session = channel.pipeline().get(FramedClientSession.class);
+
+		session.exceptionCaught(null, new IOException("Broken pipe"));
+		channel.runPendingTasks();
+		assertTrue(channel.isOpen(), "what the server said last is still read");
+
+		session.exceptionCaught(null, new IllegalStateException("a packet that cannot be written"));
+		channel.runPendingTasks();
+		assertFalse(channel.isOpen());
 	}
 
 	/**

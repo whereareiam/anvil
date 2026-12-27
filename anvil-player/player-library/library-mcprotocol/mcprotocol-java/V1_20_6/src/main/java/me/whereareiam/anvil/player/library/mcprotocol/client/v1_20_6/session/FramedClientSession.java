@@ -5,6 +5,7 @@ import me.whereareiam.anvil.edition.java.protocol.connection.type.ConnectionStat
 import me.whereareiam.anvil.player.library.mcprotocol.client.ClientListener;
 import me.whereareiam.anvil.player.library.mcprotocol.client.model.ClientConnection;
 import me.whereareiam.anvil.player.library.mcprotocol.client.translation.PacketTable;
+import me.whereareiam.anvil.player.library.mcprotocol.netty.LastWords;
 import me.whereareiam.anvil.player.library.mcprotocol.netty.ReceivedFrames;
 import org.geysermc.mcprotocollib.network.Session;
 import org.geysermc.mcprotocollib.network.packet.Packet;
@@ -46,8 +47,16 @@ final class FramedClientSession extends TcpClientSession {
 
 	@Override
 	public void channelActive(ChannelHandlerContext context) throws Exception {
+		LastWords.await(context.channel());
 		frames.install(context.pipeline());
 		super.channelActive(context);
+	}
+
+	@Override
+	public void exceptionCaught(@Nullable ChannelHandlerContext context, Throwable failure) {
+		if (LastWords.outlive(context, failure)) return;
+
+		super.exceptionCaught(context, failure);
 	}
 
 	private ReceivedFrames<Session, Packet> frames(
