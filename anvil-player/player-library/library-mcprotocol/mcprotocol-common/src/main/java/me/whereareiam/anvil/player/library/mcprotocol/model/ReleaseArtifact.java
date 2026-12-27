@@ -28,7 +28,7 @@ public class ReleaseArtifact {
 	/**
 	 * Returns the JAR's file name, the last segment of its URL path.
 	 *
-	 * @return file name used in the release's cache directory
+	 * @return file name used in the cache
 	 */
 	public @NotNull String fileName() {
 		String path = url.getPath();
