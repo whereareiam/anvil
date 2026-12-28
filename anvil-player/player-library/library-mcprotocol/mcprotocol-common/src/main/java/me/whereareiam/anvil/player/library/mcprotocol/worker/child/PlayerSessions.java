@@ -79,7 +79,11 @@ final class PlayerSessions<S> implements AutoCloseable {
 
 	synchronized void connect() {
 		S current = session;
-		if (current != null && client.connected(current)) return;
+		if (current != null && client.connected(current)) {
+			// A kick is reported from its packet, while the server has yet to close the connection.
+			if (closing.get() == Closing.REPORTED) rejoin();
+			return;
+		}
 
 		closing.set(Closing.OPEN);
 		S created = client.open(login, new Listener());

@@ -126,6 +126,23 @@ class McProtocolPlayerTest {
 	}
 
 	@Test
+	void connectsAnewAfterAKickWhoseConnectionIsStillOpen() {
+		try (McProtocolPlayer<Session> player = player(null)) {
+			player.connect();
+			Session kicked = client.sessions().getFirst();
+			client.listener(kicked).disconnected(kicked, DisconnectCause.SERVER, "anvil:kicked");
+			assertTrue(client.connected(kicked));
+
+			player.connect();
+
+			assertEquals(2, client.sessions().size());
+			assertFalse(client.connected(kicked));
+			assertSame(client.sessions().get(1), player.sessions(client).current());
+			assertEquals(1, events().size());
+		}
+	}
+
+	@Test
 	void prefersTheServersReasonOverAConnectionThatClosedFirst() {
 		try (McProtocolPlayer<Session> player = player(null)) {
 			player.connect();
