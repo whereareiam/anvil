@@ -192,8 +192,13 @@ class PaperPlatformProviderTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"1.16.5, cache", "1.17.1, cache", "1.18.2, libraries versions cache", "1.21.11, libraries versions cache"})
-	void cachesPaperclipOutputsForTheServerVersion(String version, String paths) {
+	@CsvSource({
+			"1.16.5, cache", "1.17.1, cache", "1.18.2, libraries versions cache", "1.20.4, libraries versions cache",
+			"1.20.5, libraries versions cache plugins/.paper-remapped/remap-classpath",
+			"1.21.11, libraries versions cache plugins/.paper-remapped/remap-classpath",
+			"26.1, libraries versions cache"
+	})
+	void cachesWhatPaperMakesFromItsDistributionForTheServerVersion(String version, String paths) {
 		MinecraftServer server = MinecraftServer.builder().name("server").platform(Platforms.PAPER)
 				.distribution(Distribution.remote(version, "1")).build();
 
@@ -201,7 +206,7 @@ class PaperPlatformProviderTest {
 		assertEquals(Arrays.stream(paths.split(" ")).map(Path::of).toList(), caches.stream().map(WorkspaceCache::path).toList());
 		assertTrue(caches.stream().allMatch(cache -> cache.group().equals("paper")));
 		assertTrue(caches.stream().allMatch(cache -> cache.identity() == CacheIdentity.PROCESS),
-				"Paperclip's outputs follow from the distribution, so a rebuilt plugin must not start new snapshots");
+				"These outputs follow from the distribution, so a rebuilt plugin must not start new snapshots");
 	}
 
 	private PlatformContext context(

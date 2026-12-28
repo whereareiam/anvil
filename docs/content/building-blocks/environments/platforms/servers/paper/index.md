@@ -52,7 +52,9 @@ It does not create the other layout's file. Do not inject forwarding secrets or 
 fixtures. See [forwarding](../../proxies/forwarding/index.md).
 
 Paper's provider caches Paperclip's `cache` directory, which holds the downloaded Mojang server, and
-from 1.18 also its `libraries` directory and the patched server under `versions`. They depend only on
+from 1.18 also its `libraries` directory and the patched server under `versions`. From 1.20.5 until
+26.1, whose server is no longer obfuscated, it also caches `plugins/.paper-remapped/remap-classpath`,
+the server Paper remaps on its first start to load plugins against. They depend only on
 the server distribution, so a rebuilt plugin keeps them. This does not preserve plugin data or world
 changes between disposable runs; declare those separately if your test requires them.
 

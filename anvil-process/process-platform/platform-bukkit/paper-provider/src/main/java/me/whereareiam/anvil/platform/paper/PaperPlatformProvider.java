@@ -31,6 +31,8 @@ public final class PaperPlatformProvider implements PlatformProvider {
 	private static final Pattern READY = Pattern.compile("Done \\([^)]+\\)! For help");
 	private static final URL VERSION_DATA = PaperPlatformProvider.class.getResource("paper-versions.toml");
 	private static final MinecraftVersion LIBRARIES_SINCE = MinecraftVersion.parse("1.18");
+	private static final MinecraftVersion REMAPPED_SINCE = MinecraftVersion.parse("1.20.5");
+	private static final MinecraftVersion UNOBFUSCATED_SINCE = MinecraftVersion.parse("26.1");
 	private final PaperMcDistributionResolver distributions = new PaperMcDistributionResolver("paper", "Paper");
 	private final PaperConfiguration configuration = new PaperConfiguration();
 
@@ -85,22 +87,29 @@ public final class PaperPlatformProvider implements PlatformProvider {
 	}
 
 	/**
-	 * Returns Paperclip's caches: {@code cache} holds the downloaded Mojang server, and from 1.18 Paperclip
-	 * also extracts its {@code libraries} and keeps the patched server under {@code versions}. All of them
-	 * follow from the server distribution alone, so they belong to the process and survive a rebuilt plugin.
+	 * Returns what Paper makes from its distribution on the first start: {@code cache} holds the downloaded
+	 * Mojang server, and from 1.18 Paperclip also extracts its {@code libraries} and keeps the patched server
+	 * under {@code versions}. From 1.20.5 until Minecraft came without obfuscation in 26.1, Paper also remaps
+	 * its whole server to load plugins against, into {@code plugins/.paper-remapped/remap-classpath}. All of
+	 * them follow from the server distribution alone, so they belong to the process and survive a rebuilt plugin.
 	 *
 	 * @param process Paper server declaration
 	 * @return cache declarations for the server's Minecraft version
 	 */
 	@Override
 	public @NotNull List<WorkspaceCache> defaultCaches(@NotNull MinecraftProcess process) {
-		WorkspaceCache cache = paperclip("cache");
-		if (version(process).compareTo(LIBRARIES_SINCE) < 0) return List.of(cache);
+		MinecraftVersion version = version(process);
+		WorkspaceCache cache = distributionCache("cache");
+		if (version.compareTo(LIBRARIES_SINCE) < 0) return List.of(cache);
 
-		return List.of(paperclip("libraries"), paperclip("versions"), cache);
+		WorkspaceCache libraries = distributionCache("libraries");
+		WorkspaceCache versions = distributionCache("versions");
+		if (version.compareTo(REMAPPED_SINCE) < 0 || version.compareTo(UNOBFUSCATED_SINCE) >= 0) return List.of(libraries, versions, cache);
+
+		return List.of(libraries, versions, cache, distributionCache("plugins/.paper-remapped/remap-classpath"));
 	}
 
-	private static WorkspaceCache paperclip(String directory) {
+	private static WorkspaceCache distributionCache(String directory) {
 		return WorkspaceCache.builder().group("paper").path(Path.of(directory)).identity(CacheIdentity.PROCESS).build();
 	}
 
