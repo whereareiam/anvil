@@ -25,6 +25,7 @@ class PlatformPluginTest {
                         .map { it.name }
                     check("platform-paper-provider" in dependencies)
                     check("platform-bukkit-agent" in dependencies)
+                    check("platform-bukkit-startup" in dependencies)
                 }
             }
         """.trimIndent())

@@ -6,6 +6,8 @@ description: Run a checksum-pinned prebuilt Spigot release or a supplied executa
 Use Spigot to exercise Bukkit plugins without Paper-specific behavior. Apply
 `me.whereareiam.anvil.platform.spigot` at the same version as your main Anvil plugin.
 The unit includes the Bukkit agent used for native server observations.
+Versions before 1.19.4 also start with a Java agent that keeps them from
+[hanging while they start](../paper/index.md#startup-of-old-versions).
 
 ## Pin the prebuilt JAR
 

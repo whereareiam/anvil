@@ -261,4 +261,16 @@ public interface PlatformProvider {
 	default @Nullable PlatformAgentDescriptor platformAgent() {
 		return null;
 	}
+
+	/**
+	 * Returns the Java agents this process starts with ({@code -javaagent}), such as one that repairs a release its
+	 * vendor no longer maintains. The descriptor's entry point is the JAR's {@code Premain-Class}. The JAR joins the
+	 * platform's class path, so it is never {@link #platformAgent()}'s, and its target lies outside the plugin directory.
+	 *
+	 * @param process server or proxy declaration
+	 * @return immutable agent descriptors; none by default
+	 */
+	default @NotNull List<PlatformAgentDescriptor> javaAgents(@NotNull MinecraftProcess process) {
+		return List.of();
+	}
 }

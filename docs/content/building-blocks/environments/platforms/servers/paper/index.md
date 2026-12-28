@@ -66,5 +66,11 @@ is set; an explicit newer request, such as `JavaRequirement.builder().featureVer
 maximum are `UNTESTED`. See
 [running above a maximum](../../../provisioning/java/index.md#run-above-a-platforms-maximum).
 
+## Startup of old versions
+
+Paper and Spigot up to 1.18.2 can hang for good at `Reloading ResourceManager`, because their worker threads share a
+set that is not safe to share. Anvil starts every version before 1.19.4 with a small Java agent,
+`anvil-startup-agent.jar` in the workspace, that makes this one set safe and changes nothing else.
+
 Run your test with `./gradlew anvilTest --tests 'your.package.YourTest'`. A ready process means Paper
 and its agent started; use player and plugin assertions to establish the behavior under test.

@@ -4,6 +4,7 @@ import me.whereareiam.anvil.api.network.type.ForwardingMode;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.process.type.Platforms;
+import me.whereareiam.anvil.platform.StartupRepair;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
@@ -81,5 +82,10 @@ public final class SpigotPlatformProvider implements PlatformProvider {
 		return PlatformAgentDescriptor.builder()
 				.entrypointClassName("me.whereareiam.anvil.agent.bukkit.AnvilBukkitAgent")
 				.build();
+	}
+
+	@Override
+	public @NotNull List<PlatformAgentDescriptor> javaAgents(@NotNull MinecraftProcess process) {
+		return StartupRepair.agents(platformVersion(process));
 	}
 }

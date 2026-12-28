@@ -20,6 +20,7 @@ dependencies {
 	implementation("me.whereareiam.anvil:launcher:$anvilVersion")
 
 	runtimeOnly("me.whereareiam.anvil:platform-bukkit-agent:$anvilVersion")
+	runtimeOnly("me.whereareiam.anvil:platform-bukkit-startup:$anvilVersion")
 	runtimeOnly("me.whereareiam.anvil:platform-paper-provider:$anvilVersion")
 	runtimeOnly("me.whereareiam.anvil:protocol-mcprotocol:$anvilVersion")
 }

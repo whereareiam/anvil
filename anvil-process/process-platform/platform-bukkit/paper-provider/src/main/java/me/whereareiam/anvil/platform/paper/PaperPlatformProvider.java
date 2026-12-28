@@ -8,6 +8,7 @@ import me.whereareiam.anvil.api.version.model.MinecraftVersion;
 import me.whereareiam.anvil.api.workspace.model.WorkspaceCache;
 import me.whereareiam.anvil.api.workspace.type.CacheIdentity;
 import me.whereareiam.anvil.platform.PaperMcDistributionResolver;
+import me.whereareiam.anvil.platform.StartupRepair;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
@@ -115,5 +116,10 @@ public final class PaperPlatformProvider implements PlatformProvider {
 		return PlatformAgentDescriptor.builder()
 				.entrypointClassName("me.whereareiam.anvil.agent.bukkit.AnvilBukkitAgent")
 				.build();
+	}
+
+	@Override
+	public @NotNull List<PlatformAgentDescriptor> javaAgents(@NotNull MinecraftProcess process) {
+		return StartupRepair.agents(platformVersion(process));
 	}
 }

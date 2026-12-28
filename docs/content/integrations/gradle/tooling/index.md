@@ -39,6 +39,7 @@ dependencies {
 	testImplementation("me.whereareiam.anvil:default:0.0.1")
 
 	testRuntimeOnly("me.whereareiam.anvil:platform-bukkit-agent:0.0.1")
+	testRuntimeOnly("me.whereareiam.anvil:platform-bukkit-startup:0.0.1")
 	testRuntimeOnly("me.whereareiam.anvil:platform-paper-provider:0.0.1")
 	testRuntimeOnly("me.whereareiam.anvil:protocol-mcprotocol:0.0.1")
 }

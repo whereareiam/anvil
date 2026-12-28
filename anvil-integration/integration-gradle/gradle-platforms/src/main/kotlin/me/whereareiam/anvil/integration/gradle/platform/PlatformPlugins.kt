@@ -15,11 +15,11 @@ private fun Project.installPlatform(artifacts: Array<String>) {
 }
 
 class PaperPlugin : Plugin<Project> {
-	override fun apply(project: Project) = project.installPlatform(arrayOf("platform-paper-provider", "platform-bukkit-agent"))
+	override fun apply(project: Project) = project.installPlatform(arrayOf("platform-paper-provider", "platform-bukkit-agent", "platform-bukkit-startup"))
 }
 
 class SpigotPlugin : Plugin<Project> {
-	override fun apply(project: Project) = project.installPlatform(arrayOf("platform-spigot-provider", "platform-bukkit-agent"))
+	override fun apply(project: Project) = project.installPlatform(arrayOf("platform-spigot-provider", "platform-bukkit-agent", "platform-bukkit-startup"))
 }
 
 class NeoForgePlugin : Plugin<Project> {
