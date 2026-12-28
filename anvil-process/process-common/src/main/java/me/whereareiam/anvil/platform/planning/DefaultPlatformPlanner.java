@@ -6,6 +6,7 @@ import me.whereareiam.anvil.api.network.type.NetworkExposure;
 import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.workspace.model.WorkspacePlan;
 import me.whereareiam.anvil.platform.api.PlatformAgentSource;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.PlatformJavaSource;
@@ -13,6 +14,7 @@ import me.whereareiam.anvil.platform.api.PlatformPlanner;
 import me.whereareiam.anvil.platform.api.PlatformPreparer;
 import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.model.ForwardingConfiguration;
+import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.PlatformRequest;
@@ -72,6 +74,7 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 		declarations.forEach((name, declaration) -> {
 			PlatformProvider provider = providers.get(declaration.platform());
 			var agent = provider.platformAgent();
+			List<PlatformAgentDescriptor> javaAgents = provider.javaAgents(declaration);
 			boolean proxy = !(declaration instanceof MinecraftServer);
 			PlannedJava planned = javaPlanner.plan(resolved, declaration);
 			plan.process(name, ProcessPlan.builder()
@@ -80,12 +83,12 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 					.proxy(proxy)
 					.publishGame(proxy || resolved.networkPolicy().backendNetworkExposure() != NetworkExposure.PRIVATE)
 					.dependencies(proxy ? servers : List.of())
-					.workspace(artifacts.installAgent(declaration.workspace(), declaration.platform(), agent))
+					.workspace(workspace(declaration, agent, javaAgents))
 					.forwarding(forwarding.get(name))
 					.agent(agent != null)
 					.readinessPattern(provider.readinessPattern())
 					.stopCommand(provider.stopCommand())
-					.jvmArguments(jvmArguments(declaration, provider, planned))
+					.jvmArguments(jvmArguments(declaration, provider, planned, javaAgents))
 					.programArguments(provider.programArguments(declaration))
 					.defaultCaches(provider.defaultCaches(declaration))
 					.build());
@@ -94,17 +97,35 @@ public final class DefaultPlatformPlanner implements PlatformPlanner, PlatformPr
 		return plan.build();
 	}
 
+	private WorkspacePlan workspace(
+			MinecraftProcess declaration,
+			PlatformAgentDescriptor agent,
+			List<PlatformAgentDescriptor> javaAgents
+	) {
+		WorkspacePlan installed = artifacts.installAgent(declaration.workspace(), declaration.platform(), agent);
+
+		return artifacts.installJavaAgents(installed, javaAgents);
+	}
+
 	/**
 	 * Orders a process's JVM arguments so that a later one overrides an earlier one of the same name: the
-	 * engine's processor limit, the Java planning arguments, the platform's defaults and session server, and
-	 * last the arguments the declaration supplies itself.
+	 * engine's processor limit, the Java planning arguments, the platform's Java agents, its defaults and session
+	 * server, and last the arguments the declaration supplies itself. The JVM starts in the workspace, on the
+	 * host and in a container alike, so an agent's path is its target there.
 	 */
-	private List<String> jvmArguments(MinecraftProcess declaration, PlatformProvider provider, PlannedJava planned) {
+	private List<String> jvmArguments(
+			MinecraftProcess declaration,
+			PlatformProvider provider,
+			PlannedJava planned,
+			List<PlatformAgentDescriptor> javaAgents
+	) {
 		List<String> arguments = new ArrayList<>();
 		Integer processors = options.processScheduling().processors();
 		if (processors != null) arguments.add("-XX:ActiveProcessorCount=" + processors);
 
 		arguments.addAll(planned.jvmArguments());
+		for (PlatformAgentDescriptor agent : javaAgents)
+			arguments.add("-javaagent:" + agent.target().toString().replace('\\', '/'));
 		arguments.addAll(provider.jvmArguments(declaration, options.consoleColors()));
 		if (declaration.sessionServer() != null)
 			arguments.addAll(provider.sessionServerArguments(declaration, declaration.sessionServer()));

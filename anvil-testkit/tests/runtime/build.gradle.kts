@@ -25,6 +25,7 @@ dependencies {
 	testRuntimeOnly(projects.anvilPlayer.playerLibrary.libraryMcprotocol)
 	testRuntimeOnly(projects.anvilPlayer.playerWorker)
 	testRuntimeOnly(projects.anvilProcess.processPlatform.platformBukkit.bukkitAgent)
+	testRuntimeOnly(projects.anvilProcess.processPlatform.platformBukkit.bukkitStartup)
 	testRuntimeOnly(projects.anvilProcess.processPlatform.platformBukkit.paperProvider)
 	testRuntimeOnly(projects.anvilProcess.processPlatform.platformBukkit.spigotProvider)
 	testRuntimeOnly(projects.anvilProcess.processPlatform.platformBungeecord.bungeecordProvider)

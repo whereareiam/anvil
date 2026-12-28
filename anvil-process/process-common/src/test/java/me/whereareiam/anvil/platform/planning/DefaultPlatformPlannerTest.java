@@ -11,6 +11,7 @@ import me.whereareiam.anvil.api.process.model.MinecraftProcess;
 import me.whereareiam.anvil.api.process.model.MinecraftProxy;
 import me.whereareiam.anvil.api.process.model.MinecraftServer;
 import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
+import me.whereareiam.anvil.api.workspace.model.WorkspaceAsset;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceFiles;
 import me.whereareiam.anvil.environment.provisioning.workspace.directory.WorkspaceProcessFiles;
 import me.whereareiam.anvil.platform.api.PlatformArtifactSource;
@@ -18,6 +19,7 @@ import me.whereareiam.anvil.platform.api.PlatformProvider;
 import me.whereareiam.anvil.platform.api.TestPlatformArtifactSource;
 import me.whereareiam.anvil.platform.api.distribution.model.RemoteDistribution;
 import me.whereareiam.anvil.platform.api.exception.PlatformException;
+import me.whereareiam.anvil.platform.api.model.PlatformAgentDescriptor;
 import me.whereareiam.anvil.platform.api.model.PlatformContext;
 import me.whereareiam.anvil.platform.api.model.PlatformPlan;
 import me.whereareiam.anvil.platform.api.model.PlatformRequest;
@@ -250,6 +252,37 @@ class DefaultPlatformPlannerTest {
 				() -> policyPlanner(EngineOptions.builder().build()).plan(scenario));
 		assertTrue(refused.getMessage().contains("'test' cannot verify logins against another session server"),
 				refused.getMessage());
+	}
+
+	@Test
+	void installsAPlatformsJavaAgentsAndStartsTheServerWithThem() throws Exception {
+		Path jar = Files.writeString(directory.resolve("startup.jar"), "fixture");
+		PlatformAgentDescriptor agent = PlatformAgentDescriptor.builder()
+				.entrypointClassName("test.Startup").target(Path.of("agents", "startup.jar")).build();
+		PlatformProvider provider = new TestPlatform() {
+			@Override
+			public @NotNull List<PlatformAgentDescriptor> javaAgents(@NotNull MinecraftProcess process) {
+				return process.name().equals("old") ? List.of(agent) : List.of();
+			}
+		};
+		var planner = new DefaultPlatformPlanner(EngineOptions.builder().build(), Map.of("test", provider),
+				new TestPlatformArtifactSource(), requested -> {
+			assertSame(agent, requested);
+			return jar;
+		}, source -> OptionalInt.empty());
+		MinecraftServer old = MinecraftServer.builder().name("old").platform("test")
+				.distribution(Distribution.remote("1.21.11", "1")).jvmArgument("-Ddeclared=true").build();
+		AnvilScenario scenario = AnvilScenario.builder().name("test").entrypoint("old")
+				.server(old).server(old.toBuilder().name("new").build()).build();
+
+		Map<String, ProcessPlan> processes = planner.plan(scenario).processes();
+
+		assertEquals(List.of("-javaagent:agents/startup.jar", "-Ddeclared=true"), processes.get("old").jvmArguments());
+		WorkspaceAsset installed = processes.get("old").workspace().assets().getFirst();
+		assertEquals(jar, installed.source().path());
+		assertEquals(agent.target(), installed.target());
+		assertEquals(List.of("-Ddeclared=true"), processes.get("new").jvmArguments());
+		assertTrue(processes.get("new").workspace().assets().isEmpty());
 	}
 
 	private DefaultPlatformPlanner policyPlanner(EngineOptions options) {

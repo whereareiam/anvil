@@ -42,6 +42,17 @@ without it. Compile the agent, and everything it shades, for that Java release, 
 own providers apply the `module-platform-provider` build convention, whose `checkAgentJava` task fails when a
 class the agent loads needs newer Java than declared.
 
+## Repair a release with a Java agent
+
+When a release of your platform has a defect that its vendor no longer fixes and that shows before plugins load,
+return a Java agent from `javaAgents(process)` for the versions that have it. Anvil installs the JAR at the
+descriptor's target in the workspace and starts the process with `-javaagent`. The descriptor's entry point is the
+JAR's `Premain-Class`.
+
+The JAR joins the platform's class path, so package it apart from the platform agent, relocate the libraries it
+shades, and choose a target outside the plugin directory. Compile it for the Java that `[agent] minimumJava` declares.
+Change only what the defect needs: tests should still run the server your users run.
+
 ## Define scheduling behavior
 
 Implement `PlatformAgent.call` according to your native API's threading rules. The bundled Bukkit

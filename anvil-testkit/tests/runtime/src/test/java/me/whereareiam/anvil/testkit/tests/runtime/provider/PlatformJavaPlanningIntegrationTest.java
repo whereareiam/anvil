@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.ServiceLoader;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.jar.JarFile;
 import java.util.stream.Collectors;
@@ -43,6 +44,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 @Tag("integration")
 class PlatformJavaPlanningIntegrationTest {
+	private static final String STARTUP_AGENT = "-javaagent:anvil-startup-agent.jar";
+	private static final Set<String> REPAIRED = Set.of("1.16.5", "1.17.1", "1.18.2");
+
 	private static final Map<String, PlatformProvider> PROVIDERS = ServiceLoader.load(PlatformProvider.class).stream()
 			.map(ServiceLoader.Provider::get)
 			.collect(Collectors.toMap(PlatformProvider::id, Function.identity()));
@@ -81,7 +85,7 @@ class PlatformJavaPlanningIntegrationTest {
 		ProcessPlan plan = plan(server(platform, version, null), SupportPolicy.STRICT);
 
 		assertEquals(java, plan.javaSelection().requirement().featureVersion());
-		assertTrue(plan.jvmArguments().isEmpty(), plan.jvmArguments().toString());
+		assertEquals(REPAIRED.contains(version) ? List.of(STARTUP_AGENT) : List.of(), plan.jvmArguments());
 	}
 
 	@ParameterizedTest(name = "Velocity {0} runs Java {1} by default")
@@ -114,14 +118,14 @@ class PlatformJavaPlanningIntegrationTest {
 	void runsPaperOneSixteenOnItsPreferredLtsAndOnJavaSeventeenThroughTheBypass() {
 		ProcessPlan preferred = plan(server(Platforms.PAPER, "1.16.5", null), SupportPolicy.STRICT);
 		assertEquals(11, preferred.javaSelection().requirement().featureVersion());
-		assertTrue(preferred.jvmArguments().isEmpty(), preferred.jvmArguments().toString());
+		assertEquals(List.of(STARTUP_AGENT), preferred.jvmArguments());
 
 		ProcessPlan bypassed = plan(server(Platforms.PAPER, "1.16.5", 17), SupportPolicy.LENIENT);
 		assertEquals(17, bypassed.javaSelection().requirement().featureVersion());
-		assertEquals(List.of("-DPaper.IgnoreJavaVersion=true"), bypassed.jvmArguments());
+		assertEquals(List.of("-DPaper.IgnoreJavaVersion=true", STARTUP_AGENT), bypassed.jvmArguments());
 
 		ProcessPlan seventeen = plan(server(Platforms.PAPER, "1.17.1", 21), SupportPolicy.LENIENT);
-		assertEquals(List.of("-DPaper.IgnoreJavaVersion=true"), seventeen.jvmArguments());
+		assertEquals(List.of("-DPaper.IgnoreJavaVersion=true", STARTUP_AGENT), seventeen.jvmArguments());
 	}
 
 	@ParameterizedTest(name = "Spigot {0} refuses Java {1} above its maximum {2}")
@@ -151,7 +155,7 @@ class PlatformJavaPlanningIntegrationTest {
 		assertTrue(strict.getMessage().contains("is UNTESTED"), strict.getMessage());
 
 		ProcessPlan lenient = plan(server(Platforms.PAPER, "1.16.5", 21), SupportPolicy.LENIENT);
-		assertEquals(List.of("-DPaper.IgnoreJavaVersion=true"), lenient.jvmArguments());
+		assertEquals(List.of("-DPaper.IgnoreJavaVersion=true", STARTUP_AGENT), lenient.jvmArguments());
 	}
 
 	@Test

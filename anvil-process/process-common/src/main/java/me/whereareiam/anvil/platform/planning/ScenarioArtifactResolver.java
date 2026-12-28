@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -72,6 +73,22 @@ public final class ScenarioArtifactResolver {
 					.group("anvil-agent-extensions")
 					.source(AssetSource.path(extension))
 					.target(EXTENSIONS.resolve(extension.getFileName().toString()))
+					.mode(AssetInstallMode.ALWAYS)
+					.build());
+
+		return installed.build();
+	}
+
+	/**
+	 * Adds the Java agents a process starts with to its workspace plan.
+	 */
+	public @NotNull WorkspacePlan installJavaAgents(@NotNull WorkspacePlan workspace, @NotNull List<PlatformAgentDescriptor> javaAgents) {
+		WorkspacePlan.WorkspacePlanBuilder installed = workspace.toBuilder();
+		for (PlatformAgentDescriptor agent : javaAgents)
+			installed.asset(WorkspaceAsset.builder()
+					.group("anvil-java-agents")
+					.source(AssetSource.path(agents.locate(agent)))
+					.target(agent.target())
 					.mode(AssetInstallMode.ALWAYS)
 					.build());
 
